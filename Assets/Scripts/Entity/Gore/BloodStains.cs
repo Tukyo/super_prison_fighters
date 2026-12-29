@@ -1,0 +1,141 @@
+using Unity.Mathematics;
+using UnityEngine;
+
+/// <summary>
+/// The blood in every pixel of the level, and in the loose matter lying in it.
+/// </summary>
+public class BloodStains
+{
+    public const int Steps = 256; // Positions and speeds count in this many steps per pixel
+    public const int MostTicks = 500; // A drop that hasn't landed by then left the level
+
+    private readonly BloodConfig config;
+    private readonly LevelPixels level;
+    private readonly byte[] shares; // How full each pixel is, 255 is all the way; the texture is a copy
+    private readonly Texture2D texture;
+    private bool isChanged;
+
+    private static readonly int StainsID = Shader.PropertyToID("_Stains");
+    private static readonly int StainAreaID = Shader.PropertyToID("_StainArea");
+
+    public BloodStains(BloodConfig newConfig, LevelPixels newLevel)
+    {
+        config = newConfig;
+        level = newLevel;
+        shares = new byte[level.Count];
+
+        texture = new Texture2D(level.width, level.height, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
+        isChanged = true;
+        Upload();
+        Shader.SetGlobalTexture(StainsID, texture);
+        Shader.SetGlobalVector(StainAreaID, new Vector4(level.origin.x, level.origin.y, level.width, level.height));
+    }
+
+    public void Remove()
+    {
+        Shader.SetGlobalVector(StainAreaID, Vector4.zero);
+        Object.Destroy(texture);
+    }
+
+    /// <summary>
+    /// How many ticks a drop flies before it's inside the level.
+    /// </summary>
+    public float GetFlightTicks(int x, int y, int velocityX, int velocityY, int gravity)
+    {
+        if (IsSolid(x, y)) return 0f;
+
+        for (int tick = 0; tick < MostTicks; tick++)
+        {
+            velocityY -= gravity;
+            int checks = CountChecks(velocityX, velocityY);
+            for (int i = 1; i <= checks; i++)
+            {
+                if (IsSolid(x + velocityX * i / checks, y + velocityY * i / checks)) return tick + i / (float)checks;
+            }
+
+            x += velocityX;
+            y += velocityY;
+        }
+
+        return MostTicks;
+    }
+
+    // At least one per pixel
+    public static int CountChecks(int velocityX, int velocityY) { return math.max(math.abs(velocityX), math.abs(velocityY)) / Steps + 1; }
+
+    // Divided by Steps, always rounded down
+    private bool IsSolid(int x, int y) { return level.TryGetCell(x >> 8, y >> 8, out int cell) && level.solid[cell]; }
+
+    #region SOAKING
+    /// <summary>
+    /// Fills the pixel it hit, then pushes on the way it was flying through those already full. The same on every machine.
+    /// </summary>
+    public void Soak(int cell, int velocityX, int velocityY, uint seed, int volume)
+    {
+        for (uint step = 0; volume > 0; step++)
+        {
+            int taken = config.GetTaken(level.blood[cell], volume, step, config.pixelCapacity);
+            if (taken > 0)
+            {
+                level.blood[cell] = (ushort)(level.blood[cell] + taken);
+                volume -= taken;
+                Refresh(cell);
+            }
+
+            Vector2Int way = PushOn(velocityX, velocityY, math.hash(new uint2(seed, step)), config.soakWander);
+            int x = cell % level.width + way.x;
+            int y = cell / level.width + way.y;
+            if (x < 0 || x >= level.width || y < 0 || y >= level.height) continue;
+
+            int next = y * level.width + x;
+            if (level.solid[next] || level.matter[next] != 0) cell = next;
+        }
+    }
+
+    // One pixel to a side: mostly the way it was flying, sometimes any way
+    public static Vector2Int PushOn(int velocityX, int velocityY, uint random, int wander)
+    {
+        int speedX = math.abs(velocityX);
+        int speedY = math.abs(velocityY);
+        bool strays = random % 100 < wander;
+        uint pick = random >> 8;
+
+        bool isSideways = strays ? (pick & 1) == 0 : pick % (uint)(speedX + speedY + 1) < speedX;
+        bool isForward = strays ? (pick & 2) == 0 : (isSideways ? velocityX : velocityY) > 0;
+        int step = isForward ? 1 : -1;
+        return isSideways ? new Vector2Int(step, 0) : new Vector2Int(0, step);
+    }
+    #endregion
+
+    #region SHOWING
+    public void Refresh(int cell)
+    {
+        shares[cell] = BloodConfig.GetShare(level.blood[cell], config.pixelCapacity);
+        isChanged = true;
+    }
+
+    public void Upload()
+    {
+        if (!isChanged) return;
+
+        isChanged = false;
+        texture.SetPixelData(shares, 0);
+        texture.Apply(false);
+    }
+
+    public void Clear()
+    {
+        System.Array.Clear(level.blood, 0, level.blood.Length);
+        System.Array.Clear(shares, 0, shares.Length);
+        isChanged = true;
+    }
+
+    public byte[] Pack() { return LevelPixels.Pack(level.blood); }
+
+    public void Unpack(byte[] packed)
+    {
+        LevelPixels.Unpack(packed, level.blood);
+        for (int i = 0; i < shares.Length; i++) Refresh(i);
+    }
+    #endregion
+}

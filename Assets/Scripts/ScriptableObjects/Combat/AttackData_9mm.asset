@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   look: {fileID: 11400000, guid: 03c59c7990ee63e4c8e6f1739da1bfc4, type: 2}
   size: {x: 9, y: 2}
-  damage: 25
   pieceThrow:
     Min: 3
     Max: 7

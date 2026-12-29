@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   colors:
   - {r: 1, g: 0.5019608, b: 0.101960786, a: 1}
-  usesHitColor: 0
   heat: 1
   count:
     Min: 8

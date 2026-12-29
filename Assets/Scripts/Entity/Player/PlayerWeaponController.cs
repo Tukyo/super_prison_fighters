@@ -209,7 +209,8 @@ public class PlayerWeaponController : MonoBehaviour
         float facing = shownAim.x < 0f ? -1f : 1f;
         float angle = Mathf.Atan2(shownAim.y * facing, Mathf.Abs(shownAim.x)) * Mathf.Rad2Deg;
         Vector2 position = (Vector2)transform.position + GetDrawnMuzzle() - shownAim * (5f * PixelScale.UnitsPerPixel);
-        DroppedWeapon.Spawn(droppedPrefab, weaponID, position, angle, facing, playerController.GetMoveState().velocity + thrown + Vector2.up * 3f, Random.Range(-300f, 300f));
+        DroppedWeapon.Spawn(droppedPrefab, weaponID, position, angle, facing, playerController.GetMoveState().velocity + thrown + Vector2.up * 3f, Random.Range(-300f, 300f), PixelBody.OnlyWeapon(playerController.GetPixelBody().ReadStains()));
+        playerController.GetPixelBody().SetWeaponShown(false);
     }
 
     public void PickUpAgain() { hasDropped = false; }

@@ -11,6 +11,8 @@ public class HealthController : NetworkBehaviour
     [Header("Settings")]
     [SerializeField] private bool canDie = true;
 
+    private const float MaxHealth = 100f; // Percent; what it means is up to the body's blood
+
     // Server only
     public event Action OnDied;
     public event Action OnRespawned;
@@ -20,20 +22,19 @@ public class HealthController : NetworkBehaviour
     public float GetHealth() { return health.Value; }
     public bool CanDie() { return canDie; }
     public void SetCanDie(bool newCanDie) { canDie = newCanDie; }
-    public void Refill() { health.Value = config.maxHealth; }
+    public void Refill() { health.Value = MaxHealth; }
     public bool IsDead() { return health.Value <= 0f; }
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer) health.Value = config.maxHealth;
+        if (IsServer) Refill();
     }
 
-    public void TakeDamage(float damage)
+    public void SetHealth(float newHealth)
     {
-        if (!IsServer || IsDead()) return;
+        if (!IsServer || !canDie || IsDead()) return;
 
-        if (canDie) health.Value -= damage;
-
+        health.Value = newHealth;
         if (IsDead()) Die();
     }
 
@@ -56,7 +57,7 @@ public class HealthController : NetworkBehaviour
     {
         yield return new WaitForSeconds(config.respawnDelay);
 
-        health.Value = config.maxHealth;
+        Refill();
         OnRespawned?.Invoke();
     }
 }

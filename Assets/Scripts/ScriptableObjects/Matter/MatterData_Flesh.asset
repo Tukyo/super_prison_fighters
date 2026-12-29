@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e21fc5cb2baa63249bffaa8eddcdc96f, type: 3}
+  m_Name: MatterData_Flesh
+  m_EditorClassIdentifier: 
+  clumpSize:
+    Min: 2
+    Max: 6
+  speed:
+    Min: 1
+    Max: 5
+  spread: 40
+  throughShare: 0.6
+  gravity: 45
+  fallSpeed: 30
+  drag: 0
+  turnTicks: 0
+  bounciness: 0
+  slide: 0.35

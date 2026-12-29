@@ -11,7 +11,7 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] ROUNDS is the gameplay inspiration; how much of it we use is still open
 
 ## Tasks
-- [x] `AttackData`: what it hits with (size, damage, wounds, speed, lifetime, what stops it)
+- [x] `AttackData`: what it hits with (size, wounds, speed, lifetime, what stops it)
 - [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the shoulder so a gun poking through a wall still hits the wall
 - [x] `WeaponData`: how it fires (fire mode, interval, bullets per shot, spread, kick, burst, hands needed), plus its attack and its look
 - [x] `WeaponLookData`: how the weapon looks (pixels, muzzle, flash)
@@ -19,7 +19,7 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] `WeaponRegistry`: looks weapons up by `WeaponID`
 - [x] Fire modes: Automatic, Semi_Automatic, Burst
 - [x] `PlayerWeaponController`: aiming and firing
-- [x] `HealthController` and `HealthConfig`: damage, death and respawn
+- [x] `HealthController` and `HealthConfig`: death and respawn; health is how much blood he has left
 - [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`
 - [x] `SurfaceData` and `SurfaceRegistry`: what flies off each surface (Metal, Stone, Wood, Cloth, Flesh, Bone, Organ); the attack only decides how hard
 - [x] `Surface`: set on every block of the level; a body needs none, its pixels already know what they are
@@ -31,6 +31,6 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [ ] Hitboxes that stay on the player, for melee
 
 ## Weapons
-- [x] Pistol: semi-automatic, fires 9mm (25 damage)
+- [x] Pistol: semi-automatic, fires 9mm
 - [x] Pistol tested by the user
 - [ ] Shotgun, as data only

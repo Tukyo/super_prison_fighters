@@ -1,0 +1,63 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "BloodConfig", menuName = "Scriptable Objects/Entity/BloodConfig")]
+public class BloodConfig : ScriptableObject
+{
+    [Header("Body")]
+    public int bodyVolume = 5000; // Milliliters, like every volume here
+    [Range(0.05f, 1f)] public float lethalLoss = 0.4f; // Part of his blood he can't live without
+
+    [Header("Wounds")]
+    // What each torn pixel bleeds in total, by the deepest thing the hit opened there
+    public float fleshBleeding = 22f;
+    public float organBleeding = 150f;
+    public float heartBleeding = 300f;
+    public float severedBleeding = 3f; // For each pixel that was cut off, from both sides of the cut
+    public float bleedDuration = 3f; // Seconds until a wound stops by itself
+
+    [Header("Burst")]
+    // The first spray, along with the bullet
+    [Range(0f, 1f)] public float burstShare = 0.35f; // Part of the wound's blood
+    public FloatRange burstSpeed = new(5f, 14f); // Units per second
+    [Range(0f, 1f)] public float burstSpread = 0.35f; // Sideways, as part of its speed
+
+    [Header("Spurts")]
+    // The rest, back out of the wound
+    public FloatRange heartRate = new(130f, 200f); // Beats per minute, from full of blood to almost dead
+    public FloatRange spurtSpeed = new(2f, 9f); // Without a heartbeat it's always the lowest
+    [Range(0f, 1f)] public float spurtSpread = 0.15f;
+    public int runLength = 4; // Pixels that gather before they run out of the dead, and out of loose pieces
+
+    [Header("Drops")]
+    public int dropVolume = 10; // One flying pixel
+    public float dropGravity = 45f;
+
+    [Header("Strands")]
+    // Blood leaves as one strand, which stretches until it snaps into drops of one to four pixels
+    public int strandLength = 14; // Pixels, before stretching
+    [Range(0, 100)] public int strandStretch = 7; // Percent slower the end is than the front
+    [Range(0, 100)] public int strandBend = 4; // Percent of its speed parts of it can stray sideways
+    public int gatherTicks = 14; // Until a drop pulls itself together from a line into a block
+
+    [Header("Stains")]
+    // The level, loose matter, bodies and guns all take blood the same way
+    public int pixelCapacity = 5; // What a pixel holds before blood pushes on
+    public int bodyCapacity = 12; // The same for a pixel of a body or gun, so stains there stay smaller
+    public int soakSteps = 64; // Pixels it can push on; past that the last one takes the rest
+    [Range(0, 100)] public int soakWander = 35; // Percent of those steps that stray from the way it was flying
+
+    [Header("Look")]
+    public Color darkColor = new(0.36f, 0.03f, 0.06f);
+    public Color brightColor = new(0.62f, 0.06f, 0.09f);
+    [Range(0f, 1f)] public float thinStain = 0.5f; // How strong the color is in a pixel that holds almost nothing
+
+    // What a pixel takes of the blood pushing into it. After the last step it takes everything
+    public int GetTaken(int held, int volume, uint step, int capacity)
+    {
+        if (step >= soakSteps) return Mathf.Min(volume, ushort.MaxValue - held);
+        return Mathf.Clamp(capacity - held, 0, volume);
+    }
+
+    // How full a pixel looks, 255 is all the way
+    public static byte GetShare(int held, int capacity) { return (byte)Mathf.Min(byte.MaxValue, held * byte.MaxValue / capacity); }
+}

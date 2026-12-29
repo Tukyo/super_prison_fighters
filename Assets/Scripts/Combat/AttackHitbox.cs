@@ -22,9 +22,7 @@ public class AttackHitbox : MonoBehaviour
     private float age;
     private bool isStopped;
     private Vector2 hitNormal;
-    private int hitCount; // Surfaces it got into
-    private readonly SurfaceID[] hitSurfaces = new SurfaceID[2];
-    private readonly Color[] hitColors = new Color[2];
+    private Surface hitSurface; // Null when it hit a body
     private float travelled; // Since leaving the muzzle
     private float lastTravelled;
     private Vector2 muzzle;
@@ -129,19 +127,19 @@ public class AttackHitbox : MonoBehaviour
             nearestCell = cell;
         }
 
+        Vector2 start = position;
         position += direction * nearest;
         travelled += nearest;
 
         if (nearestPiece != null)
         {
-            HitBody(nearestPiece.GetPixelBody(), nearestSegment, nearestCell);
+            isStopped = true;
             nearestPiece.Hit(nearestSegment, nearestCell, position, direction, attack);
         }
         else if (nearestTarget != null)
         {
-            HitBody(nearestTarget.GetPlayerController().GetPixelBody(), nearestSegment, nearestCell);
+            isStopped = true;
             nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack);
-            nearestTarget.GetHealthController().TakeDamage(attack.damage);
         }
         else if (wall.collider != null)
         {
@@ -150,37 +148,19 @@ public class AttackHitbox : MonoBehaviour
             HitWall(wall.collider);
             if (wall.collider.TryGetComponent(out DroppedWeapon dropped)) dropped.Hit(wall.point, direction);
         }
-    }
 
-    // Before it's torn, so it reads the layers the bullet got into
-    private void HitBody(PixelBody body, BodySegment segment, Vector2Int cell)
-    {
-        isStopped = true;
-        hitNormal = -direction;
-        hitCount = body.GetSurfaces(segment, cell, hitSurfaces, hitColors);
+        MatterManager.Instance.Knock(start, position, direction, isStopped);
     }
 
     private void HitWall(Collider2D wall)
     {
-        if (!wall.TryGetComponent(out Surface surface))
-        {
-            Debug.LogError($"'{wall.name}' has no Surface, so nothing flies off it.", wall);
-            return;
-        }
-
-        hitCount = 1;
-        hitSurfaces[0] = surface.GetID();
-        hitColors[0] = Color.white;
+        if (!wall.TryGetComponent(out hitSurface)) Debug.LogError($"'{wall.name}' has no Surface, so nothing flies off it.", wall);
     }
 
     // A tick after the hit, so the bullet is drawn all the way there first
     private void Finish()
     {
-        for (int i = 0; i < hitCount; i++)
-        {
-            Instantiate(impactPrefab).Play(surfaces.Get(hitSurfaces[i]), hitColors[i], look.impactStrength, GetDrawnPoint(travelled), hitNormal, direction);
-        }
-
+        if (hitSurface != null) Instantiate(impactPrefab).Play(surfaces.Get(hitSurface.GetID()), look.impactStrength, GetDrawnPoint(travelled), hitNormal, direction);
         Destroy(gameObject);
     }
 

@@ -50,7 +50,7 @@ public enum BodyLoss : byte
 }
 
 /// <summary>
-/// The server decides where a bullet tears the body and tells everyone. The list of wounds is the whole story, so someone who joins late
+/// The server decides where a bullet tears the body and tells everyone, and keeps his blood, which is his life. The list of wounds is the whole story, so someone who joins late
 /// gets the list and ends up with the same body.
 /// </summary>
 [RequireComponent(typeof(HealthController))]
@@ -68,6 +68,8 @@ public class PlayerDamageController : NetworkBehaviour
     private PlayerController playerController;
     private PlayerWeaponController weaponController; // Null when unarmed
     private Vector2 lastThrow;
+    private BodyBlood blood; // Server only
+    private byte[] stainsOnJoin; // The blood on him, until his wounds are torn
     private readonly List<WoundData> wounds = new();
 
     public int GetWoundCount() { return wounds.Count; }
@@ -82,13 +84,20 @@ public class PlayerDamageController : NetworkBehaviour
         if (!IsServer) return;
 
         wounds.Clear();
+        FillBlood();
         healthController.OnRespawned += Heal;
         healthController.OnDied += DropBody;
     }
 
     protected override void OnNetworkPostSpawn()
     {
-        foreach (WoundData wound in wounds) pixelBody.WoundAndSplit(wound, config);
+        foreach (WoundData wound in wounds) pixelBody.WoundAndSplit(wound, config, out _);
+        if (stainsOnJoin == null) return;
+
+        ushort[] stains = new ushort[PixelBody.TotalPixels];
+        LevelPixels.Unpack(stainsOnJoin, stains);
+        pixelBody.SetStains(stains);
+        stainsOnJoin = null;
     }
 
     public override void OnNetworkDespawn()
@@ -111,6 +120,10 @@ public class PlayerDamageController : NetworkBehaviour
             wound.NetworkSerialize(serializer);
             if (serializer.IsReader) wounds.Add(wound);
         }
+
+        if (serializer.IsWriter) stainsOnJoin = LevelPixels.Pack(pixelBody.ReadStains());
+        serializer.SerializeValue(ref stainsOnJoin);
+        if (serializer.IsWriter) stainsOnJoin = null;
     }
 
     /// <summary>
@@ -121,25 +134,63 @@ public class PlayerDamageController : NetworkBehaviour
         if (!IsServer) return;
 
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
-        List<PiecePixel[]> loose = AddWound(wound);
+        List<PiecePixel[]> loose = AddWound(wound, out TornPixels torn);
         SendWoundRpc(wound);
+        MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction, playerController.GetLookIndex());
 
         lastThrow = direction * attack.pieceThrow.GetRandom();
         bool isCutInHalf = false;
+        Vector2 velocity = playerController.GetMoveState().velocity;
+        int rest = pixelBody.CountAllShown();
+        float bleeding = blood.GetVolume(torn);
+        blood.MoveBleeds(pixelBody);
+
+        int undivided = rest;
+        foreach (PiecePixel[] piece in loose) undivided += piece.Length;
+
         foreach (PiecePixel[] piece in loose)
         {
             isCutInHalf |= CountTorsoBones(piece) >= CutInHalfBones;
-            SpawnPiece(piece, direction * attack.pieceThrow.GetRandom(), config.pieceSpin);
+            float cutVolume = blood.GetCutVolume(piece.Length, rest);
+            bleeding += cutVolume;
+
+            BodyBlood share = blood.TakeShare(piece.Length, undivided);
+            undivided -= piece.Length;
+            SpawnPiece(piece, share, direction * attack.pieceThrow.GetRandom(), config.pieceSpin).OpenCut(wound, direction, cutVolume);
         }
+
+        blood.Open(pixelBody, pixelBody.GetPose(), wound, direction, bleeding, pixelBody.transform.position, velocity);
 
         UpdateLosses();
         if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
+        UpdateHealth();
     }
 
-    private List<PiecePixel[]> AddWound(WoundData wound)
+    void FixedUpdate()
+    {
+        if (!IsSpawned || !IsServer || healthController.IsDead() || !blood.IsBleeding()) return;
+
+        lastThrow = Vector2.zero; // Bleeding out just drops him
+        blood.Run(pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, true, Time.fixedDeltaTime);
+        UpdateHealth();
+    }
+
+    private void UpdateHealth()
+    {
+        if (healthController.CanDie()) healthController.SetHealth(blood.GetHealth());
+        else blood.Refill(); // Never runs dry
+    }
+
+    private void FillBlood()
+    {
+        BloodConfig bloodConfig = BloodManager.Instance.GetConfig();
+        blood = new BodyBlood(bloodConfig, bloodConfig.bodyVolume, bloodConfig.bodyVolume);
+    }
+
+    private List<PiecePixel[]> AddWound(WoundData wound, out TornPixels torn)
     {
         wounds.Add(wound);
-        return pixelBody.WoundAndSplit(wound, config);
+        return pixelBody.WoundAndSplit(wound, config, out torn);
     }
 
     private int CountTorsoBones(PiecePixel[] piece)
@@ -153,19 +204,20 @@ public class PlayerDamageController : NetworkBehaviour
         return count;
     }
 
-    private void SpawnPiece(PiecePixel[] piece, Vector2 thrown, FloatRange spin)
+    private SeveredPiece SpawnPiece(PiecePixel[] piece, BodyBlood pieceBlood, Vector2 thrown, FloatRange spin)
     {
         Vector2 velocity = playerController.GetMoveState().velocity + thrown;
-        SeveredPiece.Spawn(config.piecePrefab, piece, pixelBody.GetPose(), playerController.GetLookIndex(), pixelBody.transform.position, velocity, spin);
+        return SeveredPiece.Spawn(config.piecePrefab, piece, pieceBlood, pixelBody.GetPose(), playerController.GetLookIndex(), pixelBody.transform.position, velocity, spin);
     }
 
-    // The body stays behind when its player dies, and lets go of what it held
+    // The body stays behind when its player dies, still bleeding, and lets go of what it held
     private void DropBody()
     {
         if (weaponController != null) weaponController.Drop(lastThrow * config.deathThrow);
 
         PiecePixel[] left = pixelBody.ReadPixels();
-        if (left.Length > 0) SpawnPiece(left, lastThrow * config.deathThrow, new FloatRange(-60f, 60f));
+        pixelBody.SetVisible(false); // What was on it is on the one he leaves behind now
+        if (left.Length > 0) SpawnPiece(left, blood, lastThrow * config.deathThrow, new FloatRange(-60f, 60f));
     }
 
     private bool IsUseless(BodySegment segment) { return pixelBody.GetShareLeft(segment) < UselessShare; }
@@ -187,6 +239,7 @@ public class PlayerDamageController : NetworkBehaviour
     public void Heal()
     {
         ClearWounds();
+        FillBlood();
         UpdateLosses();
         SendHealRpc();
     }
@@ -200,7 +253,7 @@ public class PlayerDamageController : NetworkBehaviour
 
     // Everyone's body loses the same pixels; the pieces themselves come from the server
     [Rpc(SendTo.NotServer)]
-    private void SendWoundRpc(WoundData wound) { AddWound(wound); }
+    private void SendWoundRpc(WoundData wound) { AddWound(wound, out _); }
 
     [Rpc(SendTo.NotServer)]
     private void SendHealRpc() { ClearWounds(); }

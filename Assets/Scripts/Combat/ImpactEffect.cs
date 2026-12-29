@@ -29,7 +29,7 @@ public class ImpactEffect : MonoBehaviour
     /// <summary>
     /// Direction is the way the bullet was going, and normal points out of what it hit.
     /// </summary>
-    public void Play(SurfaceData newSurface, Color hitColor, float strength, Vector2 point, Vector2 normal, Vector2 direction)
+    public void Play(SurfaceData newSurface, float strength, Vector2 point, Vector2 normal, Vector2 direction)
     {
         surface = newSurface;
         pieceRenderer = GetComponent<MeshRenderer>();
@@ -40,7 +40,7 @@ public class ImpactEffect : MonoBehaviour
         {
             Vector2 way = Random.value < surface.throughShare ? direction : normal;
             Vector2 thrown = Quaternion.Euler(0f, 0f, Random.Range(-surface.spread, surface.spread)) * way;
-            Color color = surface.usesHitColor ? hitColor : surface.colors[Random.Range(0, surface.colors.Length)];
+            Color color = surface.colors[Random.Range(0, surface.colors.Length)];
 
             positions[i] = point + normal * PixelScale.UnitsPerPixel;
             velocities[i] = thrown * (surface.speed.GetRandom() * strength);

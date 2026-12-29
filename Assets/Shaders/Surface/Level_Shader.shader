@@ -32,6 +32,15 @@ Shader "Custom/Level_Shader"
                 float _LineWidth;
             CBUFFER_END
 
+            // Set by BloodManager and BloodStains
+            float4 _BloodDark;
+            float4 _BloodBright;
+            float _BloodThin;
+            float4 _StainArea; // The bottom left pixel, then the size; nothing outside of play
+            TEXTURE2D(_Stains);
+
+            #define PIXELS_PER_UNIT 36
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -56,7 +65,7 @@ Shader "Custom/Level_Shader"
                 return output;
             }
 
-            half4 Fragment(Varyings input) : SV_Target
+            half4 ReadLevel(Varyings input)
             {
                 float2 toEdge = min(input.fromCorner, input.size - input.fromCorner);
                 if (min(toEdge.x, toEdge.y) < _LineWidth) return _EdgeColor;
@@ -67,6 +76,22 @@ Shader "Custom/Level_Shader"
                 if (min(inBlock.x, inBlock.y) < _LineWidth) return _SeamColor;
 
                 return _FillColor;
+            }
+
+            half4 Fragment(Varyings input) : SV_Target
+            {
+                half4 level = ReadLevel(input);
+
+                float2 pixel = floor(input.positionWS * PIXELS_PER_UNIT);
+                float2 cell = pixel - _StainArea.xy;
+                if (any(cell < 0) || any(cell >= _StainArea.zw)) return level;
+
+                float amount = LOAD_TEXTURE2D(_Stains, (int2)cell).r;
+                if (amount <= 0) return level;
+
+                float shade = frac(sin(dot(pixel, float2(12.9898, 78.233))) * 43758.5453);
+                half3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, shade);
+                return half4(lerp(level.rgb, blood, lerp(_BloodThin, 1, amount)), 1);
             }
             ENDHLSL
         }

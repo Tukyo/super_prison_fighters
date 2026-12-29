@@ -6,7 +6,7 @@ using UnityEngine.InputSystem.LowLevel;
 
 /// <summary>
 /// Everything for trying things out on dummies, for whoever hosts. In play mode:
-/// F1 standing dummy, F2 moving, F3 fighting, F4 you can't die, F5 clear dummies, bodies and guns.
+/// F1 standing dummy, F2 moving, F3 fighting, F4 you can't die, F5 clear dummies, bodies, guns, blood and loose matter.
 /// </summary>
 [CustomEditor(typeof(PlayerDummyController))]
 public class PlayerDummyControllerEditor : Editor
@@ -190,6 +190,8 @@ public class PlayerDummyControllerEditor : Editor
     {
         while (SeveredPiece.All.Count > 0) SeveredPiece.All[0].NetworkObject.Despawn();
         DroppedWeapon.ClearAll();
+        BloodManager.Instance.Clear();
+        MatterManager.Instance.Clear();
     }
     #endregion
 }

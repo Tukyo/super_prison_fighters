@@ -19,7 +19,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Checked through Relay: every torn pixel identical on both machines, also after joining late
 - [x] Bullets hit pixels and not the collider, and are drawn all the way to where they stop
 - [x] Checked: 283 of 400 bullets stopped exactly on a pixel, the other 117 touched none; online, every hit the shooter saw counted
-- [x] No pushback when hit; cloth, blood, bone chips or bits of organ fly off instead of sparks
+- [x] No pushback when hit; no sparks off bodies
 - [x] Tested by the user: dug a tunnel through the dummy
 
 ## How cuts work
@@ -45,24 +45,56 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] A body, or any piece with more than one bone, goes limp; the server moves the bones and sends them
 - [x] Anything that only wobbles in place locks after half a second, and wakes when shot. Something wedged gives up sooner the longer it shakes
 - [x] `DroppedWeapon`: left behind on death or when both hands are gone; bullets knock it around and never break it
-- [x] Bodies never disappear and can always be shot apart. One that lies still does nothing until something touches it, so 200 with a fight on top run at 3.3 ms a frame and 1,000 at 7.9. The limit of 1,000 is only a safety net
+- [x] Bodies never disappear and can always be shot apart. One that lies still does nothing until something touches it, so 200 with a fight on top run at 3.3 ms a frame and 1,000 at 7.9
 - [x] Bullets check a small map of where a resting body lies before its pixels: 17 times faster, and 6,000 test shots all gave the same result
 - [x] Joining a match with 400 bodies on the floor takes about 4 seconds, and every pixel matches
 - [x] Checked through Relay: every body, limb and gun lies the same on both machines, also after joining late
 - [x] Ragdolls tested by the user, with a whole floor of them
 - [ ] Picking up a dropped weapon
 
+## How blood works
+- A body holds 5,000 ml and dies at 40% lost. A piece takes its share with it, which doesn't bring him closer to death: he is that much smaller now. Only bleeding does.
+- Every pixel a bullet tears bleeds by the deepest thing it opened: flesh a little, organs a lot, the heart most. A cut also bleeds for every pixel that came off, on both sides.
+- About a third sprays out along with the bullet. The rest gathers behind the wound and leaves with every heartbeat, which speeds up as he runs low, and stops after 3 seconds. The dead and loose pieces have no heartbeat, so it just runs out.
+- Blood leaves as strands. The front is faster, so a strand stretches and snaps into drops of one to four pixels. A pixel in the air is always 10 ml.
+- Blood lands on whatever is in its way: the level, loose matter, bodies and guns. It belongs to the pixel it soaked into and goes wherever that pixel goes. A full pixel pushes it on, mostly the way it was flying: 5 ml in the level and loose matter, 12 ml on bodies and guns.
+- The server flies the drops and says what each one hit, because bodies move. Soaking in only uses whole numbers, so every machine ends up with the same stains. Someone who joins late gets all of them.
+
+## How loose matter works
+- Matter is never destroyed. Every pixel a bullet tears off a body comes off as itself: up to three from one spot, because skin, muscle and bone are pixels of their own.
+- Torn pixels of one material that touched stay together as a clump. How big, how fast and how bouncy is set per material: bone snaps off and flies, organs slump out, cloth slows down in the air.
+- Clumps land on the level and on each other, slide off anything steep, and stay. They don't cost anything while they lie there. Players walk through them.
+- Bullets go through lying matter and knock it away, and what lay on top drops down.
+- The server sends each clump with its pixels, about 100 bytes a shot. Every machine works out right away where it ends up, with whole numbers only.
+
 ## Step 4: blood is his life
-Settled with the user. 5,000 ml in a body, dead at 40% lost, one flying pixel is 10 ml, nothing made or lost.
-- [ ] Blood replaces health; losing the head or being cut in half still kills at once
-- [ ] Wounds spurt with the heartbeat and stop after about 3 seconds; what's lost stays lost until respawning
-- [ ] Big cuts and the heart bleed far more, so vital organs matter by themselves
-- [ ] Pieces take their share and bleed it out
+- [x] `BloodConfig`: every setting. `BodyBlood`: the blood in a body or piece, and its wounds
+- [x] Blood replaces health; losing the head or being cut in half still kills at once
+- [x] Wounds spurt with the heartbeat and stop after 3 seconds; what's lost stays lost until respawning
+- [x] Organs, the heart and cuts bleed more, so they matter by themselves
+- [x] Pieces take their share and bleed it out
+- [x] Blood flies in strands
+- [x] Checked with 20 dummies per count: 3 body shots killed 2, 4 killed 6, 5 killed 18, 6 killed 19. Shooting off a leg killed 6 of 20
+- [ ] Tested by the user
 
 ## Step 5: stains
-- [ ] Blood soaks into the pixels it lands on, deeper in the direction it was flying, and pushes on when they're full
-- [ ] Every player sees the same stains
-- [ ] Decide how much blood a pixel of level can hold
+- [x] `BloodManager`: flying drops and what they hit. `BloodStains`: what soaked into the level and loose matter
+- [x] Blood soaks into the pixels it lands on, deeper in the direction it was flying, and pushes on when they're full
+- [x] Bodies, guns and loose matter take blood too
+- [x] Every player sees the same stains; checked through Relay on one PC, also after joining in the middle of a fight
+- [x] F5 clears them, along with the bodies
+- [ ] Tested by the user, also how much a pixel of level holds
+
+## Step 6: loose matter
+- [x] `LevelManager` and `LevelPixels`: the level, the matter lying in it and the blood in both, as pixels
+- [x] `MatterManager`, `MatterGrid` and `ClumpData`: what comes off, flies, lands and gets shot around
+- [x] `MatterData` per material, in `MatterRegistry`; `MatterConfig` for the rest. They replace the made-up bits that used to fly off bodies and vanish
+- [x] Dropped guns and bodies have no limit anymore; the oldest used to be deleted
+- [x] Checked after 56 deaths: every pixel of matter and every ml of blood was still there, 122,840 and 370,000
+- [x] Checked through Relay on one PC: all matter, and all blood on bodies, guns, matter and level, the same on both machines, also after joining in the middle of a fight
+- [x] Six dummies fighting ran at 2.3 ms a frame; 1 in 100 frames took over 15 ms
+- [ ] Tested by the user
+- [ ] Players kicking it around
 
 ## Later
 - [ ] Flinching when hit

@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299ed2516e905c842bc18b0357a4f846, type: 3}
+  m_Name: BloodConfig
+  m_EditorClassIdentifier: 
+  bodyVolume: 5000
+  lethalLoss: 0.4
+  fleshBleeding: 22
+  organBleeding: 150
+  heartBleeding: 300
+  severedBleeding: 3
+  bleedDuration: 3
+  burstShare: 0.35
+  burstSpeed:
+    Min: 5
+    Max: 14
+  burstSpread: 0.35
+  heartRate:
+    Min: 130
+    Max: 200
+  spurtSpeed:
+    Min: 2
+    Max: 9
+  spurtSpread: 0.15
+  runLength: 4
+  dropVolume: 10
+  dropGravity: 45
+  strandLength: 14
+  strandStretch: 7
+  strandBend: 4
+  gatherTicks: 14
+  pixelCapacity: 5
+  soakSteps: 64
+  soakWander: 35
+  darkColor: {r: 0.36, g: 0.03, b: 0.06, a: 1}
+  brightColor: {r: 0.62, g: 0.06, b: 0.09, a: 1}
+  thinStain: 0.5

@@ -12,14 +12,13 @@ public enum SurfaceID
 }
 
 /// <summary>
-/// What flies off when something hits this. The attack only decides how hard.
+/// What flies off the level when something hits it. The attack only decides how hard. Bodies lose their real pixels instead, see MatterData.
 /// </summary>
 [CreateAssetMenu(fileName = "SurfaceData", menuName = "Scriptable Objects/Combat/SurfaceData")]
 public class SurfaceData : ScriptableObject
 {
     [Header("Look")]
     public Color[] colors = { Color.gray }; // Each piece picks one
-    public bool usesHitColor = false; // Takes the color of the pixel that was hit instead, like a jumpsuit's
     [Range(0f, 1f)] public float heat = 0f; // How white-hot pieces start
 
     [Header("Pieces")]

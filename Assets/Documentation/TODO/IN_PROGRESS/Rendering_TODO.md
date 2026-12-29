@@ -14,6 +14,8 @@ Shapes are defined in world units. The low-res render turns them into pixels, so
 - [x] `PixelBody_Shader`: the prisoner, 45 pixels tall, drawn from the pixels in `PixelBodyData`
 - [x] `Level_Shader`: placeholder bricks with a bright edge, lined up in world space
 - [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`: placeholder flash, bullets and impact pieces
+- [x] `Blood_Shader`: flying blood. Stains are part of `Level_Shader`, `Matter_Shader` and `PixelBody_Shader`
+- [x] `Matter_Shader`: loose matter, flying and lying
 - [ ] Background
 - [x] Player look: prisoner in a jumpsuit, approved by the user
 - [ ] Final level look

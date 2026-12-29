@@ -6,6 +6,7 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] _Origin ("Origin", Vector) = (0, 0, 0, 0)
         [HideInInspector] _HeadInFront ("Head In Front", Float) = 0
         [HideInInspector] [NoScaleOffset] _Canvases ("Canvases", 2DArray) = "" {}
+        [HideInInspector] [NoScaleOffset] _StainCanvases ("Stain Canvases", 2DArray) = "" {}
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
     }
@@ -45,6 +46,12 @@ Shader "Custom/PixelBody_Shader"
             float4 _Poses[SEGMENT_COUNT]; // Cosine and sine of the turn, then an offset
             TEXTURE2D(_Palette);
             TEXTURE2D_ARRAY(_Canvases);
+            TEXTURE2D_ARRAY(_StainCanvases); // How full of blood each pixel is
+
+            // Set by BloodManager
+            float4 _BloodDark;
+            float4 _BloodBright;
+            float _BloodThin;
 
             struct Attributes
             {
@@ -73,11 +80,16 @@ Shader "Custom/PixelBody_Shader"
                 return output;
             }
 
-            int ReadSegment(float2 pixel, int segment)
+            int2 GetCell(float2 pixel, int segment)
             {
                 float4 pose = _Poses[segment];
                 float2 drawn = float2(pose.x * pixel.x + pose.y * pixel.y, pose.x * pixel.y - pose.y * pixel.x) + pose.zw;
-                int2 cell = (int2)floor(drawn + CANVAS_CENTER);
+                return (int2)floor(drawn + CANVAS_CENTER);
+            }
+
+            int ReadSegment(float2 pixel, int segment)
+            {
+                int2 cell = GetCell(pixel, segment);
                 if (any(cell < 0) || any(cell >= CANVAS_SIZE)) return 0;
 
                 // Red is skin, green muscle, blue bone, and alpha is how many of them are gone
@@ -102,7 +114,14 @@ Shader "Custom/PixelBody_Shader"
                 clip(shade - 1);
 
                 float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1);
-                return half4(SRGBToLinear(color), 1);
+                float3 lit = SRGBToLinear(color);
+
+                float amount = LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r;
+                if (amount <= 0) return half4(lit, 1);
+
+                // Keeps the shading of what's under it
+                float3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(dot(color, float3(0.3, 0.59, 0.11)) * 1.4));
+                return half4(lerp(lit, blood, lerp(_BloodThin, 1, amount)), 1);
             }
             ENDHLSL
         }

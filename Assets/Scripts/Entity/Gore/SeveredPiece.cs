@@ -7,6 +7,7 @@ public struct PiecePixel
 {
     public ushort number;
     public byte damage;
+    public ushort blood; // On it, not in it
 }
 
 // Every bone at one moment, small enough to send many times a second
@@ -57,6 +58,7 @@ public class SeveredPiece : NetworkBehaviour
     private int lookIndex;
     private bool isReady;
 
+    private BodyBlood blood; // Server only
     private RagdollBones ragdoll; // Server only
     private PhysicsMaterial2D material;
     private RagdollState state;
@@ -73,10 +75,11 @@ public class SeveredPiece : NetworkBehaviour
     /// <summary>
     /// Server only. The pose is in the body's own space, around the middle of the body it came off.
     /// </summary>
-    public static void Spawn(SeveredPiece prefab, PiecePixel[] pixels, PixelPose pose, int lookIndex, Vector2 bodyCenter, Vector2 velocity, FloatRange spin)
+    public static SeveredPiece Spawn(SeveredPiece prefab, PiecePixel[] pixels, BodyBlood blood, PixelPose pose, int lookIndex, Vector2 bodyCenter, Vector2 velocity, FloatRange spin)
     {
         SeveredPiece piece = Instantiate(prefab, bodyCenter, Quaternion.identity);
         piece.pixels = pixels;
+        piece.blood = blood;
         piece.startPose.CopyFrom(pose);
         piece.lookIndex = lookIndex;
         piece.FindStarts();
@@ -85,7 +88,7 @@ public class SeveredPiece : NetworkBehaviour
 
         piece.NetworkObject.Spawn(true);
         piece.ragdoll.Throw(velocity, spin);
-        if (All.Count > piece.config.maxPieces) All[0].NetworkObject.Despawn();
+        return piece;
     }
 
     private void FindStarts()
@@ -105,6 +108,7 @@ public class SeveredPiece : NetworkBehaviour
         {
             serializer.SerializeValue(ref pixels[i].number);
             serializer.SerializeValue(ref pixels[i].damage);
+            serializer.SerializeValue(ref pixels[i].blood);
         }
 
         for (int i = 0; i < startPose.segments.Length; i++) serializer.SerializeValue(ref startPose.segments[i]);
@@ -148,6 +152,7 @@ public class SeveredPiece : NetworkBehaviour
     void FixedUpdate()
     {
         if (!IsSpawned || !IsServer) return;
+        if (blood.IsBleeding()) blood.Run(pose, transform.position, Vector2.zero, false, Time.fixedDeltaTime);
         if (ragdoll.IsResting && hasSentRest) return;
 
         ragdoll.UpdateRest(Time.fixedDeltaTime, config);
@@ -271,21 +276,37 @@ public class SeveredPiece : NetworkBehaviour
         if (!IsServer) return;
 
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
-        List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config);
+        List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config, out TornPixels torn);
         SendWoundRpc(wound);
 
         Vector2 moving = ragdoll.GetVelocity(segment);
+        MatterManager.Instance.Throw(torn.pixels, pose, transform.position, moving, direction, lookIndex);
+        int rest = pixelBody.CountAllShown();
+        float bleeding = blood.GetVolume(torn);
+        blood.MoveBleeds(pixelBody);
+
+        int undivided = rest;
+        foreach (PiecePixel[] piece in loose) undivided += piece.Length;
+
         foreach (PiecePixel[] piece in loose)
         {
-            Spawn(config.piecePrefab, piece, pose, lookIndex, transform.position, moving + direction * attack.pieceThrow.GetRandom(), config.pieceSpin);
+            float cutVolume = blood.GetCutVolume(piece.Length, rest);
+            bleeding += cutVolume;
+
+            BodyBlood share = blood.TakeShare(piece.Length, undivided);
+            undivided -= piece.Length;
+            Vector2 thrown = moving + direction * attack.pieceThrow.GetRandom();
+            Spawn(config.piecePrefab, piece, share, pose, lookIndex, transform.position, thrown, config.pieceSpin).OpenCut(wound, direction, cutVolume);
         }
 
-        if (pixelBody.ReadPixels().Length == 0)
+        if (rest == 0)
         {
+            blood.SprayAll(point, moving + direction * attack.pieceThrow.GetRandom());
             NetworkObject.Despawn();
             return;
         }
 
+        blood.Open(pixelBody, pose, wound, direction, bleeding, transform.position, moving);
         ragdoll.UpdateShapes(pixelBody);
         ragdoll.Push(segment, point, direction * attack.pieceThrow.GetRandom());
         hasSentRest = false;
@@ -293,7 +314,13 @@ public class SeveredPiece : NetworkBehaviour
         SetResting(false);
     }
 
+    // Server only. Its own side of the cut that took it off; the first spray goes back toward the body
+    public void OpenCut(WoundData wound, Vector2 direction, float volume)
+    {
+        blood.Open(pixelBody, pose, wound, -direction, volume, transform.position, Vector2.zero);
+    }
+
     [Rpc(SendTo.NotServer)]
-    private void SendWoundRpc(WoundData wound) { pixelBody.WoundAndSplit(wound, config); }
+    private void SendWoundRpc(WoundData wound) { pixelBody.WoundAndSplit(wound, config, out _); }
     #endregion
 }

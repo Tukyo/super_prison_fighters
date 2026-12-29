@@ -12,5 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7fe8848ba361a9f4bb3091a356ce51be, type: 3}
   m_Name: HealthConfig
   m_EditorClassIdentifier: 
-  maxHealth: 100
   respawnDelay: 1.5

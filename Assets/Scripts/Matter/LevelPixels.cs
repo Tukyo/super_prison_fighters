@@ -1,0 +1,126 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// The level as whole pixels: which are solid, the loose matter lying in the open ones, and the blood in both. The same on every machine.
+/// </summary>
+public class LevelPixels
+{
+    public readonly Vector2Int origin; // The bottom left pixel, counted from the middle of the world
+    public readonly int width;
+    public readonly int height;
+    public readonly bool[] solid;
+    public readonly ushort[] matter; // MatterColors, 0 when empty
+    public readonly ushort[] blood; // Milliliters
+
+    public int Count { get { return solid.Length; } }
+
+    public LevelPixels(LayerMask layers)
+    {
+        List<Collider2D> blocks = new();
+        Bounds bounds = default;
+        foreach (Surface surface in Object.FindObjectsByType<Surface>(FindObjectsSortMode.None))
+        {
+            bool isPart = (layers & (1 << surface.gameObject.layer)) != 0;
+            if (!isPart || !surface.TryGetComponent(out Collider2D block)) continue;
+
+            if (blocks.Count == 0) bounds = block.bounds;
+            bounds.Encapsulate(block.bounds);
+            blocks.Add(block);
+        }
+
+        origin = Vector2Int.FloorToInt(bounds.min / PixelScale.UnitsPerPixel);
+        Vector2Int size = Vector2Int.CeilToInt(bounds.max / PixelScale.UnitsPerPixel) - origin;
+        width = Mathf.Max(1, size.x);
+        height = Mathf.Max(1, size.y);
+        solid = new bool[width * height];
+        matter = new ushort[solid.Length];
+        blood = new ushort[solid.Length];
+        foreach (Collider2D block in blocks) MarkSolid(block);
+    }
+
+    private void MarkSolid(Collider2D block)
+    {
+        Vector2Int from = Vector2Int.FloorToInt(block.bounds.min / PixelScale.UnitsPerPixel) - origin;
+        Vector2Int to = Vector2Int.CeilToInt(block.bounds.max / PixelScale.UnitsPerPixel) - origin;
+
+        for (int y = from.y; y < to.y; y++)
+        {
+            for (int x = from.x; x < to.x; x++)
+            {
+                Vector2 middle = new Vector2(origin.x + x + 0.5f, origin.y + y + 0.5f) * PixelScale.UnitsPerPixel;
+                if (block.OverlapPoint(middle)) solid[y * width + x] = true;
+            }
+        }
+    }
+
+    // From a pixel counted from the middle of the world
+    public bool TryGetCell(int x, int y, out int cell)
+    {
+        int cellX = x - origin.x;
+        int cellY = y - origin.y;
+        cell = cellY * width + cellX;
+        return cellX >= 0 && cellX < width && cellY >= 0 && cellY < height;
+    }
+
+    #region PACKING
+    /// <summary>
+    /// A number for every pixel, as stretches of equal ones: how many, then which number. For someone who joins late.
+    /// </summary>
+    public static byte[] Pack(ushort[] numbers)
+    {
+        List<byte> packed = new();
+        for (int first = 0; first < numbers.Length;)
+        {
+            int next = first + 1;
+            while (next < numbers.Length && numbers[next] == numbers[first]) next++;
+
+            PackNumber(next - first, packed);
+            PackNumber(numbers[first], packed);
+            first = next;
+        }
+
+        return packed.ToArray();
+    }
+
+    public static void Unpack(byte[] packed, ushort[] numbers)
+    {
+        int read = 0;
+        int cell = 0;
+        while (read < packed.Length)
+        {
+            int count = UnpackNumber(packed, ref read);
+            ushort number = (ushort)UnpackNumber(packed, ref read);
+            for (int i = 0; i < count; i++, cell++) numbers[cell] = number;
+        }
+    }
+
+    // Small numbers take one byte, bigger ones more
+    private static void PackNumber(int number, List<byte> packed)
+    {
+        while (number >= 128)
+        {
+            packed.Add((byte)(number % 128 + 128));
+            number /= 128;
+        }
+
+        packed.Add((byte)number);
+    }
+
+    private static int UnpackNumber(byte[] packed, ref int read)
+    {
+        int number = 0;
+        int scale = 1;
+        while (packed[read] >= 128)
+        {
+            number += (packed[read] - 128) * scale;
+            scale *= 128;
+            read++;
+        }
+
+        number += packed[read] * scale;
+        read++;
+        return number;
+    }
+    #endregion
+}

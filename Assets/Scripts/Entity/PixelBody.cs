@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Unity.Mathematics;
+using Unity.Netcode;
 using UnityEngine;
 
 // How a body is bent at one moment, so the server can look back at an earlier one
@@ -42,6 +44,15 @@ public class PixelPose
     }
 }
 
+// What one hit opened, by the deepest thing it got to at each pixel, and everything it tore off
+public class TornPixels
+{
+    public int flesh;
+    public int organs;
+    public int heart;
+    public readonly List<MatterPixel> pixels = new(); // Colored by the body's own shades
+}
+
 // Where two segments grow into each other, on the canvas
 public readonly struct BodyJoint
 {
@@ -81,6 +92,7 @@ public class PixelBody : MonoBehaviour
     private const int CanvasHeight = 50;
     public const int SegmentCount = 16;
     private const int ShadesPerRamp = 4;
+    private const int LayerCount = 3; // Skin, muscle, bone
     private const int PaletteSize = 64;
     private const int CanvasPixels = CanvasWidth * CanvasHeight;
     private static readonly Vector2 CanvasCenter = new(13f, 25.5f); // The body's centre on the canvas
@@ -105,6 +117,8 @@ public class PixelBody : MonoBehaviour
         new(BodySegment.Shin_Back, BodySegment.Foot_Back, 7.6f, 6.2f, 3.2f)
     };
 
+    public static readonly List<PixelBody> All = new();
+
     private MeshRenderer meshRenderer;
     private Material material;
     private Texture2DArray canvases;
@@ -121,6 +135,10 @@ public class PixelBody : MonoBehaviour
     private bool hasCover;
     private PixelBodyData weaponData;
     private bool isWeaponShown;
+    private readonly ushort[] stains = new ushort[TotalPixels]; // Milliliters of blood that landed on each pixel, not his own
+    private readonly byte[] stainShares = new byte[TotalPixels];
+    private Texture2DArray stainCanvases;
+    private Vector2 origin; // In pixels; where the middle of a gun lying around is on its canvas
     private Texture2D palette; // Not a color array, because the SRP Batcher would share one between every player
 
     private static readonly int CanvasesID = Shader.PropertyToID("_Canvases");
@@ -128,6 +146,7 @@ public class PixelBody : MonoBehaviour
     private static readonly int FacingID = Shader.PropertyToID("_Facing");
     private static readonly int PosesID = Shader.PropertyToID("_Poses");
     private static readonly int HeadInFrontID = Shader.PropertyToID("_HeadInFront");
+    private static readonly int StainsID = Shader.PropertyToID("_StainCanvases");
     private static readonly int OriginID = Shader.PropertyToID("_Origin");
 
     public void Initialize(PlayerLookConfig look, PixelColors jumpsuit)
@@ -139,6 +158,10 @@ public class PixelBody : MonoBehaviour
         {
             filterMode = FilterMode.Point
         };
+
+        stainCanvases = new Texture2DArray(CanvasWidth, CanvasHeight, SegmentCount, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
+        System.Array.Clear(stains, 0, stains.Length);
+        UploadStains();
 
         for (int i = 0; i < SegmentCount; i++)
         {
@@ -157,11 +180,16 @@ public class PixelBody : MonoBehaviour
 
         material.SetTexture(CanvasesID, canvases);
         material.SetTexture(PaletteID, palette);
+        material.SetTexture(StainsID, stainCanvases);
+        Owner = GetComponentInParent<NetworkObject>();
+        All.Add(this);
     }
 
     void OnDestroy()
     {
+        All.Remove(this);
         Destroy(material);
+        Destroy(stainCanvases);
         Destroy(canvases);
         Destroy(palette);
     }
@@ -179,6 +207,8 @@ public class PixelBody : MonoBehaviour
 
         isWeaponShown = isShown;
         ClearCanvas((int)BodySegment.Weapon);
+        System.Array.Clear(stains, (int)BodySegment.Weapon * CanvasPixels, CanvasPixels);
+        UploadStains();
         if (isShown) DrawPart(weaponData);
         Upload();
     }
@@ -245,7 +275,8 @@ public class PixelBody : MonoBehaviour
         for (int i = 0; i < corners.Count; i++) corners[i] -= middle;
 
         ShowPose(flat);
-        material.SetVector(OriginID, middle / PixelScale.UnitsPerPixel);
+        origin = middle / PixelScale.UnitsPerPixel;
+        material.SetVector(OriginID, origin);
         return GetOutline(corners);
     }
 
@@ -281,6 +312,8 @@ public class PixelBody : MonoBehaviour
     }
 
     public PixelPose GetPose() { return pose; }
+    public NetworkObject Owner { get; private set; }
+    public bool IsVisible() { return meshRenderer.enabled; }
 
     public void SetVisible(bool isVisible) { meshRenderer.enabled = isVisible; }
 
@@ -325,30 +358,7 @@ public class PixelBody : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// What a hit on this pixel gets into: the layer still showing, and the one right under it if there is one.
-    /// </summary>
-    public int GetSurfaces(BodySegment segment, Vector2Int cell, SurfaceID[] surfaces, Color[] colors)
-    {
-        Color32 pixel = pixels[GetNumber(segment, cell)];
-        int found = 0;
-        int layersLeft = 2;
-
-        for (int layer = pixel.a; layer < 3 && layersLeft > 0; layer++)
-        {
-            int shade = layer == 0 ? pixel.r : layer == 1 ? pixel.g : pixel.b;
-            if (shade == 0) continue;
-
-            layersLeft--;
-            surfaces[found] = GetSurface((PixelRamp)((shade - 1) / ShadesPerRamp));
-            colors[found] = palette.GetPixel(shade, 0);
-            if (found == 0 || surfaces[1] != surfaces[0]) found++;
-        }
-
-        return found;
-    }
-
-    private static SurfaceID GetSurface(PixelRamp ramp)
+    public static SurfaceID GetMaterial(PixelRamp ramp)
     {
         switch (ramp)
         {
@@ -374,12 +384,24 @@ public class PixelBody : MonoBehaviour
     // Moves a canvas pixel along a direction in the world, staying on the canvas
     public Vector2Int PushCell(PixelPose from, Vector2Int cell, BodySegment segment, Vector2 direction, int distance)
     {
-        Vector4 turn = from.segments[(int)segment];
-        Vector2 path = new(direction.x * from.facing, direction.y);
-        Vector2 drawn = new(turn.x * path.x + turn.y * path.y, turn.x * path.y - turn.y * path.x);
-        Vector2Int pushed = cell + Vector2Int.RoundToInt(drawn * distance);
+        Vector2Int pushed = cell + Vector2Int.RoundToInt(TurnIntoDrawing(from, segment, direction) * distance);
 
         return new Vector2Int(Mathf.Clamp(pushed.x, 0, CanvasWidth - 1), Mathf.Clamp(pushed.y, 0, CanvasHeight - 1));
+    }
+
+    // A direction in the world, as it is in the drawing of a segment
+    public static Vector2 TurnIntoDrawing(PixelPose from, BodySegment segment, Vector2 direction)
+    {
+        Vector4 turn = from.segments[(int)segment];
+        Vector2 path = new(direction.x * from.facing, direction.y);
+        return new Vector2(turn.x * path.x + turn.y * path.y, turn.x * path.y - turn.y * path.x);
+    }
+
+    // And back
+    public static Vector2 TurnFromDrawing(PixelPose from, BodySegment segment, Vector2 drawn)
+    {
+        Vector4 turn = from.segments[(int)segment];
+        return new Vector2((turn.x * drawn.x - turn.y * drawn.y) * from.facing, turn.y * drawn.x + turn.x * drawn.y);
     }
 
     private bool TryReadPixel(PixelPose from, Vector2 pixel, out BodySegment segment, out Vector2Int cell)
@@ -409,17 +431,20 @@ public class PixelBody : MonoBehaviour
     }
 
     // Tears around the pixel it hit, and across a joint into the segment it grows into
-    private void Wound(WoundData wound, GoreConfig config)
+    private TornPixels Wound(WoundData wound, GoreConfig config)
     {
-        WoundSegment(wound.segment, wound, config, null);
+        TornPixels torn = new();
+        WoundSegment(wound.segment, wound, config, null, torn);
 
         foreach (BodyJoint joint in Joints)
         {
-            if (joint.TryGetOther(wound.segment, out BodySegment other)) WoundSegment(other, wound, config, joint);
+            if (joint.TryGetOther(wound.segment, out BodySegment other)) WoundSegment(other, wound, config, joint, torn);
         }
+
+        return torn;
     }
 
-    private void WoundSegment(BodySegment segment, WoundData wound, GoreConfig config, BodyJoint? across)
+    private void WoundSegment(BodySegment segment, WoundData wound, GoreConfig config, BodyJoint? across, TornPixels torn)
     {
         float radius = wound.size * 0.5f;
         int reach = Mathf.CeilToInt(radius) + 1;
@@ -432,22 +457,64 @@ public class PixelBody : MonoBehaviour
                 if (across.HasValue && !across.Value.IsNear(x, y)) continue;
 
                 // The same on every machine, and in both segments where they overlap
-                float ragged = Unity.Mathematics.math.hash(new Unity.Mathematics.int3(x, y, wound.seed)) / (float)uint.MaxValue - 0.5f;
+                float ragged = math.hash(new int3(x, y, wound.seed)) / (float)uint.MaxValue - 0.5f;
                 float distance = new Vector2(x - wound.x, y - wound.y).magnitude + ragged;
                 if (distance > radius) continue;
 
-                int torn = distance <= radius * 0.5f ? wound.depth : Mathf.Max(1, wound.depth - 1);
+                int depth = distance <= radius * 0.5f ? wound.depth : Mathf.Max(1, wound.depth - 1);
                 int number = GetNumber(segment, new Vector2Int(x, y));
-                SetDamage(number, (byte)Mathf.Min(byte.MaxValue, damage[number] + torn), config);
+                bool wasShown = IsShown(number);
+                int goneBefore = pixels[number].a;
+                SetDamage(number, (byte)Mathf.Min(byte.MaxValue, damage[number] + depth), config);
+                if (!wasShown || pixels[number].a <= goneBefore) continue;
+
+                CountTorn(pixels[number], torn);
+                TakeLayers(number, goneBefore, pixels[number].a, torn);
             }
         }
+    }
+
+    // Every layer is a pixel of its own, so up to three can come off one spot
+    private void TakeLayers(int number, int first, int end, TornPixels torn)
+    {
+        Color32 pixel = pixels[number];
+        int place = number % CanvasPixels;
+
+        for (int layer = first; layer < end; layer++)
+        {
+            byte shade = layer == 0 ? pixel.r : layer == 1 ? pixel.g : pixel.b;
+            if (shade == 0) continue;
+
+            torn.pixels.Add(new MatterPixel
+            {
+                group = number / CanvasPixels * LayerCount + layer,
+                cell = new Vector2Int(place % CanvasWidth, place / CanvasWidth),
+                color = shade,
+                blood = stains[number] // On the outside, so the first layer takes it
+            });
+            stains[number] = 0;
+        }
+    }
+
+    public static BodySegment GetGroupSegment(int group) { return (BodySegment)(group / LayerCount); }
+
+    private static void CountTorn(Color32 pixel, TornPixels torn)
+    {
+        PixelRamp inside = (PixelRamp)((pixel.b - 1) / ShadesPerRamp);
+        bool isInsideOpen = pixel.b != 0 && (pixel.a >= 2 || pixel.g == 0);
+
+        if (!isInsideOpen || inside == PixelRamp.Bone) torn.flesh++;
+        else if (inside == PixelRamp.Heart) torn.heart++;
+        else torn.organs++;
     }
 
     public void ClearWounds()
     {
         System.Array.Clear(damage, 0, damage.Length);
         foreach (int number in bodyPixels) pixels[number].a = 0;
+        System.Array.Clear(stains, 0, stains.Length);
         Upload();
+        UploadStains();
     }
 
     private static bool IsOnCanvas(Vector2Int cell) { return cell.x >= 0 && cell.x < CanvasWidth && cell.y >= 0 && cell.y < CanvasHeight; }
@@ -458,6 +525,78 @@ public class PixelBody : MonoBehaviour
         if (pixel.r == 0) return false;
         if (pixel.a == 0) return true;
         return pixel.a == 1 ? pixel.g != 0 || pixel.b != 0 : pixel.a == 2 && pixel.b != 0;
+    }
+    #endregion
+
+    #region BLOOD ON IT
+    /// <summary>
+    /// The pixel at a spot in the world, a held or dropped gun included. In pixels from this object, however it is turned.
+    /// </summary>
+    public bool TryCatch(Vector2 away, out int number)
+    {
+        number = 0;
+        const float reach = 62f;
+        if (away.sqrMagnitude > reach * reach) return false;
+
+        Vector2 spot = new((away.x + origin.x) * pose.facing, away.y + origin.y);
+        if (hasCover && !IsCovered(spot)) return false;
+
+        for (int i = pose.isHeadInFront ? -1 : 0; i < SegmentCount; i++)
+        {
+            BodySegment segment = i < 0 ? BodySegment.Head : (BodySegment)i;
+            if (!IsPixelThere(pose, spot, segment, out Vector2Int cell)) continue;
+
+            number = GetNumber(segment, cell);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Like on the level: fills the pixel, then pushes on through the ones already full. The speed is as in the drawing.
+    /// </summary>
+    public void Soak(int number, int velocityX, int velocityY, uint seed, int volume, BloodConfig config)
+    {
+        for (uint step = 0; volume > 0; step++)
+        {
+            int taken = config.GetTaken(stains[number], volume, step, config.bodyCapacity);
+            stains[number] = (ushort)(stains[number] + taken);
+            volume -= taken;
+
+            int place = number % CanvasPixels;
+            Vector2Int way = BloodStains.PushOn(velocityX, velocityY, math.hash(new uint2(seed, step)), config.soakWander);
+            Vector2Int cell = new Vector2Int(place % CanvasWidth, place / CanvasWidth) + way;
+            if (!IsOnCanvas(cell)) continue;
+
+            int next = GetNumber(GetSegment(number), cell);
+            if (IsShown(pixels[next])) number = next;
+        }
+    }
+
+    public void UploadStains()
+    {
+        BloodConfig config = BloodManager.Instance.GetConfig();
+        for (int i = 0; i < TotalPixels; i++) stainShares[i] = BloodConfig.GetShare(stains[i], config.bodyCapacity);
+        for (int i = 0; i < SegmentCount; i++) stainCanvases.SetPixelData(stainShares, 0, i, i * CanvasPixels);
+        stainCanvases.Apply(false);
+    }
+
+    // For a gun that leaves the body it was on, and for someone who joins late
+    public ushort[] ReadStains() { return (ushort[])stains.Clone(); }
+
+    public void SetStains(ushort[] newStains)
+    {
+        newStains.CopyTo(stains, 0);
+        UploadStains();
+    }
+
+    public static ushort[] OnlyWeapon(ushort[] from)
+    {
+        ushort[] kept = new ushort[TotalPixels];
+        int first = (int)BodySegment.Weapon * CanvasPixels;
+        System.Array.Copy(from, first, kept, first, CanvasPixels);
+        return kept;
     }
     #endregion
 
@@ -511,24 +650,28 @@ public class PixelBody : MonoBehaviour
     /// <summary>
     /// Tears a wound, then takes off everything that no longer holds on and returns it.
     /// </summary>
-    public List<PiecePixel[]> WoundAndSplit(WoundData wound, GoreConfig config)
+    public List<PiecePixel[]> WoundAndSplit(WoundData wound, GoreConfig config, out TornPixels torn)
     {
-        Wound(wound, config);
+        torn = Wound(wound, config);
         List<PiecePixel[]> pieces = new();
 
         foreach (List<int> loose in splitter.FindLoosePieces(this))
         {
+            bool isCrumb = loose.Count < config.smallestPiece;
             PiecePixel[] piece = new PiecePixel[loose.Count];
             for (int i = 0; i < piece.Length; i++)
             {
-                piece[i] = new PiecePixel { number = (ushort)loose[i], damage = damage[loose[i]] };
+                if (isCrumb) TakeLayers(loose[i], pixels[loose[i]].a, LayerCount, torn);
+                piece[i] = new PiecePixel { number = (ushort)loose[i], damage = damage[loose[i]], blood = stains[loose[i]] };
+                stains[loose[i]] = 0;
                 SetDamage(loose[i], byte.MaxValue, config);
             }
 
-            if (piece.Length >= config.smallestPiece) pieces.Add(piece);
+            if (!isCrumb) pieces.Add(piece);
         }
 
         Upload();
+        UploadStains();
         return pieces;
     }
 
@@ -543,7 +686,7 @@ public class PixelBody : MonoBehaviour
         List<PiecePixel> found = new();
         foreach (int number in bodyPixels)
         {
-            if (IsShown(number)) found.Add(new PiecePixel { number = (ushort)number, damage = damage[number] });
+            if (IsShown(number)) found.Add(new PiecePixel { number = (ushort)number, damage = damage[number], blood = stains[number] });
         }
 
         return found.ToArray();
@@ -552,8 +695,66 @@ public class PixelBody : MonoBehaviour
     public void KeepOnly(PiecePixel[] kept, GoreConfig config)
     {
         foreach (int number in bodyPixels) SetDamage(number, byte.MaxValue, config);
-        foreach (PiecePixel pixel in kept) SetDamage(pixel.number, pixel.damage, config);
+        foreach (PiecePixel pixel in kept)
+        {
+            SetDamage(pixel.number, pixel.damage, config);
+            stains[pixel.number] = pixel.blood;
+        }
+
         Upload();
+        UploadStains();
+    }
+
+    public int CountAllShown()
+    {
+        int count = 0;
+        foreach (int number in bodyPixels)
+        {
+            if (IsShown(number)) count++;
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// The pixel closest to a spot that is still there: in the same segment if it can be, or else in one that grows into it, or else
+    /// anywhere. False when nothing is left at all.
+    /// </summary>
+    public bool TryFindNearest(BodySegment segment, Vector2Int cell, out BodySegment foundSegment, out Vector2Int foundCell)
+    {
+        const int farther = 1000000; // More than any distance on the canvas
+
+        foundSegment = segment;
+        foundCell = cell;
+        int nearest = int.MaxValue;
+
+        foreach (int number in bodyPixels)
+        {
+            if (!IsShown(number)) continue;
+
+            BodySegment other = GetSegment(number);
+            int place = number % CanvasPixels;
+            Vector2Int at = new(place % CanvasWidth, place / CanvasWidth);
+            int distance = (at - cell).sqrMagnitude;
+            if (other != segment) distance += AreJoined(segment, other) ? farther : farther * 2;
+            if (distance >= nearest) continue;
+
+            nearest = distance;
+            foundSegment = other;
+            foundCell = at;
+        }
+
+        return nearest != int.MaxValue;
+    }
+
+    private static bool AreJoined(BodySegment first, BodySegment second)
+    {
+        foreach (BodyJoint joint in Joints)
+        {
+            if (joint.TryGetOther(first, out BodySegment other) && other == second) return true;
+        }
+
+        return false;
     }
 
     // How much of a segment is left, 0 to 1
