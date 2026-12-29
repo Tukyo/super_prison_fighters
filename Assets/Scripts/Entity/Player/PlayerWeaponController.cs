@@ -196,7 +196,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (!networkController.IsOwner) aim = playerController.GetAim();
 
         Vector2 muzzle = playerController.GetShoulderOffset() + aim * (weapon.look.muzzleDistance * PixelScale.UnitsPerPixel);
-        flashRenderer.transform.localPosition = playerController.GetShownOffset() + muzzle;
+        flashRenderer.transform.localPosition = playerController.GetShownOffset() + playerController.GetPoseController().GetShoulderShift() + muzzle;
         flashRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
         flashRenderer.enabled = flashTimer > 0f && !playerController.IsDead();
     }

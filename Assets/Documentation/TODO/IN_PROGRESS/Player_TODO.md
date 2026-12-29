@@ -32,7 +32,11 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Arms and gun turn with the aim, and shots start from the shoulder
 - [x] Checked against the approved drawing: 457 of 458 pixels match
 - [x] Tested by the user: looks great
-- [ ] Running, jumping and wall sliding poses
+- [x] `PlayerPoseController`: bends hips, knees and ankles for running, jumping, falling and wall sliding; the body drops so a foot always touches the ground
+- [x] `PlayerPoseConfig`: every angle, the length of a run cycle and how fast poses blend
+- [x] Poses aren't sent online; each machine works them out from the movement it sees
+- [x] Aiming steeply up puts the arms behind the head, so they don't cover the face
+- [x] Poses tested by the user: "beyond perfect"
 - [ ] Muscle, bone and organs, shown where the body is hit
 - [ ] Dismemberment: what is cut off becomes its own object with physics
 - [ ] More than one version of each part

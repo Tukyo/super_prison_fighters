@@ -3,8 +3,7 @@ Shader "Custom/PixelBody_Shader"
     Properties
     {
         [HideInInspector] _Facing ("Facing", Float) = 1
-        [HideInInspector] _AimAngle ("Aim Angle", Float) = 0
-        [HideInInspector] _ShoulderHeight ("Shoulder Height", Float) = 0
+        [HideInInspector] _HeadInFront ("Head In Front", Float) = 0
         [HideInInspector] [NoScaleOffset] _Canvases ("Canvases", 2DArray) = "" {}
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
@@ -32,17 +31,16 @@ Shader "Custom/PixelBody_Shader"
             #define CANVAS_CENTER float2(13, 25.5) // The body's centre on the canvas
             #define FEET_TO_CENTER 22.5
             #define SEGMENT_COUNT 16
-            #define LAST_FRONT_ARM 3 // Up to here, and from FIRST_BACK_ARM on, a segment turns with the aim
+            #define HEAD 4
             #define FIRST_BACK_LEG 10
-            #define FIRST_BACK_ARM 13
 
             CBUFFER_START(UnityPerMaterial)
                 float _Facing;
-                float _AimAngle;
-                float _ShoulderHeight;
+                float _HeadInFront;
                 float _BackShade;
             CBUFFER_END
 
+            float4 _Poses[SEGMENT_COUNT]; // Cosine and sine of the turn, then an offset
             TEXTURE2D(_Palette);
             TEXTURE2D_ARRAY(_Canvases);
 
@@ -69,31 +67,32 @@ Shader "Custom/PixelBody_Shader"
                 return output;
             }
 
+            int ReadSegment(float2 pixel, int segment)
+            {
+                float4 pose = _Poses[segment];
+                float2 drawn = float2(pose.x * pixel.x + pose.y * pixel.y, pose.x * pixel.y - pose.y * pixel.x) + pose.zw;
+                int2 cell = (int2)floor(drawn + CANVAS_CENTER);
+                if (any(cell < 0) || any(cell >= CANVAS_SIZE)) return 0;
+
+                return (int)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, segment).r * 255);
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 pixel = float2(input.pixel.x * _Facing, input.pixel.y);
+                int segment = HEAD;
+                int shade = _HeadInFront > 0.5 ? ReadSegment(pixel, HEAD) : 0;
 
-                float2 shoulder = float2(0, _ShoulderHeight);
-                float2 fromShoulder = pixel - shoulder;
-                float aimSin, aimCos;
-                sincos(_AimAngle, aimSin, aimCos);
-                float2 aimedPixel = shoulder + float2(aimCos * fromShoulder.x + aimSin * fromShoulder.y, aimCos * fromShoulder.y - aimSin * fromShoulder.x);
-
-                for (int i = 0; i < SEGMENT_COUNT; i++)
+                for (int i = 0; i < SEGMENT_COUNT && shade == 0; i++)
                 {
-                    bool isAimed = i <= LAST_FRONT_ARM || i >= FIRST_BACK_ARM;
-                    int2 cell = (int2)floor((isAimed ? aimedPixel : pixel) + CANVAS_CENTER);
-                    if (any(cell < 0) || any(cell >= CANVAS_SIZE)) continue;
-
-                    int shade = (int)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, i).r * 255);
-                    if (shade == 0) continue;
-
-                    float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (i >= FIRST_BACK_LEG ? _BackShade : 1);
-                    return half4(SRGBToLinear(color), 1);
+                    segment = i;
+                    shade = ReadSegment(pixel, i);
                 }
 
-                discard;
-                return 0;
+                clip(shade - 1);
+
+                float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1);
+                return half4(SRGBToLinear(color), 1);
             }
             ENDHLSL
         }

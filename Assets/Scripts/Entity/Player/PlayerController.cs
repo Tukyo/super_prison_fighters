@@ -20,6 +20,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerMovementConfig config;
     [SerializeField] private PlayerLookConfig lookConfig;
     [SerializeField] private PixelBody pixelBody;
+    [SerializeField] private PlayerPoseController poseController;
 
     [Header("Dummy")]
     [SerializeField] private bool isDummy = false; // Stands still and takes no input
@@ -51,6 +52,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 GetBodyPosition() { return body.position; }
     public Collider2D GetBodyCollider() { return bodyCollider; }
     public PixelBody GetPixelBody() { return pixelBody; }
+    public PlayerPoseController GetPoseController() { return poseController; }
     public Vector2 GetShoulderOffset() { return Vector2.up * (lookConfig.shoulderHeight * PixelScale.UnitsPerPixel); }
 
     // Called when the network spawns this player, which can be before Start
@@ -77,6 +79,7 @@ public class PlayerController : MonoBehaviour
         isJumpPressed = false;
         ResetMovement();
         pixelBody.Initialize(lookConfig, isDummy ? lookConfig.dummyJumpsuit : lookConfig.GetJumpsuit(playerIndex));
+        poseController.Initialize(lookConfig.shoulderHeight);
     }
 
     void OnDestroy()
@@ -193,6 +196,7 @@ public class PlayerController : MonoBehaviour
         move = shown;
         aim = shown.aim;
         transform.position = shown.position;
+        if (shown.playerState == PlayerState.Wall_Sliding) UpdateWallSide(shown.position); // Isn't sent, but the pose needs it
     }
 
     private bool IsGrounded() { return move.playerState == PlayerState.Idle || move.playerState == PlayerState.Running; }
@@ -317,7 +321,7 @@ public class PlayerController : MonoBehaviour
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
         pixelBody.transform.localPosition = shownOffset;
-        pixelBody.SetAim(aim);
+        poseController.UpdatePose(move, aim, wallSide);
         pixelBody.SetVisible(!IsDead());
         bodyCollider.enabled = !IsDead();
     }
