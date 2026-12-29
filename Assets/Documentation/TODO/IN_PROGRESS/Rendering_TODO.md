@@ -13,7 +13,7 @@ Everything on screen is drawn by shaders: no imported images or drawn sprites. T
 Shapes are defined in world units. The low-res render turns them into pixels, so the shaders need no pixel math of their own.
 - [x] `PixelBody_Shader`: the prisoner, 45 pixels tall, drawn from the pixels in `PixelBodyData`
 - [x] `Level_Shader`: placeholder bricks with a bright edge, lined up in world space
-- [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Spark_Shader`: placeholder flash, bullets and sparks
+- [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`: placeholder flash, bullets and impact pieces
 - [ ] Background
 - [x] Player look: prisoner in a jumpsuit, approved by the user
 - [ ] Final level look

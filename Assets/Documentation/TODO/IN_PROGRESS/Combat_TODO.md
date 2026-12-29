@@ -15,13 +15,16 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the shoulder so a gun poking through a wall still hits the wall
 - [x] `WeaponData`: how it fires (fire mode, interval, bullets per shot, spread, kick, burst, hands needed), plus its attack and its look
 - [x] `WeaponLookData`: how the weapon looks (pixels, muzzle, flash)
-- [x] `AttackLookData`: how the attack looks (bullet, sparks), so it follows the projectile and not the gun
+- [x] `AttackLookData`: how the attack looks (bullet) and how hard it hits surfaces, so it follows the projectile and not the gun
 - [x] `WeaponRegistry`: looks weapons up by `WeaponID`
 - [x] Fire modes: Automatic, Semi_Automatic, Burst
 - [x] `PlayerWeaponController`: aiming and firing
 - [x] `HealthController` and `HealthConfig`: damage, death and respawn
-- [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Spark_Shader`
-- [x] `SparkEffect`: moves the sparks, which bounce off Ground, Wall and Ceiling; the shader draws them
+- [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`
+- [x] `SurfaceData` and `SurfaceRegistry`: what flies off each surface (Metal, Stone, Wood, Cloth, Flesh, Bone, Organ); the attack only decides how hard
+- [x] `Surface`: set on every block of the level; a body needs none, its pixels already know what they are
+- [x] `ImpactEffect`: throws the pieces, which bounce off the level; a hit on a body uses the layer it hits and the one under it
+- [x] Surfaces tested by the user: "literally looks amazing"
 - [x] Practice dummy: the player prefab with Is Dummy ticked (temporary)
 - [x] Bullets are drawn from the visible gun tip and merge onto their real path; the user likes the natural spread this gives, so leave it
 - [ ] Hitboxes that stay on the player, for melee

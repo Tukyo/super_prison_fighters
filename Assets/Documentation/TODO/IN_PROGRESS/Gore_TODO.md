@@ -19,7 +19,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Checked through Relay: every torn pixel identical on both machines, also after joining late
 - [x] Bullets hit pixels and not the collider, and are drawn all the way to where they stop
 - [x] Checked: 283 of 400 bullets stopped exactly on a pixel, the other 117 touched none; online, every hit the shooter saw counted
-- [x] No pushback when hit, and no sparks on people
+- [x] No pushback when hit; cloth, blood, bone chips or bits of organ fly off instead of sparks
 - [x] Tested by the user: dug a tunnel through the dummy
 
 ## Step 2: dismemberment

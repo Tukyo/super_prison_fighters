@@ -1,10 +1,9 @@
-Shader "Custom/Spark_Shader"
+Shader "Custom/Impact_Shader"
 {
     Properties
     {
-        _Color ("Color", Color) = (1, 0.8, 0.2, 1)
         [HideInInspector] _Count ("Count", Float) = 0
-        [HideInInspector] _Progress ("Progress", Float) = 0
+        [HideInInspector] _Heat ("Heat", Float) = 0
     }
 
     SubShader
@@ -23,12 +22,12 @@ Shader "Custom/Spark_Shader"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _Color;
                 float _Count;
-                float _Progress;
+                float _Heat;
             CBUFFER_END
 
-            float4 _Sparks[16]; // Offset from the centre, 1 while alive, radius
+            float4 _Pieces[32]; // Offset from the middle, 1 while alive, radius
+            float4 _PieceColors[32];
 
             struct Attributes
             {
@@ -58,10 +57,10 @@ Shader "Custom/Spark_Shader"
             {
                 for (int i = 0; i < (int)_Count; i++)
                 {
-                    if (_Sparks[i].z < 0.5) continue;
+                    if (_Pieces[i].z < 0.5) continue;
 
-                    float2 away = abs(input.local - _Sparks[i].xy);
-                    if (max(away.x, away.y) < _Sparks[i].w) return lerp(half4(1, 1, 1, 1), _Color, saturate(_Progress * 4));
+                    float2 away = abs(input.local - _Pieces[i].xy);
+                    if (max(away.x, away.y) < _Pieces[i].w) return half4(lerp(_PieceColors[i].rgb, 1, _Heat), 1);
                 }
 
                 discard;

@@ -99,4 +99,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fc946b14b6e80a4d971a2bc3536e7bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sparkPrefab: {fileID: 3474511225459508779, guid: 91781e904ae3d414b85e3e5744af8051, type: 3}
+  impactPrefab: {fileID: 3474511225459508779, guid: 91781e904ae3d414b85e3e5744af8051, type: 3}
+  surfaces: {fileID: 11400000, guid: dcb018aea7a49364ebf4caf1f44b1b09, type: 2}

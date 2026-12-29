@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 7086491062553442859}
   - component: {fileID: 3474511225459508779}
   m_Layer: 0
-  m_Name: Prefab_Combat_Sparks
+  m_Name: Prefab_Combat_Impact
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

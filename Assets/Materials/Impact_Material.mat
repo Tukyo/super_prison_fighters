@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Spark_Material
+  m_Name: Impact_Material
   m_Shader: {fileID: 4800000, guid: f09d7094a71a7db4184f9ccecc8f8e71, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0

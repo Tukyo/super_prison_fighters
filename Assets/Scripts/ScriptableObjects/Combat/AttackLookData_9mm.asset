@@ -14,23 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bulletColor: {r: 1, g: 0.6, b: 0.15, a: 1}
   bulletSize: {x: 9, y: 1}
-  sparkColor: {r: 1, g: 0.5, b: 0.1, a: 1}
-  sparkCount:
-    Min: 8
-    Max: 12
-  sparkSize:
-    Min: 1
-    Max: 2
-  sparkSpeed:
-    Min: 2.1000001
-    Max: 7
-  sparkDuration:
-    Min: 0.24000001
-    Max: 0.6
-  sparkGravity: 25
-  sparkBounciness:
-    Min: 0.3
-    Max: 0.6
-  sparkBounceLayers:
-    serializedVersion: 2
-    m_Bits: 832
+  impactStrength: 1

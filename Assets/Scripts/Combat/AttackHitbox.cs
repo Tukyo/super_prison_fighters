@@ -4,7 +4,8 @@ using UnityEngine;
 public class AttackHitbox : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private SparkEffect sparkPrefab;
+    [SerializeField] private ImpactEffect impactPrefab;
+    [SerializeField] private SurfaceRegistry surfaces;
 
     private const float MergeDistance = 4f; // Units over which the picture moves from the drawn gun onto the real path
 
@@ -20,8 +21,10 @@ public class AttackHitbox : MonoBehaviour
     private float angle;
     private float age;
     private bool isStopped;
-    private bool hasHitWall;
-    private RaycastHit2D wallHit;
+    private Vector2 hitNormal;
+    private int hitCount; // Surfaces it got into
+    private readonly SurfaceID[] hitSurfaces = new SurfaceID[2];
+    private readonly Color[] hitColors = new Color[2];
     private float travelled; // Since leaving the muzzle
     private float lastTravelled;
     private Vector2 muzzle;
@@ -120,21 +123,40 @@ public class AttackHitbox : MonoBehaviour
         if (nearestTarget != null)
         {
             isStopped = true;
+            hitNormal = -direction;
+            hitCount = nearestTarget.GetPlayerController().GetPixelBody().GetSurfaces(nearestSegment, nearestCell, hitSurfaces, hitColors); // Before it's torn
             nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack);
             nearestTarget.GetHealthController().TakeDamage(attack.damage);
         }
         else if (wall.collider != null)
         {
             isStopped = true;
-            hasHitWall = true;
-            wallHit = wall;
+            hitNormal = wall.normal;
+            HitWall(wall.collider);
         }
+    }
+
+    private void HitWall(Collider2D wall)
+    {
+        if (!wall.TryGetComponent(out Surface surface))
+        {
+            Debug.LogError($"'{wall.name}' has no Surface, so nothing flies off it.", wall);
+            return;
+        }
+
+        hitCount = 1;
+        hitSurfaces[0] = surface.GetID();
+        hitColors[0] = Color.white;
     }
 
     // A tick after the hit, so the bullet is drawn all the way there first
     private void Finish()
     {
-        if (hasHitWall) Instantiate(sparkPrefab).Play(look, wallHit.point, wallHit.normal);
+        for (int i = 0; i < hitCount; i++)
+        {
+            Instantiate(impactPrefab).Play(surfaces.Get(hitSurfaces[i]), hitColors[i], look.impactStrength, GetDrawnPoint(travelled), hitNormal, direction);
+        }
+
         Destroy(gameObject);
     }
 

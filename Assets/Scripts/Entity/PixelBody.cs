@@ -176,6 +176,52 @@ public class PixelBody : MonoBehaviour
         return false;
     }
 
+    /// <summary>
+    /// What a hit on this pixel gets into: the layer still showing, and the one right under it if there is one.
+    /// </summary>
+    public int GetSurfaces(BodySegment segment, Vector2Int cell, SurfaceID[] surfaces, Color[] colors)
+    {
+        Color32 pixel = canvases.GetPixelData<Color32>(0, (int)segment)[cell.y * CanvasWidth + cell.x];
+        int found = 0;
+        int layersLeft = 2;
+
+        for (int layer = pixel.a; layer < 3 && layersLeft > 0; layer++)
+        {
+            int shade = layer == 0 ? pixel.r : layer == 1 ? pixel.g : pixel.b;
+            if (shade == 0) continue;
+
+            layersLeft--;
+            surfaces[found] = GetSurface((PixelRamp)((shade - 1) / ShadesPerRamp));
+            colors[found] = palette.GetPixel(shade, 0);
+            if (found == 0 || surfaces[1] != surfaces[0]) found++;
+        }
+
+        return found;
+    }
+
+    private static SurfaceID GetSurface(PixelRamp ramp)
+    {
+        switch (ramp)
+        {
+            case PixelRamp.Jumpsuit:
+            case PixelRamp.Shirt:
+            case PixelRamp.Boots:
+            case PixelRamp.Hair:
+                return SurfaceID.Cloth;
+            case PixelRamp.Skin:
+            case PixelRamp.Skin_Detail:
+            case PixelRamp.Muscle:
+                return SurfaceID.Flesh;
+            case PixelRamp.Bone:
+                return SurfaceID.Bone;
+            case PixelRamp.Metal:
+            case PixelRamp.Grip:
+                return SurfaceID.Metal;
+            default:
+                return SurfaceID.Organ;
+        }
+    }
+
     // Moves a canvas pixel along a direction in the world, staying on the canvas
     public Vector2Int PushCell(PixelPose from, Vector2Int cell, BodySegment segment, Vector2 direction, int distance)
     {
