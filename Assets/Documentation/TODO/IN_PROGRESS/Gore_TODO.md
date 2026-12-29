@@ -57,7 +57,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - Every pixel a bullet tears bleeds by the deepest thing it opened: flesh a little, organs a lot, the heart most. A cut also bleeds for every pixel that came off, on both sides.
 - About a third sprays out along with the bullet. The rest gathers behind the wound and leaves with every heartbeat, which speeds up as he runs low, and stops after 3 seconds. The dead and loose pieces have no heartbeat, so it just runs out.
 - Blood leaves as strands. The front is faster, so a strand stretches and snaps into drops of one to four pixels. A pixel in the air is always 10 ml.
-- Blood lands on whatever is in its way: the level, loose matter, bodies and guns. It belongs to the pixel it soaked into and goes wherever that pixel goes. A full pixel pushes it on, mostly the way it was flying: 5 ml in the level and loose matter, 12 ml on bodies and guns.
+- Blood lands on whatever is in its way: the level, loose matter, bodies and guns. It belongs to the pixel it soaked into and goes wherever that pixel goes. A full pixel pushes it on, mostly the way it was flying: 5 ml in the level, 12 ml in loose matter and on bodies and guns.
 - The server flies the drops and says what each one hit, because bodies move. Soaking in only uses whole numbers, so every machine ends up with the same stains. Someone who joins late gets all of them.
 
 ## How loose matter works

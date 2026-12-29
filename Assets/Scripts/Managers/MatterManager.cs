@@ -331,7 +331,7 @@ public class MatterManager : NetworkBehaviour
 
         for (int i = 0; i < flight.clump.colors.Length; i++)
         {
-            flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, flight.clump.colors[i], BloodConfig.GetShare(flight.clump.blood[i], bloodConfig.pixelCapacity) / 255f);
+            flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, flight.clump.colors[i], BloodConfig.GetShare(flight.clump.blood[i], bloodConfig.matterCapacity) / 255f);
         }
     }
 

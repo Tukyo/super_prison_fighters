@@ -39,6 +39,8 @@ MonoBehaviour:
   strandBend: 4
   gatherTicks: 14
   pixelCapacity: 5
+  matterCapacity: 12
+  bodyCapacity: 12
   soakSteps: 64
   soakWander: 35
   darkColor: {r: 0.36, g: 0.03, b: 0.06, a: 1}

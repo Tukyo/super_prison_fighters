@@ -41,8 +41,9 @@ public class BloodConfig : ScriptableObject
 
     [Header("Stains")]
     // The level, loose matter, bodies and guns all take blood the same way
-    public int pixelCapacity = 5; // What a pixel holds before blood pushes on
-    public int bodyCapacity = 12; // The same for a pixel of a body or gun, so stains there stay smaller
+    public int pixelCapacity = 5; // What a pixel of the level holds before blood pushes on
+    public int matterCapacity = 12; // The same for loose matter, so it keeps more of its own color
+    public int bodyCapacity = 12; // And for bodies and guns
     public int soakSteps = 64; // Pixels it can push on; past that the last one takes the rest
     [Range(0, 100)] public int soakWander = 35; // Percent of those steps that stray from the way it was flying
 

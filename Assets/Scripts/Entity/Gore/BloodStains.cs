@@ -74,7 +74,7 @@ public class BloodStains
     {
         for (uint step = 0; volume > 0; step++)
         {
-            int taken = config.GetTaken(level.blood[cell], volume, step, config.pixelCapacity);
+            int taken = config.GetTaken(level.blood[cell], volume, step, GetCapacity(cell));
             if (taken > 0)
             {
                 level.blood[cell] = (ushort)(level.blood[cell] + taken);
@@ -91,6 +91,8 @@ public class BloodStains
             if (level.solid[next] || level.matter[next] != 0) cell = next;
         }
     }
+
+    private int GetCapacity(int cell) { return level.solid[cell] ? config.pixelCapacity : config.matterCapacity; }
 
     // One pixel to a side: mostly the way it was flying, sometimes any way
     public static Vector2Int PushOn(int velocityX, int velocityY, uint random, int wander)
@@ -110,7 +112,7 @@ public class BloodStains
     #region SHOWING
     public void Refresh(int cell)
     {
-        shares[cell] = BloodConfig.GetShare(level.blood[cell], config.pixelCapacity);
+        shares[cell] = BloodConfig.GetShare(level.blood[cell], GetCapacity(cell));
         isChanged = true;
     }
 
