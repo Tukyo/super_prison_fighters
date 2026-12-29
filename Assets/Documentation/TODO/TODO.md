@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 10 · **Done** 4 · **Bluesky** 0 · **Omit** 0  
+> **Open** 9 · **Done** 5 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
@@ -23,7 +23,7 @@
 - [x] **2.** Match the editor settings to The Killing Rooms (domain and scene reload off, company name, version, splash off)
 - [x] **3.** Sort the template files into Scenes and Settings
 - [x] **4.** First commit and push
-- [ ] **5.** Low-res pixel rendering (around 320x180)
+- [x] **5.** Low-res pixel rendering (480x270)
 - [ ] **6.** Player movement, offline
 - [ ] **7.** Attack system (one hitbox system for guns and melee) and the first gun
 - [ ] **8.** Online: friends join by code, two players moving, shooting and dying
