@@ -3,6 +3,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NetworkConfigData", menuName = "Scriptable Objects/Network/NetworkConfigData")]
 public class NetworkConfigData : ScriptableObject
 {
+    [Header("Session")]
+    public int maxPlayers = 4; // Including the host
+
     [Header("Client To Server")]
     public int inputsPerMessage = 4; // Each message repeats this many recent ticks, to survive lost messages
     public int bufferedInputs = 2; // Ticks the server waits for before moving a player, to absorb uneven arrival

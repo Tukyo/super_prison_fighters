@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a765e904cad5444a943a7a9c254fcf4, type: 3}
   m_Name: NetworkConfigData
   m_EditorClassIdentifier: 
+  maxPlayers: 4
   inputsPerMessage: 4
   bufferedInputs: 2
   maxQueuedInputs: 6
   interpolationTicks: 4
+  correctionSmoothing: 18
+  maxSmoothedCorrection: 3
+  maxRewindTicks: 15

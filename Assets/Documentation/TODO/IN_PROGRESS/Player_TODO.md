@@ -21,5 +21,5 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 - [x] Clipping a corner pushes the body back out
 
 ## Still to do
-- [ ] Remove the input actions we don't use (Sprint, Previous, Next)
+- [ ] Remove the input actions we don't use (Sprint, Previous, Next, Interact, Crouch)
 - [x] Player prefab: `Prefab_Entity_Player`, with Body and Weapon children

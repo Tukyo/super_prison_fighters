@@ -1,11 +1,21 @@
 using Unity.Netcode;
 using UnityEngine;
 
+public enum ConnectionMode
+{
+    Local, // Everyone is on this PC
+    Online // Through Relay, with a join code
+}
+
 [RequireComponent(typeof(NetworkManager))]
+[RequireComponent(typeof(SessionManager))]
 public class ConnectionManager : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform[] spawnPoints;
+
+    [Header("Settings")]
+    [SerializeField] private ConnectionMode mode = ConnectionMode.Local;
 
     private NetworkManager networkManager;
 
@@ -15,11 +25,17 @@ public class ConnectionManager : MonoBehaviour
         networkManager.NetworkConfig.ConnectionApproval = true;
         networkManager.ConnectionApprovalCallback = HandleApproval;
 
+        if (mode == ConnectionMode.Local) StartLocal();
+        else if (!IsJoining()) GetComponent<SessionManager>().Host(); // Extra players wait for a code
+    }
+
+    private void StartLocal()
+    {
         if (IsJoining()) networkManager.StartClient();
         else networkManager.StartHost();
     }
 
-    // Until there are join codes: the main editor hosts, and extra players join it on this PC
+    // Until there is a start screen: the main editor hosts, and extra players join it
     private bool IsJoining()
     {
 #if UNITY_EDITOR

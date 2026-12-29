@@ -394,6 +394,7 @@ GameObject:
   - component: {fileID: 412960199}
   - component: {fileID: 412960198}
   - component: {fileID: 412960197}
+  - component: {fileID: 412960201}
   m_Layer: 0
   m_Name: NetworkManager
   m_TagString: Untagged
@@ -418,6 +419,7 @@ MonoBehaviour:
   - {fileID: 1110918165}
   - {fileID: 641260660}
   - {fileID: 1969372018}
+  mode: 1
 --- !u!114 &412960198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -506,6 +508,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &412960201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 412960196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d085695b3e9084a478251f4e58129d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 3ff08da0fc0af5c49aefeb82dc470550, type: 2}
+  codeToJoin: 
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

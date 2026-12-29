@@ -26,5 +26,5 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 
 ## Weapons
 - [x] Pistol: semi-automatic, 25 damage
-- [ ] Pistol tested by the user
+- [x] Pistol tested by the user
 - [ ] Shotgun, as data only

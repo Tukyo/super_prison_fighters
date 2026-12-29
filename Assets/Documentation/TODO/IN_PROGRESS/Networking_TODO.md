@@ -35,6 +35,13 @@ The server owns everything it can: movement, shots, damage, deaths, and later go
 - [x] Tested by the user
 
 ## Step 3: join codes
-- [ ] Relay, with host and join by code
+- [x] Relay turned on for the project in the Unity Dashboard
+- [x] Multiplayer Services 2.6.0, which also moved Unity Transport from 2.6.0 to 2.7.4
+- [x] Recheck moving and shooting between two players on the new Transport
+- [x] `SessionManager`: host and join by code through Relay
+- [x] `ConnectionManager` mode: Local joins players on this PC, Online waits for a code
+- [x] Checked through Relay on one PC: joining, moving, shooting and dying all work
+- [x] Tested by the user
+- [ ] Tested between two PCs on different internet connections
 - [ ] A simple host and join screen
 - [ ] Handle the host leaving and players dropping out

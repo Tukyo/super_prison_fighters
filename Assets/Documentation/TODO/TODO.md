@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 7 · **Done** 7 · **Bluesky** 0 · **Omit** 0  
+> **Open** 9 · **Done** 11 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
@@ -26,7 +26,13 @@
 - [x] **5.** Low-res pixel rendering (480x270)
 - [x] **6.** Player movement, offline
 - [ ] **7.** Attack system (one hitbox system for guns and melee) and the first gun
+  - [x] **7.1** Shared hitbox system
+  - [x] **7.2** Pistol
+  - [ ] **7.3** Melee hitboxes
 - [ ] **8.** Online: friends join by code, two players moving, shooting and dying
+  - [x] **8.1** Two players moving
+  - [x] **8.2** Shooting, dying and respawning
+  - [ ] **8.3** Join by code
 - [x] **9.** Turn on Run In Background, so an unfocused window stays connected
 - [ ] **10.** Pixel gore: hits remove the pixels they strike, pieces fly off and stain the level
 - [ ] **11.** Screen shake and hit-stop
