@@ -72,6 +72,8 @@ public class PlayerPoseController : MonoBehaviour
     private bool isSettling; // Just landed, and the body is still sinking to its feet
 
     private int heldHands; // The front hand holds first
+    private bool isFrontHandFree;
+    private bool isBackHandFree;
     private ArmPose looseFront;
     private ArmPose looseBack;
     private float braceAmount; // 0 hands on the gun, 1 free hands on the wall
@@ -192,8 +194,9 @@ public class PlayerPoseController : MonoBehaviour
         float drift = Mathf.DeltaAngle(runPhase * Mathf.Rad2Deg, move.runPhase * Mathf.Rad2Deg) * Mathf.Deg2Rad;
         runPhase += drift * blend;
 
-        LegPose shownFront = BlendLeg(front, GetRunPose(runPhase), runAmount);
-        LegPose shownBack = BlendLeg(back, GetRunPose(runPhase + Mathf.PI), runAmount);
+        float stride = move.HasBothLegs() ? 1f : config.hopStride;
+        LegPose shownFront = BlendLeg(front, GetRunPose(runPhase, stride), runAmount);
+        LegPose shownBack = BlendLeg(back, GetRunPose(runPhase + Mathf.PI, stride), runAmount);
         shownFront = AddCrouchStep(shownFront, runPhase);
         shownBack = AddCrouchStep(shownBack, runPhase + Mathf.PI);
 
@@ -201,13 +204,17 @@ public class PlayerPoseController : MonoBehaviour
         shownFront = BlendLeg(shownFront, config.landFront, landingShown);
         shownBack = BlendLeg(shownBack, config.landBack, landingShown);
 
-        float lowest = Mathf.Min(GetLowestPoint(FrontLeg, shownFront), GetLowestPoint(BackLeg, shownBack));
+        float lowest = move.HasNoLegs() ? HipCenter.y - 4f : float.MaxValue; // Sits on what's left
+        if (!move.HasLost(BodyLoss.Front_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(FrontLeg, shownFront));
+        if (!move.HasLost(BodyLoss.Back_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(BackLeg, shownBack));
         if (move.playerState == PlayerState.Climbing) drop = Mathf.Max(0f, GetLowestPoint(FrontLeg, shownFront) - ledgePoint.y); // Foot on the ledge
         else UpdateDrop(isGrounded, lowest - GroundHeight, blend);
         Vector2 bodyShift = Vector2.down * Mathf.Round(drop);
 
         PoseLeg(FrontLeg, shownFront, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
         PoseLeg(BackLeg, shownBack, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
+        isFrontHandFree = !move.HasLost(BodyLoss.Front_Hand) && heldHands < 1;
+        isBackHandFree = !move.HasLost(BodyLoss.Back_Hand) && heldHands < (move.HasLost(BodyLoss.Front_Hand) ? 1 : 2);
         PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle || move.playerState == PlayerState.Crouching ? vitals : null);
 
         pixelBody.SetFacing(facing);
@@ -333,13 +340,13 @@ public class PlayerPoseController : MonoBehaviour
         wasGrounded = isGrounded;
     }
 
-    private LegPose GetRunPose(float phase)
+    private LegPose GetRunPose(float phase, float stride)
     {
         float lift = Mathf.Max(0f, Mathf.Cos(phase)); // The leg is coming forward
         return new LegPose
         {
-            thigh = config.thighForward + Mathf.Lerp(config.jogThighSwing, config.thighSwing, sprintAmount) * Mathf.Sin(phase),
-            knee = config.stanceKnee + Mathf.Lerp(config.jogSwingKnee, config.swingKnee, sprintAmount) * lift
+            thigh = config.thighForward + Mathf.Lerp(config.jogThighSwing, config.thighSwing, sprintAmount) * stride * Mathf.Sin(phase),
+            knee = config.stanceKnee + Mathf.Lerp(config.jogSwingKnee, config.swingKnee, sprintAmount) * stride * lift
         };
     }
 
@@ -419,8 +426,8 @@ public class PlayerPoseController : MonoBehaviour
         pixelBody.SetSegment(BodySegment.Head, 0f, shoulder, shoulder + headShift);
 
         pixelBody.SetSegment(BodySegment.Weapon, shownAimAngle, shoulder, shoulder + armShift);
-        PoseArm(FrontArm, looseFront, runPhase + Mathf.PI, heldHands < 1, armShift, chestShift, BodySegment.Upper_Arm_Front, BodySegment.Forearm_Front, BodySegment.Hand_Front);
-        PoseArm(BackArm, looseBack, runPhase, heldHands < 2, armShift, chestShift, BodySegment.Upper_Arm_Back, BodySegment.Forearm_Back, BodySegment.Hand_Back);
+        PoseArm(FrontArm, looseFront, runPhase + Mathf.PI, isFrontHandFree, armShift, chestShift, BodySegment.Upper_Arm_Front, BodySegment.Forearm_Front, BodySegment.Hand_Front);
+        PoseArm(BackArm, looseBack, runPhase, isBackHandFree, armShift, chestShift, BodySegment.Upper_Arm_Back, BodySegment.Forearm_Back, BodySegment.Hand_Back);
 
         pixelBody.SetHeadInFront(heldHands > 0 && shownAimAngle > config.headInFrontAngle);
         drawnShoulder = new Vector2(armShift.x * facing, shoulder.y + armShift.y) * PixelScale.UnitsPerPixel;

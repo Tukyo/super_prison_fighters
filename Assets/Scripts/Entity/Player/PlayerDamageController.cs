@@ -12,6 +12,21 @@ public struct WoundData : INetworkSerializable
     public byte depth;
     public ushort seed; // Its ragged edge
 
+    public static WoundData Create(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack)
+    {
+        cell = body.PushCell(pose, cell, segment, direction, attack.woundReach.GetRandom());
+
+        return new WoundData
+        {
+            segment = segment,
+            x = (byte)cell.x,
+            y = (byte)cell.y,
+            size = (byte)attack.woundSize.GetRandom(),
+            depth = (byte)attack.woundDepth.GetRandom(),
+            seed = (ushort)Random.Range(0, ushort.MaxValue)
+        };
+    }
+
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
         serializer.SerializeValue(ref segment);
@@ -23,18 +38,34 @@ public struct WoundData : INetworkSerializable
     }
 }
 
+// What a body has lost for good, until it respawns
+[System.Flags]
+public enum BodyLoss : byte
+{
+    None = 0,
+    Front_Hand = 1,
+    Back_Hand = 2,
+    Front_Leg = 4,
+    Back_Leg = 8
+}
+
 /// <summary>
 /// The server decides where a bullet tears the body and tells everyone. The list of wounds is the whole story, so someone who joins late
 /// gets the list and ends up with the same body.
 /// </summary>
 [RequireComponent(typeof(HealthController))]
+[RequireComponent(typeof(PlayerController))]
 public class PlayerDamageController : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private GoreConfig config;
     [SerializeField] private PixelBody pixelBody;
 
+    private const float UselessShare = 0.4f; // With less than this left, a part doesn't work anymore
+    private const int CutInHalfBones = 4; // Pixels of the torso's bone in something that came off
+
     private HealthController healthController;
+    private PlayerController playerController;
     private readonly List<WoundData> wounds = new();
 
     public int GetWoundCount() { return wounds.Count; }
@@ -42,21 +73,26 @@ public class PlayerDamageController : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         healthController = GetComponent<HealthController>();
+        playerController = GetComponent<PlayerController>();
 
         if (!IsServer) return;
 
         wounds.Clear();
         healthController.OnRespawned += Heal;
+        healthController.OnDied += DropBody;
     }
 
     protected override void OnNetworkPostSpawn()
     {
-        foreach (WoundData wound in wounds) pixelBody.Wound(wound, config);
+        foreach (WoundData wound in wounds) pixelBody.WoundAndSplit(wound, config);
     }
 
     public override void OnNetworkDespawn()
     {
-        if (IsServer) healthController.OnRespawned -= Heal;
+        if (!IsServer) return;
+
+        healthController.OnRespawned -= Heal;
+        healthController.OnDied -= DropBody;
     }
 
     protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
@@ -80,26 +116,62 @@ public class PlayerDamageController : NetworkBehaviour
     {
         if (!IsServer) return;
 
-        cell = pixelBody.PushCell(pose, cell, segment, direction, attack.woundReach.GetRandom());
-
-        WoundData wound = new()
-        {
-            segment = segment,
-            x = (byte)cell.x,
-            y = (byte)cell.y,
-            size = (byte)attack.woundSize.GetRandom(),
-            depth = (byte)attack.woundDepth.GetRandom(),
-            seed = (ushort)Random.Range(0, ushort.MaxValue)
-        };
-
-        AddWound(wound);
+        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
+        List<PiecePixel[]> loose = AddWound(wound);
         SendWoundRpc(wound);
+
+        bool isCutInHalf = false;
+        foreach (PiecePixel[] piece in loose)
+        {
+            isCutInHalf |= CountTorsoBones(piece) >= CutInHalfBones;
+            SpawnPiece(piece, direction * attack.pieceThrow.GetRandom());
+        }
+
+        UpdateLosses();
+        if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
     }
 
-    private void AddWound(WoundData wound)
+    private List<PiecePixel[]> AddWound(WoundData wound)
     {
         wounds.Add(wound);
-        pixelBody.Wound(wound, config);
+        return pixelBody.WoundAndSplit(wound, config);
+    }
+
+    private int CountTorsoBones(PiecePixel[] piece)
+    {
+        int count = 0;
+        foreach (PiecePixel pixel in piece)
+        {
+            if (PixelBody.GetSegment(pixel.number) == BodySegment.Torso && pixelBody.WasBone(pixel.number)) count++;
+        }
+
+        return count;
+    }
+
+    private void SpawnPiece(PiecePixel[] piece, Vector2 thrown)
+    {
+        Vector2 velocity = playerController.GetMoveState().velocity + thrown;
+        SeveredPiece.Spawn(config.piecePrefab, piece, pixelBody.GetPose(), playerController.GetLookIndex(), pixelBody.transform.position, 0f, velocity, config.pieceSpin.GetRandom());
+    }
+
+    // The body stays behind when its player dies
+    private void DropBody()
+    {
+        PiecePixel[] left = pixelBody.ReadPixels();
+        if (left.Length > 0) SpawnPiece(left, Vector2.zero);
+    }
+
+    private bool IsUseless(BodySegment segment) { return pixelBody.GetShareLeft(segment) < UselessShare; }
+
+    private void UpdateLosses()
+    {
+        BodyLoss losses = BodyLoss.None;
+        if (IsUseless(BodySegment.Hand_Front)) losses |= BodyLoss.Front_Hand;
+        if (IsUseless(BodySegment.Hand_Back)) losses |= BodyLoss.Back_Hand;
+        if (IsUseless(BodySegment.Thigh_Front) || IsUseless(BodySegment.Shin_Front) || IsUseless(BodySegment.Foot_Front)) losses |= BodyLoss.Front_Leg;
+        if (IsUseless(BodySegment.Thigh_Back) || IsUseless(BodySegment.Shin_Back) || IsUseless(BodySegment.Foot_Back)) losses |= BodyLoss.Back_Leg;
+
+        playerController.SetLosses(losses);
     }
 
     private void Heal()
@@ -114,6 +186,7 @@ public class PlayerDamageController : NetworkBehaviour
         pixelBody.ClearWounds();
     }
 
+    // Everyone's body loses the same pixels; the pieces themselves come from the server
     [Rpc(SendTo.NotServer)]
     private void SendWoundRpc(WoundData wound) { AddWound(wound); }
 

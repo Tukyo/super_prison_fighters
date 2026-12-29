@@ -31,6 +31,7 @@ public class PlayerPoseConfig : ScriptableObject
     public int jogCycleLength = 72; // The same three, while jogging
     public float jogThighSwing = 28f;
     public float jogSwingKnee = 62f;
+    [Range(0f, 1f)] public float hopStride = 0.4f; // Part of the stride left on one leg
     public float leanPerSpeed = 0.9f; // Degrees forward for each unit per second
 
     [Header("Crouching")]

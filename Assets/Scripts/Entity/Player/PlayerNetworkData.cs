@@ -40,6 +40,7 @@ public struct PlayerMoveState : INetworkSerializable
     public Vector2 aim;
     public PlayerState playerState;
     public bool isCrouched; // The small body, for crouching and sliding
+    public BodyLoss losses;
     public float runPhase; // Where the legs are in their cycle, so every machine draws the body where the server hits it
     public float coyoteTimer;
     public float jumpBufferTimer;
@@ -56,6 +57,11 @@ public struct PlayerMoveState : INetworkSerializable
     public Vector2 climbStart;
     public WeaponState weapon;
 
+    public readonly bool HasLost(BodyLoss part) { return (losses & part) == part; }
+    public readonly bool HasNoLegs() { return HasLost(BodyLoss.Front_Leg | BodyLoss.Back_Leg); }
+    public readonly bool HasBothLegs() { return (losses & (BodyLoss.Front_Leg | BodyLoss.Back_Leg)) == 0; }
+    public readonly int CountHands() { return (HasLost(BodyLoss.Front_Hand) ? 0 : 1) + (HasLost(BodyLoss.Back_Hand) ? 0 : 1); }
+
     public readonly bool IsOnLedge() { return playerState == PlayerState.Hanging || playerState == PlayerState.Climbing; }
 
     public readonly bool IsGrounded()
@@ -71,6 +77,7 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref playerState);
         serializer.SerializeValue(ref isCrouched);
+        serializer.SerializeValue(ref losses);
         serializer.SerializeValue(ref runPhase);
         serializer.SerializeValue(ref coyoteTimer);
         serializer.SerializeValue(ref jumpBufferTimer);

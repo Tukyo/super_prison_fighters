@@ -20,6 +20,7 @@ MonoBehaviour:
   airDeceleration: 40
   crouchHeight: 33
   crouchSpeed: 4
+  noLegsSpeed: 2
   slideStartShare: 0.9
   slideFriction: 9
   jumpHeight: 3.5

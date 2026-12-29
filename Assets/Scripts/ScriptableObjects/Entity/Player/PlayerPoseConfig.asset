@@ -23,6 +23,7 @@ MonoBehaviour:
   jogCycleLength: 72
   jogThighSwing: 28
   jogSwingKnee: 62
+  hopStride: 0.4
   leanPerSpeed: 0.9
   crouchFront:
     thigh: 98

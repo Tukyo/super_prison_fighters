@@ -161,7 +161,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerMoveState predicted = stateHistory[tick % HistorySize];
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
-        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.weapon.shotCount == serverState.weapon.shotCount;
+        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.weapon.shotCount == serverState.weapon.shotCount;
         if (isPositionRight && isVelocityRight && isStateRight) return;
 
         CorrectionCount++;

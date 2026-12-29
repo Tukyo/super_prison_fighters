@@ -28,7 +28,7 @@ No layer needed: a ledge is anything solid beside him with open space on top.
 - [x] A low ceiling on top leaves him crouched
 - [x] Checked: every case, 20,000 random ticks, and two players through Relay with no disagreements
 - [x] Ledges tested by the user: "like perfect now"
-- [ ] Hanging needs an arm that hasn't been cut off, and losing the hand drops him
+- [x] Hanging needs a hand that hasn't been cut off, and losing it drops him
 
 ## Collision
 - [x] Horizontal then vertical box cast against everything solid: Ground, Wall and Ceiling layers
@@ -55,7 +55,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] `PlayerVitalsController`: exertion from running, jumping and wall sliding makes him breathe faster and deeper; doesn't affect gameplay yet
 - [x] Arms bend at the elbow; on a wall slide, any hand the weapon doesn't need braces against the wall
 - [x] With no weapon, arms hang at his sides and swing while running
-- [ ] A hand that was cut off can't brace
+- [x] A hand that was cut off can't brace
 - [x] Hold to crouch (Ctrl, S, C or B): hitbox goes from 45 to 33 pixels, slower walking, no standing up without room
 - [x] Crouching at 90% of sprint speed or more starts a slide, about 168 pixels long; it ends in a crouch, and jumping out keeps the speed
 - [x] Checked: 20,000 random ticks never escaped the level, and crouching adds no wall overlaps

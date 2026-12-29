@@ -63,7 +63,7 @@ public class PlayerWeaponController : MonoBehaviour
 
         playerController.GetPixelBody().SetWeapon(weapon.look.body);
         playerController.GetPoseController().SetHeldHands(weapon.handsNeeded);
-        playerController.SetCanHang(weapon.handsNeeded < 2);
+        playerController.SetHandsNeeded(weapon.handsNeeded);
         flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
     }
 
@@ -114,7 +114,7 @@ public class PlayerWeaponController : MonoBehaviour
         PlayerMoveState state = playerController.GetMoveState();
         isShot = false;
 
-        if (state.playerState == PlayerState.Dead)
+        if (state.playerState == PlayerState.Dead || state.CountHands() < Mathf.Max(1, weapon.handsNeeded))
         {
             state.weapon.burstShotsLeft = 0;
             state.weapon.isTriggerPending = false;
@@ -204,6 +204,7 @@ public class PlayerWeaponController : MonoBehaviour
     public void UpdateLook()
     {
         flashTimer -= Time.deltaTime;
+        playerController.GetPixelBody().SetWeaponShown(playerController.GetMoveState().CountHands() > 0);
         if (!networkController.IsOwner) aim = playerController.GetAim();
 
         Vector2 shownAim = playerController.GetPoseController().GetShownAim();

@@ -3,6 +3,7 @@ Shader "Custom/PixelBody_Shader"
     Properties
     {
         [HideInInspector] _Facing ("Facing", Float) = 1
+        [HideInInspector] _Origin ("Origin", Vector) = (0, 0, 0, 0)
         [HideInInspector] _HeadInFront ("Head In Front", Float) = 0
         [HideInInspector] [NoScaleOffset] _Canvases ("Canvases", 2DArray) = "" {}
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
@@ -35,6 +36,7 @@ Shader "Custom/PixelBody_Shader"
             #define FIRST_BACK_LEG 10
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _Origin; // Where a severed piece's middle was on its body
                 float _Facing;
                 float _HeadInFront;
                 float _BackShade;
@@ -63,7 +65,11 @@ Shader "Custom/PixelBody_Shader"
 
                 Varyings output;
                 output.positionCS = TransformWorldToHClip(positionWS);
-                output.pixel = positionWS.xy * PIXELS_PER_UNIT - snapped;
+
+                // A severed piece can lie at any angle, so this turns back to how it stood
+                float2 away = positionWS.xy * PIXELS_PER_UNIT - snapped;
+                float2 right = normalize(unity_ObjectToWorld._m00_m10);
+                output.pixel = float2(dot(away, right), dot(away, float2(-right.y, right.x))) + _Origin.xy;
                 return output;
             }
 

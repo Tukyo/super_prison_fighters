@@ -14,6 +14,7 @@ public class PlayerMovementConfig : ScriptableObject
     [Header("Crouch")]
     public int crouchHeight = 33; // Pixels; standing is 45
     public float crouchSpeed = 4f;
+    public float noLegsSpeed = 2f;
 
     [Header("Slide")]
     [Range(0f, 1f)] public float slideStartShare = 0.9f; // Part of sprint speed needed for a crouch to become a slide

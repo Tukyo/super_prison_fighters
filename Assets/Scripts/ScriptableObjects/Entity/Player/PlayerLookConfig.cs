@@ -21,5 +21,10 @@ public class PlayerLookConfig : ScriptableObject
     public int shoulderHeight = 10; // Pixels above the body's centre; arms turn around it and shots start from it
     public int crouchShoulderHeight = -1; // The same while crouched or sliding
 
-    public PixelColors GetJumpsuit(int playerIndex) { return jumpsuits[playerIndex % jumpsuits.Length]; }
+    public const int DummyIndex = -1;
+
+    public PixelColors GetJumpsuit(int playerIndex)
+    {
+        return playerIndex == DummyIndex ? dummyJumpsuit : jumpsuits[playerIndex % jumpsuits.Length];
+    }
 }

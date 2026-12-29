@@ -92,6 +92,7 @@ public class AttackHitbox : MonoBehaviour
         float nearest = distance;
         RaycastHit2D wall = default;
         PlayerNetworkController nearestTarget = null;
+        SeveredPiece nearestPiece = null;
         PixelPose nearestPose = null;
         BodySegment nearestSegment = default;
         Vector2Int nearestCell = default;
@@ -117,14 +118,28 @@ public class AttackHitbox : MonoBehaviour
             nearestCell = cell;
         }
 
+        foreach (SeveredPiece piece in SeveredPiece.All)
+        {
+            if (!piece.TryHitPixel(position, direction, nearest, attack.size.y, out float pieceDistance, out BodySegment segment, out Vector2Int cell)) continue;
+
+            nearest = pieceDistance;
+            nearestTarget = null;
+            nearestPiece = piece;
+            nearestSegment = segment;
+            nearestCell = cell;
+        }
+
         position += direction * nearest;
         travelled += nearest;
 
-        if (nearestTarget != null)
+        if (nearestPiece != null)
         {
-            isStopped = true;
-            hitNormal = -direction;
-            hitCount = nearestTarget.GetPlayerController().GetPixelBody().GetSurfaces(nearestSegment, nearestCell, hitSurfaces, hitColors); // Before it's torn
+            HitBody(nearestPiece.GetPixelBody(), nearestSegment, nearestCell);
+            nearestPiece.Hit(nearestSegment, nearestCell, position, direction, attack);
+        }
+        else if (nearestTarget != null)
+        {
+            HitBody(nearestTarget.GetPlayerController().GetPixelBody(), nearestSegment, nearestCell);
             nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack);
             nearestTarget.GetHealthController().TakeDamage(attack.damage);
         }
@@ -134,6 +149,14 @@ public class AttackHitbox : MonoBehaviour
             hitNormal = wall.normal;
             HitWall(wall.collider);
         }
+    }
+
+    // Before it's torn, so it reads the layers the bullet got into
+    private void HitBody(PixelBody body, BodySegment segment, Vector2Int cell)
+    {
+        isStopped = true;
+        hitNormal = -direction;
+        hitCount = body.GetSurfaces(segment, cell, hitSurfaces, hitColors);
     }
 
     private void HitWall(Collider2D wall)

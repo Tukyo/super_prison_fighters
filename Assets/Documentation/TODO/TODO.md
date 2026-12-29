@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 11 · **Done** 12 · **Bluesky** 0 · **Omit** 0  
+> **Open** 10 · **Done** 13 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
@@ -36,7 +36,7 @@
 - [x] **9.** Turn on Run In Background, so an unfocused window stays connected
 - [ ] **10.** Pixel gore: hits remove the pixels they strike, pieces fly off and stain the level
   - [x] **10.1** Wounds, down to muscle, bone and organs
-  - [ ] **10.2** Dismemberment
+  - [x] **10.2** Dismemberment
   - [ ] **10.3** Blood and stains
 - [ ] **11.** Screen shake and hit-stop
 - [ ] **12.** Deathmatch loop: rounds, scoring, respawns

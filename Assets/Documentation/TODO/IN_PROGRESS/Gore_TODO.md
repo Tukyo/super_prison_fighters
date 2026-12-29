@@ -22,16 +22,27 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] No pushback when hit; cloth, blood, bone chips or bits of organ fly off instead of sparks
 - [x] Tested by the user: dug a tunnel through the dummy
 
+## How cuts work
+- After every hit, the bone that still connects to the ribs is what's left of him. Every other stretch of bone comes off, and takes the flesh nearest to it.
+- Arms, legs, neck and head only connect at their joints, not where they happen to overlap in the drawing.
+- A cut-off piece keeps its pixels, wounds and pose. The server moves it, and it can be shot apart further. It only touches the level.
+- Every machine takes the same pixels off the body by itself; only the piece and its movement are sent.
+
 ## Step 2: dismemberment
-- [ ] After each hit, whatever bone no longer connects to the torso comes off as it is
-- [ ] `SeveredPiece`: its own object with its wounds and physics; bodies stay when someone dies and can still be shot
-- [ ] Losing the head, or being cut in half: dies
-- [ ] Losing the off hand or arm: can't hang or brace
-- [ ] Losing the gun arm: the gun moves to the other hand; losing both: can't shoot
-- [ ] Losing a leg: can't sprint or slide
-- [ ] Losing both legs: crawls, and can still shoot
+- [x] `PixelSplitter`: finds what no longer hangs on, about 0.4 ms per hit
+- [x] `SeveredPiece`: cut-off pieces, and the body of someone who died
+- [x] Losing the head, or being cut in half: dies
+- [x] Losing the off hand or arm: can't hang or brace; loses his grip if he was hanging
+- [x] Losing the gun hand: the other one takes the gun; losing both: can't shoot
+- [x] Losing a leg: can't sprint or slide, and hops
+- [x] Losing both legs: sits on what's left and drags himself, can't jump, can still shoot
+- [x] Checked: after 972 random hits nothing was ever left floating; through Relay every body and piece matched on both machines, also after deaths and joining late
+- [ ] Tested by the user
+- [ ] A real crawl for when both legs are gone
+- [ ] The gun drops when he dies or loses both hands
 
 ## Later
 - [ ] Blood that sprays, bits that fly off, and stains on the level
 - [ ] Flinching when hit
 - [ ] Extra damage for the brain and heart
+- [ ] Bodies that go limp instead of falling stiff

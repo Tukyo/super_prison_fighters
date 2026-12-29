@@ -31,8 +31,20 @@ public class HealthController : NetworkBehaviour
 
         if (canDie) health.Value -= damage;
 
-        if (!IsDead()) return;
+        if (IsDead()) Die();
+    }
 
+    // Whatever health is left
+    public void Kill()
+    {
+        if (!IsServer || !canDie || IsDead()) return;
+
+        health.Value = 0f;
+        Die();
+    }
+
+    private void Die()
+    {
         OnDied?.Invoke();
         StartCoroutine(RespawnAfterDelay());
     }

@@ -51,7 +51,8 @@ public class PlayerController : MonoBehaviour
     private PlayerMoveState move;
     private Vector2 aim;
     private int wallSide; // -1 left, 1 right, 0 none
-    private bool canHang = true; // Needs a hand the weapon isn't using
+    private int handsNeeded; // By the weapon
+    private int lookIndex;
 
     private Vector2 shownOffset; // Hides a correction by sliding the picture over to the right place
 
@@ -60,7 +61,10 @@ public class PlayerController : MonoBehaviour
     public PlayerMoveState GetMoveState() { return move; }
     public Vector2 GetAim() { return aim; }
     public void SetAim(Vector2 newAim) { aim = newAim; }
-    public void SetCanHang(bool newCanHang) { canHang = newCanHang; }
+    public void SetHandsNeeded(int hands) { handsNeeded = hands; }
+    public int GetLookIndex() { return lookIndex; }
+    public void SetLosses(BodyLoss losses) { move.losses = losses; }
+    private bool CanHang() { return move.CountHands() > handsNeeded; }
     public Vector2 GetShownOffset() { return shownOffset; }
     public PixelBody GetPixelBody() { return pixelBody; }
     public PlayerPoseController GetPoseController() { return poseController; }
@@ -97,7 +101,8 @@ public class PlayerController : MonoBehaviour
         isSprintHeld = false;
         isJumpPressed = false;
         ResetMovement();
-        pixelBody.Initialize(lookConfig, isDummy ? lookConfig.dummyJumpsuit : lookConfig.GetJumpsuit(playerIndex));
+        lookIndex = isDummy ? PlayerLookConfig.DummyIndex : playerIndex;
+        pixelBody.Initialize(lookConfig, lookConfig.GetJumpsuit(lookIndex));
         poseController.Initialize(lookConfig.shoulderHeight);
         vitalsController.Initialize();
     }
@@ -253,7 +258,7 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateCrouch(PlayerInputState input, Vector2 position)
     {
-        bool wantsCrouch = input.isCrouchHeld && move.IsGrounded();
+        bool wantsCrouch = (input.isCrouchHeld || move.HasNoLegs()) && move.IsGrounded();
         if (wantsCrouch == move.isCrouched) return;
 
         if (!wantsCrouch)
@@ -262,7 +267,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        bool isFast = Mathf.Abs(move.velocity.x) >= config.sprintSpeed * config.slideStartShare;
+        bool isFast = move.HasBothLegs() && Mathf.Abs(move.velocity.x) >= config.sprintSpeed * config.slideStartShare;
         move.isCrouched = true;
         move.playerState = isFast ? PlayerState.Sliding : PlayerState.Crouching;
     }
@@ -290,8 +295,9 @@ public class PlayerController : MonoBehaviour
 
     private float GetTopSpeed(PlayerInputState input)
     {
+        if (move.HasNoLegs()) return config.noLegsSpeed;
         if (move.isCrouched) return config.crouchSpeed;
-        if (input.isSprintHeld) return config.sprintSpeed;
+        if (input.isSprintHeld && move.HasBothLegs()) return config.sprintSpeed;
 
         // Letting go of sprint in the air doesn't slow him down until he lands
         bool isKeepingSpeed = !move.IsGrounded() && input.move * move.velocity.x > 0f;
@@ -310,7 +316,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryJump(Vector2 position)
     {
-        if (move.jumpBufferTimer <= 0f) return;
+        if (move.jumpBufferTimer <= 0f || move.HasNoLegs()) return;
         if (move.isCrouched && !HasRoomToStand(position)) return;
 
         if (move.coyoteTimer > 0f)
@@ -401,9 +407,9 @@ public class PlayerController : MonoBehaviour
 
         move.ledge = ledge;
         move.ledgeSide = side;
-        if (!canHang && !HasRoomToClimb(position)) return false;
+        if (move.CountHands() == 0 || !CanHang() && !HasRoomToClimb(position)) return false;
 
-        move.playerState = canHang ? PlayerState.Hanging : PlayerState.Climbing;
+        move.playerState = CanHang() ? PlayerState.Hanging : PlayerState.Climbing;
         move.velocity = Vector2.zero;
         move.jumpBufferTimer = 0f;
         move.hasLetGo = false;
@@ -511,7 +517,7 @@ public class PlayerController : MonoBehaviour
             return position;
         }
 
-        if (isAway || input.isCrouchHeld || input.climb < -LedgeInput)
+        if (isAway || input.isCrouchHeld || input.climb < -LedgeInput || !CanHang())
         {
             LeaveLedge(PlayerState.Falling);
             return position;
