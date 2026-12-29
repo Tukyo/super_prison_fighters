@@ -14,7 +14,12 @@ public class PlayerNetworkController : NetworkBehaviour
 
     private const int HistorySize = 256;
 
+    public static readonly List<PlayerNetworkController> All = new();
+    private static float viewedTick; // The server tick this machine is showing other players at
+
     private PlayerController playerController;
+    private PlayerWeaponController weaponController; // Null on the dummy
+    private HealthController healthController;
 
     // Owning client
     private readonly PlayerInputState[] inputHistory = new PlayerInputState[HistorySize];
@@ -27,7 +32,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private int lastQueuedTick;
     private int lastSimulatedTick;
     private bool isBuffering;
-    private int serverTick;
+    private readonly Snapshot[] pastStates = new Snapshot[HistorySize]; // By server tick, to rewind targets
 
     // Other clients
     private struct Snapshot
@@ -37,33 +42,59 @@ public class PlayerNetworkController : NetworkBehaviour
     }
     private readonly List<Snapshot> snapshots = new();
     private float shownTick;
+    private readonly Queue<ShotData> pendingShots = new(); // Wait until the shooter is shown at the tick they fired
 
     public int CorrectionCount { get; private set; } // How often the server disagreed with the prediction
 
     public override void OnNetworkSpawn()
     {
         playerController = GetComponent<PlayerController>();
+        healthController = GetComponent<HealthController>();
         playerController.Initialize(transform.position, (int)OwnerClientId, IsServer || IsOwner);
+
+        if (!playerController.IsDummy())
+        {
+            weaponController = GetComponent<PlayerWeaponController>();
+            weaponController.Initialize();
+        }
 
         inputTick = 0;
         confirmedTick = 0;
         lastQueuedTick = 0;
         lastSimulatedTick = 0;
-        serverTick = 0;
         isBuffering = true;
         queuedInputs.Clear();
         snapshots.Clear();
+        pendingShots.Clear();
+        System.Array.Clear(pastStates, 0, HistorySize);
         CorrectionCount = 0;
+        All.Add(this);
     }
+
+    public override void OnNetworkDespawn()
+    {
+        All.Remove(this);
+    }
+
+    public override void OnDestroy()
+    {
+        All.Remove(this); // Leaving play mode doesn't always despawn first
+        base.OnDestroy();
+    }
+
+    public HealthController GetHealthController() { return healthController; }
+    public Collider2D GetBodyCollider() { return playerController.GetBodyCollider(); }
 
     void Update()
     {
         if (!IsSpawned) return;
 
         if (IsOwner) playerController.ReadInput();
+        if (IsOwner && weaponController != null) weaponController.ReadInput();
         if (!IsServer && !IsOwner) ShowSnapshots();
 
-        playerController.UpdateLook();
+        playerController.UpdateLook(config.correctionSmoothing);
+        if (weaponController != null) weaponController.UpdateLook();
     }
 
     void FixedUpdate()
@@ -74,13 +105,37 @@ public class PlayerNetworkController : NetworkBehaviour
         else if (IsOwner) Predict();
     }
 
+    private PlayerInputState TakeInput(int tick)
+    {
+        PlayerInputState input = playerController.TakeInput(tick);
+        input.viewedTick = viewedTick;
+        if (weaponController != null) weaponController.AddInput(ref input);
+
+        return input;
+    }
+
+    private bool Simulate(PlayerInputState input)
+    {
+        bool isShot = false;
+        playerController.Simulate(input);
+        if (weaponController != null) weaponController.Simulate(input, out isShot);
+
+        return isShot;
+    }
+
+    private ShotData CreateShot(PlayerInputState input, int tick)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        return new ShotData { tick = tick, position = state.position, aim = input.aim, shotNumber = state.weapon.shotCount };
+    }
+
     #region OWNER
     private void Predict()
     {
         inputTick++;
-        PlayerInputState input = playerController.TakeInput(inputTick);
+        PlayerInputState input = TakeInput(inputTick);
 
-        playerController.Simulate(input);
+        if (Simulate(input)) weaponController.LaunchShot(CreateShot(input, inputTick), 0f); // For show; the server fires the real one
         inputHistory[inputTick % HistorySize] = input;
         stateHistory[inputTick % HistorySize] = playerController.GetMoveState();
 
@@ -102,7 +157,8 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerMoveState predicted = stateHistory[tick % HistorySize];
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
-        if (isPositionRight && isVelocityRight && predicted.playerState == serverState.playerState) return;
+        bool isStateRight = predicted.playerState == serverState.playerState && predicted.weapon.shotCount == serverState.weapon.shotCount;
+        if (isPositionRight && isVelocityRight && isStateRight) return;
 
         CorrectionCount++;
         playerController.SetMoveState(serverState);
@@ -110,20 +166,25 @@ public class PlayerNetworkController : NetworkBehaviour
 
         for (int i = tick + 1; i <= inputTick; i++)
         {
-            playerController.Simulate(inputHistory[i % HistorySize]);
+            Simulate(inputHistory[i % HistorySize]);
             stateHistory[i % HistorySize] = playerController.GetMoveState();
         }
+
+        playerController.AbsorbCorrection(config.maxSmoothedCorrection);
     }
     #endregion
 
     #region SERVER
     private void SimulateOnServer()
     {
-        if (IsOwner) playerController.Simulate(playerController.TakeInput(0));
+        int serverTick = GetServerTick();
+
+        if (IsOwner) SimulateInput(TakeInput(0), 0f);
         else SimulateQueuedInputs();
 
-        serverTick++;
-        SendStateRpc(playerController.GetMoveState(), serverTick, lastSimulatedTick);
+        PlayerMoveState state = playerController.GetMoveState();
+        pastStates[serverTick % HistorySize] = new Snapshot { tick = serverTick, state = state };
+        SendStateRpc(state, serverTick, lastSimulatedTick);
     }
 
     private void SimulateQueuedInputs()
@@ -141,8 +202,40 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         PlayerInputState input = queuedInputs.Dequeue();
         playerController.SetAim(input.aim);
-        playerController.Simulate(input);
+        SimulateInput(input, Mathf.Clamp(GetServerTick() - input.viewedTick, 0f, config.maxRewindTicks));
         lastSimulatedTick = input.tick;
+    }
+
+    private void SimulateInput(PlayerInputState input, float rewindTicks)
+    {
+        if (!Simulate(input)) return;
+
+        ShotData shot = CreateShot(input, GetServerTick());
+        weaponController.LaunchShot(shot, rewindTicks);
+        SendShotRpc(shot);
+    }
+
+    private int GetServerTick() { return Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime); }
+
+    /// <summary>
+    /// How far this player has moved since that many ticks ago. False if they can't be hit, because they are or were dead.
+    /// </summary>
+    public bool TryGetRewindOffset(float ticks, out Vector2 offset)
+    {
+        offset = Vector2.zero;
+        if (playerController.IsDead()) return false;
+        if (ticks <= 0f) return true;
+
+        float pastTick = GetServerTick() - ticks;
+        int earlierTick = Mathf.FloorToInt(pastTick);
+        Snapshot earlier = pastStates[earlierTick % HistorySize];
+        Snapshot later = pastStates[(earlierTick + 1) % HistorySize];
+        if (earlier.tick != earlierTick || later.tick != earlierTick + 1) return true; // Only just joined
+        if (earlier.state.playerState == PlayerState.Dead || later.state.playerState == PlayerState.Dead) return false;
+
+        Vector2 pastPosition = Vector2.Lerp(earlier.state.position, later.state.position, pastTick - earlierTick);
+        offset = playerController.GetBodyPosition() - pastPosition;
+        return true;
     }
 
     [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Owner)]
@@ -174,6 +267,12 @@ public class PlayerNetworkController : NetworkBehaviour
         snapshots.Add(new Snapshot { tick = tick, state = state });
     }
 
+    [Rpc(SendTo.NotServer)]
+    private void SendShotRpc(ShotData shot)
+    {
+        if (!IsOwner) pendingShots.Enqueue(shot); // The shooter already showed their own
+    }
+
     private void ShowSnapshots()
     {
         if (snapshots.Count == 0) return;
@@ -197,6 +296,12 @@ public class PlayerNetworkController : NetworkBehaviour
         if (!isTeleport) shown.position = Vector2.Lerp(from.state.position, to.state.position, progress);
 
         playerController.Show(shown);
+        viewedTick = shownTick;
+
+        while (pendingShots.Count > 0 && pendingShots.Peek().tick <= shownTick)
+        {
+            weaponController.LaunchShot(pendingShots.Dequeue(), 0f);
+        }
     }
     #endregion
 }

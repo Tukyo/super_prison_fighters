@@ -11,7 +11,7 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] ROUNDS is the gameplay inspiration; how much of it we use is still open
 
 ## Tasks
-- [x] `AttackData`: what it hits with (size, damage, knockback, speed, lifetime, layers)
+- [x] `AttackData`: what it hits with (size, damage, knockback, speed, lifetime, what stops it)
 - [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the body's centre so a gun poking through a wall still hits the wall
 - [x] `WeaponData`: how it fires (fire mode, interval, bullets per shot, spread, kick, burst), plus its attack and its look
 - [x] `WeaponLookData`: how it looks (weapon shape and colors, flash, bullet, sparks)

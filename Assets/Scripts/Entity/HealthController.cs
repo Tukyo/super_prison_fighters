@@ -3,38 +3,35 @@ using System.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
-public class HealthController : MonoBehaviour
+public class HealthController : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private HealthConfig config;
 
+    // Server only
     public event Action<Vector2> OnDamaged; // Knockback
     public event Action OnDied;
     public event Action OnRespawned;
 
-    private float health;
-    private bool isDead;
+    private readonly NetworkVariable<float> health = new();
 
-    public float GetHealth() { return health; }
-    public bool IsDead() { return isDead; }
+    public float GetHealth() { return health.Value; }
+    public bool IsDead() { return health.Value <= 0f; }
 
-    void Start()
+    public override void OnNetworkSpawn()
     {
-        health = config.maxHealth;
-        isDead = false;
+        if (IsServer) health.Value = config.maxHealth;
     }
 
     public void TakeDamage(float damage, Vector2 knockback)
     {
-        if (!NetworkManager.Singleton.IsServer) return; // Only the server decides damage
-        if (isDead) return;
+        if (!IsServer || IsDead()) return;
 
-        health -= damage;
+        health.Value -= damage;
         OnDamaged?.Invoke(knockback);
 
-        if (health > 0f) return;
+        if (!IsDead()) return;
 
-        isDead = true;
         OnDied?.Invoke();
         StartCoroutine(RespawnAfterDelay());
     }
@@ -43,8 +40,7 @@ public class HealthController : MonoBehaviour
     {
         yield return new WaitForSeconds(config.respawnDelay);
 
-        health = config.maxHealth;
-        isDead = false;
+        health.Value = config.maxHealth;
         OnRespawned?.Invoke();
     }
 }

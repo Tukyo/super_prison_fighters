@@ -26,11 +26,8 @@ public class PlayerWeaponController : MonoBehaviour
     private Vector2 aim;
     private bool isMouseAiming;
     private bool isTriggerHeld;
-    private bool isTriggerPressed; // Kept until the shot goes off, so a press just before the weapon is ready still counts
+    private bool isTriggerPressed; // Kept until the next tick takes it
 
-    private float fireTimer;
-    private float burstTimer;
-    private int burstShotsLeft;
     private float flashTimer;
 
     private static readonly int WeaponColorID = Shader.PropertyToID("_WeaponColor");
@@ -40,7 +37,7 @@ public class PlayerWeaponController : MonoBehaviour
     private static readonly int GripSizeID = Shader.PropertyToID("_GripSize");
     private static readonly int FlashID = Shader.PropertyToID("_Flash");
 
-    void Start()
+    public void Initialize()
     {
         playerController = GetComponent<PlayerController>();
         networkController = GetComponent<PlayerNetworkController>();
@@ -53,46 +50,9 @@ public class PlayerWeaponController : MonoBehaviour
 
         aim = Vector2.right;
         isMouseAiming = Mouse.current != null;
-        Equip(startingWeapon);
-    }
-
-    void Update()
-    {
-        if (networkController.IsOwner) ReadInput();
-        else aim = playerController.GetAim();
-
-        flashTimer -= Time.deltaTime;
-        UpdateLook();
-    }
-
-    void FixedUpdate()
-    {
-        if (playerController.IsDead())
-        {
-            burstShotsLeft = 0;
-            isTriggerPressed = false;
-            return;
-        }
-
-        fireTimer -= Time.fixedDeltaTime;
-
-        if (burstShotsLeft > 0)
-        {
-            UpdateBurst();
-            return;
-        }
-
-        bool isFiring = isTriggerPressed || (weapon.fireMode == FireMode.Automatic && isTriggerHeld);
-        if (!isFiring || fireTimer > 0f) return;
-
+        isTriggerHeld = false;
         isTriggerPressed = false;
-        fireTimer = weapon.fireInterval;
-        FireShot();
-
-        if (weapon.fireMode != FireMode.Burst) return;
-
-        burstShotsLeft = weapon.burstCount - 1;
-        burstTimer = weapon.burstInterval;
+        Equip(startingWeapon);
     }
 
     void OnDestroy()
@@ -103,10 +63,7 @@ public class PlayerWeaponController : MonoBehaviour
     public void Equip(WeaponID id)
     {
         weapon = weaponRegistry.Get(id);
-        fireTimer = 0f;
-        burstShotsLeft = 0;
         flashTimer = 0f;
-        isTriggerPressed = false;
 
         weaponMaterial.SetColor(WeaponColorID, weapon.look.weaponColor);
         weaponMaterial.SetColor(GripColorID, weapon.look.gripColor);
@@ -115,13 +72,22 @@ public class PlayerWeaponController : MonoBehaviour
         weaponMaterial.SetVector(GripSizeID, weapon.look.gripSize);
     }
 
-    private void ReadInput()
+    #region INPUT
+    public void ReadInput()
     {
         UpdateAim();
 
         isTriggerHeld = attackAction.IsPressed();
         if (attackAction.WasPressedThisFrame()) isTriggerPressed = true;
     }
+
+    public void AddInput(ref PlayerInputState input)
+    {
+        input.isTriggerHeld = isTriggerHeld;
+        input.isTriggerPressed = isTriggerPressed;
+        isTriggerPressed = false;
+    }
+    #endregion
 
     #region AIM
     private void UpdateAim()
@@ -145,44 +111,100 @@ public class PlayerWeaponController : MonoBehaviour
     #endregion
 
     #region FIRING
-    private void UpdateBurst()
+    /// <summary>
+    /// Runs one tick of the trigger. Like movement, it depends only on the state and the input, so it can be predicted and replayed.
+    /// </summary>
+    public void Simulate(PlayerInputState input, out bool isShot)
     {
-        burstTimer -= Time.fixedDeltaTime;
-        if (burstTimer > 0f) return;
+        PlayerMoveState state = playerController.GetMoveState();
+        isShot = false;
 
-        burstTimer = weapon.burstInterval;
-        fireTimer = weapon.fireInterval;
-        burstShotsLeft--;
-        FireShot();
+        if (state.playerState == PlayerState.Dead)
+        {
+            state.weapon.burstShotsLeft = 0;
+            state.weapon.isTriggerPending = false;
+        }
+        else
+        {
+            isShot = UpdateTrigger(ref state.weapon, input);
+        }
+
+        if (isShot)
+        {
+            state.weapon.shotCount++;
+            state.velocity -= input.aim * weapon.kick;
+        }
+
+        playerController.SetMoveState(state);
     }
 
-    private void FireShot()
+    private bool UpdateTrigger(ref WeaponState state, PlayerInputState input)
+    {
+        state.fireTimer -= Time.fixedDeltaTime;
+        if (input.isTriggerPressed) state.isTriggerPending = true;
+
+        if (state.burstShotsLeft > 0) return UpdateBurst(ref state);
+
+        bool isFiring = state.isTriggerPending || (weapon.fireMode == FireMode.Automatic && input.isTriggerHeld);
+        if (!isFiring || state.fireTimer > 0f) return false;
+
+        state.isTriggerPending = false;
+        state.fireTimer = weapon.fireInterval;
+
+        if (weapon.fireMode == FireMode.Burst)
+        {
+            state.burstShotsLeft = weapon.burstCount - 1;
+            state.burstTimer = weapon.burstInterval;
+        }
+
+        return true;
+    }
+
+    private bool UpdateBurst(ref WeaponState state)
+    {
+        state.burstTimer -= Time.fixedDeltaTime;
+        if (state.burstTimer > 0f) return false;
+
+        state.burstTimer = weapon.burstInterval;
+        state.fireTimer = weapon.fireInterval;
+        state.burstShotsLeft--;
+        return true;
+    }
+
+    /// <summary>
+    /// Sends out a shot's bullets. Every machine gets the same bullets from the same shot, but only the server's do damage.
+    /// </summary>
+    public void LaunchShot(ShotData shot, float rewindTicks)
     {
         float muzzleDistance = weapon.look.holdDistance + weapon.look.barrelSize.x;
+        uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
+        Unity.Mathematics.Random random = Unity.Mathematics.Random.CreateFromIndex(seed);
 
         for (int i = 0; i < weapon.bulletsPerShot; i++)
         {
-            float offset = Random.Range(-0.5f, 0.5f) * weapon.spread;
-            Vector2 direction = Quaternion.Euler(0f, 0f, offset) * aim;
+            float offset = random.NextFloat(-0.5f, 0.5f) * weapon.spread;
+            Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
-            hitbox.Launch(weapon.attack, weapon.look, gameObject, direction, muzzleDistance);
+            hitbox.Launch(weapon.attack, weapon.look, networkController, shot.position, direction, muzzleDistance, rewindTicks);
         }
 
         flashTimer = weapon.look.flashDuration;
-        if (networkController.IsServer) playerController.AddVelocity(-aim * weapon.kick);
     }
     #endregion
 
     #region LOOK
-    private void UpdateLook()
+    public void UpdateLook()
     {
+        flashTimer -= Time.deltaTime;
+        if (!networkController.IsOwner) aim = playerController.GetAim();
+
         float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
         Transform weaponTransform = weaponRenderer.transform;
         Vector3 scale = weaponTransform.localScale;
         scale.y = Mathf.Abs(scale.y) * (aim.x < 0f ? -1f : 1f);
 
-        weaponTransform.localPosition = aim * weapon.look.holdDistance;
+        weaponTransform.localPosition = playerController.GetShownOffset() + aim * weapon.look.holdDistance;
         weaponTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
         weaponTransform.localScale = scale;
 

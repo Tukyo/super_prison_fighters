@@ -42,6 +42,7 @@ public class PlayerController : MonoBehaviour
     private int wallSide; // -1 left, 1 right, 0 none
 
     private float stride;
+    private Vector2 shownOffset; // Hides a correction by sliding the picture over to the right place
 
     private static readonly int FacingID = Shader.PropertyToID("_Facing");
     private static readonly int StrideID = Shader.PropertyToID("_Stride");
@@ -55,6 +56,9 @@ public class PlayerController : MonoBehaviour
     public PlayerMoveState GetMoveState() { return move; }
     public Vector2 GetAim() { return aim; }
     public void SetAim(Vector2 newAim) { aim = newAim; }
+    public Vector2 GetShownOffset() { return shownOffset; }
+    public Vector2 GetBodyPosition() { return body.position; }
+    public Collider2D GetBodyCollider() { return bodyCollider; }
 
     // Called when the network spawns this player, which can be before Start
     public void Initialize(Vector2 position, int playerIndex, bool isSimulated)
@@ -73,6 +77,7 @@ public class PlayerController : MonoBehaviour
 
         moveAction = InputManager.Get("Player/Move");
         jumpAction = InputManager.Get("Player/Jump");
+        shownOffset = Vector2.zero;
 
         aim = Vector2.right;
         stride = 0f;
@@ -127,21 +132,40 @@ public class PlayerController : MonoBehaviour
 
     private void ResetMovement()
     {
+        int shotCount = move.weapon.shotCount;
         move = new PlayerMoveState
         {
             position = spawnPosition,
             playerState = PlayerState.Falling
         };
+        move.weapon.shotCount = shotCount; // Never repeats a spread
 
-        body.position = spawnPosition;
-        transform.position = spawnPosition;
+        Teleport(spawnPosition);
         wallSide = 0;
+    }
+
+    private void Teleport(Vector2 position)
+    {
+        body.position = position;
+        transform.position = position;
+        shownOffset = Vector2.zero;
     }
     #endregion
 
     #region MOVEMENT
     public void AddVelocity(Vector2 added) { move.velocity += added; }
     public void SetMoveState(PlayerMoveState newState) { move = newState; }
+
+    // Moves the body to the corrected position at once, and leaves the picture where it was to slide over
+    public void AbsorbCorrection(float maxDistance)
+    {
+        Vector2 shownPosition = (Vector2)transform.position + shownOffset;
+
+        Teleport(move.position);
+
+        Vector2 error = shownPosition - move.position;
+        if (error.magnitude <= maxDistance) shownOffset = error;
+    }
 
     /// <summary>
     /// Runs one tick. The result depends only on the move state and the input, so the server and a predicting client get the same answer.
@@ -307,8 +331,11 @@ public class PlayerController : MonoBehaviour
         material.SetColor(VisorColorID, colors.visor);
     }
 
-    public void UpdateLook()
+    public void UpdateLook(float correctionSmoothing)
     {
+        shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
+        bodyRenderer.transform.localPosition = shownOffset;
+
         float facing = aim.x < 0f ? -1f : 1f;
         if (move.playerState == PlayerState.Running) stride += move.velocity.x * facing * Time.deltaTime;
 

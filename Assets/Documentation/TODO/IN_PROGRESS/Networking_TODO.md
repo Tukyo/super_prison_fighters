@@ -4,7 +4,7 @@ The server owns everything it can: movement, shots, damage, deaths, and later go
 
 ## How movement works
 - Your own player is predicted, so it moves the moment you press. When the server disagrees, your game goes back to the server's state and replays your inputs since then.
-- Everyone else is shown about 4 ticks (80 ms) in the past, sliding between two known positions.
+- Everyone else is shown at least 4 ticks (80 ms) in the past, sliding between two known positions.
 - One tick is one FixedUpdate, 50 per second.
 
 ## Step 1: two players on one PC
@@ -19,11 +19,20 @@ The server owns everything it can: movement, shots, damage, deaths, and later go
 - [x] Checked with 100 ms round trip, uneven timing and 3% lost messages: both screens ended in the same place with no corrections
 - [x] Tested by the user
 
+## How shooting works
+- The trigger is part of the tick, like moving. The server fires the real bullet; every other machine draws its own copy, which does no damage.
+- The shooter sees their bullet right away. Everyone else sees it when the shooter's delayed picture reaches the moment they fired.
+- What the shooter sees is what they hit: the server checks each bullet against where players were on the shooter's screen, up to 15 ticks (300 ms) back. The cost is that the person being shot can be hit slightly after they felt safe.
+- Spread comes from the shot's number, so every machine draws the same bullets.
+
 ## Step 2: shooting between players
-- [ ] Trigger and fire timing as part of the tick, so the server decides every shot
-- [ ] Bullets shown on every machine
-- [ ] Health, death and respawn shown on every machine
-- [ ] Kick and knockback predicted or smoothed, so corrections don't pop (currently up to 0.3 units)
+- [x] Trigger, fire timing and kick as part of the predicted tick
+- [x] Bullets, muzzle flash and sparks shown on every machine
+- [x] Hits decided by the server, rewound to what the shooter saw
+- [x] Health shared from the server; death and respawn shown on every machine
+- [x] Corrections slide the picture over instead of popping
+- [x] Checked with 100 ms round trip and 3% lost messages: every hit on the shooter's screen counted on the server
+- [x] Tested by the user
 
 ## Step 3: join codes
 - [ ] Relay, with host and join by code

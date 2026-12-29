@@ -8,5 +8,5 @@ public class AttackData : ScriptableObject
     public float knockback = 12f;
     public float speed = 45f; // Units per second
     public float lifetime = 1.5f;
-    public LayerMask hitLayers;
+    public LayerMask solidLayers; // What stops it; players are always checked
 }

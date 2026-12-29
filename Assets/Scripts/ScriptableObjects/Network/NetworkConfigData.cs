@@ -10,4 +10,11 @@ public class NetworkConfigData : ScriptableObject
 
     [Header("Server To Client")]
     public float interpolationTicks = 4f; // How far in the past other players are shown
+
+    [Header("Corrections")]
+    public float correctionSmoothing = 18f; // How fast a corrected player slides to the right place; higher is faster
+    public float maxSmoothedCorrection = 3f; // Units; anything bigger, like a respawn, jumps straight there
+
+    [Header("Hits")]
+    public int maxRewindTicks = 15; // How far back the server will go to match what the shooter saw
 }

@@ -17,6 +17,6 @@ MonoBehaviour:
   knockback: 12
   speed: 45
   lifetime: 1.5
-  hitLayers:
+  solidLayers:
     serializedVersion: 2
-    m_Bits: 960
+    m_Bits: 832

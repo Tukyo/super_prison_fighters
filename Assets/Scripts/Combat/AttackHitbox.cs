@@ -8,8 +8,9 @@ public class AttackHitbox : MonoBehaviour
 
     private AttackData attack;
     private WeaponLookData look;
-    private GameObject owner;
-    private ContactFilter2D hitFilter;
+    private PlayerNetworkController owner;
+    private float rewindTicks;
+    private ContactFilter2D solidFilter;
 
     private Vector2 position;
     private Vector2 lastPosition;
@@ -22,19 +23,21 @@ public class AttackHitbox : MonoBehaviour
     private static readonly int ColorID = Shader.PropertyToID("_Color");
 
     /// <summary>
-    /// Starts at the owner's centre and sweeps out to the muzzle first, so a gun poking through a wall still hits the wall.
+    /// Starts at the shooter's centre and sweeps out to the muzzle first, so a gun poking through a wall still hits the wall.
+    /// On the server, rewindTicks is how far in the past the shooter was seeing everyone else.
     /// </summary>
-    public void Launch(AttackData newAttack, WeaponLookData newLook, GameObject newOwner, Vector2 aim, float muzzleDistance)
+    public void Launch(AttackData newAttack, WeaponLookData newLook, PlayerNetworkController newOwner, Vector2 start, Vector2 aim, float muzzleDistance, float newRewindTicks)
     {
         attack = newAttack;
         look = newLook;
         owner = newOwner;
+        rewindTicks = newRewindTicks;
         direction = aim;
         angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
-        position = owner.transform.position;
+        position = start;
 
-        hitFilter = new ContactFilter2D();
-        hitFilter.SetLayerMask(attack.hitLayers);
+        solidFilter = new ContactFilter2D();
+        solidFilter.SetLayerMask(attack.solidLayers);
 
         MaterialPropertyBlock properties = new();
         properties.SetColor(ColorID, look.bulletColor);
@@ -66,30 +69,59 @@ public class AttackHitbox : MonoBehaviour
 
     private void Sweep(float distance)
     {
-        int hitCount = Physics2D.BoxCast(position, attack.size, angle, direction, hitFilter, hits, distance);
+        float nearest = distance;
+        bool isHit = false;
+        RaycastHit2D nearestHit = default;
+        HealthController nearestHealth = null;
 
-        for (int i = 0; i < hitCount; i++) // Sorted nearest first
+        if (Physics2D.BoxCast(position, attack.size, angle, direction, solidFilter, hits, distance) > 0)
         {
-            if (hits[i].collider.gameObject == owner) continue;
-
-            Hit(hits[i]);
-            return;
+            isHit = true;
+            nearestHit = hits[0];
+            nearest = hits[0].distance;
         }
 
-        position += direction * distance;
-        travelled += distance;
-    }
-
-    private void Hit(RaycastHit2D hit)
-    {
-        if (hit.collider.TryGetComponent(out HealthController health))
+        foreach (PlayerNetworkController target in PlayerNetworkController.All)
         {
-            health.TakeDamage(attack.damage, direction * attack.knockback);
+            if (target == owner) continue;
+            if (!TryHitTarget(target, nearest, out RaycastHit2D targetHit)) continue;
+
+            isHit = true;
+            nearestHit = targetHit;
+            nearest = targetHit.distance;
+            nearestHealth = target.GetHealthController();
         }
 
-        Instantiate(sparkPrefab).Play(look, hit.point, hit.normal);
+        position += direction * nearest;
+        travelled += nearest;
+        if (!isHit) return;
+
+        if (nearestHealth != null) nearestHealth.TakeDamage(attack.damage, direction * attack.knockback);
+        Instantiate(sparkPrefab).Play(look, nearestHit.point, nearestHit.normal);
         Destroy(gameObject);
         enabled = false;
+    }
+
+    // Instead of moving the target back in time, casts from the same distance to where the target is now
+    private bool TryHitTarget(PlayerNetworkController target, float distance, out RaycastHit2D targetHit)
+    {
+        targetHit = default;
+        if (!target.TryGetRewindOffset(rewindTicks, out Vector2 offset)) return false;
+
+        ContactFilter2D targetFilter = new();
+        targetFilter.SetLayerMask(1 << target.gameObject.layer);
+        int hitCount = Physics2D.BoxCast(position + offset, attack.size, angle, direction, targetFilter, hits, distance);
+
+        for (int i = 0; i < hitCount; i++)
+        {
+            if (hits[i].collider != target.GetBodyCollider()) continue;
+
+            targetHit = hits[i];
+            targetHit.point -= offset;
+            return true;
+        }
+
+        return false;
     }
 
     private void UpdateLook()
