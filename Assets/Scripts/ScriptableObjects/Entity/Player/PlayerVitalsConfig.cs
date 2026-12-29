@@ -4,7 +4,8 @@ using UnityEngine;
 public class PlayerVitalsConfig : ScriptableObject
 {
     [Header("Exertion")]
-    public float exertionBuildTime = 6f; // Seconds of running to be fully spent
+    public float exertionBuildTime = 6f; // Seconds of sprinting to be fully spent
+    [Range(0f, 1f)] public float jogExertion = 0.25f; // Where jogging settles, from either side
     public float exertionRecoveryTime = 7f; // Seconds of rest to recover from fully spent
     [Range(0f, 1f)] public float jumpExertion = 0.08f; // Added by each jump
 

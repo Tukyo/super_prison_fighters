@@ -28,6 +28,9 @@ public class PlayerPoseConfig : ScriptableObject
     public float thighForward = 8f; // Keeps the swing ahead of the body
     public float stanceKnee = 14f;
     public float swingKnee = 80f; // Added while the leg comes forward
+    public int jogCycleLength = 72; // The same three, while jogging
+    public float jogThighSwing = 28f;
+    public float jogSwingKnee = 62f;
     public float leanPerSpeed = 0.9f; // Degrees forward for each unit per second
 
     [Header("Crouching")]
@@ -84,6 +87,16 @@ public class PlayerPoseConfig : ScriptableObject
     public int braceHeight = 7; // Pixels above the shoulder a free hand holds the wall, when facing it
     public int braceAwayHeight = 1; // The same, reaching behind him
     public int braceSlip = 2; // Pixels the hand slips up and down
+
+    [Header("Ledge")]
+    public LegPose hangFront = new() { thigh = 14f, knee = 26f };
+    public LegPose hangBack = new() { thigh = -4f, knee = 20f };
+    public float hangAwayLean = -9f; // Leaning back toward the ledge when facing away from it
+    public float hangSway = 6f; // Degrees his legs swing while hanging
+    public float hangSwayRate = 0.6f; // Swings per second
+    public LegPose climbFront = new() { thigh = 112f, knee = 128f }; // Knee coming up onto the ledge
+    public LegPose climbBack = new() { thigh = -12f, knee = 14f }; // Pushing off
+    public float climbLean = 20f;
 
     [Header("Empty Hands")]
     public ArmPose restFrontArm = new() { upperArm = -4f, elbow = 14f };

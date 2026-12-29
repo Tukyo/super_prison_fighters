@@ -6,9 +6,11 @@ public struct PlayerInputState : INetworkSerializable
 {
     public int tick;
     public float move;
+    public float climb; // Up or down, only used on a ledge
     public bool isJumpPressed;
     public bool isJumpHeld;
     public bool isCrouchHeld;
+    public bool isSprintHeld;
     public bool isTriggerPressed;
     public bool isTriggerHeld;
     public Vector2 aim;
@@ -18,9 +20,11 @@ public struct PlayerInputState : INetworkSerializable
     {
         serializer.SerializeValue(ref tick);
         serializer.SerializeValue(ref move);
+        serializer.SerializeValue(ref climb);
         serializer.SerializeValue(ref isJumpPressed);
         serializer.SerializeValue(ref isJumpHeld);
         serializer.SerializeValue(ref isCrouchHeld);
+        serializer.SerializeValue(ref isSprintHeld);
         serializer.SerializeValue(ref isTriggerPressed);
         serializer.SerializeValue(ref isTriggerHeld);
         serializer.SerializeValue(ref aim);
@@ -39,11 +43,23 @@ public struct PlayerMoveState : INetworkSerializable
     public float coyoteTimer;
     public float jumpBufferTimer;
     public float wallJumpLockTimer;
+    public float ledgeCooldownTimer; // Can't grab again right after letting go
+    public bool hasJumped; // In the air from a jump, not from walking off or dropping
+
+    // Only while on a ledge
+    public Vector2 ledge; // Its top corner
+    public int ledgeSide; // -1 when the ledge is to the left, 1 to the right
+    public float hangTime;
+    public bool hasLetGo; // Stopped pushing toward the ledge since grabbing it, so a new press climbs at once
+    public float climbProgress; // 0 to 1
+    public Vector2 climbStart;
     public WeaponState weapon;
+
+    public readonly bool IsOnLedge() { return playerState == PlayerState.Hanging || playerState == PlayerState.Climbing; }
 
     public readonly bool IsGrounded()
     {
-        return playerState == PlayerState.Idle || playerState == PlayerState.Running
+        return playerState == PlayerState.Idle || playerState == PlayerState.Jogging || playerState == PlayerState.Sprinting
             || playerState == PlayerState.Crouching || playerState == PlayerState.Sliding;
     }
 
@@ -57,6 +73,18 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref coyoteTimer);
         serializer.SerializeValue(ref jumpBufferTimer);
         serializer.SerializeValue(ref wallJumpLockTimer);
+        serializer.SerializeValue(ref ledgeCooldownTimer);
+        serializer.SerializeValue(ref hasJumped);
+        if (IsOnLedge())
+        {
+            serializer.SerializeValue(ref ledge);
+            serializer.SerializeValue(ref ledgeSide);
+            serializer.SerializeValue(ref hangTime);
+            serializer.SerializeValue(ref hasLetGo);
+            serializer.SerializeValue(ref climbProgress);
+            serializer.SerializeValue(ref climbStart);
+        }
+
         weapon.NetworkSerialize(serializer);
     }
 }

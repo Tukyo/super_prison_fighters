@@ -61,6 +61,7 @@ public class PlayerPoseController : MonoBehaviour
     private float lean;
     private float drop; // How far the body moves down to keep a foot on the ground
     private float runAmount; // 0 still, 1 running
+    private float sprintAmount; // 0 jogging, 1 sprinting
     private float runPhase;
     private float duckAmount; // 0 standing, 1 crouched
     private float crouchWalkAmount;
@@ -75,6 +76,8 @@ public class PlayerPoseController : MonoBehaviour
     private ArmPose looseBack;
     private float braceAmount; // 0 hands on the gun, 1 free hands on the wall
     private float braceSide = 1f; // 1 is ahead, -1 behind
+    private bool isBracingLedge;
+    private Vector2 ledgePoint; // Pixels from the body's centre, ahead is positive
 
     private const float RecoilKickTime = 0.035f; // Seconds to reach the full kick, so the shot leaves before the gun rises
     private float kickPush;
@@ -98,6 +101,7 @@ public class PlayerPoseController : MonoBehaviour
         drop = 0f;
         runAmount = 0f;
         runPhase = 0f;
+        sprintAmount = 0f;
         duckAmount = 0f;
         crouchWalkAmount = 0f;
         clock = 0f;
@@ -147,7 +151,7 @@ public class PlayerPoseController : MonoBehaviour
         float facing = aim.x < 0f ? -1f : 1f;
         float forwardSpeed = move.velocity.x * facing;
         float blend = 1f - Mathf.Exp(-config.blendSpeed * Time.deltaTime);
-        bool isRunning = move.playerState == PlayerState.Running;
+        bool isRunning = move.playerState == PlayerState.Jogging || move.playerState == PlayerState.Sprinting;
         bool isCrouchWalking = move.playerState == PlayerState.Crouching && Mathf.Abs(forwardSpeed) > 0.1f;
         bool isGrounded = move.IsGrounded();
 
@@ -156,7 +160,20 @@ public class PlayerPoseController : MonoBehaviour
         UpdateRecoil();
 
         bool isBracing = move.playerState == PlayerState.Wall_Sliding && wallSide != 0;
-        if (isBracing) braceSide = wallSide * facing;
+        if (isBracing)
+        {
+            braceSide = wallSide * facing;
+            isBracingLedge = false;
+        }
+
+        if (move.IsOnLedge())
+        {
+            isBracing = true;
+            isBracingLedge = true;
+            Vector2 toLedge = (move.ledge - (Vector2)transform.position) / PixelScale.UnitsPerPixel;
+            ledgePoint = new Vector2((toLedge.x - move.ledgeSide) * facing, toLedge.y);
+        }
+
         braceAmount = Mathf.Lerp(braceAmount, isBracing ? 1f : 0f, blend);
 
         PickPose(move, wallSide * facing, forwardSpeed, out LegPose targetFront, out LegPose targetBack, out float targetLean);
@@ -164,12 +181,14 @@ public class PlayerPoseController : MonoBehaviour
         back = BlendLeg(back, targetBack, blend);
 
         runAmount = Mathf.Lerp(runAmount, isRunning ? 1f : 0f, blend);
+        if (isRunning) sprintAmount = Mathf.Lerp(sprintAmount, move.playerState == PlayerState.Sprinting ? 1f : 0f, blend);
         crouchWalkAmount = Mathf.Lerp(crouchWalkAmount, isCrouchWalking ? 1f : 0f, blend);
         duckAmount = Mathf.Lerp(duckAmount, move.isCrouched ? 1f : 0f, blend);
         lean = Mathf.Lerp(lean, targetLean, blend);
         looseFront = BlendArm(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
         looseBack = BlendArm(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
-        int cycleLength = isCrouchWalking ? config.crouchCycleLength : config.runCycleLength;
+        float runCycleLength = Mathf.Lerp(config.jogCycleLength, config.runCycleLength, sprintAmount);
+        float cycleLength = isCrouchWalking ? config.crouchCycleLength : runCycleLength;
         if (isRunning || isCrouchWalking) runPhase += forwardSpeed * Time.deltaTime / (cycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
 
         LegPose shownFront = BlendLeg(front, GetRunPose(runPhase), runAmount);
@@ -182,7 +201,8 @@ public class PlayerPoseController : MonoBehaviour
         shownBack = BlendLeg(shownBack, config.landBack, landingShown);
 
         float lowest = Mathf.Min(GetLowestPoint(FrontLeg, shownFront), GetLowestPoint(BackLeg, shownBack));
-        UpdateDrop(isGrounded, lowest - GroundHeight, blend);
+        if (move.playerState == PlayerState.Climbing) drop = Mathf.Max(0f, GetLowestPoint(FrontLeg, shownFront) - ledgePoint.y); // Foot on the ledge
+        else UpdateDrop(isGrounded, lowest - GroundHeight, blend);
         Vector2 bodyShift = Vector2.down * Mathf.Round(drop);
 
         PoseLeg(FrontLeg, shownFront, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
@@ -202,7 +222,8 @@ public class PlayerPoseController : MonoBehaviour
 
         switch (move.playerState)
         {
-            case PlayerState.Running:
+            case PlayerState.Jogging:
+            case PlayerState.Sprinting:
                 newLean = forwardSpeed * config.leanPerSpeed;
                 break;
             case PlayerState.Jumping:
@@ -220,6 +241,19 @@ public class PlayerPoseController : MonoBehaviour
                 newFront = isForward ? config.slideFront : config.slideBackwardFront;
                 newBack = isForward ? config.slideBack : config.slideBackwardBack;
                 newLean = isForward ? config.slideLean : config.slideBackwardLean;
+                break;
+            case PlayerState.Hanging:
+                float sway = Mathf.Sin(clock * config.hangSwayRate * Mathf.PI * 2f) * config.hangSway;
+                newFront = config.hangFront;
+                newBack = config.hangBack;
+                newFront.thigh += sway;
+                newBack.thigh += sway * 0.6f;
+                newLean = move.ledgeSide * shownFacing < 0f ? config.hangAwayLean : 0f;
+                break;
+            case PlayerState.Climbing:
+                newFront = config.climbFront;
+                newBack = move.climbProgress < 0.6f ? config.climbBack : config.climbFront;
+                newLean = config.climbLean * move.ledgeSide * shownFacing;
                 break;
             case PlayerState.Wall_Sliding:
                 PickWallPose(wallAhead < 0f, out newFront, out newBack, out newLean);
@@ -290,8 +324,8 @@ public class PlayerPoseController : MonoBehaviour
         float lift = Mathf.Max(0f, Mathf.Cos(phase)); // The leg is coming forward
         return new LegPose
         {
-            thigh = config.thighForward + config.thighSwing * Mathf.Sin(phase),
-            knee = config.stanceKnee + config.swingKnee * lift
+            thigh = config.thighForward + Mathf.Lerp(config.jogThighSwing, config.thighSwing, sprintAmount) * Mathf.Sin(phase),
+            knee = config.stanceKnee + Mathf.Lerp(config.jogSwingKnee, config.swingKnee, sprintAmount) * lift
         };
     }
 
@@ -420,6 +454,8 @@ public class PlayerPoseController : MonoBehaviour
 
     private Vector2 GetBracePoint(ArmJoints arm)
     {
+        if (isBracingLedge) return ledgePoint;
+
         float height = braceSide > 0f ? config.braceHeight : config.braceAwayHeight;
         float slip = Mathf.Sin(clock * config.wallSwayRate * Mathf.PI * 2f) * config.braceSlip;
 

@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 866531026646b6c45851c07706c9521f, type: 3}
   m_Name: PlayerMovementConfig
   m_EditorClassIdentifier: 
-  runSpeed: 10
+  jogSpeed: 7
+  sprintSpeed: 10
   groundAcceleration: 120
   groundDeceleration: 140
   airAcceleration: 85
@@ -32,6 +33,15 @@ MonoBehaviour:
   wallJumpSpeed: {x: 11, y: 19}
   wallJumpLockTime: 0.14
   wallCheckDistance: 0.0625
+  ledgeReach: 18
+  ledgeSideReach: 10
+  ledgeGrabHeight: 8
+  hangHeight: 17
+  hangPullSpeed: 14
+  autoClimbDelay: 0.08
+  climbTime: 0.32
+  climbExitSpeed: 6
+  ledgeCooldown: 0.25
   solidLayers:
     serializedVersion: 2
     m_Bits: 832

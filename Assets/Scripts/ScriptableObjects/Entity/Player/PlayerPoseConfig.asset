@@ -20,6 +20,9 @@ MonoBehaviour:
   thighForward: 8
   stanceKnee: 14
   swingKnee: 80
+  jogCycleLength: 72
+  jogThighSwing: 28
+  jogSwingKnee: 62
   leanPerSpeed: 0.9
   crouchFront:
     thigh: 98
@@ -96,6 +99,22 @@ MonoBehaviour:
   braceHeight: 7
   braceAwayHeight: 1
   braceSlip: 2
+  hangFront:
+    thigh: 14
+    knee: 26
+  hangBack:
+    thigh: -4
+    knee: 20
+  hangAwayLean: -9
+  hangSway: 6
+  hangSwayRate: 0.6
+  climbFront:
+    thigh: 112
+    knee: 128
+  climbBack:
+    thigh: -12
+    knee: 14
+  climbLean: 20
   restFrontArm:
     upperArm: -4
     elbow: 14

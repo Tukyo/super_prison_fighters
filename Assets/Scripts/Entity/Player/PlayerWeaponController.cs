@@ -63,6 +63,7 @@ public class PlayerWeaponController : MonoBehaviour
 
         playerController.GetPixelBody().SetWeapon(weapon.look.body);
         playerController.GetPoseController().SetHeldHands(weapon.handsNeeded);
+        playerController.SetCanHang(weapon.handsNeeded < 2);
         flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
     }
 

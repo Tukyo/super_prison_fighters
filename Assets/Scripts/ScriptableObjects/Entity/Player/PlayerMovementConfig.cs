@@ -4,7 +4,8 @@ using UnityEngine;
 public class PlayerMovementConfig : ScriptableObject
 {
     [Header("Run")]
-    public float runSpeed = 10f; // Units per second; the screen is 30 units wide
+    public float jogSpeed = 7f; // Units per second; the screen is about 27 units wide
+    public float sprintSpeed = 10f;
     public float groundAcceleration = 120f;
     public float groundDeceleration = 140f;
     public float airAcceleration = 85f;
@@ -15,7 +16,7 @@ public class PlayerMovementConfig : ScriptableObject
     public float crouchSpeed = 4f;
 
     [Header("Slide")]
-    [Range(0f, 1f)] public float slideStartShare = 0.9f; // Part of run speed needed for a crouch to become a slide
+    [Range(0f, 1f)] public float slideStartShare = 0.9f; // Part of sprint speed needed for a crouch to become a slide
     public float slideFriction = 9f; // Speed lost per second, until it is down to crouch speed
 
     [Header("Jump")]
@@ -34,6 +35,17 @@ public class PlayerMovementConfig : ScriptableObject
     public Vector2 wallJumpSpeed = new(11f, 19f);
     public float wallJumpLockTime = 0.14f; // Seconds steering is ignored, so holding into the wall doesn't cancel the push
     public float wallCheckDistance = 0.0625f;
+
+    [Header("Ledge")]
+    public int ledgeReach = 18; // Pixels above his head he can still grab
+    public int ledgeSideReach = 10; // Pixels to the side
+    public int ledgeGrabHeight = 8; // Pixels above his middle; he falls until the ledge is at least this high
+    public int hangHeight = 17; // Pixels from the body's centre up to the ledge while hanging
+    public float hangPullSpeed = 14f; // How fast he swings into place after grabbing
+    public float autoClimbDelay = 0.08f; // Seconds of holding toward the ledge, without letting go, before he climbs by himself
+    public float climbTime = 0.32f; // Seconds to get on top
+    public float climbExitSpeed = 6f; // Forward speed at the top when still holding
+    public float ledgeCooldown = 0.25f; // Seconds before he can grab again after letting go
 
     [Header("Collision")]
     public LayerMask solidLayers; // Everything that blocks the body

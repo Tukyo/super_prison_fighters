@@ -38,14 +38,21 @@ public class PlayerVitalsController : MonoBehaviour
 
     private void UpdateExertion(PlayerState state)
     {
-        bool isExerting = state == PlayerState.Running || state == PlayerState.Wall_Sliding || state == PlayerState.Sliding;
+        bool isExerting = state == PlayerState.Sprinting || state == PlayerState.Wall_Sliding || state == PlayerState.Sliding || state == PlayerState.Climbing;
         bool isResting = state == PlayerState.Idle || state == PlayerState.Crouching;
 
         if (isExerting) exertion += Time.deltaTime / config.exertionBuildTime;
         if (isResting) exertion -= Time.deltaTime / config.exertionRecoveryTime;
+        if (state == PlayerState.Jogging) MoveToJogExertion();
         if (state == PlayerState.Jumping && lastState != PlayerState.Jumping) exertion += config.jumpExertion;
 
         exertion = Mathf.Clamp01(exertion);
         lastState = state;
+    }
+
+    private void MoveToJogExertion()
+    {
+        float time = exertion > config.jogExertion ? config.exertionRecoveryTime : config.exertionBuildTime;
+        exertion = Mathf.MoveTowards(exertion, config.jogExertion, Time.deltaTime / time);
     }
 }

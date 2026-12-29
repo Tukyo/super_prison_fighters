@@ -4,12 +4,15 @@ using UnityEngine.InputSystem;
 public enum PlayerState
 {
     Idle,
-    Running,
+    Jogging,
+    Sprinting,
     Jumping,
     Falling,
     Wall_Sliding,
     Crouching,
     Sliding,
+    Hanging,
+    Climbing,
     Dead
 }
 
@@ -37,14 +40,18 @@ public class PlayerController : MonoBehaviour
     private InputAction moveAction;
     private InputAction jumpAction;
     private InputAction crouchAction;
+    private InputAction sprintAction;
     private float moveInput;
+    private float climbInput;
     private bool isJumpHeld;
     private bool isCrouchHeld;
+    private bool isSprintHeld;
     private bool isJumpPressed; // Kept until the next tick takes it
 
     private PlayerMoveState move;
     private Vector2 aim;
     private int wallSide; // -1 left, 1 right, 0 none
+    private bool canHang = true; // Needs a hand the weapon isn't using
 
     private Vector2 shownOffset; // Hides a correction by sliding the picture over to the right place
 
@@ -53,6 +60,7 @@ public class PlayerController : MonoBehaviour
     public PlayerMoveState GetMoveState() { return move; }
     public Vector2 GetAim() { return aim; }
     public void SetAim(Vector2 newAim) { aim = newAim; }
+    public void SetCanHang(bool newCanHang) { canHang = newCanHang; }
     public Vector2 GetShownOffset() { return shownOffset; }
     public Vector2 GetBodyPosition() { return body.position; }
     public Collider2D GetBodyCollider() { return bodyCollider; }
@@ -81,12 +89,15 @@ public class PlayerController : MonoBehaviour
         moveAction = InputManager.Get("Player/Move");
         jumpAction = InputManager.Get("Player/Jump");
         crouchAction = InputManager.Get("Player/Crouch");
+        sprintAction = InputManager.Get("Player/Sprint");
         shownOffset = Vector2.zero;
 
         aim = Vector2.right;
         moveInput = 0f;
+        climbInput = 0f;
         isJumpHeld = false;
         isCrouchHeld = false;
+        isSprintHeld = false;
         isJumpPressed = false;
         ResetMovement();
         pixelBody.Initialize(lookConfig, isDummy ? lookConfig.dummyJumpsuit : lookConfig.GetJumpsuit(playerIndex));
@@ -109,8 +120,10 @@ public class PlayerController : MonoBehaviour
         if (isDummy) return;
 
         moveInput = moveAction.ReadValue<Vector2>().x;
+        climbInput = moveAction.ReadValue<Vector2>().y;
         isJumpHeld = jumpAction.IsPressed();
         isCrouchHeld = crouchAction.IsPressed();
+        isSprintHeld = sprintAction.IsPressed();
         if (jumpAction.WasPressedThisFrame()) isJumpPressed = true;
     }
 
@@ -120,9 +133,11 @@ public class PlayerController : MonoBehaviour
         {
             tick = tick,
             move = moveInput,
+            climb = climbInput,
             isJumpPressed = isJumpPressed,
             isJumpHeld = isJumpHeld,
             isCrouchHeld = isCrouchHeld,
+            isSprintHeld = isSprintHeld,
             aim = aim
         };
 
@@ -185,6 +200,13 @@ public class PlayerController : MonoBehaviour
         Vector2 position = move.position;
         if (input.isJumpPressed) move.jumpBufferTimer = config.jumpBufferTime;
 
+        if (move.IsOnLedge())
+        {
+            position = move.playerState == PlayerState.Hanging ? Hang(input, position, deltaTime) : Climb(input, deltaTime);
+            FinishTick(position, deltaTime);
+            return;
+        }
+
         UpdateWallSide(position);
         UpdateCrouch(input, position);
         UpdateRun(input, deltaTime);
@@ -195,10 +217,17 @@ public class PlayerController : MonoBehaviour
         UpdateGravity(input, deltaTime);
         float fallDistance = (startSpeed + move.velocity.y) * 0.5f * deltaTime;
 
-        position = MoveHorizontally(position, move.velocity.x * deltaTime);
+        float moveDistance = StopUnderLedge(input, position, move.velocity.x * deltaTime);
+        position = MoveHorizontally(position, moveDistance);
         position = MoveVertically(position, fallDistance, out bool isLanded);
 
         UpdateState(input, isLanded);
+        TryGrabLedge(input, position);
+        FinishTick(position, deltaTime);
+    }
+
+    private void FinishTick(Vector2 position, float deltaTime)
+    {
         UpdateTimers(deltaTime);
 
         move.position = position;
@@ -237,7 +266,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        bool isFast = Mathf.Abs(move.velocity.x) >= config.runSpeed * config.slideStartShare;
+        bool isFast = Mathf.Abs(move.velocity.x) >= config.sprintSpeed * config.slideStartShare;
         move.isCrouched = true;
         move.playerState = isFast ? PlayerState.Sliding : PlayerState.Crouching;
     }
@@ -260,7 +289,17 @@ public class PlayerController : MonoBehaviour
             acceleration = isSteering ? config.groundAcceleration : config.groundDeceleration;
         }
 
-        move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * (move.isCrouched ? config.crouchSpeed : config.runSpeed), acceleration * deltaTime);
+        move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * GetTopSpeed(input), acceleration * deltaTime);
+    }
+
+    private float GetTopSpeed(PlayerInputState input)
+    {
+        if (move.isCrouched) return config.crouchSpeed;
+        if (input.isSprintHeld) return config.sprintSpeed;
+
+        // Letting go of sprint in the air doesn't slow him down until he lands
+        bool isKeepingSpeed = !move.IsGrounded() && input.move * move.velocity.x > 0f;
+        return isKeepingSpeed ? Mathf.Clamp(Mathf.Abs(move.velocity.x), config.jogSpeed, config.sprintSpeed) : config.jogSpeed;
     }
 
     private void UpdateGravity(PlayerInputState input, float deltaTime)
@@ -293,6 +332,7 @@ public class PlayerController : MonoBehaviour
         }
 
         move.isCrouched = false;
+        move.hasJumped = true;
         move.jumpBufferTimer = 0f;
         move.coyoteTimer = 0f;
     }
@@ -301,6 +341,7 @@ public class PlayerController : MonoBehaviour
     {
         if (isLanded)
         {
+            move.hasJumped = false;
             move.coyoteTimer = config.coyoteTime;
             if (move.isCrouched)
             {
@@ -309,7 +350,7 @@ public class PlayerController : MonoBehaviour
                 return;
             }
 
-            move.playerState = Mathf.Abs(move.velocity.x) > 0.01f ? PlayerState.Running : PlayerState.Idle;
+            move.playerState = GetRunState();
             return;
         }
 
@@ -320,11 +361,219 @@ public class PlayerController : MonoBehaviour
         else move.playerState = PlayerState.Falling;
     }
 
+    private PlayerState GetRunState()
+    {
+        float speed = Mathf.Abs(move.velocity.x);
+        if (speed <= 0.01f) return PlayerState.Idle;
+
+        return speed > config.jogSpeed + 0.1f ? PlayerState.Sprinting : PlayerState.Jogging;
+    }
+
     private void UpdateTimers(float deltaTime)
     {
         if (!move.IsGrounded()) move.coyoteTimer -= deltaTime;
         move.jumpBufferTimer -= deltaTime;
         move.wallJumpLockTimer -= deltaTime;
+        move.ledgeCooldownTimer -= deltaTime;
+    }
+    #endregion
+
+    #region LEDGES
+    private const float LedgeInput = 0.4f; // How far a stick has to lean to count
+
+    private void TryGrabLedge(PlayerInputState input, Vector2 position)
+    {
+        bool isBusy = move.IsGrounded() || move.isCrouched || input.isCrouchHeld || input.climb < -LedgeInput;
+        bool isWaiting = move.ledgeCooldownTimer > 0f || move.wallJumpLockTimer > 0f;
+        if (isBusy || isWaiting) return;
+
+        if (Mathf.Abs(input.move) >= LedgeInput)
+        {
+            TryGrabSide(input, position, input.move < 0f ? -1 : 1);
+            return;
+        }
+
+        // With no direction held, falling past a ledge after a jump is enough. Walking off one isn't
+        if (!move.hasJumped || move.velocity.y > 0f || TryGrabSide(input, position, 1)) return;
+        TryGrabSide(input, position, -1);
+    }
+
+    private bool TryGrabSide(PlayerInputState input, Vector2 position, int side)
+    {
+        if (!FindLedge(position, side, out Vector2 ledge)) return false;
+        if (WillJumpClear(input, position, ledge.y)) return false;
+
+        move.ledge = ledge;
+        move.ledgeSide = side;
+        if (!canHang && !HasRoomToClimb(position)) return false;
+
+        move.playerState = canHang ? PlayerState.Hanging : PlayerState.Climbing;
+        move.velocity = Vector2.zero;
+        move.jumpBufferTimer = 0f;
+        move.hasLetGo = false;
+        move.hangTime = 0f;
+        move.climbProgress = 0f;
+        move.climbStart = position;
+        return true;
+    }
+
+    private bool WillJumpClear(PlayerInputState input, Vector2 position, float ledgeHeight)
+    {
+        return position.y - bodySize.y * 0.5f + GetRiseLeft(input) > ledgeHeight;
+    }
+
+    private float GetRiseLeft(PlayerInputState input)
+    {
+        if (move.velocity.y <= 0f) return 0f;
+
+        float gravity = config.GetGravity() * (input.isJumpHeld ? 1f : config.releaseGravityMultiplier);
+        return move.velocity.y * move.velocity.y / (2f * gravity);
+    }
+
+    /// <summary>
+    /// A jump toward a platform from too close would carry him underneath it, to bump his head. This holds him at its edge until he is
+    /// high enough to grab it. Returns how far to move sideways this tick.
+    /// </summary>
+    private float StopUnderLedge(PlayerInputState input, Vector2 position, float distance)
+    {
+        if (move.playerState != PlayerState.Jumping || input.isCrouchHeld || Mathf.Abs(input.move) < 0.3f) return distance;
+        if (move.ledgeCooldownTimer > 0f || move.wallJumpLockTimer > 0f) return distance;
+
+        int side = input.move < 0f ? -1 : 1;
+        float pixel = PixelScale.UnitsPerPixel;
+        float halfWidth = bodySize.x * 0.5f;
+        float head = position.y + bodySize.y * 0.5f;
+        float reach = GetRiseLeft(input) + config.ledgeReach * pixel;
+
+        float probeX = position.x + side * (halfWidth + pixel) + distance;
+        RaycastHit2D underside = Physics2D.Raycast(new Vector2(probeX, head), Vector2.up, reach, config.solidLayers);
+        if (underside.collider == null || underside.distance <= 0f) return distance;
+
+        // Its edge has to be ahead of him, or only just behind his leading side
+        float allowedOverlap = config.ledgeSideReach * pixel;
+        Vector2 edgeStart = new(position.x + side * (halfWidth - allowedOverlap), underside.point.y + pixel);
+        RaycastHit2D edge = Physics2D.Raycast(edgeStart, Vector2.right * side, allowedOverlap + Mathf.Abs(distance) + pixel * 2f, config.solidLayers);
+        if (edge.collider == null || edge.distance <= 0f) return distance;
+
+        RaycastHit2D top = Physics2D.Raycast(new Vector2(edge.point.x + side * pixel, head + reach), Vector2.down, reach, config.solidLayers);
+        if (top.collider == null || top.distance <= 0f) return distance; // Too high to grab
+
+        float waitX = edge.point.x - side * (halfWidth + config.skinWidth);
+        float toWait = (waitX - position.x) * side;
+        return side * Mathf.Clamp(toWait, -config.hangPullSpeed * Time.fixedDeltaTime, Mathf.Abs(distance));
+    }
+
+    // Looks for something solid beside the body with open space on top of it
+    private bool FindLedge(Vector2 position, int side, out Vector2 ledge)
+    {
+        ledge = Vector2.zero;
+        float pixel = PixelScale.UnitsPerPixel;
+        float highest = position.y + bodySize.y * 0.5f + config.ledgeReach * pixel;
+        float lowest = position.y + config.ledgeGrabHeight * pixel;
+        float sideReach = bodySize.x * 0.5f + config.ledgeSideReach * pixel;
+        float probeX = position.x + side * sideReach;
+
+        RaycastHit2D top = Physics2D.Raycast(new Vector2(probeX, highest), Vector2.down, highest - lowest, config.solidLayers);
+        if (top.collider == null || top.distance <= 0f) return false; // Nothing there, or a wall going further up
+
+        RaycastHit2D face = Physics2D.Raycast(new Vector2(position.x, top.point.y - pixel), Vector2.right * side, sideReach + pixel, config.solidLayers);
+        if (face.collider == null || face.distance <= 0f) return false;
+
+        ledge = new Vector2(face.point.x, top.point.y);
+        Vector2 standing = GetClimbEnd(ledge, side);
+        return HasRoomToStand(standing) || HasRoomToCrouch(standing);
+    }
+
+    private Vector2 GetClimbEnd(Vector2 ledge, int side)
+    {
+        return ledge + new Vector2(side * (bodySize.x * 0.5f + config.skinWidth), bodySize.y * 0.5f + config.skinWidth * 0.5f);
+    }
+
+    private bool HasRoomToClimb(Vector2 position)
+    {
+        float height = GetClimbEnd(move.ledge, move.ledgeSide).y - position.y;
+        SweepDistance(position, Vector2.up, Mathf.Max(0f, height), config.solidLayers, out bool isBlocked);
+        return !isBlocked;
+    }
+
+    private Vector2 Hang(PlayerInputState input, Vector2 position, float deltaTime)
+    {
+        move.velocity = Vector2.zero;
+        float toward = input.move * move.ledgeSide;
+        bool isAway = toward < -LedgeInput;
+        bool isJump = move.jumpBufferTimer > 0f;
+        if (toward < LedgeInput) move.hasLetGo = true;
+        move.hangTime += deltaTime;
+
+        if (isAway && isJump)
+        {
+            LeaveLedge(PlayerState.Jumping);
+            move.velocity = new Vector2(-move.ledgeSide * config.wallJumpSpeed.x, config.wallJumpSpeed.y);
+            move.wallJumpLockTimer = config.wallJumpLockTime;
+            move.jumpBufferTimer = 0f;
+            move.hasJumped = true;
+            return position;
+        }
+
+        if (isAway || input.isCrouchHeld || input.climb < -LedgeInput)
+        {
+            LeaveLedge(PlayerState.Falling);
+            return position;
+        }
+
+        bool isPushingUp = toward > LedgeInput && (move.hasLetGo || move.hangTime >= config.autoClimbDelay);
+        if ((isJump || isPushingUp || input.climb > LedgeInput) && HasRoomToClimb(position))
+        {
+            move.playerState = PlayerState.Climbing;
+            move.jumpBufferTimer = 0f;
+            move.climbProgress = 0f;
+            move.climbStart = position;
+            return position;
+        }
+
+        // Pulls him in under the ledge
+        Vector2 target = new(move.ledge.x - move.ledgeSide * (bodySize.x * 0.5f + config.skinWidth), move.ledge.y - config.hangHeight * PixelScale.UnitsPerPixel);
+        Vector2 step = Vector2.MoveTowards(position, target, config.hangPullSpeed * deltaTime) - position;
+        position = MoveHorizontally(position, step.x);
+        return MoveVertically(position, step.y, out _);
+    }
+
+    // Straight up beside the ledge, then over it, so the body never cuts through the corner
+    private Vector2 Climb(PlayerInputState input, float deltaTime)
+    {
+        const float upShare = 0.65f;
+        move.velocity = Vector2.zero;
+
+        Vector2 end = GetClimbEnd(move.ledge, move.ledgeSide);
+        if (input.move * move.ledgeSide < -0.3f && move.climbProgress < upShare)
+        {
+            LeaveLedge(PlayerState.Falling);
+            return move.position;
+        }
+
+        float fullHeight = (config.hangHeight * PixelScale.UnitsPerPixel) + bodySize.y * 0.5f;
+        float duration = config.climbTime * Mathf.Clamp((end.y - move.climbStart.y) / fullHeight, 0.45f, 1f);
+        move.climbProgress = Mathf.Min(1f, move.climbProgress + deltaTime / duration);
+
+        float up = Mathf.SmoothStep(0f, 1f, move.climbProgress / upShare);
+        float over = Mathf.SmoothStep(0f, 1f, (move.climbProgress - upShare) / (1f - upShare));
+        Vector2 position = new(Mathf.Lerp(move.climbStart.x, end.x, over), Mathf.Lerp(move.climbStart.y, end.y, up));
+        if (move.climbProgress < 1f) return position;
+
+        bool isHolding = input.move * move.ledgeSide > 0.3f;
+        move.isCrouched = !HasRoomToStand(end);
+        move.playerState = move.isCrouched ? PlayerState.Crouching : isHolding ? PlayerState.Jogging : PlayerState.Idle;
+        move.hasJumped = false;
+        move.velocity.x = isHolding && !move.isCrouched ? move.ledgeSide * config.climbExitSpeed : 0f;
+        move.coyoteTimer = config.coyoteTime;
+        return end;
+    }
+
+    private void LeaveLedge(PlayerState newState)
+    {
+        move.playerState = newState;
+        move.ledgeCooldownTimer = config.ledgeCooldown;
+        move.hasJumped = false;
     }
     #endregion
 
@@ -346,10 +595,13 @@ public class PlayerController : MonoBehaviour
         bodyCollider.offset = GetShapeOffset(isCrouched);
     }
 
-    private bool HasRoomToStand(Vector2 position)
+    private bool HasRoomToStand(Vector2 position) { return IsShapeFree(position, false); }
+    private bool HasRoomToCrouch(Vector2 position) { return IsShapeFree(position, true); }
+
+    private bool IsShapeFree(Vector2 position, bool isCrouched)
     {
-        Vector2 checkSize = bodySize - Vector2.one * (config.skinWidth * 2f);
-        return Physics2D.OverlapBox(position, checkSize, 0f, config.solidLayers) == null;
+        Vector2 checkSize = GetShapeSize(isCrouched) - Vector2.one * (config.skinWidth * 2f);
+        return Physics2D.OverlapBox(position + GetShapeOffset(isCrouched), checkSize, 0f, config.solidLayers) == null;
     }
 
     private Vector2 MoveHorizontally(Vector2 position, float distance)
