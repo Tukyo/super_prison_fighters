@@ -127,7 +127,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: 9f59c73b78575024a96db2d501cc6392, type: 2}
   lookConfig: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
-  bodyRenderer: {fileID: 2227308116266701159}
+  pixelBody: {fileID: 539817339752212091}
   isDummy: 0
 --- !u!114 &5690959708761008449
 MonoBehaviour:
@@ -141,7 +141,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 2243376465
+  GlobalObjectIdHash: 3498732300
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -184,7 +184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponRegistry: {fileID: 11400000, guid: d1a36d75f37944543a8866c49be9d212, type: 2}
   hitboxPrefab: {fileID: 1642414721464598913, guid: 5d73a59b2dd0813499413729b426b264, type: 3}
-  weaponRenderer: {fileID: 309246010106061970}
+  flashRenderer: {fileID: 309246010106061970}
   startingWeapon: 0
 --- !u!114 &3143387481295639065
 MonoBehaviour:
@@ -212,7 +212,7 @@ GameObject:
   - component: {fileID: 7577471316736541393}
   - component: {fileID: 309246010106061970}
   m_Layer: 7
-  m_Name: Weapon
+  m_Name: Muzzle_Flash
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -248,7 +248,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5010069913703500309}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -297,6 +297,7 @@ GameObject:
   - component: {fileID: 7592455607866310836}
   - component: {fileID: 4608644739621966094}
   - component: {fileID: 2227308116266701159}
+  - component: {fileID: 539817339752212091}
   m_Layer: 7
   m_Name: Body
   m_TagString: Untagged
@@ -314,7 +315,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.625, y: 1.25, z: 1}
+  m_LocalScale: {x: 1.8333334, y: 1.8333334, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8817050159504604703}
@@ -350,7 +351,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 59ab9aaf396467b4ca110ad44a2abe3c, type: 2}
+  - {fileID: 2100000, guid: e049c8c6cdb21dc4095dfb2bd37150b2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -372,3 +373,22 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 10
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &539817339752212091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8032431418959783710}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddf12f167a68b5e4f9d9aed8ed606c9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  parts:
+  - {fileID: 11400000, guid: 70787eefbb4bbea409a779803ac5bc73, type: 2}
+  - {fileID: 11400000, guid: 4a0df02ca70db3146b925f4a9e657b77, type: 2}
+  - {fileID: 11400000, guid: a8241e2f4ab688e47817c9c4bb540ae2, type: 2}
+  - {fileID: 11400000, guid: d0f70bfc23e247541aaf8b8700a829df, type: 2}
+  - {fileID: 11400000, guid: d2fdfa52334809949b3839f4161a7e3d, type: 2}
+  - {fileID: 11400000, guid: cb5d6679e09392d41b0b56b12d42dfac, type: 2}

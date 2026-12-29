@@ -19,7 +19,7 @@ public class PlayerController : MonoBehaviour
     [Header("References")]
     [SerializeField] private PlayerMovementConfig config;
     [SerializeField] private PlayerLookConfig lookConfig;
-    [SerializeField] private MeshRenderer bodyRenderer;
+    [SerializeField] private PixelBody pixelBody;
 
     [Header("Dummy")]
     [SerializeField] private bool isDummy = false; // Stands still and takes no input
@@ -27,7 +27,6 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
     private HealthController healthController;
-    private Material material;
     private Vector2 bodySize;
     private Vector2 spawnPosition;
 
@@ -41,15 +40,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 aim;
     private int wallSide; // -1 left, 1 right, 0 none
 
-    private float stride;
     private Vector2 shownOffset; // Hides a correction by sliding the picture over to the right place
-
-    private static readonly int FacingID = Shader.PropertyToID("_Facing");
-    private static readonly int StrideID = Shader.PropertyToID("_Stride");
-    private static readonly int AirborneID = Shader.PropertyToID("_Airborne");
-    private static readonly int BodyColorID = Shader.PropertyToID("_BodyColor");
-    private static readonly int ShadeColorID = Shader.PropertyToID("_ShadeColor");
-    private static readonly int VisorColorID = Shader.PropertyToID("_VisorColor");
 
     public bool IsDummy() { return isDummy; }
     public bool IsDead() { return move.playerState == PlayerState.Dead; }
@@ -59,6 +50,8 @@ public class PlayerController : MonoBehaviour
     public Vector2 GetShownOffset() { return shownOffset; }
     public Vector2 GetBodyPosition() { return body.position; }
     public Collider2D GetBodyCollider() { return bodyCollider; }
+    public PixelBody GetPixelBody() { return pixelBody; }
+    public Vector2 GetShoulderOffset() { return Vector2.up * lookConfig.shoulderHeight; }
 
     // Called when the network spawns this player, which can be before Start
     public void Initialize(Vector2 position, int playerIndex, bool isSimulated)
@@ -66,7 +59,6 @@ public class PlayerController : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<BoxCollider2D>();
         healthController = GetComponent<HealthController>();
-        material = bodyRenderer.material;
         bodySize = bodyCollider.size;
         spawnPosition = position;
         body.interpolation = isSimulated ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
@@ -80,12 +72,11 @@ public class PlayerController : MonoBehaviour
         shownOffset = Vector2.zero;
 
         aim = Vector2.right;
-        stride = 0f;
         moveInput = 0f;
         isJumpHeld = false;
         isJumpPressed = false;
         ResetMovement();
-        if (!isDummy) SetColors(lookConfig.Get(playerIndex));
+        pixelBody.Initialize(lookConfig, isDummy ? lookConfig.dummyJumpsuit : lookConfig.GetJumpsuit(playerIndex));
     }
 
     void OnDestroy()
@@ -95,8 +86,6 @@ public class PlayerController : MonoBehaviour
         healthController.OnDamaged -= AddVelocity;
         healthController.OnDied -= HandleDied;
         healthController.OnRespawned -= HandleRespawned;
-
-        Destroy(material);
     }
 
     #region INPUT
@@ -324,26 +313,13 @@ public class PlayerController : MonoBehaviour
     #endregion
 
     #region LOOK
-    private void SetColors(PlayerLookConfig.PlayerColors colors)
-    {
-        material.SetColor(BodyColorID, colors.body);
-        material.SetColor(ShadeColorID, colors.shade);
-        material.SetColor(VisorColorID, colors.visor);
-    }
-
     public void UpdateLook(float correctionSmoothing)
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
-        bodyRenderer.transform.localPosition = shownOffset;
-
-        float facing = aim.x < 0f ? -1f : 1f;
-        if (move.playerState == PlayerState.Running) stride += move.velocity.x * facing * Time.deltaTime;
-
+        pixelBody.transform.localPosition = shownOffset;
+        pixelBody.SetAim(aim);
+        pixelBody.SetVisible(!IsDead());
         bodyCollider.enabled = !IsDead();
-        bodyRenderer.enabled = !IsDead();
-        material.SetFloat(FacingID, facing);
-        material.SetFloat(StrideID, move.playerState == PlayerState.Idle ? 0f : stride);
-        material.SetFloat(AirborneID, IsGrounded() ? 0f : 1f);
     }
     #endregion
 }

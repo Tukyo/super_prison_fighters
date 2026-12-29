@@ -23,7 +23,7 @@ public class AttackHitbox : MonoBehaviour
     private static readonly int ColorID = Shader.PropertyToID("_Color");
 
     /// <summary>
-    /// Starts at the shooter's centre and sweeps out to the muzzle first, so a gun poking through a wall still hits the wall.
+    /// Starts at the shooter's shoulder and sweeps out to the muzzle first, so a gun poking through a wall still hits the wall.
     /// On the server, rewindTicks is how far in the past the shooter was seeing everyone else.
     /// </summary>
     public void Launch(AttackData newAttack, WeaponLookData newLook, PlayerNetworkController newOwner, Vector2 start, Vector2 aim, float muzzleDistance, float newRewindTicks)

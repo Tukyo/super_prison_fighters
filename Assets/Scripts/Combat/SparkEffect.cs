@@ -4,7 +4,7 @@ using UnityEngine;
 public class SparkEffect : MonoBehaviour
 {
     private const int MaxSparks = 16; // Matches the array in Spark_Shader
-    private const float SparkRadius = 0.0625f;
+    private const float SparkRadius = 0.041667f;
 
     private WeaponLookData look;
     private MeshRenderer sparkRenderer;

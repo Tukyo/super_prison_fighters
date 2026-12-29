@@ -164,10 +164,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Dummy
       objectReference: {fileID: 0}
-    - target: {fileID: 2227308116266701159, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 3f687882988050943aa40bc7789c2caa, type: 2}
     - target: {fileID: 5010069913703500309, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -198,11 +194,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8817050159504604703, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6
+      value: 1.21
       objectReference: {fileID: 0}
     - target: {fileID: 8817050159504604703, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -5.875
+      value: -0.115
       objectReference: {fileID: 0}
     - target: {fileID: 8817050159504604703, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
       propertyPath: m_LocalPosition.z
@@ -614,9 +610,9 @@ Camera:
   m_NormalizedViewPortRect:
     serializedVersion: 2
     x: 0
-    y: 0.055555556
-    width: 0.33333334
-    height: 0.3333333
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 34
@@ -665,9 +661,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ComponentVersion: 1
-  m_AssetsPPU: 24
-  m_RefResolutionX: 640
-  m_RefResolutionY: 360
+  m_AssetsPPU: 36
+  m_RefResolutionX: 960
+  m_RefResolutionY: 540
   m_CropFrame: 3
   m_GridSnapping: 2
   m_FilterMode: 0

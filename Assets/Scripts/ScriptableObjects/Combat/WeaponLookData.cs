@@ -4,11 +4,8 @@ using UnityEngine;
 public class WeaponLookData : ScriptableObject
 {
     [Header("Weapon")]
-    public Color weaponColor = Color.white;
-    public Color gripColor = Color.gray;
-    public Vector2 barrelSize = new(0.625f, 0.1875f);
-    public Vector2 gripSize = new(0.1875f, 0.25f);
-    public float holdDistance = 0.25f; // From the body's centre to the grip
+    public PixelBodyData body; // Its pixels, placed in the hands
+    public float muzzleDistance = 0.583333f; // From the shoulder
 
     [Header("Muzzle Flash")]
     [ColorUsage(false)] public Color flashColor = Color.yellow;

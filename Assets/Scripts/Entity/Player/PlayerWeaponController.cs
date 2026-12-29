@@ -9,7 +9,7 @@ public class PlayerWeaponController : MonoBehaviour
     [Header("References")]
     [SerializeField] private WeaponRegistry weaponRegistry;
     [SerializeField] private AttackHitbox hitboxPrefab;
-    [SerializeField] private MeshRenderer weaponRenderer;
+    [SerializeField] private MeshRenderer flashRenderer;
 
     [Header("Weapon")]
     [SerializeField] private WeaponID startingWeapon = WeaponID.Pistol;
@@ -18,7 +18,7 @@ public class PlayerWeaponController : MonoBehaviour
     private PlayerNetworkController networkController;
     private PixelPerfectCamera pixelCamera;
     private Transform cameraTransform;
-    private Material weaponMaterial;
+    private Material flashMaterial;
     private WeaponData weapon;
 
     private InputAction lookAction;
@@ -30,12 +30,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     private float flashTimer;
 
-    private static readonly int WeaponColorID = Shader.PropertyToID("_WeaponColor");
-    private static readonly int GripColorID = Shader.PropertyToID("_GripColor");
     private static readonly int FlashColorID = Shader.PropertyToID("_FlashColor");
-    private static readonly int BarrelSizeID = Shader.PropertyToID("_BarrelSize");
-    private static readonly int GripSizeID = Shader.PropertyToID("_GripSize");
-    private static readonly int FlashID = Shader.PropertyToID("_Flash");
 
     public void Initialize()
     {
@@ -43,7 +38,7 @@ public class PlayerWeaponController : MonoBehaviour
         networkController = GetComponent<PlayerNetworkController>();
         pixelCamera = Camera.main.GetComponent<PixelPerfectCamera>();
         cameraTransform = pixelCamera.transform;
-        weaponMaterial = weaponRenderer.material;
+        flashMaterial = flashRenderer.material;
 
         lookAction = InputManager.Get("Player/Look");
         attackAction = InputManager.Get("Player/Attack");
@@ -57,7 +52,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     void OnDestroy()
     {
-        Destroy(weaponMaterial);
+        Destroy(flashMaterial);
     }
 
     public void Equip(WeaponID id)
@@ -65,11 +60,8 @@ public class PlayerWeaponController : MonoBehaviour
         weapon = weaponRegistry.Get(id);
         flashTimer = 0f;
 
-        weaponMaterial.SetColor(WeaponColorID, weapon.look.weaponColor);
-        weaponMaterial.SetColor(GripColorID, weapon.look.gripColor);
-        weaponMaterial.SetColor(FlashColorID, weapon.look.flashColor);
-        weaponMaterial.SetVector(BarrelSizeID, weapon.look.barrelSize);
-        weaponMaterial.SetVector(GripSizeID, weapon.look.gripSize);
+        playerController.GetPixelBody().SetWeapon(weapon.look.body);
+        flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
     }
 
     #region INPUT
@@ -95,7 +87,7 @@ public class PlayerWeaponController : MonoBehaviour
         Vector2 look = lookAction.ReadValue<Vector2>();
         if (look != Vector2.zero) isMouseAiming = lookAction.activeControl.device is Pointer;
 
-        if (isMouseAiming) look = GetMouseWorldPosition() - (Vector2)transform.position;
+        if (isMouseAiming) look = GetMouseWorldPosition() - (Vector2)transform.position - playerController.GetShoulderOffset();
         if (look.sqrMagnitude > 0.1f) aim = look.normalized;
 
         playerController.SetAim(aim);
@@ -176,7 +168,7 @@ public class PlayerWeaponController : MonoBehaviour
     /// </summary>
     public void LaunchShot(ShotData shot, float rewindTicks)
     {
-        float muzzleDistance = weapon.look.holdDistance + weapon.look.barrelSize.x;
+        Vector2 start = shot.position + playerController.GetShoulderOffset();
         uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
         Unity.Mathematics.Random random = Unity.Mathematics.Random.CreateFromIndex(seed);
 
@@ -186,7 +178,7 @@ public class PlayerWeaponController : MonoBehaviour
             Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
-            hitbox.Launch(weapon.attack, weapon.look, networkController, shot.position, direction, muzzleDistance, rewindTicks);
+            hitbox.Launch(weapon.attack, weapon.look, networkController, start, direction, weapon.look.muzzleDistance, rewindTicks);
         }
 
         flashTimer = weapon.look.flashDuration;
@@ -199,17 +191,10 @@ public class PlayerWeaponController : MonoBehaviour
         flashTimer -= Time.deltaTime;
         if (!networkController.IsOwner) aim = playerController.GetAim();
 
-        float angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
-        Transform weaponTransform = weaponRenderer.transform;
-        Vector3 scale = weaponTransform.localScale;
-        scale.y = Mathf.Abs(scale.y) * (aim.x < 0f ? -1f : 1f);
-
-        weaponTransform.localPosition = playerController.GetShownOffset() + aim * weapon.look.holdDistance;
-        weaponTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
-        weaponTransform.localScale = scale;
-
-        weaponRenderer.enabled = !playerController.IsDead();
-        weaponMaterial.SetFloat(FlashID, flashTimer > 0f ? 1f : 0f);
+        Vector2 muzzle = playerController.GetShoulderOffset() + aim * weapon.look.muzzleDistance;
+        flashRenderer.transform.localPosition = playerController.GetShownOffset() + muzzle;
+        flashRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
+        flashRenderer.enabled = flashTimer > 0f && !playerController.IsDead();
     }
     #endregion
 }

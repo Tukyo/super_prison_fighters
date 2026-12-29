@@ -4,7 +4,7 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 
 ## Architecture
 - [x] `InputManager`: owns the input actions and hands them out by name (`Player/Move`)
-- [x] `PlayerController`: collects input, runs one movement tick when `PlayerNetworkController` asks, drives the shader values
+- [x] `PlayerController`: collects input, runs one movement tick when `PlayerNetworkController` asks, drives the body's look
 - [x] `PlayerMovementConfig`: every speed, jump and collision value, in one asset
 - [x] `PlayerState`: Idle, Running, Jumping, Falling, Wall_Sliding, Dead
 
@@ -19,6 +19,23 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 - [x] Horizontal then vertical box cast against everything solid: Ground, Wall and Ceiling layers
 - [x] Only the Wall layer can be slid down and jumped off
 - [x] Clipping a corner pushes the body back out
+
+## Body
+A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
+- Parts (head, hair, torso, arms, legs, shoes) can be swapped for customization.
+- Segments (hand, forearm, thigh and so on) are only for movement.
+- Damage ignores both: cuts can happen anywhere, and bone is what holds the body together.
+
+- [x] `PixelBodyData`: the pixels of one part, or of a weapon held in the hands
+- [x] `PixelBody`: puts the parts together and draws them
+- [x] `PlayerLookConfig`: jumpsuit per player, the other colors, and shoulder height
+- [x] Arms and gun turn with the aim, and shots start from the shoulder
+- [x] Checked against the approved drawing: 457 of 458 pixels match
+- [x] Tested by the user: looks great
+- [ ] Running, jumping and wall sliding poses
+- [ ] Muscle, bone and organs, shown where the body is hit
+- [ ] Dismemberment: what is cut off becomes its own object with physics
+- [ ] More than one version of each part
 
 ## Still to do
 - [ ] Remove the input actions we don't use (Sprint, Previous, Next, Interact, Crouch)

@@ -61,7 +61,7 @@ Shader "Custom/Spark_Shader"
                     if (_Sparks[i].z < 0.5) continue;
 
                     float2 away = abs(input.local - _Sparks[i].xy);
-                    if (max(away.x, away.y) < 0.0625) return lerp(half4(1, 1, 1, 1), _Color, saturate(_Progress * 4));
+                    if (max(away.x, away.y) < 0.041667) return lerp(half4(1, 1, 1, 1), _Color, saturate(_Progress * 4));
                 }
 
                 discard;

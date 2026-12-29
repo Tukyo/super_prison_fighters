@@ -12,14 +12,14 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 
 ## Tasks
 - [x] `AttackData`: what it hits with (size, damage, knockback, speed, lifetime, what stops it)
-- [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the body's centre so a gun poking through a wall still hits the wall
+- [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the shoulder so a gun poking through a wall still hits the wall
 - [x] `WeaponData`: how it fires (fire mode, interval, bullets per shot, spread, kick, burst), plus its attack and its look
-- [x] `WeaponLookData`: how it looks (weapon shape and colors, flash, bullet, sparks)
+- [x] `WeaponLookData`: how it looks (weapon pixels, flash, bullet, sparks)
 - [x] `WeaponRegistry`: looks weapons up by `WeaponID`
 - [x] Fire modes: Automatic, Semi_Automatic, Burst
 - [x] `PlayerWeaponController`: aiming and firing
 - [x] `HealthController` and `HealthConfig`: damage, death and respawn
-- [x] `Weapon_Shader`, `Bullet_Shader`, `Spark_Shader`
+- [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Spark_Shader`
 - [x] `SparkEffect`: moves the sparks, which bounce off Ground, Wall and Ceiling; the shader draws them
 - [x] Practice dummy: the player prefab with Is Dummy ticked (temporary)
 - [ ] Hitboxes that stay on the player, for melee

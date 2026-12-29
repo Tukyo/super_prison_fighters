@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29fae4e4c89954e458aae61d3a28061e, type: 3}
+  m_Name: PixelBodyData_Pistol
+  m_EditorClassIdentifier: 
+  pieces:
+  - segment: 3
+    area:
+      x: 23
+      y: 29
+      width: 11
+      height: 8
+    pixels: 1d1d1d00000000000000001d1f201d00000000000000001d201d00000000000000001d1f1d00000000000000001a1a1a1a1a1a1a1a0000001b1a1a1b1b1b1b1b1b1b001c1c1c1c1c1c1c1c1c19001a00000000000000001a
