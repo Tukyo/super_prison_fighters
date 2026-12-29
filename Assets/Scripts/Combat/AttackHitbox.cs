@@ -148,6 +148,7 @@ public class AttackHitbox : MonoBehaviour
             isStopped = true;
             hitNormal = wall.normal;
             HitWall(wall.collider);
+            if (wall.collider.TryGetComponent(out DroppedWeapon dropped)) dropped.Hit(wall.point, direction);
         }
     }
 

@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 10 · **Done** 13 · **Bluesky** 0 · **Omit** 0  
+> **Open** 10 · **Done** 14 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
@@ -42,5 +42,6 @@
 - [ ] **12.** Deathmatch loop: rounds, scoring, respawns
 - [ ] **13.** 3-4 weapons and a few arenas
 - [ ] **14.** Playtest with friends and tune
+- [x] **15.** Dummies for testing alone, from the Inspector or with F1 to F5 (standing, moving, fighting, you can't die, clear)
 
 ## Bugs

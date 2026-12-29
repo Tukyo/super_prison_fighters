@@ -21,6 +21,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerWeaponController weaponController; // Null on the dummy
     private HealthController healthController;
     private PlayerDamageController damageController;
+    private PlayerDummyController dummy; // Null for people
 
     // Owning client
     private readonly PlayerInputState[] inputHistory = new PlayerInputState[HistorySize];
@@ -53,9 +54,10 @@ public class PlayerNetworkController : NetworkBehaviour
         playerController = GetComponent<PlayerController>();
         healthController = GetComponent<HealthController>();
         damageController = GetComponent<PlayerDamageController>();
-        playerController.Initialize(transform.position, (int)OwnerClientId, IsServer || IsOwner);
+        dummy = GetComponent<PlayerDummyController>();
+        playerController.Initialize(transform.position, dummy == null ? (int)OwnerClientId : dummy.GetLookIndex(), IsServer || IsOwner);
 
-        if (!playerController.IsDummy())
+        if (dummy == null || dummy.IsArmed())
         {
             weaponController = GetComponent<PlayerWeaponController>();
             weaponController.Initialize();
@@ -93,8 +95,8 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         if (!IsSpawned) return;
 
-        if (IsOwner) playerController.ReadInput();
-        if (IsOwner && weaponController != null) weaponController.ReadInput();
+        if (IsPlayedHere()) playerController.ReadInput();
+        if (IsPlayedHere() && weaponController != null) weaponController.ReadInput();
         if (!IsServer && !IsOwner) ShowSnapshots();
 
         playerController.UpdateLook(config.correctionSmoothing);
@@ -109,12 +111,24 @@ public class PlayerNetworkController : NetworkBehaviour
         else if (IsOwner) Predict();
     }
 
+    // By the person at this machine
+    public bool IsPlayedHere() { return IsOwner && dummy == null; }
+
     private PlayerInputState TakeInput(int tick)
     {
+        if (dummy != null) return TakeDummyInput(tick);
+
         PlayerInputState input = playerController.TakeInput(tick);
         input.viewedTick = viewedTick;
         if (weaponController != null) weaponController.AddInput(ref input);
 
+        return input;
+    }
+
+    private PlayerInputState TakeDummyInput(int tick)
+    {
+        PlayerInputState input = dummy.Press(this, tick);
+        playerController.SetAim(input.aim);
         return input;
     }
 

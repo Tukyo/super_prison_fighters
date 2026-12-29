@@ -39,10 +39,28 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Checked: after 972 random hits nothing was ever left floating; through Relay every body and piece matched on both machines, also after deaths and joining late
 - [ ] Tested by the user
 - [ ] A real crawl for when both legs are gone
-- [ ] The gun drops when he dies or loses both hands
+
+## Step 3: ragdolls and dropped gear
+- [x] `RagdollBones`: ten bones with joints at the neck, shoulders, elbows, hips and knees; hands and feet move with the bone before them
+- [x] A body, or any piece with more than one bone, goes limp; the server moves the bones and sends them
+- [x] Anything that only wobbles in place locks after half a second, and wakes when shot. Something wedged gives up sooner the longer it shakes
+- [x] `DroppedWeapon`: left behind on death or when both hands are gone; bullets knock it around and never break it
+- [x] Pieces stay until there are 200; that many cost about 2 ms a frame, and the limit is only for speed
+- [x] Checked through Relay: every body, limb and gun lies the same on both machines, also after joining late
+- [ ] Ragdolls tested by the user
+- [ ] Picking up a dropped weapon
+
+## Step 4: blood is his life
+Settled with the user. 5,000 ml in a body, dead at 40% lost, one flying pixel is 10 ml, nothing made or lost.
+- [ ] Blood replaces health; losing the head or being cut in half still kills at once
+- [ ] Wounds spurt with the heartbeat and stop after about 3 seconds; what's lost stays lost until respawning
+- [ ] Big cuts and the heart bleed far more, so vital organs matter by themselves
+- [ ] Pieces take their share and bleed it out
+
+## Step 5: stains
+- [ ] Blood soaks into the pixels it lands on, deeper in the direction it was flying, and pushes on when they're full
+- [ ] Every player sees the same stains
 
 ## Later
-- [ ] Blood that sprays, bits that fly off, and stains on the level
 - [ ] Flinching when hit
 - [ ] Extra damage for the brain and heart
-- [ ] Bodies that go limp instead of falling stiff

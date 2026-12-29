@@ -9,12 +9,36 @@ public struct PiecePixel
     public byte damage;
 }
 
+// Every bone at one moment, small enough to send many times a second
+public struct RagdollState : INetworkSerializable
+{
+    public Vector2 center;
+    public BoneState[] bones;
+
+    private const float PositionSteps = 512f; // Per unit
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref center);
+        bones ??= new BoneState[RagdollBones.Data.Length];
+
+        for (int i = 0; i < bones.Length; i++)
+        {
+            short x = (short)Mathf.RoundToInt(bones[i].position.x * PositionSteps);
+            short y = (short)Mathf.RoundToInt(bones[i].position.y * PositionSteps);
+            short angle = (short)Mathf.RoundToInt(Mathf.DeltaAngle(0f, bones[i].angle) * 100f);
+            serializer.SerializeValue(ref x);
+            serializer.SerializeValue(ref y);
+            serializer.SerializeValue(ref angle);
+            bones[i] = new BoneState { position = new Vector2(x, y) / PositionSteps, angle = angle / 100f };
+        }
+    }
+}
+
 /// <summary>
-/// Anything that came off a body, or the whole body of someone who died. It keeps the pixels, wounds and pose it had at that moment. The
-/// server moves it, and it can still be shot apart.
+/// Anything that came off a body, or the whole body of someone who died. It keeps its pixels and wounds, goes limp at every joint it still
+/// has, and can be shot apart further. The server moves it.
 /// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(PolygonCollider2D))]
 public class SeveredPiece : NetworkBehaviour
 {
     [Header("References")]
@@ -24,37 +48,46 @@ public class SeveredPiece : NetworkBehaviour
 
     public static readonly List<SeveredPiece> All = new(); // Oldest first
 
-    private Rigidbody2D body;
-    private PolygonCollider2D shape;
-    private PhysicsMaterial2D physicsMaterial;
+    private const int TicksPerState = 2;
 
     private PiecePixel[] pixels;
-    private readonly PixelPose pose = new();
+    private readonly PixelPose startPose = new(); // How it was bent when it came off
+    private readonly PixelPose pose = new(); // How it lies now
+    private readonly Vector2[] starts = new Vector2[RagdollBones.Data.Length];
     private int lookIndex;
-    private Vector2 origin; // This object's middle, in units from the middle of the body it came off
-    private float age;
     private bool isReady;
 
+    private RagdollBones ragdoll; // Server only
+    private PhysicsMaterial2D material;
+    private RagdollState state;
+    private RagdollState shown;
+    private int ticksUntilState;
+    private bool hasSentRest;
+
     public PixelBody GetPixelBody() { return pixelBody; }
+    public bool IsResting() { return ragdoll != null && ragdoll.IsResting; }
 
     /// <summary>
-    /// Server only. The owner's middle is where the whole body's middle would be, which for a piece of a piece is off to its side.
+    /// Server only. The pose is in the body's own space, around the middle of the body it came off.
     /// </summary>
-    public static void Spawn(SeveredPiece prefab, PiecePixel[] pixels, PixelPose pose, int lookIndex, Vector2 bodyCenter, float angle, Vector2 velocity, float spin)
+    public static void Spawn(SeveredPiece prefab, PiecePixel[] pixels, PixelPose pose, int lookIndex, Vector2 bodyCenter, Vector2 velocity, FloatRange spin)
     {
-        SeveredPiece piece = Instantiate(prefab);
+        SeveredPiece piece = Instantiate(prefab, bodyCenter, Quaternion.identity);
         piece.pixels = pixels;
-        piece.pose.CopyFrom(pose);
+        piece.startPose.CopyFrom(pose);
         piece.lookIndex = lookIndex;
-        piece.origin = PixelBody.GetMiddle(pixels, pose);
+        piece.FindStarts();
+        piece.state = new RagdollState { center = bodyCenter, bones = new BoneState[RagdollBones.Data.Length] };
+        for (int i = 0; i < piece.starts.Length; i++) piece.state.bones[i].position = piece.starts[i];
 
-        Quaternion turn = Quaternion.Euler(0f, 0f, angle);
-        piece.transform.SetPositionAndRotation(bodyCenter + (Vector2)(turn * piece.origin), turn);
         piece.NetworkObject.Spawn(true);
-
-        piece.body.linearVelocity = velocity;
-        piece.body.angularVelocity = spin;
+        piece.ragdoll.Throw(velocity, spin);
         if (All.Count > piece.config.maxPieces) All[0].NetworkObject.Despawn();
+    }
+
+    private void FindStarts()
+    {
+        for (int i = 0; i < starts.Length; i++) starts[i] = PixelBody.GetMiddle(pixels, startPose, RagdollBones.GetMask(RagdollBones.Data[i]));
     }
 
     protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
@@ -71,26 +104,27 @@ public class SeveredPiece : NetworkBehaviour
             serializer.SerializeValue(ref pixels[i].damage);
         }
 
-        for (int i = 0; i < pose.segments.Length; i++) serializer.SerializeValue(ref pose.segments[i]);
-        serializer.SerializeValue(ref pose.facing);
+        for (int i = 0; i < startPose.segments.Length; i++) serializer.SerializeValue(ref startPose.segments[i]);
+        for (int i = 0; i < starts.Length; i++) serializer.SerializeValue(ref starts[i]);
+        serializer.SerializeValue(ref startPose.facing);
         serializer.SerializeValue(ref lookIndex);
-        serializer.SerializeValue(ref origin);
+        state.NetworkSerialize(serializer);
     }
 
     public override void OnNetworkSpawn()
     {
-        body = GetComponent<Rigidbody2D>();
-        shape = GetComponent<PolygonCollider2D>();
-        physicsMaterial = new PhysicsMaterial2D { bounciness = config.pieceBounciness, friction = config.pieceFriction };
-        shape.sharedMaterial = physicsMaterial;
-        body.gravityScale = config.pieceGravity / -Physics2D.gravity.y;
-
         pixelBody.Initialize(look, look.GetJumpsuit(lookIndex));
-        pixelBody.SetFrozenPose(pose, origin);
         pixelBody.KeepOnly(pixels, config);
-        UpdateShape();
 
-        age = 0f;
+        shown = new RagdollState { center = state.center, bones = (BoneState[])state.bones.Clone() };
+        ShowState();
+
+        if (IsServer)
+        {
+            material = new PhysicsMaterial2D { bounciness = config.pieceBounciness, friction = config.pieceFriction };
+            ragdoll = new RagdollBones(gameObject.layer, pixelBody, startPose, starts, state.center, config, material);
+        }
+
         isReady = true;
         All.Add(this);
     }
@@ -100,59 +134,118 @@ public class SeveredPiece : NetworkBehaviour
     public override void OnDestroy()
     {
         All.Remove(this); // Leaving play mode doesn't always despawn first
-        Destroy(physicsMaterial);
+        if (ragdoll != null) ragdoll.Remove();
+        Destroy(material);
         base.OnDestroy();
     }
 
+    #region MOVING
     void FixedUpdate()
     {
         if (!IsSpawned || !IsServer) return;
+        if (ragdoll.IsResting && hasSentRest) return;
 
-        age += Time.fixedDeltaTime;
-        if (age >= config.pieceLifetime) NetworkObject.Despawn();
+        ragdoll.UpdateRest(Time.fixedDeltaTime, config);
+        ReadRagdoll();
+
+        if (ragdoll.IsResting)
+        {
+            hasSentRest = true;
+            SendRestRpc(state);
+            return;
+        }
+
+        ticksUntilState--;
+        if (ticksUntilState > 0) return;
+
+        ticksUntilState = TicksPerState;
+        SendStateRpc(state);
     }
 
-    /// <summary>
-    /// Follows a bullet into this piece, turned however it is lying.
-    /// </summary>
+    void Update()
+    {
+        if (!IsSpawned) return;
+
+        float blend = IsServer ? 1f : 1f - Mathf.Exp(-config.pieceSmoothing * Time.deltaTime);
+        shown.center = Vector2.Lerp(shown.center, state.center, blend);
+        for (int i = 0; i < shown.bones.Length; i++)
+        {
+            shown.bones[i].position = Vector2.Lerp(shown.bones[i].position, state.bones[i].position, blend);
+            shown.bones[i].angle = Mathf.LerpAngle(shown.bones[i].angle, state.bones[i].angle, blend);
+        }
+
+        ShowState();
+    }
+
+    // The middle follows the torso, or whatever is left that comes first
+    private void ReadRagdoll()
+    {
+        bool hasCenter = false;
+        for (int i = 0; i < state.bones.Length; i++)
+        {
+            if (!ragdoll.TryGetWorld(i, out Vector2 position, out float angle)) continue;
+
+            if (!hasCenter) state.center = position;
+            hasCenter = true;
+            state.bones[i] = new BoneState { position = position - state.center, angle = angle };
+        }
+    }
+
+    [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable)]
+    private void SendStateRpc(RagdollState newState) { state = newState; }
+
+    [Rpc(SendTo.NotServer)]
+    private void SendRestRpc(RagdollState newState) { state = newState; }
+
+    private void ShowState()
+    {
+        transform.position = shown.center;
+
+        for (int i = 0; i < shown.bones.Length; i++)
+        {
+            foreach (BodySegment segment in RagdollBones.Data[i].segments)
+            {
+                pose.MoveSegment(startPose, segment, starts[i], shown.bones[i].position, shown.bones[i].angle);
+            }
+        }
+
+        pose.facing = startPose.facing;
+        pixelBody.ShowPose(pose);
+    }
+    #endregion
+
+    #region HITS
     public bool TryHitPixel(Vector2 start, Vector2 direction, float maxDistance, int thickness, out float distance, out BodySegment segment, out Vector2Int cell)
     {
-        Quaternion back = Quaternion.Inverse(transform.rotation);
-        Vector2 localStart = (Vector2)(back * (start - (Vector2)transform.position)) + origin;
-        return pixelBody.TryHitPixel(pose, localStart, back * direction, maxDistance, thickness, out distance, out segment, out cell);
+        return pixelBody.TryHitPixel(pose, start - (Vector2)transform.position, direction, maxDistance, thickness, out distance, out segment, out cell);
     }
 
     public void Hit(BodySegment segment, Vector2Int cell, Vector2 point, Vector2 direction, AttackData attack)
     {
         if (!IsServer) return;
 
-        Vector2 localDirection = Quaternion.Inverse(transform.rotation) * direction;
-        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, localDirection, attack);
+        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
         List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config);
         SendWoundRpc(wound);
 
-        body.AddForceAtPosition(direction * (attack.pieceThrow.GetRandom() * body.mass), point, ForceMode2D.Impulse);
-        Vector2 bodyCenter = transform.position - transform.rotation * origin;
+        Vector2 moving = ragdoll.GetVelocity(segment);
         foreach (PiecePixel[] piece in loose)
         {
-            Spawn(config.piecePrefab, piece, pose, lookIndex, bodyCenter, transform.eulerAngles.z, body.linearVelocity + direction * attack.pieceThrow.GetRandom(), config.pieceSpin.GetRandom());
+            Spawn(config.piecePrefab, piece, pose, lookIndex, transform.position, moving + direction * attack.pieceThrow.GetRandom(), config.pieceSpin);
         }
 
-        AfterWound();
+        if (pixelBody.ReadPixels().Length == 0)
+        {
+            NetworkObject.Despawn();
+            return;
+        }
+
+        ragdoll.UpdateShapes(pixelBody);
+        ragdoll.Push(segment, point, direction * attack.pieceThrow.GetRandom());
+        hasSentRest = false;
     }
 
     [Rpc(SendTo.NotServer)]
-    private void SendWoundRpc(WoundData wound)
-    {
-        pixelBody.WoundAndSplit(wound, config);
-        AfterWound();
-    }
-
-    private void AfterWound()
-    {
-        if (pixelBody.ReadPixels().Length > 0) UpdateShape();
-        else if (IsServer) NetworkObject.Despawn();
-    }
-
-    private void UpdateShape() { shape.SetPath(0, pixelBody.GetOutline(pose, origin)); }
+    private void SendWoundRpc(WoundData wound) { pixelBody.WoundAndSplit(wound, config); }
+    #endregion
 }

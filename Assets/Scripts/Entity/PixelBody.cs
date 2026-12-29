@@ -14,6 +14,32 @@ public class PixelPose
         facing = other.facing;
         isHeadInFront = other.isHeadInFront;
     }
+
+    // Degrees a segment is turned from how it was drawn
+    public float GetAngle(BodySegment segment)
+    {
+        Vector4 turn = segments[(int)segment];
+        return Mathf.Atan2(turn.y, turn.x) * Mathf.Rad2Deg;
+    }
+
+    /// <summary>
+    /// Takes a segment as another pose has it, turns it around a point and moves that point somewhere else. Points are in units, the way
+    /// they look in the world.
+    /// </summary>
+    public void MoveSegment(PixelPose from, BodySegment segment, Vector2 point, Vector2 newPoint, float degrees)
+    {
+        Vector4 turn = from.segments[(int)segment];
+        Vector2 a = new Vector2(point.x * from.facing, point.y) / PixelScale.UnitsPerPixel;
+        Vector2 b = new Vector2(newPoint.x * from.facing, newPoint.y) / PixelScale.UnitsPerPixel;
+        float angle = Mathf.Atan2(turn.y, turn.x) + degrees * from.facing * Mathf.Deg2Rad;
+        float cos = Mathf.Cos(angle);
+        float sin = Mathf.Sin(angle);
+
+        // Where the point sits in the drawing stays the same
+        float drawnX = turn.x * a.x + turn.y * a.y + turn.z;
+        float drawnY = turn.x * a.y - turn.y * a.x + turn.w;
+        segments[(int)segment] = new Vector4(cos, sin, drawnX - (cos * b.x + sin * b.y), drawnY - (cos * b.y - sin * b.x));
+    }
 }
 
 // Where two segments grow into each other, on the canvas
@@ -153,13 +179,38 @@ public class PixelBody : MonoBehaviour
         Upload();
     }
 
-    // For a piece that no longer bends. Its origin is in units from the middle of the body it came off
-    public void SetFrozenPose(PixelPose frozen, Vector2 origin)
+    // For a body that something else is bending
+    public void ShowPose(PixelPose newPose)
     {
-        pose.CopyFrom(frozen);
+        pose.CopyFrom(newPose);
         material.SetFloat(FacingID, pose.facing);
-        material.SetVector(OriginID, origin / PixelScale.UnitsPerPixel);
+        material.SetFloat(HeadInFrontID, 0f);
         ApplyPose();
+    }
+
+    /// <summary>
+    /// Centers the held weapon on this object, for one lying around. Returns its outline.
+    /// </summary>
+    public Vector2[] ShowWeaponAlone(float facing)
+    {
+        PixelPose flat = new() { facing = facing };
+        for (int i = 0; i < SegmentCount; i++) flat.segments[i] = new Vector4(1f, 0f, 0f, 0f);
+
+        List<Vector2> corners = new();
+        Vector2 middle = Vector2.zero;
+        int first = (int)BodySegment.Weapon * CanvasPixels;
+        for (int i = first; i < first + CanvasPixels; i++)
+        {
+            if (pixels[i].r == 0) continue;
+            for (int corner = 0; corner < 4; corner++) corners.Add(GetDrawnPoint(i, corner % 2, corner / 2, flat));
+        }
+
+        foreach (Vector2 corner in corners) middle += corner / corners.Count;
+        for (int i = 0; i < corners.Count; i++) corners[i] -= middle;
+
+        ShowPose(flat);
+        material.SetVector(OriginID, middle / PixelScale.UnitsPerPixel);
+        return GetOutline(corners);
     }
 
     public void SetFacing(float newFacing)
@@ -205,7 +256,7 @@ public class PixelBody : MonoBehaviour
     public bool TryHitPixel(PixelPose from, Vector2 start, Vector2 direction, float maxDistance, int thickness, out float distance, out BodySegment segment, out Vector2Int cell)
     {
         const float step = 0.5f;
-        const float bodyReach = 48f; // Nothing on the body is farther from its centre than this
+        const float bodyReach = 60f; // Nothing on the body is farther from its centre than this
 
         distance = 0f;
         segment = BodySegment.Torso;
@@ -484,31 +535,64 @@ public class PixelBody : MonoBehaviour
     // Where a corner of a pixel is drawn in a pose, in units from the body's centre
     private static Vector2 GetDrawnPoint(int number, float cornerX, float cornerY, PixelPose from)
     {
-        Vector4 turn = from.segments[number / CanvasPixels];
         int place = number % CanvasPixels;
-        Vector2 turned = new Vector2(place % CanvasWidth + cornerX, place / CanvasWidth + cornerY) - CanvasCenter - new Vector2(turn.z, turn.w);
+        return GetDrawnPoint(GetSegment(number), new Vector2(place % CanvasWidth + cornerX, place / CanvasWidth + cornerY), from);
+    }
+
+    public static Vector2 GetDrawnPoint(BodySegment segment, Vector2 canvasPoint, PixelPose from)
+    {
+        Vector4 turn = from.segments[(int)segment];
+        Vector2 turned = canvasPoint - CanvasCenter - new Vector2(turn.z, turn.w);
         Vector2 drawn = new(turn.x * turned.x - turn.y * turned.y, turn.y * turned.x + turn.x * turned.y);
         return new Vector2(drawn.x * from.facing, drawn.y) * PixelScale.UnitsPerPixel;
     }
 
-    public static Vector2 GetMiddle(PiecePixel[] pixels, PixelPose from)
+    private static bool IsIn(int number, int segmentMask) { return (segmentMask & (1 << (number / CanvasPixels))) != 0; }
+
+    public int CountShownIn(int segmentMask)
+    {
+        int count = 0;
+        foreach (int number in bodyPixels)
+        {
+            if (IsIn(number, segmentMask) && IsShown(number)) count++;
+        }
+
+        return count;
+    }
+
+    // Of the pixels in some segments
+    public static Vector2 GetMiddle(PiecePixel[] from, PixelPose posed, int segmentMask)
     {
         Vector2 sum = Vector2.zero;
-        foreach (PiecePixel pixel in pixels) sum += GetDrawnPoint(pixel.number, 0.5f, 0.5f, from);
-        return sum / pixels.Length;
+        int count = 0;
+        foreach (PiecePixel pixel in from)
+        {
+            if (!IsIn(pixel.number, segmentMask)) continue;
+
+            sum += GetDrawnPoint(pixel.number, 0.5f, 0.5f, posed);
+            count++;
+        }
+
+        return count == 0 ? Vector2.zero : sum / count;
     }
 
     /// <summary>
-    /// The smallest shape without dents that holds every pixel, for it to land and roll on.
+    /// The smallest shape without dents that holds every pixel of some segments, for them to land and roll on.
     /// </summary>
-    public Vector2[] GetOutline(PixelPose from, Vector2 origin)
+    public Vector2[] GetOutline(PixelPose from, Vector2 origin, int segmentMask)
     {
         List<Vector2> corners = new();
-        foreach (PiecePixel pixel in ReadPixels())
+        foreach (int number in bodyPixels)
         {
-            for (int i = 0; i < 4; i++) corners.Add(GetDrawnPoint(pixel.number, i % 2, i / 2, from) - origin);
+            if (!IsIn(number, segmentMask) || !IsShown(number)) continue;
+            for (int i = 0; i < 4; i++) corners.Add(GetDrawnPoint(number, i % 2, i / 2, from) - origin);
         }
 
+        return GetOutline(corners);
+    }
+
+    private static Vector2[] GetOutline(List<Vector2> corners)
+    {
         corners.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
         List<Vector2> outline = new();
         AddHalf(corners, outline);

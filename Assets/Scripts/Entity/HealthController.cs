@@ -18,6 +18,9 @@ public class HealthController : NetworkBehaviour
     private readonly NetworkVariable<float> health = new();
 
     public float GetHealth() { return health.Value; }
+    public bool CanDie() { return canDie; }
+    public void SetCanDie(bool newCanDie) { canDie = newCanDie; }
+    public void Refill() { health.Value = config.maxHealth; }
     public bool IsDead() { return health.Value <= 0f; }
 
     public override void OnNetworkSpawn()

@@ -29,6 +29,8 @@ public class ConnectionManager : MonoBehaviour
         else if (!IsJoining()) GetComponent<SessionManager>().Host(); // Extra players wait for a code
     }
 
+    public Vector2 GetRandomSpawnPoint() { return spawnPoints[Random.Range(0, spawnPoints.Length)].position; }
+
     private void StartLocal()
     {
         if (IsJoining()) networkManager.StartClient();

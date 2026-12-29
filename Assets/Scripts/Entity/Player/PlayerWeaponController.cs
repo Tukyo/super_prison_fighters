@@ -9,6 +9,7 @@ public class PlayerWeaponController : MonoBehaviour
     [Header("References")]
     [SerializeField] private WeaponRegistry weaponRegistry;
     [SerializeField] private AttackHitbox hitboxPrefab;
+    [SerializeField] private DroppedWeapon droppedPrefab;
     [SerializeField] private MeshRenderer flashRenderer;
 
     [Header("Weapon")]
@@ -20,6 +21,8 @@ public class PlayerWeaponController : MonoBehaviour
     private Transform cameraTransform;
     private Material flashMaterial;
     private WeaponData weapon;
+    private WeaponID weaponID;
+    private bool hasDropped; // Server only
 
     private InputAction lookAction;
     private InputAction attackAction;
@@ -58,6 +61,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     public void Equip(WeaponID id)
     {
+        weaponID = id;
         weapon = weaponRegistry.Get(id);
         flashTimer = 0f;
 
@@ -97,7 +101,7 @@ public class PlayerWeaponController : MonoBehaviour
     }
 
     // The picture is centred on screen at a whole-number zoom, so this stays right when there are black borders
-    private Vector2 GetMouseWorldPosition()
+    public Vector2 GetMouseWorldPosition()
     {
         Vector2 fromCenter = Mouse.current.position.ReadValue() - new Vector2(Screen.width, Screen.height) * 0.5f;
         float screenPixelsPerUnit = pixelCamera.pixelRatio * pixelCamera.assetsPPU;
@@ -192,6 +196,25 @@ public class PlayerWeaponController : MonoBehaviour
     }
     #endregion
 
+    #region DROPPING
+    /// <summary>
+    /// Server only. Leaves the weapon behind where it is drawn. Respawning brings a new one.
+    /// </summary>
+    public void Drop(Vector2 thrown)
+    {
+        if (hasDropped) return;
+
+        hasDropped = true;
+        Vector2 shownAim = playerController.GetPoseController().GetShownAim();
+        float facing = shownAim.x < 0f ? -1f : 1f;
+        float angle = Mathf.Atan2(shownAim.y * facing, Mathf.Abs(shownAim.x)) * Mathf.Rad2Deg;
+        Vector2 position = (Vector2)transform.position + GetDrawnMuzzle() - shownAim * (5f * PixelScale.UnitsPerPixel);
+        DroppedWeapon.Spawn(droppedPrefab, weaponID, position, angle, facing, playerController.GetMoveState().velocity + thrown + Vector2.up * 3f, Random.Range(-300f, 300f));
+    }
+
+    public void PickUpAgain() { hasDropped = false; }
+    #endregion
+
     #region LOOK
     // The tip of the gun as it's drawn right now, from this object's position
     private Vector2 GetDrawnMuzzle()
@@ -205,7 +228,7 @@ public class PlayerWeaponController : MonoBehaviour
     {
         flashTimer -= Time.deltaTime;
         playerController.GetPixelBody().SetWeaponShown(playerController.GetMoveState().CountHands() > 0);
-        if (!networkController.IsOwner) aim = playerController.GetAim();
+        if (!networkController.IsPlayedHere()) aim = playerController.GetAim();
 
         Vector2 shownAim = playerController.GetPoseController().GetShownAim();
         flashRenderer.transform.localPosition = GetDrawnMuzzle();

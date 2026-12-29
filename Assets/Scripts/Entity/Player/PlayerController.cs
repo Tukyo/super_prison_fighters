@@ -28,9 +28,6 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerPoseController poseController;
     [SerializeField] private PlayerVitalsController vitalsController;
 
-    [Header("Dummy")]
-    [SerializeField] private bool isDummy = false; // Stands still and takes no input
-
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
     private HealthController healthController;
@@ -56,7 +53,6 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 shownOffset; // Hides a correction by sliding the picture over to the right place
 
-    public bool IsDummy() { return isDummy; }
     public bool IsDead() { return move.playerState == PlayerState.Dead; }
     public PlayerMoveState GetMoveState() { return move; }
     public Vector2 GetAim() { return aim; }
@@ -101,7 +97,7 @@ public class PlayerController : MonoBehaviour
         isSprintHeld = false;
         isJumpPressed = false;
         ResetMovement();
-        lookIndex = isDummy ? PlayerLookConfig.DummyIndex : playerIndex;
+        lookIndex = playerIndex;
         pixelBody.Initialize(lookConfig, lookConfig.GetJumpsuit(lookIndex));
         poseController.Initialize(lookConfig.shoulderHeight);
         vitalsController.Initialize();
@@ -118,8 +114,6 @@ public class PlayerController : MonoBehaviour
     #region INPUT
     public void ReadInput()
     {
-        if (isDummy) return;
-
         moveInput = moveAction.ReadValue<Vector2>().x;
         climbInput = moveAction.ReadValue<Vector2>().y;
         isJumpHeld = jumpAction.IsPressed();

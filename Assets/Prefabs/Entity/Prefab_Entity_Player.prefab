@@ -190,6 +190,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponRegistry: {fileID: 11400000, guid: d1a36d75f37944543a8866c49be9d212, type: 2}
   hitboxPrefab: {fileID: 1642414721464598913, guid: 5d73a59b2dd0813499413729b426b264, type: 3}
+  droppedPrefab: {fileID: 8730340225463697450, guid: 7bdb6be24805913448397e444e5c9ccf, type: 3}
   flashRenderer: {fileID: 309246010106061970}
   startingWeapon: 0
 --- !u!114 &3143387481295639065

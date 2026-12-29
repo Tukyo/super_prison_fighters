@@ -16,11 +16,17 @@ MonoBehaviour:
   boneToughness: 2
   piecePrefab: {fileID: 2214825832504867645, guid: 8d78b8d18d163964eb670eb775f5e54f, type: 3}
   smallestPiece: 4
-  maxPieces: 40
-  pieceLifetime: 25
+  maxPieces: 200
   pieceGravity: 45
   pieceBounciness: 0.25
   pieceFriction: 0.6
   pieceSpin:
     Min: -500
     Max: 500
+  pieceSmoothing: 22
+  limpDamping: 2.5
+  deathThrow: 0.5
+  restPixels: 1.5
+  restDegrees: 8
+  restDelay: 0.5
+  restImpatience: 0.8
