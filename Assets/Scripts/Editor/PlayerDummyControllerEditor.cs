@@ -13,13 +13,31 @@ public class PlayerDummyControllerEditor : Editor
 {
     private const string PrefabPath = "Assets/Prefabs/Entity/Prefab_Entity_Player_Dummy.prefab";
 
+    private const double RefreshDelay = 0.25; // Redrawing every frame costs more than the whole game
+
     private PlayerDummyController dummy;
+    private double nextRefresh;
     private int spawnCount = 1;
     private static bool canPlayerDie = true;
 
     private void OnEnable()
     {
         dummy = (PlayerDummyController)target;
+        EditorApplication.update += Refresh;
+    }
+
+    private void OnDisable()
+    {
+        EditorApplication.update -= Refresh;
+    }
+
+    // Keeps the numbers moving
+    private void Refresh()
+    {
+        if (!Application.isPlaying || EditorApplication.timeSinceStartup < nextRefresh) return;
+
+        nextRefresh = EditorApplication.timeSinceStartup + RefreshDelay;
+        Repaint();
     }
 
     public override void OnInspectorGUI()
@@ -65,8 +83,6 @@ public class PlayerDummyControllerEditor : Editor
         if (GUILayout.Button("Kill")) health.Kill();
         GUI.enabled = true;
         EditorGUILayout.EndHorizontal();
-
-        Repaint(); // Keeps the numbers moving
     }
 
     private void DrawSpawnSection()

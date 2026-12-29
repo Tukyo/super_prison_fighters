@@ -115,6 +115,10 @@ public class PixelBody : MonoBehaviour
     private readonly byte[] damage = new byte[TotalPixels];
     private readonly int[] wholeSizes = new int[SegmentCount]; // Pixels each segment starts with
     private readonly PixelSplitter splitter = new();
+    private const int CoverReach = 62; // Pixels from the middle
+    private const int CoverSize = CoverReach * 2 + 1;
+    private readonly bool[] cover = new bool[CoverSize * CoverSize]; // Where a body that lies still has anything, with a pixel to spare
+    private bool hasCover;
     private PixelBodyData weaponData;
     private bool isWeaponShown;
     private Texture2D palette; // Not a color array, because the SRP Batcher would share one between every player
@@ -186,6 +190,38 @@ public class PixelBody : MonoBehaviour
         material.SetFloat(FacingID, pose.facing);
         material.SetFloat(HeadInFrontID, 0f);
         ApplyPose();
+        hasCover = false;
+    }
+
+    /// <summary>
+    /// For a body that won't bend for a while. Bullets then only look closer where it really lies.
+    /// </summary>
+    public void MarkCover()
+    {
+        System.Array.Clear(cover, 0, cover.Length);
+        foreach (int number in bodyPixels)
+        {
+            if (!IsShown(number)) continue;
+
+            Vector2 drawn = GetDrawnPoint(number, 0.5f, 0.5f, pose) / PixelScale.UnitsPerPixel;
+            Vector2Int cell = Vector2Int.FloorToInt(new Vector2(drawn.x * pose.facing, drawn.y));
+            for (int y = cell.y - 1; y <= cell.y + 1; y++)
+            {
+                for (int x = cell.x - 1; x <= cell.x + 1; x++)
+                {
+                    if (Mathf.Abs(x) <= CoverReach && Mathf.Abs(y) <= CoverReach) cover[(y + CoverReach) * CoverSize + x + CoverReach] = true;
+                }
+            }
+        }
+
+        hasCover = true;
+    }
+
+    private bool IsCovered(Vector2 pixel)
+    {
+        int x = Mathf.FloorToInt(pixel.x);
+        int y = Mathf.FloorToInt(pixel.y);
+        return Mathf.Abs(x) <= CoverReach && Mathf.Abs(y) <= CoverReach && cover[(y + CoverReach) * CoverSize + x + CoverReach];
     }
 
     /// <summary>
@@ -349,6 +385,8 @@ public class PixelBody : MonoBehaviour
     private bool TryReadPixel(PixelPose from, Vector2 pixel, out BodySegment segment, out Vector2Int cell)
     {
         segment = BodySegment.Head;
+        cell = default;
+        if (hasCover && !IsCovered(pixel)) return false;
         if (from.isHeadInFront && IsPixelThere(from, pixel, segment, out cell)) return true;
 
         for (int i = 0; i < SegmentCount; i++)

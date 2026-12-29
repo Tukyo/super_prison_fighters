@@ -16,7 +16,7 @@ MonoBehaviour:
   boneToughness: 2
   piecePrefab: {fileID: 2214825832504867645, guid: 8d78b8d18d163964eb670eb775f5e54f, type: 3}
   smallestPiece: 4
-  maxPieces: 200
+  maxPieces: 1000
   pieceGravity: 45
   pieceBounciness: 0.25
   pieceFriction: 0.6

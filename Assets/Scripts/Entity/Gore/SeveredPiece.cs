@@ -63,6 +63,9 @@ public class SeveredPiece : NetworkBehaviour
     private RagdollState shown;
     private int ticksUntilState;
     private bool hasSentRest;
+    private bool isResting;
+    private int moveCount; // Goes up each time it stops or starts moving
+    private bool isStill; // Nothing to do until it moves again
 
     public PixelBody GetPixelBody() { return pixelBody; }
     public bool IsResting() { return ragdoll != null && ragdoll.IsResting; }
@@ -108,6 +111,8 @@ public class SeveredPiece : NetworkBehaviour
         for (int i = 0; i < starts.Length; i++) serializer.SerializeValue(ref starts[i]);
         serializer.SerializeValue(ref startPose.facing);
         serializer.SerializeValue(ref lookIndex);
+        serializer.SerializeValue(ref isResting);
+        serializer.SerializeValue(ref moveCount);
         state.NetworkSerialize(serializer);
     }
 
@@ -151,7 +156,9 @@ public class SeveredPiece : NetworkBehaviour
         if (ragdoll.IsResting)
         {
             hasSentRest = true;
-            SendRestRpc(state);
+            moveCount++;
+            SetResting(true);
+            SendRestRpc(state, moveCount);
             return;
         }
 
@@ -159,12 +166,12 @@ public class SeveredPiece : NetworkBehaviour
         if (ticksUntilState > 0) return;
 
         ticksUntilState = TicksPerState;
-        SendStateRpc(state);
+        SendStateRpc(state, moveCount);
     }
 
     void Update()
     {
-        if (!IsSpawned) return;
+        if (!IsSpawned || isStill) return;
 
         float blend = IsServer ? 1f : 1f - Mathf.Exp(-config.pieceSmoothing * Time.deltaTime);
         shown.center = Vector2.Lerp(shown.center, state.center, blend);
@@ -175,6 +182,33 @@ public class SeveredPiece : NetworkBehaviour
         }
 
         ShowState();
+        if (!isResting || !HasArrived()) return;
+
+        shown.center = state.center;
+        state.bones.CopyTo(shown.bones, 0);
+        ShowState();
+        pixelBody.MarkCover();
+        isStill = true;
+    }
+
+    private bool HasArrived()
+    {
+        const float close = 0.002f;
+        if ((shown.center - state.center).magnitude > close) return false;
+
+        for (int i = 0; i < shown.bones.Length; i++)
+        {
+            if ((shown.bones[i].position - state.bones[i].position).magnitude > close) return false;
+            if (Mathf.Abs(Mathf.DeltaAngle(shown.bones[i].angle, state.bones[i].angle)) > 0.2f) return false;
+        }
+
+        return true;
+    }
+
+    private void SetResting(bool newIsResting)
+    {
+        isResting = newIsResting;
+        isStill = false;
     }
 
     // The middle follows the torso, or whatever is left that comes first
@@ -192,10 +226,22 @@ public class SeveredPiece : NetworkBehaviour
     }
 
     [Rpc(SendTo.NotServer, Delivery = RpcDelivery.Unreliable)]
-    private void SendStateRpc(RagdollState newState) { state = newState; }
+    private void SendStateRpc(RagdollState newState, int newMove)
+    {
+        if (newMove < moveCount) return; // Sent before it came to rest, but arrived after
+
+        moveCount = newMove;
+        state = newState;
+        if (isResting) SetResting(false);
+    }
 
     [Rpc(SendTo.NotServer)]
-    private void SendRestRpc(RagdollState newState) { state = newState; }
+    private void SendRestRpc(RagdollState newState, int newMove)
+    {
+        moveCount = newMove;
+        state = newState;
+        SetResting(true);
+    }
 
     private void ShowState()
     {
@@ -243,6 +289,8 @@ public class SeveredPiece : NetworkBehaviour
         ragdoll.UpdateShapes(pixelBody);
         ragdoll.Push(segment, point, direction * attack.pieceThrow.GetRandom());
         hasSentRest = false;
+        moveCount++;
+        SetResting(false);
     }
 
     [Rpc(SendTo.NotServer)]

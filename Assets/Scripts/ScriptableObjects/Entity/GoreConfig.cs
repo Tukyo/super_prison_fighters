@@ -11,7 +11,7 @@ public class GoreConfig : ScriptableObject
     [Header("Severed Pieces")]
     public SeveredPiece piecePrefab;
     public int smallestPiece = 4; // Pixels; anything smaller is just gone
-    public int maxPieces = 200; // Only for speed; the oldest goes first
+    public int maxPieces = 1000; // Only for speed; the oldest goes first
     public float pieceGravity = 45f;
     [Range(0f, 1f)] public float pieceBounciness = 0.25f;
     [Range(0f, 1f)] public float pieceFriction = 0.6f;

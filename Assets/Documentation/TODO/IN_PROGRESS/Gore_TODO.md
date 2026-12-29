@@ -45,9 +45,11 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] A body, or any piece with more than one bone, goes limp; the server moves the bones and sends them
 - [x] Anything that only wobbles in place locks after half a second, and wakes when shot. Something wedged gives up sooner the longer it shakes
 - [x] `DroppedWeapon`: left behind on death or when both hands are gone; bullets knock it around and never break it
-- [x] Pieces stay until there are 200; that many cost about 2 ms a frame, and the limit is only for speed
+- [x] Bodies never disappear and can always be shot apart. One that lies still does nothing until something touches it, so 200 with a fight on top run at 3.3 ms a frame and 1,000 at 7.9. The limit of 1,000 is only a safety net
+- [x] Bullets check a small map of where a resting body lies before its pixels: 17 times faster, and 6,000 test shots all gave the same result
+- [x] Joining a match with 400 bodies on the floor takes about 4 seconds, and every pixel matches
 - [x] Checked through Relay: every body, limb and gun lies the same on both machines, also after joining late
-- [ ] Ragdolls tested by the user
+- [x] Ragdolls tested by the user, with a whole floor of them
 - [ ] Picking up a dropped weapon
 
 ## Step 4: blood is his life
