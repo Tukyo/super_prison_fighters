@@ -37,7 +37,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Losing a leg: can't sprint or slide, and hops
 - [x] Losing both legs: sits on what's left and drags himself, can't jump, can still shoot
 - [x] Checked: after 972 random hits nothing was ever left floating; through Relay every body and piece matched on both machines, also after deaths and joining late
-- [ ] Tested by the user
+- [x] Tested by the user
 - [ ] A real crawl for when both legs are gone
 
 ## Step 3: ragdolls and dropped gear
@@ -62,7 +62,8 @@ Settled with the user. 5,000 ml in a body, dead at 40% lost, one flying pixel is
 ## Step 5: stains
 - [ ] Blood soaks into the pixels it lands on, deeper in the direction it was flying, and pushes on when they're full
 - [ ] Every player sees the same stains
+- [ ] Decide how much blood a pixel of level can hold
 
 ## Later
 - [ ] Flinching when hit
-- [ ] Extra damage for the brain and heart
+- [x] `OMIT` ~~Extra damage for the brain and heart~~ → bleeding in step 4 takes care of it

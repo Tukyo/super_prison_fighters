@@ -1,6 +1,6 @@
 # Networking
 
-The server owns everything it can: movement, shots, damage, deaths, and later gore. Clients only send what they pressed. Throwaway effects like sparks run on each machine. For now the server is the hosting player's game.
+The server owns everything it can: movement, shots, damage, deaths and gore. Clients only send what they pressed. Throwaway effects like sparks run on each machine. For now the server is the hosting player's game.
 
 ## How movement works
 - Your own player is predicted, so it moves the moment you press. When the server disagrees, your game goes back to the server's state and replays your inputs since then.
@@ -44,5 +44,5 @@ The server owns everything it can: movement, shots, damage, deaths, and later go
 - [x] Checked through Relay on one PC: joining, moving, shooting and dying all work
 - [x] Tested by the user
 - [ ] Tested between two PCs on different internet connections
-- [ ] A simple host and join screen
+- [ ] A simple host and join screen, which needs a shader-drawn pixel font first
 - [ ] Handle the host leaving and players dropping out
