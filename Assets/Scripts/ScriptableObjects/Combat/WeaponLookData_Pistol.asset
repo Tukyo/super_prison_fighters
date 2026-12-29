@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponColor: {r: 0.8, g: 0.82, b: 0.9, a: 1}
   gripColor: {r: 0.35, g: 0.3, b: 0.45, a: 1}
-  barrelSize: {x: 0.625, y: 0.1875}
-  gripSize: {x: 0.1875, y: 0.25}
+  barrelSize: {x: 0.625, y: 0.16666667}
+  gripSize: {x: 0.16666667, y: 0.25}
   holdDistance: 0.25
   flashColor: {r: 1, g: 0.6, b: 0.15, a: 1}
   flashDuration: 0.05

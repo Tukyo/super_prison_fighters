@@ -23,7 +23,7 @@
 - [x] **2.** Match the editor settings to The Killing Rooms (domain and scene reload off, company name, version, splash off)
 - [x] **3.** Sort the template files into Scenes and Settings
 - [x] **4.** First commit and push
-- [x] **5.** Low-res pixel rendering (480x270)
+- [x] **5.** Low-res pixel rendering (640x360)
 - [x] **6.** Player movement, offline
 - [ ] **7.** Attack system (one hitbox system for guns and melee) and the first gun
   - [x] **7.1** Shared hitbox system

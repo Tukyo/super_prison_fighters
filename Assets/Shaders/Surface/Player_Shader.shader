@@ -64,9 +64,9 @@ Shader "Custom/Player_Shader"
 
             bool InLeg(float2 position, float swing)
             {
-                float down = saturate(1 - position.y / 0.4375);
+                float down = saturate(1 - position.y / 0.416667);
                 float center = swing * down * 0.2;
-                return position.y < 0.4375 && abs(position.x - center) < 0.0625;
+                return position.y < 0.416667 && abs(position.x - center) < 0.0625;
             }
 
             half4 Fragment(Varyings input) : SV_Target
@@ -76,9 +76,9 @@ Shader "Custom/Player_Shader"
                 float spread = _Stride == 0 && _Airborne == 0 ? 0.6 : swing;
 
                 bool isHead = InBox(body, float2(-0.1875, 0.875), float2(0.1875, 1.25));
-                bool isVisor = InBox(body, float2(0, 1), float2(0.1875, 1.125));
-                bool isTorso = InBox(body, float2(-0.1875, 0.4375), float2(0.1875, 0.8125));
-                bool isNeck = InBox(body, float2(-0.0625, 0.8125), float2(0.0625, 0.875));
+                bool isVisor = InBox(body, float2(0.020833, 1), float2(0.1875, 1.125));
+                bool isTorso = InBox(body, float2(-0.1875, 0.416667), float2(0.1875, 0.833333));
+                bool isNeck = InBox(body, float2(-0.0625, 0.833333), float2(0.0625, 0.875));
                 bool isFrontLeg = InLeg(body, spread);
                 bool isBackLeg = InLeg(body, -spread);
 

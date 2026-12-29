@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.twinfaerie.colored-header": "https://github.com/TwinFaerie/twinfaerie-coloredheader.git#a97023c4068c9d98586a712f15255af040f82f86",
     "com.unity.collab-proxy": "2.10.0",
     "com.unity.feature.2d": "2.0.1",
     "com.unity.ide.rider": "3.0.38",

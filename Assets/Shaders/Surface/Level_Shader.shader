@@ -6,7 +6,7 @@ Shader "Custom/Level_Shader"
         _SeamColor ("Seam Color", Color) = (0.05, 0.04, 0.1, 1)
         _EdgeColor ("Edge Color", Color) = (0.45, 0.2, 0.75, 1)
         _BlockSize ("Block Size", Vector) = (1, 0.5, 0, 0)
-        _LineWidth ("Line Width", Float) = 0.0625
+        _LineWidth ("Line Width", Float) = 0.041667
     }
 
     SubShader
