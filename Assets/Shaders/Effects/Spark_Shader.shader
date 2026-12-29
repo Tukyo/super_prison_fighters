@@ -28,7 +28,7 @@ Shader "Custom/Spark_Shader"
                 float _Progress;
             CBUFFER_END
 
-            float4 _Sparks[16]; // Offset from the centre, then 1 while alive
+            float4 _Sparks[16]; // Offset from the centre, 1 while alive, radius
 
             struct Attributes
             {
@@ -61,7 +61,7 @@ Shader "Custom/Spark_Shader"
                     if (_Sparks[i].z < 0.5) continue;
 
                     float2 away = abs(input.local - _Sparks[i].xy);
-                    if (max(away.x, away.y) < 0.041667) return lerp(half4(1, 1, 1, 1), _Color, saturate(_Progress * 4));
+                    if (max(away.x, away.y) < _Sparks[i].w) return lerp(half4(1, 1, 1, 1), _Color, saturate(_Progress * 4));
                 }
 
                 discard;

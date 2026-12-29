@@ -3,6 +3,7 @@ Shader "Custom/MuzzleFlash_Shader"
     Properties
     {
         _FlashColor ("Flash Color", Color) = (1, 0.8, 0.2, 1)
+        [HideInInspector] _FlashSize ("Flash Size", Vector) = (0.277778, 0.2, 0, 0)
     }
 
     SubShader
@@ -22,6 +23,7 @@ Shader "Custom/MuzzleFlash_Shader"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _FlashColor;
+                float4 _FlashSize;
             CBUFFER_END
 
             struct Attributes
@@ -50,10 +52,10 @@ Shader "Custom/MuzzleFlash_Shader"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                float shape = input.local.x * 1.3 + abs(input.local.y) * 3.6;
-                clip(input.local.x >= 0 && shape < 0.5 ? 1 : -1);
+                float shape = input.local.x / _FlashSize.x + abs(input.local.y) * 2 / _FlashSize.y;
+                clip(input.local.x >= 0 && shape < 1 ? 1 : -1);
 
-                return shape < 0.22 ? 1 : _FlashColor;
+                return shape < 0.44 ? 1 : _FlashColor;
             }
             ENDHLSL
         }

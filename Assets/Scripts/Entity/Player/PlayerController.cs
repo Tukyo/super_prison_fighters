@@ -51,7 +51,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 GetBodyPosition() { return body.position; }
     public Collider2D GetBodyCollider() { return bodyCollider; }
     public PixelBody GetPixelBody() { return pixelBody; }
-    public Vector2 GetShoulderOffset() { return Vector2.up * lookConfig.shoulderHeight; }
+    public Vector2 GetShoulderOffset() { return Vector2.up * (lookConfig.shoulderHeight * PixelScale.UnitsPerPixel); }
 
     // Called when the network spawns this player, which can be before Start
     public void Initialize(Vector2 position, int playerIndex, bool isSimulated)

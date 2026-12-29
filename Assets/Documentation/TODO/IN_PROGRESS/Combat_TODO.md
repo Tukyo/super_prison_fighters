@@ -14,7 +14,8 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] `AttackData`: what it hits with (size, damage, knockback, speed, lifetime, what stops it)
 - [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the shoulder so a gun poking through a wall still hits the wall
 - [x] `WeaponData`: how it fires (fire mode, interval, bullets per shot, spread, kick, burst), plus its attack and its look
-- [x] `WeaponLookData`: how it looks (weapon pixels, flash, bullet, sparks)
+- [x] `WeaponLookData`: how the weapon looks (pixels, muzzle, flash)
+- [x] `AttackLookData`: how the attack looks (bullet, sparks), so it follows the projectile and not the gun
 - [x] `WeaponRegistry`: looks weapons up by `WeaponID`
 - [x] Fire modes: Automatic, Semi_Automatic, Burst
 - [x] `PlayerWeaponController`: aiming and firing
@@ -25,6 +26,6 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [ ] Hitboxes that stay on the player, for melee
 
 ## Weapons
-- [x] Pistol: semi-automatic, 25 damage
+- [x] Pistol: semi-automatic, fires 9mm (25 damage)
 - [x] Pistol tested by the user
 - [ ] Shotgun, as data only

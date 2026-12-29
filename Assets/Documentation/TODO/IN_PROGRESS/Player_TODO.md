@@ -36,6 +36,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [ ] Muscle, bone and organs, shown where the body is hit
 - [ ] Dismemberment: what is cut off becomes its own object with physics
 - [ ] More than one version of each part
+- [ ] Color picker for each clothing item, hair and skin
 
 ## Still to do
 - [ ] Remove the input actions we don't use (Sprint, Previous, Next, Interact, Crouch)

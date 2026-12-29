@@ -73,7 +73,7 @@ Shader "Custom/PixelBody_Shader"
             {
                 float2 pixel = float2(input.pixel.x * _Facing, input.pixel.y);
 
-                float2 shoulder = float2(0, _ShoulderHeight * PIXELS_PER_UNIT);
+                float2 shoulder = float2(0, _ShoulderHeight);
                 float2 fromShoulder = pixel - shoulder;
                 float aimSin, aimCos;
                 sincos(_AimAngle, aimSin, aimCos);

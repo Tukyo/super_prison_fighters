@@ -13,17 +13,12 @@ MonoBehaviour:
   m_Name: WeaponLookData_Pistol
   m_EditorClassIdentifier: 
   body: {fileID: 11400000, guid: 5ebf759afc518634ab5127c99b74e3b3, type: 2}
-  muzzleDistance: 0.5833333
+  muzzleDistance: 21
   flashColor: {r: 1, g: 0.6, b: 0.15, a: 1}
+  flashLength:
+    Min: 8
+    Max: 12
+  flashHeight:
+    Min: 5
+    Max: 8
   flashDuration: 0.05
-  bulletColor: {r: 1, g: 0.6, b: 0.15, a: 1}
-  bulletSize: {x: 1, y: 0.11111111}
-  sparkColor: {r: 1, g: 0.5, b: 0.1, a: 1}
-  sparkCount: 10
-  sparkSpeed: 7
-  sparkDuration: 0.6
-  sparkGravity: 25
-  sparkBounciness: 0.5
-  sparkBounceLayers:
-    serializedVersion: 2
-    m_Bits: 832

@@ -10,9 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 258979469360dc24cb02b76a5cde19a0, type: 3}
-  m_Name: AttackData_Pistol
+  m_Name: AttackData_9mm
   m_EditorClassIdentifier: 
-  size: {x: 0.25, y: 0.125}
+  look: {fileID: 11400000, guid: 03c59c7990ee63e4c8e6f1739da1bfc4, type: 2}
+  size: {x: 9, y: 4}
   damage: 25
   knockback: 12
   speed: 45

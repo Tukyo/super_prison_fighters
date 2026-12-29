@@ -7,8 +7,9 @@ public class AttackHitbox : MonoBehaviour
     [SerializeField] private SparkEffect sparkPrefab;
 
     private AttackData attack;
-    private WeaponLookData look;
+    private AttackLookData look;
     private PlayerNetworkController owner;
+    private Vector2 size;
     private float rewindTicks;
     private ContactFilter2D solidFilter;
 
@@ -17,7 +18,8 @@ public class AttackHitbox : MonoBehaviour
     private Vector2 direction;
     private float angle;
     private float age;
-    private float travelled;
+    private float travelled; // Since leaving the muzzle
+    private float lastTravelled;
 
     private static readonly RaycastHit2D[] hits = new RaycastHit2D[8];
     private static readonly int ColorID = Shader.PropertyToID("_Color");
@@ -26,10 +28,11 @@ public class AttackHitbox : MonoBehaviour
     /// Starts at the shooter's shoulder and sweeps out to the muzzle first, so a gun poking through a wall still hits the wall.
     /// On the server, rewindTicks is how far in the past the shooter was seeing everyone else.
     /// </summary>
-    public void Launch(AttackData newAttack, WeaponLookData newLook, PlayerNetworkController newOwner, Vector2 start, Vector2 aim, float muzzleDistance, float newRewindTicks)
+    public void Launch(AttackData newAttack, PlayerNetworkController newOwner, Vector2 start, Vector2 aim, float muzzleDistance, float newRewindTicks)
     {
         attack = newAttack;
-        look = newLook;
+        look = attack.look;
+        size = (Vector2)attack.size * PixelScale.UnitsPerPixel;
         owner = newOwner;
         rewindTicks = newRewindTicks;
         direction = aim;
@@ -46,6 +49,7 @@ public class AttackHitbox : MonoBehaviour
         Sweep(muzzleDistance);
         lastPosition = position;
         travelled = 0f;
+        lastTravelled = 0f;
         UpdateLook();
     }
 
@@ -64,6 +68,7 @@ public class AttackHitbox : MonoBehaviour
         }
 
         lastPosition = position;
+        lastTravelled = travelled;
         Sweep(attack.speed * Time.fixedDeltaTime);
     }
 
@@ -74,7 +79,7 @@ public class AttackHitbox : MonoBehaviour
         RaycastHit2D nearestHit = default;
         HealthController nearestHealth = null;
 
-        if (Physics2D.BoxCast(position, attack.size, angle, direction, solidFilter, hits, distance) > 0)
+        if (Physics2D.BoxCast(position, size, angle, direction, solidFilter, hits, distance) > 0)
         {
             isHit = true;
             nearestHit = hits[0];
@@ -110,7 +115,7 @@ public class AttackHitbox : MonoBehaviour
 
         ContactFilter2D targetFilter = new();
         targetFilter.SetLayerMask(1 << target.gameObject.layer);
-        int hitCount = Physics2D.BoxCast(position + offset, attack.size, angle, direction, targetFilter, hits, distance);
+        int hitCount = Physics2D.BoxCast(position + offset, size, angle, direction, targetFilter, hits, distance);
 
         for (int i = 0; i < hitCount; i++)
         {
@@ -128,9 +133,9 @@ public class AttackHitbox : MonoBehaviour
     {
         float tick = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
         Vector2 tip = Vector2.Lerp(lastPosition, position, tick);
-        float length = Mathf.Clamp(travelled, attack.size.x, look.bulletSize.x);
+        float length = Mathf.Min(Mathf.Lerp(lastTravelled, travelled, tick), look.bulletSize.x * PixelScale.UnitsPerPixel); // Never reaches back past the muzzle
 
         transform.SetPositionAndRotation(tip - direction * (length * 0.5f), Quaternion.Euler(0f, 0f, angle));
-        transform.localScale = new Vector3(length, look.bulletSize.y, 1f);
+        transform.localScale = new Vector3(length, look.bulletSize.y * PixelScale.UnitsPerPixel, 1f);
     }
 }

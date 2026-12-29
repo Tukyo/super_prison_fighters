@@ -31,6 +31,7 @@ public class PlayerWeaponController : MonoBehaviour
     private float flashTimer;
 
     private static readonly int FlashColorID = Shader.PropertyToID("_FlashColor");
+    private static readonly int FlashSizeID = Shader.PropertyToID("_FlashSize");
 
     public void Initialize()
     {
@@ -169,6 +170,7 @@ public class PlayerWeaponController : MonoBehaviour
     public void LaunchShot(ShotData shot, float rewindTicks)
     {
         Vector2 start = shot.position + playerController.GetShoulderOffset();
+        float muzzleDistance = weapon.look.muzzleDistance * PixelScale.UnitsPerPixel;
         uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
         Unity.Mathematics.Random random = Unity.Mathematics.Random.CreateFromIndex(seed);
 
@@ -178,10 +180,12 @@ public class PlayerWeaponController : MonoBehaviour
             Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
-            hitbox.Launch(weapon.attack, weapon.look, networkController, start, direction, weapon.look.muzzleDistance, rewindTicks);
+            hitbox.Launch(weapon.attack, networkController, start, direction, muzzleDistance, rewindTicks);
         }
 
         flashTimer = weapon.look.flashDuration;
+        Vector2 flashSize = new(weapon.look.flashLength.GetRandom(), weapon.look.flashHeight.GetRandom());
+        flashMaterial.SetVector(FlashSizeID, flashSize * PixelScale.UnitsPerPixel);
     }
     #endregion
 
@@ -191,7 +195,7 @@ public class PlayerWeaponController : MonoBehaviour
         flashTimer -= Time.deltaTime;
         if (!networkController.IsOwner) aim = playerController.GetAim();
 
-        Vector2 muzzle = playerController.GetShoulderOffset() + aim * weapon.look.muzzleDistance;
+        Vector2 muzzle = playerController.GetShoulderOffset() + aim * (weapon.look.muzzleDistance * PixelScale.UnitsPerPixel);
         flashRenderer.transform.localPosition = playerController.GetShownOffset() + muzzle;
         flashRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
         flashRenderer.enabled = flashTimer > 0f && !playerController.IsDead();

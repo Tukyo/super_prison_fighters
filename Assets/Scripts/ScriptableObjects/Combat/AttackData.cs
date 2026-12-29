@@ -3,7 +3,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "AttackData", menuName = "Scriptable Objects/Combat/AttackData")]
 public class AttackData : ScriptableObject
 {
-    public Vector2 size = new(0.25f, 0.125f);
+    public AttackLookData look;
+    public Vector2Int size = new(9, 4); // Pixels: length, thickness of what hits
     public float damage = 25f;
     public float knockback = 12f;
     public float speed = 45f; // Units per second
