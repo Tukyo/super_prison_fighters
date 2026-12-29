@@ -7,9 +7,21 @@ public struct LegPose
     public float knee; // Degrees the shin folds back from the thigh
 }
 
+[System.Serializable]
+public struct ArmPose
+{
+    public float upperArm; // Degrees from straight down, positive is forward
+    public float elbow; // Degrees the forearm folds up from the upper arm
+}
+
 [CreateAssetMenu(fileName = "PlayerPoseConfig", menuName = "Scriptable Objects/Entity/Player/PlayerPoseConfig")]
 public class PlayerPoseConfig : ScriptableObject
 {
+    [Header("Breathing")]
+    public int restedBreathDepth = 1; // Pixels the upper body sinks when breathing out
+    public int spentBreathDepth = 2;
+    [Range(0f, 1f)] public float headDelay = 0.12f; // Part of a breath the head follows behind the chest
+
     [Header("Running")]
     public int runCycleLength = 84; // Pixels covered by two steps
     public float thighSwing = 36f; // Degrees each way
@@ -19,10 +31,24 @@ public class PlayerPoseConfig : ScriptableObject
     public float leanPerSpeed = 0.9f; // Degrees forward for each unit per second
 
     [Header("In The Air")]
-    public LegPose jumpFront = new() { thigh = 62f, knee = 78f };
-    public LegPose jumpBack = new() { thigh = -14f, knee = 34f };
-    public LegPose fallFront = new() { thigh = 34f, knee = 46f };
-    public LegPose fallBack = new() { thigh = -20f, knee = 26f };
+    public LegPose jumpFront = new() { thigh = -4f, knee = 4f }; // Stretched out, pushing off
+    public LegPose jumpBack = new() { thigh = -14f, knee = 10f };
+    public LegPose topFront = new() { thigh = 100f, knee = 112f }; // Where the jump turns into a fall
+    public LegPose topBack = new() { thigh = 84f, knee = 98f };
+    public LegPose fallFront = new() { thigh = 98f, knee = 98f }; // Sitting: knees up in front, shins hanging
+    public LegPose fallBack = new() { thigh = 82f, knee = 84f };
+    public float fullPoseSpeed = 14f; // Vertical speed where the jump or fall pose is fully reached
+    public float topLean = 6f; // Degrees he curls forward at the top
+    public float fallLean = 0f;
+    public float airLeanPerSpeed = 0.6f; // Degrees forward for each unit per second
+    public float fallFlutter = 3f; // Degrees the legs kick while falling fast
+    public float fallFlutterRate = 3.5f; // Kicks per second
+
+    [Header("Landing")]
+    public LegPose landFront = new() { thigh = 58f, knee = 88f };
+    public LegPose landBack = new() { thigh = 22f, knee = 78f };
+    public float hardLandingSpeed = 24f; // Fall speed that bends the knees all the way
+    public float landRecoverSpeed = 9f; // Higher stands up sooner
 
     [Header("Wall Sliding, Facing The Wall")]
     public LegPose wallFront = new() { thigh = 72f, knee = 96f };
@@ -31,6 +57,23 @@ public class PlayerPoseConfig : ScriptableObject
     [Header("Wall Sliding, Facing Away")]
     public LegPose wallAwayFront = new() { thigh = 26f, knee = 40f };
     public LegPose wallAwayBack = new() { thigh = 10f, knee = 88f };
+
+    [Header("Wall Sliding")]
+    public float wallLean = -7f; // Degrees, away from the wall when facing it
+    public float wallAwayLean = -6f; // Back against it
+    public float wallSway = 9f; // Degrees the legs work against the wall
+    public float wallSwayRate = 2.2f; // Times per second
+    public int braceHeight = 7; // Pixels above the shoulder a free hand holds the wall, when facing it
+    public int braceAwayHeight = 1; // The same, reaching behind him
+    public int braceSlip = 2; // Pixels the hand slips up and down
+
+    [Header("Empty Hands")]
+    public ArmPose restFrontArm = new() { upperArm = -4f, elbow = 14f };
+    public ArmPose restBackArm = new() { upperArm = 8f, elbow = 14f };
+    public ArmPose airFrontArm = new() { upperArm = -30f, elbow = 55f };
+    public ArmPose airBackArm = new() { upperArm = 42f, elbow = 40f };
+    public float armSwing = 42f; // Degrees each way, opposite to the legs
+    public float runElbow = 80f;
 
     [Header("Feel")]
     public float blendSpeed = 18f; // How fast one pose turns into the next; higher is faster

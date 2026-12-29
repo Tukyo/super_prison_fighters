@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a3667ec36cb03d46b21d9a2faf7a31e, type: 3}
   m_Name: PlayerPoseConfig
   m_EditorClassIdentifier: 
+  restedBreathDepth: 1
+  spentBreathDepth: 2
+  headDelay: 0.12
   runCycleLength: 84
   thighSwing: 36
   thighForward: 8
@@ -19,17 +22,37 @@ MonoBehaviour:
   swingKnee: 80
   leanPerSpeed: 0.9
   jumpFront:
-    thigh: 62
-    knee: 78
+    thigh: -4
+    knee: 4
   jumpBack:
     thigh: -14
-    knee: 34
+    knee: 10
+  topFront:
+    thigh: 100
+    knee: 112
+  topBack:
+    thigh: 84
+    knee: 98
   fallFront:
-    thigh: 34
-    knee: 46
+    thigh: 98
+    knee: 98
   fallBack:
-    thigh: -20
-    knee: 26
+    thigh: 82
+    knee: 84
+  fullPoseSpeed: 14
+  topLean: 6
+  fallLean: 0
+  airLeanPerSpeed: 0.6
+  fallFlutter: 3
+  fallFlutterRate: 3.5
+  landFront:
+    thigh: 58
+    knee: 88
+  landBack:
+    thigh: 22
+    knee: 78
+  hardLandingSpeed: 24
+  landRecoverSpeed: 9
   wallFront:
     thigh: 72
     knee: 96
@@ -42,6 +65,27 @@ MonoBehaviour:
   wallAwayBack:
     thigh: 10
     knee: 88
+  wallLean: -7
+  wallAwayLean: -6
+  wallSway: 9
+  wallSwayRate: 2.2
+  braceHeight: 7
+  braceAwayHeight: 1
+  braceSlip: 2
+  restFrontArm:
+    upperArm: -4
+    elbow: 14
+  restBackArm:
+    upperArm: 8
+    elbow: 14
+  airFrontArm:
+    upperArm: -30
+    elbow: 55
+  airBackArm:
+    upperArm: 42
+    elbow: 40
+  armSwing: 42
+  runElbow: 80
   blendSpeed: 18
   footFollow: 0.5
   headInFrontAngle: 55

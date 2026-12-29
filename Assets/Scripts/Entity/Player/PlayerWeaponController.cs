@@ -62,6 +62,7 @@ public class PlayerWeaponController : MonoBehaviour
         flashTimer = 0f;
 
         playerController.GetPixelBody().SetWeapon(weapon.look.body);
+        playerController.GetPoseController().SetHeldHands(weapon.handsNeeded);
         flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
     }
 
@@ -171,6 +172,7 @@ public class PlayerWeaponController : MonoBehaviour
     {
         Vector2 start = shot.position + playerController.GetShoulderOffset();
         float muzzleDistance = weapon.look.muzzleDistance * PixelScale.UnitsPerPixel;
+        Vector2 drawnMuzzle = (Vector2)transform.position + GetDrawnMuzzle();
         uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
         Unity.Mathematics.Random random = Unity.Mathematics.Random.CreateFromIndex(seed);
 
@@ -180,9 +182,10 @@ public class PlayerWeaponController : MonoBehaviour
             Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
-            hitbox.Launch(weapon.attack, networkController, start, direction, muzzleDistance, rewindTicks);
+            hitbox.Launch(weapon.attack, networkController, start, direction, muzzleDistance, drawnMuzzle, rewindTicks);
         }
 
+        playerController.GetPoseController().Recoil(weapon.look);
         flashTimer = weapon.look.flashDuration;
         Vector2 flashSize = new(weapon.look.flashLength.GetRandom(), weapon.look.flashHeight.GetRandom());
         flashMaterial.SetVector(FlashSizeID, flashSize * PixelScale.UnitsPerPixel);
@@ -190,14 +193,22 @@ public class PlayerWeaponController : MonoBehaviour
     #endregion
 
     #region LOOK
+    // The tip of the gun as it's drawn right now, from this object's position
+    private Vector2 GetDrawnMuzzle()
+    {
+        PlayerPoseController pose = playerController.GetPoseController();
+        Vector2 drawnShoulder = playerController.GetShownOffset() + playerController.GetShoulderOffset() + pose.GetShoulderShift();
+        return drawnShoulder + pose.GetShownAim() * (weapon.look.muzzleDistance * PixelScale.UnitsPerPixel);
+    }
+
     public void UpdateLook()
     {
         flashTimer -= Time.deltaTime;
         if (!networkController.IsOwner) aim = playerController.GetAim();
 
-        Vector2 muzzle = playerController.GetShoulderOffset() + aim * (weapon.look.muzzleDistance * PixelScale.UnitsPerPixel);
-        flashRenderer.transform.localPosition = playerController.GetShownOffset() + playerController.GetPoseController().GetShoulderShift() + muzzle;
-        flashRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg);
+        Vector2 shownAim = playerController.GetPoseController().GetShownAim();
+        flashRenderer.transform.localPosition = GetDrawnMuzzle();
+        flashRenderer.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(shownAim.y, shownAim.x) * Mathf.Rad2Deg);
         flashRenderer.enabled = flashTimer > 0f && !playerController.IsDead();
     }
     #endregion

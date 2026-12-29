@@ -36,6 +36,13 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] `PlayerPoseConfig`: every angle, the length of a run cycle and how fast poses blend
 - [x] Poses aren't sent online; each machine works them out from the movement it sees
 - [x] Aiming steeply up puts the arms behind the head, so they don't cover the face
+- [x] Landing bends the knees, wall sliding works the legs, and the gun's recoil pushes the arms (visual only)
+- [x] `PlayerVitalsController`: exertion from running, jumping and wall sliding makes him breathe faster and deeper; doesn't affect gameplay yet
+- [x] Arms bend at the elbow; on a wall slide, any hand the weapon doesn't need braces against the wall
+- [x] With no weapon, arms hang at his sides and swing while running
+- [ ] A hand that was cut off can't brace
+- [ ] Hold to crouch, with a smaller hitbox, and no standing up without room
+- [ ] Slide when crouching at full speed, and jumping out of it
 - [x] Poses tested by the user: "beyond perfect"
 - [ ] Muscle, bone and organs, shown where the body is hit
 - [ ] Dismemberment: what is cut off becomes its own object with physics
@@ -43,5 +50,5 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [ ] Color picker for each clothing item, hair and skin
 
 ## Still to do
-- [ ] Remove the input actions we don't use (Sprint, Previous, Next, Interact, Crouch)
+- [ ] Remove the input actions we don't use (Sprint, Previous, Next, Interact)
 - [x] Player prefab: `Prefab_Entity_Player`, with Body and Weapon children

@@ -19,6 +19,9 @@ public class WeaponData : ScriptableObject
     public AttackData attack;
     public WeaponLookData look;
 
+    [Header("Holding")]
+    [Range(0, 2)] public int handsNeeded = 1; // Any hand it doesn't need can do something else
+
     [Header("Firing")]
     public FireMode fireMode = FireMode.Semi_Automatic;
     public float fireInterval = 0.15f; // Seconds between shots, or between bursts

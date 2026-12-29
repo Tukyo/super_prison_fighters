@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attack: {fileID: 11400000, guid: 9ac44efb9b034654c950aed1f1882d04, type: 2}
   look: {fileID: 11400000, guid: 2df5c8d08d4ec4448bdb8c1f61793dcf, type: 2}
+  handsNeeded: 1
   fireMode: 1
   fireInterval: 0.15
   bulletsPerShot: 1

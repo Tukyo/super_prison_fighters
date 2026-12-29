@@ -21,6 +21,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerLookConfig lookConfig;
     [SerializeField] private PixelBody pixelBody;
     [SerializeField] private PlayerPoseController poseController;
+    [SerializeField] private PlayerVitalsController vitalsController;
 
     [Header("Dummy")]
     [SerializeField] private bool isDummy = false; // Stands still and takes no input
@@ -80,6 +81,7 @@ public class PlayerController : MonoBehaviour
         ResetMovement();
         pixelBody.Initialize(lookConfig, isDummy ? lookConfig.dummyJumpsuit : lookConfig.GetJumpsuit(playerIndex));
         poseController.Initialize(lookConfig.shoulderHeight);
+        vitalsController.Initialize();
     }
 
     void OnDestroy()
@@ -321,7 +323,8 @@ public class PlayerController : MonoBehaviour
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
         pixelBody.transform.localPosition = shownOffset;
-        poseController.UpdatePose(move, aim, wallSide);
+        vitalsController.UpdateVitals(move.playerState);
+        poseController.UpdatePose(move, aim, wallSide, vitalsController);
         pixelBody.SetVisible(!IsDead());
         bodyCollider.enabled = !IsDead();
     }

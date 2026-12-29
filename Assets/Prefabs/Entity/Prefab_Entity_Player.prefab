@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 7528906031969212254}
   - component: {fileID: 3143387481295639065}
   - component: {fileID: 8058032173350801403}
+  - component: {fileID: 1251164741798423222}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -130,6 +131,7 @@ MonoBehaviour:
   lookConfig: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   pixelBody: {fileID: 539817339752212091}
   poseController: {fileID: 8058032173350801403}
+  vitalsController: {fileID: 1251164741798423222}
   isDummy: 0
 --- !u!114 &5690959708761008449
 MonoBehaviour:
@@ -216,6 +218,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: bd785d4c786bc0545b5ccb666b055ac1, type: 2}
   pixelBody: {fileID: 539817339752212091}
+--- !u!114 &1251164741798423222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8a96a0b2152a8841bf136b4802cbca5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: efdcbad86f6136b4ebb3b07dc03a82ee, type: 2}
 --- !u!1 &5010069913703500309
 GameObject:
   m_ObjectHideFlags: 0

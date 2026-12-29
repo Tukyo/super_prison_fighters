@@ -16,6 +16,25 @@ public class PlayerPoseController : MonoBehaviour
     private static readonly Vector2 HeelFromAnkle = new(-2.2f, -3.2f);
     private static readonly Vector2 ToeFromAnkle = new(4.7f, -3.2f);
     private const float GroundHeight = -22.5f;
+    private const float LandingDropSpeed = 200f; // Pixels per second, so touching down doesn't snap the body
+
+    private static readonly ArmJoints FrontArm = new(new Vector2(-0.6f, 9.9f), new Vector2(3.2f, 4.7f), new Vector2(11f, 8.1f));
+    private static readonly ArmJoints BackArm = new(new Vector2(1.8f, 10.1f), new Vector2(6.4f, 6.8f), new Vector2(12.2f, 8.7f));
+    private const float WallDistance = 11f; // From the body's centre to a wrist whose hand is on the wall
+
+    private readonly struct ArmJoints
+    {
+        public readonly Vector2 shoulder;
+        public readonly Vector2 elbow;
+        public readonly Vector2 wrist;
+
+        public ArmJoints(Vector2 newShoulder, Vector2 newElbow, Vector2 newWrist)
+        {
+            shoulder = newShoulder;
+            elbow = newElbow;
+            wrist = newWrist;
+        }
+    }
 
     private readonly struct LegJoints
     {
@@ -43,8 +62,30 @@ public class PlayerPoseController : MonoBehaviour
     private float drop; // How far the body moves down to keep a foot on the ground
     private float runAmount; // 0 still, 1 running
     private float runPhase;
+    private float clock; // For everything that repeats
+    private float landing; // 1 is a hard landing, fading to 0
+    private float fallSpeed;
+    private bool wasGrounded;
+    private bool isSettling; // Just landed, and the body is still sinking to its feet
+
+    private int heldHands; // The front hand holds first
+    private ArmPose looseFront;
+    private ArmPose looseBack;
+    private float braceAmount; // 0 hands on the gun, 1 free hands on the wall
+    private float braceSide = 1f; // 1 is ahead, -1 behind
+
+    private const float RecoilKickTime = 0.035f; // Seconds to reach the full kick, so the shot leaves before the gun rises
+    private float kickPush;
+    private float kickRise;
+    private float kickAge;
+    private float recoilPush;
+    private float recoilRise;
+    private float recoilRecoverSpeed;
+
     private Vector2 shoulder;
     private Vector2 shoulderShift;
+    private float shownAimAngle;
+    private float shownFacing;
 
     public void Initialize(int shoulderHeight)
     {
@@ -55,16 +96,49 @@ public class PlayerPoseController : MonoBehaviour
         drop = 0f;
         runAmount = 0f;
         runPhase = 0f;
+        clock = 0f;
+        landing = 0f;
+        fallSpeed = 0f;
+        wasGrounded = true;
+        isSettling = false;
+        heldHands = 0;
+        looseFront = config.restFrontArm;
+        looseBack = config.restBackArm;
+        braceAmount = 0f;
+        kickPush = 0f;
+        kickRise = 0f;
+        kickAge = 0f;
+        recoilPush = 0f;
+        recoilRise = 0f;
+        shownAimAngle = 0f;
+        shownFacing = 1f;
         shoulderShift = Vector2.zero;
     }
 
     // How far the pose has moved the shoulder, in units
     public Vector2 GetShoulderShift() { return shoulderShift; }
 
+    // Where the gun is drawn pointing, which recoil moves away from the real aim
+    public Vector2 GetShownAim()
+    {
+        Vector2 direction = Turn(Vector2.right, shownAimAngle);
+        return new Vector2(direction.x * shownFacing, direction.y);
+    }
+
+    public void SetHeldHands(int hands) { heldHands = hands; }
+
+    public void Recoil(WeaponLookData look)
+    {
+        kickPush = look.recoilPush.GetRandom();
+        kickRise = look.recoilRise.GetRandom();
+        kickAge = 0f;
+        recoilRecoverSpeed = look.recoilRecoverSpeed;
+    }
+
     /// <summary>
     /// wallSide is -1 for a wall on the left, 1 for the right, 0 for none.
     /// </summary>
-    public void UpdatePose(PlayerMoveState move, Vector2 aim, int wallSide)
+    public void UpdatePose(PlayerMoveState move, Vector2 aim, int wallSide, PlayerVitalsController vitals)
     {
         float facing = aim.x < 0f ? -1f : 1f;
         float forwardSpeed = move.velocity.x * facing;
@@ -72,50 +146,120 @@ public class PlayerPoseController : MonoBehaviour
         bool isRunning = move.playerState == PlayerState.Running;
         bool isGrounded = isRunning || move.playerState == PlayerState.Idle;
 
-        PickPose(move, wallSide * facing, out LegPose targetFront, out LegPose targetBack);
+        clock += Time.deltaTime;
+        UpdateLanding(move, isGrounded);
+        UpdateRecoil();
+
+        bool isBracing = move.playerState == PlayerState.Wall_Sliding && wallSide != 0;
+        if (isBracing) braceSide = wallSide * facing;
+        braceAmount = Mathf.Lerp(braceAmount, isBracing ? 1f : 0f, blend);
+
+        PickPose(move, wallSide * facing, forwardSpeed, out LegPose targetFront, out LegPose targetBack, out float targetLean);
         front = BlendLeg(front, targetFront, blend);
         back = BlendLeg(back, targetBack, blend);
 
         runAmount = Mathf.Lerp(runAmount, isRunning ? 1f : 0f, blend);
-        lean = Mathf.Lerp(lean, isRunning ? forwardSpeed * config.leanPerSpeed : 0f, blend);
+        lean = Mathf.Lerp(lean, targetLean, blend);
+        looseFront = BlendArm(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
+        looseBack = BlendArm(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
         if (isRunning) runPhase += forwardSpeed * Time.deltaTime / (config.runCycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
 
         LegPose shownFront = BlendLeg(front, GetRunPose(runPhase), runAmount);
         LegPose shownBack = BlendLeg(back, GetRunPose(runPhase + Mathf.PI), runAmount);
+        shownFront = BlendLeg(shownFront, config.landFront, landing);
+        shownBack = BlendLeg(shownBack, config.landBack, landing);
 
         float lowest = Mathf.Min(GetLowestPoint(FrontLeg, shownFront), GetLowestPoint(BackLeg, shownBack));
-        drop = isGrounded ? lowest - GroundHeight : Mathf.Lerp(drop, 0f, blend);
+        UpdateDrop(isGrounded, lowest - GroundHeight, blend);
         Vector2 bodyShift = Vector2.down * Mathf.Round(drop);
 
         PoseLeg(FrontLeg, shownFront, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
         PoseLeg(BackLeg, shownBack, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
-        PoseUpperBody(aim, bodyShift, facing);
+        PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle ? vitals : null);
 
         pixelBody.SetFacing(facing);
         pixelBody.ApplyPose();
     }
 
     #region LEGS
-    private void PickPose(PlayerMoveState move, float wallAhead, out LegPose newFront, out LegPose newBack)
+    private void PickPose(PlayerMoveState move, float wallAhead, float forwardSpeed, out LegPose newFront, out LegPose newBack, out float newLean)
     {
         newFront = FrontLeg.GetStandingPose();
         newBack = BackLeg.GetStandingPose();
+        newLean = 0f;
 
         switch (move.playerState)
         {
-            case PlayerState.Jumping:
-                newFront = config.jumpFront;
-                newBack = config.jumpBack;
+            case PlayerState.Running:
+                newLean = forwardSpeed * config.leanPerSpeed;
                 break;
+            case PlayerState.Jumping:
             case PlayerState.Falling:
-                newFront = config.fallFront;
-                newBack = config.fallBack;
+                PickAirPose(move.velocity.y, out newFront, out newBack, out newLean);
+                newLean += forwardSpeed * config.airLeanPerSpeed;
                 break;
             case PlayerState.Wall_Sliding:
-                newFront = wallAhead < 0f ? config.wallAwayFront : config.wallFront;
-                newBack = wallAhead < 0f ? config.wallAwayBack : config.wallBack;
+                PickWallPose(wallAhead < 0f, out newFront, out newBack, out newLean);
                 break;
         }
+    }
+
+    // Kicks off the ground, tucks in at the top, then reaches for the floor
+    private void PickAirPose(float verticalSpeed, out LegPose newFront, out LegPose newBack, out float newLean)
+    {
+        float amount = Mathf.Clamp01(Mathf.Abs(verticalSpeed) / config.fullPoseSpeed);
+        bool isRising = verticalSpeed > 0f;
+
+        newFront = BlendLeg(config.topFront, isRising ? config.jumpFront : config.fallFront, amount);
+        newBack = BlendLeg(config.topBack, isRising ? config.jumpBack : config.fallBack, amount);
+        newLean = Mathf.Lerp(config.topLean, isRising ? 0f : config.fallLean, amount);
+        if (isRising) return;
+
+        float kick = Mathf.Sin(clock * config.fallFlutterRate * Mathf.PI * 2f) * config.fallFlutter * amount;
+        newFront.thigh += kick;
+        newBack.thigh -= kick;
+    }
+
+    private void PickWallPose(bool isFacingAway, out LegPose newFront, out LegPose newBack, out float newLean)
+    {
+        newFront = isFacingAway ? config.wallAwayFront : config.wallFront;
+        newBack = isFacingAway ? config.wallAwayBack : config.wallBack;
+        newLean = isFacingAway ? config.wallAwayLean : config.wallLean;
+
+        float angle = clock * config.wallSwayRate * Mathf.PI * 2f;
+        float bracing = Mathf.Sin(angle) * config.wallSway;
+        float hanging = Mathf.Sin(angle - 1f) * config.wallSway;
+
+        // The leg on the wall slips and catches, the other one swings to balance
+        newFront.thigh += isFacingAway ? hanging : bracing;
+        newFront.knee += isFacingAway ? 0f : bracing;
+        newBack.thigh += isFacingAway ? bracing * 0.5f : hanging;
+        newBack.knee += isFacingAway ? bracing : 0f;
+    }
+
+    private void UpdateDrop(bool isGrounded, float groundedDrop, float blend)
+    {
+        if (!isGrounded)
+        {
+            drop = Mathf.Lerp(drop, 0f, blend);
+            return;
+        }
+
+        drop = isSettling ? Mathf.MoveTowards(drop, groundedDrop, LandingDropSpeed * Time.deltaTime) : groundedDrop;
+        if (drop == groundedDrop) isSettling = false;
+    }
+
+    private void UpdateLanding(PlayerMoveState move, bool isGrounded)
+    {
+        landing *= Mathf.Exp(-config.landRecoverSpeed * Time.deltaTime);
+        if (isGrounded && !wasGrounded)
+        {
+            landing = Mathf.Clamp01(fallSpeed / config.hardLandingSpeed);
+            isSettling = true;
+        }
+
+        fallSpeed = isGrounded ? 0f : Mathf.Max(0f, -move.velocity.y);
+        wasGrounded = isGrounded;
     }
 
     private LegPose GetRunPose(float phase)
@@ -160,24 +304,122 @@ public class PlayerPoseController : MonoBehaviour
     #endregion
 
     #region UPPER BODY
-    private void PoseUpperBody(Vector2 aim, Vector2 bodyShift, float facing)
+    private void UpdateRecoil()
     {
+        float strength = kickAge / RecoilKickTime;
+        if (strength > 1f) strength = Mathf.Exp(-recoilRecoverSpeed * (kickAge - RecoilKickTime));
+
+        recoilPush = kickPush * strength;
+        recoilRise = kickRise * strength;
+        kickAge += Time.deltaTime;
+    }
+
+    private Vector2 GetBreathShift(PlayerVitalsController vitals, float delay)
+    {
+        if (vitals == null) return Vector2.zero;
+
+        float sink = 0.5f - 0.5f * Mathf.Cos((vitals.GetBreathPhase() - delay) * Mathf.PI * 2f);
+        float depth = Mathf.Lerp(config.restedBreathDepth, config.spentBreathDepth, vitals.GetExertion());
+        return Vector2.down * Mathf.Round(sink * depth);
+    }
+
+    private void PoseUpperBody(Vector2 aim, Vector2 bodyShift, float facing, PlayerVitalsController breathing)
+    {
+        Vector2 chestShift = bodyShift + GetBreathShift(breathing, 0f);
+        Vector2 headShift = bodyShift + GetBreathShift(breathing, config.headDelay);
+
         // The head and arms move in whole pixels and don't lean, which would scramble the face
-        Vector2 leanShift = Turn(shoulder - HipCenter, -lean) - (shoulder - HipCenter);
-        Vector2 shift = bodyShift + new Vector2(Mathf.Round(leanShift.x), Mathf.Round(leanShift.y));
-        float aimAngle = Mathf.Atan2(aim.y, Mathf.Abs(aim.x)) * Mathf.Rad2Deg;
+        Vector2 leanShift = RoundToPixels(Turn(shoulder - HipCenter, -lean) - (shoulder - HipCenter));
+        chestShift += leanShift;
+        headShift += leanShift;
 
-        pixelBody.SetSegment(BodySegment.Torso, -lean, HipCenter, HipCenter + bodyShift);
-        pixelBody.SetSegment(BodySegment.Neck, 0f, shoulder, shoulder + shift);
-        pixelBody.SetSegment(BodySegment.Head, 0f, shoulder, shoulder + shift);
+        shownFacing = facing;
+        shownAimAngle = Mathf.Atan2(aim.y, Mathf.Abs(aim.x)) * Mathf.Rad2Deg + recoilRise;
+        Vector2 armShift = chestShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * recoilPush);
 
-        for (BodySegment i = BodySegment.Hand_Front; i <= BodySegment.Weapon; i++) pixelBody.SetSegment(i, aimAngle, shoulder, shoulder + shift);
-        for (BodySegment i = BodySegment.Upper_Arm_Back; i <= BodySegment.Hand_Back; i++) pixelBody.SetSegment(i, aimAngle, shoulder, shoulder + shift);
+        pixelBody.SetSegment(BodySegment.Torso, -lean, HipCenter, HipCenter + chestShift - leanShift);
+        pixelBody.SetSegment(BodySegment.Neck, 0f, shoulder, shoulder + chestShift);
+        pixelBody.SetSegment(BodySegment.Head, 0f, shoulder, shoulder + headShift);
 
-        pixelBody.SetHeadInFront(aimAngle > config.headInFrontAngle);
-        shoulderShift = new Vector2(shift.x * facing, shift.y) * PixelScale.UnitsPerPixel;
+        pixelBody.SetSegment(BodySegment.Weapon, shownAimAngle, shoulder, shoulder + armShift);
+        PoseArm(FrontArm, looseFront, runPhase + Mathf.PI, heldHands < 1, armShift, chestShift, BodySegment.Upper_Arm_Front, BodySegment.Forearm_Front, BodySegment.Hand_Front);
+        PoseArm(BackArm, looseBack, runPhase, heldHands < 2, armShift, chestShift, BodySegment.Upper_Arm_Back, BodySegment.Forearm_Back, BodySegment.Hand_Back);
+
+        pixelBody.SetHeadInFront(heldHands > 0 && shownAimAngle > config.headInFrontAngle);
+        shoulderShift = new Vector2(armShift.x * facing, armShift.y) * PixelScale.UnitsPerPixel;
     }
     #endregion
+
+    #region ARMS
+    // An arm on the gun turns with it in one piece. With no gun it hangs, or swings while running. A free hand braces on a wall
+    private void PoseArm(ArmJoints arm, ArmPose loose, float swingPhase, bool isFree, Vector2 armShift, Vector2 chestShift, BodySegment upperArm, BodySegment forearm, BodySegment hand)
+    {
+        Vector2 start = shoulder + Turn(arm.shoulder - shoulder, shownAimAngle) + armShift;
+        float upperTurn = shownAimAngle;
+        float lowerTurn = shownAimAngle;
+
+        if (heldHands == 0)
+        {
+            ArmPose running = new() { upperArm = config.armSwing * Mathf.Sin(swingPhase), elbow = config.runElbow };
+            ArmPose shown = BlendArm(loose, running, runAmount);
+
+            start = arm.shoulder + chestShift;
+            upperTurn = shown.upperArm - AngleFromDown(arm.elbow - arm.shoulder);
+            lowerTurn = shown.upperArm + shown.elbow - AngleFromDown(arm.wrist - arm.elbow);
+        }
+
+        if (isFree && braceAmount > 0.01f)
+        {
+            start = Vector2.Lerp(start, arm.shoulder + chestShift, braceAmount);
+            SolveArm(arm, start, GetBracePoint(arm), out float upperBrace, out float lowerBrace);
+            upperTurn = Mathf.LerpAngle(upperTurn, upperBrace, braceAmount);
+            lowerTurn = Mathf.LerpAngle(lowerTurn, lowerBrace, braceAmount);
+        }
+
+        Vector2 elbow = start + Turn(arm.elbow - arm.shoulder, upperTurn);
+        Vector2 wrist = elbow + Turn(arm.wrist - arm.elbow, lowerTurn);
+
+        pixelBody.SetSegment(upperArm, upperTurn, arm.shoulder, start);
+        pixelBody.SetSegment(forearm, lowerTurn, arm.elbow, elbow);
+        pixelBody.SetSegment(hand, lowerTurn, arm.wrist, wrist);
+    }
+
+    private static ArmPose BlendArm(ArmPose from, ArmPose to, float amount)
+    {
+        return new ArmPose { upperArm = Mathf.Lerp(from.upperArm, to.upperArm, amount), elbow = Mathf.Lerp(from.elbow, to.elbow, amount) };
+    }
+
+    private Vector2 GetBracePoint(ArmJoints arm)
+    {
+        float height = braceSide > 0f ? config.braceHeight : config.braceAwayHeight;
+        float slip = Mathf.Sin(clock * config.wallSwayRate * Mathf.PI * 2f) * config.braceSlip;
+
+        return new Vector2(braceSide * WallDistance, arm.shoulder.y + height + slip);
+    }
+
+    // Finds how to bend the elbow so the wrist reaches its target, always bending downward
+    private static void SolveArm(ArmJoints arm, Vector2 start, Vector2 end, out float upperTurn, out float lowerTurn)
+    {
+        Vector2 upper = arm.elbow - arm.shoulder;
+        Vector2 lower = arm.wrist - arm.elbow;
+        float upperLength = upper.magnitude;
+        float lowerLength = lower.magnitude;
+
+        Vector2 reach = end - start;
+        float distance = Mathf.Clamp(reach.magnitude, Mathf.Abs(upperLength - lowerLength) + 0.01f, upperLength + lowerLength - 0.01f);
+        float bend = (upperLength * upperLength + distance * distance - lowerLength * lowerLength) / (2f * upperLength * distance);
+        float bendAngle = Mathf.Acos(Mathf.Clamp(bend, -1f, 1f)) * Mathf.Rad2Deg;
+        float reachAngle = Mathf.Atan2(reach.y, reach.x) * Mathf.Rad2Deg;
+        float upperAngle = reach.x >= 0f ? reachAngle - bendAngle : reachAngle + bendAngle;
+
+        Vector2 newUpper = Turn(Vector2.right, upperAngle) * upperLength;
+        Vector2 newLower = reach.normalized * distance - newUpper;
+        upperTurn = Vector2.SignedAngle(upper, newUpper);
+        lowerTurn = Vector2.SignedAngle(lower, newLower);
+    }
+    #endregion
+
+    private static Vector2 RoundToPixels(Vector2 vector) { return new Vector2(Mathf.Round(vector.x), Mathf.Round(vector.y)); }
 
     private static float AngleFromDown(Vector2 direction) { return Mathf.Atan2(direction.x, -direction.y) * Mathf.Rad2Deg; }
 

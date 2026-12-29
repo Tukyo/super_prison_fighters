@@ -6,6 +6,8 @@ public class AttackHitbox : MonoBehaviour
     [Header("References")]
     [SerializeField] private SparkEffect sparkPrefab;
 
+    private const float MergeDistance = 4f; // Units over which the picture moves from the drawn gun onto the real path
+
     private AttackData attack;
     private AttackLookData look;
     private PlayerNetworkController owner;
@@ -14,12 +16,13 @@ public class AttackHitbox : MonoBehaviour
     private ContactFilter2D solidFilter;
 
     private Vector2 position;
-    private Vector2 lastPosition;
     private Vector2 direction;
     private float angle;
     private float age;
     private float travelled; // Since leaving the muzzle
     private float lastTravelled;
+    private Vector2 muzzle;
+    private Vector2 drawnOffset; // From the real muzzle to where the gun is drawn
 
     private static readonly RaycastHit2D[] hits = new RaycastHit2D[8];
     private static readonly int ColorID = Shader.PropertyToID("_Color");
@@ -28,7 +31,7 @@ public class AttackHitbox : MonoBehaviour
     /// Starts at the shooter's shoulder and sweeps out to the muzzle first, so a gun poking through a wall still hits the wall.
     /// On the server, rewindTicks is how far in the past the shooter was seeing everyone else.
     /// </summary>
-    public void Launch(AttackData newAttack, PlayerNetworkController newOwner, Vector2 start, Vector2 aim, float muzzleDistance, float newRewindTicks)
+    public void Launch(AttackData newAttack, PlayerNetworkController newOwner, Vector2 start, Vector2 aim, float muzzleDistance, Vector2 drawnMuzzle, float newRewindTicks)
     {
         attack = newAttack;
         look = attack.look;
@@ -47,7 +50,8 @@ public class AttackHitbox : MonoBehaviour
         GetComponent<MeshRenderer>().SetPropertyBlock(properties);
 
         Sweep(muzzleDistance);
-        lastPosition = position;
+        muzzle = start + aim * muzzleDistance;
+        drawnOffset = drawnMuzzle - muzzle;
         travelled = 0f;
         lastTravelled = 0f;
         UpdateLook();
@@ -67,7 +71,6 @@ public class AttackHitbox : MonoBehaviour
             return;
         }
 
-        lastPosition = position;
         lastTravelled = travelled;
         Sweep(attack.speed * Time.fixedDeltaTime);
     }
@@ -132,10 +135,21 @@ public class AttackHitbox : MonoBehaviour
     private void UpdateLook()
     {
         float tick = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
-        Vector2 tip = Vector2.Lerp(lastPosition, position, tick);
-        float length = Mathf.Min(Mathf.Lerp(lastTravelled, travelled, tick), look.bulletSize.x * PixelScale.UnitsPerPixel); // Never reaches back past the muzzle
+        float tipDistance = Mathf.Lerp(lastTravelled, travelled, tick);
+        float tailDistance = Mathf.Max(0f, tipDistance - look.bulletSize.x * PixelScale.UnitsPerPixel); // Never reaches back past the muzzle
 
-        transform.SetPositionAndRotation(tip - direction * (length * 0.5f), Quaternion.Euler(0f, 0f, angle));
-        transform.localScale = new Vector3(length, look.bulletSize.y * PixelScale.UnitsPerPixel, 1f);
+        Vector2 tip = GetDrawnPoint(tipDistance);
+        Vector2 tail = GetDrawnPoint(tailDistance);
+        Vector2 streak = tip - tail;
+        float drawnAngle = streak == Vector2.zero ? angle : Mathf.Atan2(streak.y, streak.x) * Mathf.Rad2Deg;
+
+        transform.SetPositionAndRotation((tip + tail) * 0.5f, Quaternion.Euler(0f, 0f, drawnAngle));
+        transform.localScale = new Vector3(streak.magnitude, look.bulletSize.y * PixelScale.UnitsPerPixel, 1f);
+    }
+
+    private Vector2 GetDrawnPoint(float distance)
+    {
+        float merged = Mathf.Clamp01(distance / MergeDistance);
+        return muzzle + direction * distance + drawnOffset * (1f - merged);
     }
 }
