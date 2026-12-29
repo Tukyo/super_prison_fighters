@@ -37,13 +37,13 @@ No layer needed: a ledge is anything solid beside him with open space on top.
 
 ## Body
 A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
-- Parts (head, hair, torso, arms, legs, shoes) can be swapped for customization.
+- What he wears can be swapped, see How customization works below.
 - Segments (hand, forearm, thigh and so on) are only for movement.
 - Damage ignores both: cuts can happen anywhere, and bone is what holds the body together.
 
 - [x] `PixelBodyData`: the pixels of one part, or of a weapon held in the hands
 - [x] `PixelBody`: puts the parts together and draws them
-- [x] `PlayerLookConfig`: jumpsuit per player, the other colors, and shoulder height
+- [x] `PlayerLookConfig`: your own look, the colors random prisoners get, and shoulder height
 - [x] Arms and gun turn with the aim, and shots start from the shoulder
 - [x] Checked against the approved drawing: 457 of 458 pixels match
 - [x] Tested by the user: looks great
@@ -63,9 +63,26 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Kick sliding, kept on purpose: shooting away from the slide pushes him along, and fast enough clicking keeps it going forever (each shot adds 1.5 speed, friction takes 1.35 between shots). Don't fix it
 - [x] Poses tested by the user: "beyond perfect"
 - [x] Muscle, bone and organs behind his pixels, see [Gore](Gore_TODO.md)
-- [ ] More than one version of each part
+- [x] More than one version of each part
 - [ ] Color picker for each clothing item, hair and skin
 
 ## Still to do
 - [ ] Remove the input actions we don't use (Previous, Next, Interact)
 - [x] Player prefab: `Prefab_Entity_Player`, with Body and Weapon children
+
+## How customization works
+- A look is a piece per slot and a color per group, about 60 bytes, sent once when someone joins. `PrisonerLook` is what someone picked, `BodyPartData` is one piece, and `BodyPartRegistry` lists them all. A new piece only needs a new asset at the end of that list.
+- Slots: hair, face, torso, shirt, front leg, back leg, hands and feet. Hair, face, torso, hands and each leg also take an accessory. Tattoos are picked for face, arms, chest and legs.
+- Colors: skin, hair, jumpsuit, undergarments, shoes, gloves, tattoos, and one for each accessory.
+- Every pixel has six layers, from the outside in: accessory, suit, undergarments, skin with tattoos, muscle, bone. A shot tears clothes a little wider than the wound, so skin shows around it.
+- Looks never change how hard he is to hit or kill. Bullets only stop on skin, muscle or bone. What sticks out past that comes off, and the bullet flies on.
+- Any hit to the head knocks off hat and mask, each in one piece. A hat hides the hair inside it until then.
+
+## Customization
+- [x] 71 pieces, drawn and approved as pictures first
+- [x] Every dummy and player gets a random look; your own is set on `PlayerLookConfig`
+- [x] Checked: the body under 300 random looks was the same to the pixel, and 40 headshots did the same with and without hair, hats and masks
+- [x] Checked through Relay on one PC: every look the same on both machines, also after joining in the middle of a fight
+- [ ] Tested by the user
+- [ ] A screen to customize in, once the menu exists
+- [ ] Body armor as an accessory that chips away before the clothes; comes with upgrades

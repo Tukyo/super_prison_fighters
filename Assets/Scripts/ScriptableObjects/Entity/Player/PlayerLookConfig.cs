@@ -12,19 +12,43 @@ public struct PixelColors
 [CreateAssetMenu(fileName = "PlayerLookConfig", menuName = "Scriptable Objects/Entity/Player/PlayerLookConfig")]
 public class PlayerLookConfig : ScriptableObject
 {
-    [Header("Jumpsuits")]
-    public PixelColors[] jumpsuits; // In the order players joined
-    public PixelColors dummyJumpsuit;
+    [Header("Your Prisoner")]
+    public bool isRandom = true; // A new look every time you join, instead of the one below
+    [HideInInspector] public PrisonerLook myLook; // Edited with the pickers under this
+
+    [Header("References")]
+    public BodyPartRegistry parts;
+
+    [Header("Random Prisoners")]
+    [Range(0f, 1f)] public float bareChance = 0.55f; // That an accessory or a tattoo is left out
+    public Color[] skinColors;
+    public Color[] hairColors;
+    public Color[] jumpsuitColors;
+    public Color[] crowdJumpsuitColors; // Plainer, so fighters stand out
+    public Color[] undergarmentColors;
+    public Color[] tattooColors;
+    public Color[] accessoryColors; // Shoes and gloves too
 
     [Header("Body")]
-    public PixelColors[] ramps; // In the order of PixelRamp; each player's jumpsuit replaces the first
+    public PixelColors[] ramps; // In the order of PixelRamp, then the fixed details. What a prisoner picks replaces its own
+    public int emberShade; // The glowing tip of a cigarette
     public int shoulderHeight = 10; // Pixels above the body's centre; arms turn around it and shots start from it
     public int crouchShoulderHeight = -1; // The same while crouched or sliding
 
-    public const int DummyIndex = -1;
+    public PrisonerLook GetMyLook() { return isRandom ? PrisonerLook.CreateRandom(this) : myLook; }
 
-    public PixelColors GetJumpsuit(int playerIndex)
+    /// <summary>
+    /// Four shades of a color, the way the drawings are shaded.
+    /// </summary>
+    public static PixelColors CreateRamp(Color color)
     {
-        return playerIndex == DummyIndex ? dummyJumpsuit : jumpsuits[playerIndex % jumpsuits.Length];
+        Color.RGBToHSV(color, out float hue, out float saturation, out float value);
+        return new PixelColors
+        {
+            dark = Color.HSVToRGB(hue, Mathf.Clamp01(saturation * 1.08f), value * 0.55f),
+            mid = Color.HSVToRGB(hue, Mathf.Clamp01(saturation * 1.04f), value * 0.79f),
+            light = color,
+            bright = Color.Lerp(color, Color.white, 0.24f)
+        };
     }
 }

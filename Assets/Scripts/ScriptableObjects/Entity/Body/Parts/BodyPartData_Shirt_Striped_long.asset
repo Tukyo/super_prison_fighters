@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Shirt_Striped_long
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 5
+    segment: 5
+    area:
+      x: 8
+      y: 21
+      width: 10
+      height: 18
+    pixels: 00006b6b6b6b6b6b00000015171717171717150000151717171717171500006b6c6c6c6c6c6c6b00006b6c6c6c6c6c6c6b000015171818181817150000151718181818171500006b6c6c6c6c6c6c6b00006b6c6c6c6c6c6c6b0000151718181818171500001517181818181817156b6c6c6c6c6c6c6c6c6b6b6c6c6c6c6c6c6c6c6b1517181818181817171500151718181818171500006b6c6c6c6c6c6c6b0000006b6b6c6c6b6b000000000000151500000000
+  - layer: 5
+    segment: 2
+    area:
+      x: 10
+      y: 28
+      width: 9
+      height: 10
+    pixels: 00000000006b6b0000000000006b6c6c6b0000000015171818181700000015171817170000006b6c6c6c6b0000006b6c6c6c6b0000001517181817150000001517181715000000006b6c6c6b0000000000006b6b000000000000
+  - layer: 5
+    segment: 1
+    area:
+      x: 14
+      y: 28
+      width: 9
+      height: 6
+    pixels: 006b6b0000000000006b6c6c6b6b0000000017181818171515000017181717171717150000006b6b6b6b6c6c6b0000000000006b6b6b
+  - layer: 5
+    segment: 13
+    area:
+      x: 13
+      y: 31
+      width: 8
+      height: 7
+    pixels: 00000000151515150000006b6c6c6c6c006b6b6c6c6c6b6b151718181715000015181817150000006b6c6b6b00000000006b000000000000
+  - layer: 5
+    segment: 14
+    area:
+      x: 17
+      y: 31
+      width: 6
+      height: 4
+    pixels: 1515151515006c6c6c6c6c6b006c6b6b6c6b000000001500
+  frontPieces:
+  - layer: 5
+    segment: 5
+    area:
+      x: 8
+      y: 21
+      width: 10
+      height: 17
+    pixels: 006b6b6b6b6b6b6b6b000015171717171717150000151717171717171500006b6b6b6b6b6b6b6b00006b6b6b6b6b6b6b6b000015171818181817150000151718181818171500006b6b6b6b6b6b6b6b00006b6b6b6b6b6b6b6b0000151718181818171500151718181818181817156b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b1517181818181818171515171718181818181715006b6b6b6b6b6b6b6b0000006b6b6b6b6b6b6b00
+  - layer: 5
+    segment: 2
+    area:
+      x: 16
+      y: 27
+      width: 5
+      height: 10
+    pixels: 0000151800006b6b6b6b006b6b6b6b001518171500151817156b6b6b6b006b6b6b6b00151818150015181715006b6b6b0000
+  - layer: 5
+    segment: 1
+    area:
+      x: 17
+      y: 24
+      width: 4
+      height: 8
+    pixels: 006b6b6b006b6b6b00151715001518156b6b6b6b6b6b6b6b1518171500181700
+  - layer: 5
+    segment: 13
+    area:
+      x: 5
+      y: 27
+      width: 5
+      height: 10
+    pixels: 00181500006b6b6b6b006b6b6b6b0015171815001517181500006b6b6b6b006b6b6b6b0015181815001517181500006b6b6b
+  - layer: 5
+    segment: 14
+    area:
+      x: 5
+      y: 24
+      width: 4
+      height: 8
+    pixels: 6b6b6b006b6b6b0015171500151815006b6b6b6b6b6b6b6b1517181500171800
+  slot: 3
+  label: Striped, long
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

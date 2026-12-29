@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Front_Leg_Ripped
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 7
+    area:
+      x: 11
+      y: 12
+      width: 8
+      height: 15
+    pixels: 000000000004030000000001030403010000000103040101000000010000000100000103040000010000010301010301000103030403010000010304040301000001030404030100010304040403010001030404030301000103040403010000010304040301000001010303010100000000010100000000
+  - layer: 4
+    segment: 8
+    area:
+      x: 14
+      y: 6
+      width: 5
+      height: 12
+    pixels: 010303000001030301000103010100010000010001000301000101030301010304030101030403010103040101010000000103040000010001010300
+  frontPieces:
+  - layer: 4
+    segment: 7
+    area:
+      x: 12
+      y: 12
+      width: 6
+      height: 14
+    pixels: 000003040300000103040301000101040301000100000101000103000301000103010301000104040301010304040301010304040301010304040301010304040301010304040301010203030201000101010100
+  - layer: 4
+    segment: 8
+    area:
+      x: 13
+      y: 6
+      width: 5
+      height: 11
+    pixels: 00010301000001030100000103030101030303010103000301010304030101030403010103040301010104030101000001010103000300
+  - layer: 4
+    segment: 9
+    area:
+      x: 14
+      y: 6
+      width: 3
+      height: 2
+    pixels: 010301010301
+  slot: 4
+  label: Ripped
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

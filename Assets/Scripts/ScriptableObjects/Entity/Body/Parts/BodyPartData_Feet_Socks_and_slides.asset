@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Feet_Socks_and_slides
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 8
+    area:
+      x: 13
+      y: 6
+      width: 5
+      height: 4
+    pixels: 11111111110011141311006e6e6e6e0011111111
+  - layer: 4
+    segment: 9
+    area:
+      x: 13
+      y: 3
+      width: 7
+      height: 5
+    pixels: 5d5d5d5d5d5d5d1114146b6b11111113146b1100001111111111000000111413110000
+  - layer: 4
+    segment: 11
+    area:
+      x: 5
+      y: 6
+      width: 6
+      height: 4
+    pixels: 111111111100001114141100006e6e6e6e00000011111111
+  - layer: 4
+    segment: 12
+    area:
+      x: 5
+      y: 3
+      width: 7
+      height: 5
+    pixels: 5d5d5d5d5d5d5d1114146b6b11111113146b1100001111111111000000111414110000
+  frontPieces:
+  - layer: 4
+    segment: 8
+    area:
+      x: 13
+      y: 6
+      width: 5
+      height: 4
+    pixels: 00111111110011141100006e6e6e6e1111111111
+  - layer: 4
+    segment: 9
+    area:
+      x: 13
+      y: 3
+      width: 5
+      height: 5
+    pixels: 5d5d5d5d5d1113141411111314131100111111110011141100
+  - layer: 4
+    segment: 11
+    area:
+      x: 8
+      y: 6
+      width: 5
+      height: 4
+    pixels: 111111110000111411006e6e6e6e001111111111
+  - layer: 4
+    segment: 12
+    area:
+      x: 8
+      y: 3
+      width: 5
+      height: 5
+    pixels: 5d5d5d5d5d1114141311111314131111111111000011141100
+  slot: 7
+  label: Socks and slides
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

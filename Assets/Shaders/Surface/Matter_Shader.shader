@@ -15,13 +15,13 @@ Shader "Custom/Matter_Shader"
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
+            #include "../Include/Light_Include.hlsl"
 
             #define PIXELS_PER_UNIT 36
 
             // Set by MatterManager
             float4 _MatterArea; // The bottom left pixel, then the size
             TEXTURE2D(_Matter); // The color lying in each pixel of the level
-            TEXTURE2D(_MatterPalette);
 
             // Set by BloodManager and BloodStains, for the same pixels
             TEXTURE2D(_Stains);
@@ -33,13 +33,15 @@ Shader "Custom/Matter_Shader"
             {
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
+                float4 color : COLOR;
             };
 
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float2 positionWS : TEXCOORD0;
-                float2 look : TEXCOORD1; // Its color and how full of blood it is. Color 0 is for whatever lies there
+                float4 color : TEXCOORD1; // Alpha 0 is for whatever lies there
+                float amount : TEXCOORD2; // Of blood
             };
 
             Varyings Vertex(Attributes input)
@@ -47,29 +49,31 @@ Shader "Custom/Matter_Shader"
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz).xy;
-                output.look = input.uv;
+                output.color = input.color;
+                output.amount = input.uv.x;
                 return output;
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                int color = (int)round(input.look.x);
-                float amount = input.look.y;
-                if (color == 0)
+                float3 lit = SRGBToLinear(input.color.rgb);
+                float amount = input.amount;
+                if (input.color.a == 0)
                 {
                     int2 cell = (int2)(floor(input.positionWS * PIXELS_PER_UNIT) - _MatterArea.xy);
                     cell = clamp(cell, 0, (int2)_MatterArea.zw - 1);
-                    color = (int)round(LOAD_TEXTURE2D(_Matter, cell).r * 255);
+                    float4 lying = LOAD_TEXTURE2D(_Matter, cell);
+                    clip(lying.a - 0.001);
+                    lit = lying.rgb;
                     amount = LOAD_TEXTURE2D(_Stains, cell).r;
                 }
 
-                clip(color - 1);
-                float3 lit = LOAD_TEXTURE2D(_MatterPalette, int2(color, 0)).rgb;
-                if (amount <= 0) return half4(lit, 1);
+                if (amount <= 0) return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
 
                 // Keeps the shading of what's under it
                 float3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(dot(LinearToSRGB(lit), float3(0.3, 0.59, 0.11)) * 1.4));
-                return half4(lerp(lit, blood, lerp(_BloodThin, 1, amount)), 1);
+                lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
+                return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
             }
             ENDHLSL
         }

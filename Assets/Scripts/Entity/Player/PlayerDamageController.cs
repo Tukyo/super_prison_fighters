@@ -9,8 +9,10 @@ public struct WoundData : INetworkSerializable
     public byte x; // On the body's canvas
     public byte y;
     public byte size; // Pixels across
-    public byte depth;
+    public byte depth; // 0 only takes what sticks out past his body
     public ushort seed; // Its ragged edge
+
+    private const byte GrazeSize = 3;
 
     public static WoundData Create(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack)
     {
@@ -25,6 +27,11 @@ public struct WoundData : INetworkSerializable
             depth = (byte)attack.woundDepth.GetRandom(),
             seed = (ushort)Random.Range(0, ushort.MaxValue)
         };
+    }
+
+    public static WoundData CreateGraze(BodySegment segment, Vector2Int cell)
+    {
+        return new WoundData { segment = segment, x = (byte)cell.x, y = (byte)cell.y, size = GrazeSize, seed = (ushort)Random.Range(0, ushort.MaxValue) };
     }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -94,7 +101,7 @@ public class PlayerDamageController : NetworkBehaviour
         foreach (WoundData wound in wounds) pixelBody.WoundAndSplit(wound, config, out _);
         if (stainsOnJoin == null) return;
 
-        ushort[] stains = new ushort[PixelBody.TotalPixels];
+        uint[] stains = new uint[PixelBody.TotalPixels];
         LevelPixels.Unpack(stainsOnJoin, stains);
         pixelBody.SetStains(stains);
         stainsOnJoin = null;
@@ -136,7 +143,7 @@ public class PlayerDamageController : NetworkBehaviour
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
         List<PiecePixel[]> loose = AddWound(wound, out TornPixels torn);
         SendWoundRpc(wound);
-        MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction, playerController.GetLookIndex());
+        MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction);
 
         lastThrow = direction * attack.pieceThrow.GetRandom();
         bool isCutInHalf = false;
@@ -187,6 +194,19 @@ public class PlayerDamageController : NetworkBehaviour
         blood = new BodyBlood(bloodConfig, bloodConfig.bodyVolume, bloodConfig.bodyVolume);
     }
 
+    /// <summary>
+    /// A bullet went through something sticking out past his body, like a mohawk or a cigarette. It comes off, and he isn't hurt.
+    /// </summary>
+    public void Graze(BodySegment segment, Vector2Int cell, Vector2 direction)
+    {
+        if (!IsServer) return;
+
+        WoundData wound = WoundData.CreateGraze(segment, cell);
+        AddWound(wound, out TornPixels torn);
+        SendWoundRpc(wound);
+        MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction);
+    }
+
     private List<PiecePixel[]> AddWound(WoundData wound, out TornPixels torn)
     {
         wounds.Add(wound);
@@ -207,7 +227,7 @@ public class PlayerDamageController : NetworkBehaviour
     private SeveredPiece SpawnPiece(PiecePixel[] piece, BodyBlood pieceBlood, Vector2 thrown, FloatRange spin)
     {
         Vector2 velocity = playerController.GetMoveState().velocity + thrown;
-        return SeveredPiece.Spawn(config.piecePrefab, piece, pieceBlood, pixelBody.GetPose(), playerController.GetLookIndex(), pixelBody.transform.position, velocity, spin);
+        return SeveredPiece.Spawn(config.piecePrefab, piece, pieceBlood, pixelBody.GetPose(), playerController.GetLook(), pixelBody.IsHeadgearOff(), pixelBody.transform.position, velocity, spin);
     }
 
     // The body stays behind when its player dies, still bleeding, and lets go of what it held

@@ -10,8 +10,8 @@ public class LevelPixels
     public readonly int width;
     public readonly int height;
     public readonly bool[] solid;
-    public readonly ushort[] matter; // MatterColors, 0 when empty
-    public readonly ushort[] blood; // Milliliters
+    public readonly uint[] matter; // MatterColors, 0 when empty
+    public readonly uint[] blood; // Milliliters
 
     public int Count { get { return solid.Length; } }
 
@@ -34,8 +34,8 @@ public class LevelPixels
         width = Mathf.Max(1, size.x);
         height = Mathf.Max(1, size.y);
         solid = new bool[width * height];
-        matter = new ushort[solid.Length];
-        blood = new ushort[solid.Length];
+        matter = new uint[solid.Length];
+        blood = new uint[solid.Length];
         foreach (Collider2D block in blocks) MarkSolid(block);
     }
 
@@ -67,7 +67,7 @@ public class LevelPixels
     /// <summary>
     /// A number for every pixel, as stretches of equal ones: how many, then which number. For someone who joins late.
     /// </summary>
-    public static byte[] Pack(ushort[] numbers)
+    public static byte[] Pack(uint[] numbers)
     {
         List<byte> packed = new();
         for (int first = 0; first < numbers.Length;)
@@ -75,7 +75,7 @@ public class LevelPixels
             int next = first + 1;
             while (next < numbers.Length && numbers[next] == numbers[first]) next++;
 
-            PackNumber(next - first, packed);
+            PackNumber((uint)(next - first), packed);
             PackNumber(numbers[first], packed);
             first = next;
         }
@@ -83,20 +83,20 @@ public class LevelPixels
         return packed.ToArray();
     }
 
-    public static void Unpack(byte[] packed, ushort[] numbers)
+    public static void Unpack(byte[] packed, uint[] numbers)
     {
         int read = 0;
         int cell = 0;
         while (read < packed.Length)
         {
-            int count = UnpackNumber(packed, ref read);
-            ushort number = (ushort)UnpackNumber(packed, ref read);
-            for (int i = 0; i < count; i++, cell++) numbers[cell] = number;
+            uint count = UnpackNumber(packed, ref read);
+            uint number = UnpackNumber(packed, ref read);
+            for (uint i = 0; i < count; i++, cell++) numbers[cell] = number;
         }
     }
 
     // Small numbers take one byte, bigger ones more
-    private static void PackNumber(int number, List<byte> packed)
+    private static void PackNumber(uint number, List<byte> packed)
     {
         while (number >= 128)
         {
@@ -107,13 +107,13 @@ public class LevelPixels
         packed.Add((byte)number);
     }
 
-    private static int UnpackNumber(byte[] packed, ref int read)
+    private static uint UnpackNumber(byte[] packed, ref int read)
     {
-        int number = 0;
-        int scale = 1;
+        uint number = 0;
+        uint scale = 1;
         while (packed[read] >= 128)
         {
-            number += (packed[read] - 128) * scale;
+            number += (uint)(packed[read] - 128) * scale;
             scale *= 128;
             read++;
         }

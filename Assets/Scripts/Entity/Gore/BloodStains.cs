@@ -74,10 +74,10 @@ public class BloodStains
     {
         for (uint step = 0; volume > 0; step++)
         {
-            int taken = config.GetTaken(level.blood[cell], volume, step, GetCapacity(cell));
+            int taken = config.GetTaken((int)level.blood[cell], volume, step, GetCapacity(cell));
             if (taken > 0)
             {
-                level.blood[cell] = (ushort)(level.blood[cell] + taken);
+                level.blood[cell] += (uint)taken;
                 volume -= taken;
                 Refresh(cell);
             }
@@ -112,7 +112,7 @@ public class BloodStains
     #region SHOWING
     public void Refresh(int cell)
     {
-        shares[cell] = BloodConfig.GetShare(level.blood[cell], GetCapacity(cell));
+        shares[cell] = BloodConfig.GetShare((int)level.blood[cell], GetCapacity(cell));
         isChanged = true;
     }
 

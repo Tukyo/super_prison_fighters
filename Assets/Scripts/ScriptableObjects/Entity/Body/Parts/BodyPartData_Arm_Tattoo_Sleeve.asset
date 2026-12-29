@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Arm_Tattoo_Sleeve
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 0
+    segment: 2
+    area:
+      x: 10
+      y: 28
+      width: 9
+      height: 10
+    pixels: 000000000042420000000000004242424200000000424242004242000000424200004200000042424242420000004242420042000000424242004242000000424200004200000000424242420000000000004242000000000000
+  - layer: 0
+    segment: 1
+    area:
+      x: 14
+      y: 28
+      width: 8
+      height: 6
+    pixels: 004242000000000042424242420000004242004242424200420000420000424200004242420042420000000000004242
+  frontPieces:
+  - layer: 0
+    segment: 2
+    area:
+      x: 16
+      y: 27
+      width: 5
+      height: 10
+    pixels: 0000004200000042424200004242000042424200004242004242424242004242004200424242420042004242004242420000
+  - layer: 0
+    segment: 1
+    area:
+      x: 17
+      y: 24
+      width: 4
+      height: 8
+    pixels: 0042420000420042004242420000424200424242004242004242420000420000
+  - layer: 0
+    segment: 13
+    area:
+      x: 5
+      y: 27
+      width: 5
+      height: 10
+    pixels: 0042420000420042420042424242000042420000004242420000420042420042424242000042420000424242420000420042
+  - layer: 0
+    segment: 14
+    area:
+      x: 5
+      y: 24
+      width: 4
+      height: 8
+    pixels: 0042420000424200424200004242420042004242424242420042420000424200
+  slot: 15
+  label: Sleeve
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

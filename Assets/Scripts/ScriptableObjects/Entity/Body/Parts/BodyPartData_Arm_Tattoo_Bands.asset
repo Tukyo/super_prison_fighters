@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Arm_Tattoo_Bands
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 0
+    segment: 2
+    area:
+      x: 13
+      y: 32
+      width: 3
+      height: 2
+    pixels: 004200424242
+  - layer: 0
+    segment: 1
+    area:
+      x: 19
+      y: 30
+      width: 3
+      height: 4
+    pixels: 420000420042420042000042
+  frontPieces:
+  - layer: 0
+    segment: 2
+    area:
+      x: 16
+      y: 28
+      width: 5
+      height: 5
+    pixels: 00424242420000000000000000000000424242424242424200
+  - layer: 0
+    segment: 1
+    area:
+      x: 17
+      y: 26
+      width: 4
+      height: 6
+    pixels: 004242420000000042424242000000000000000000424200
+  - layer: 0
+    segment: 13
+    area:
+      x: 5
+      y: 28
+      width: 5
+      height: 5
+    pixels: 42424242000000000000000000000042424242000042424242
+  - layer: 0
+    segment: 14
+    area:
+      x: 5
+      y: 26
+      width: 4
+      height: 6
+    pixels: 424242000000000042424242000000000000000000424200
+  slot: 15
+  label: Bands
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

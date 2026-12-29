@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9bd152e69d133d4697f98539d2f69e7, type: 3}
+  m_Name: PrisonerPoseData_Sit_Reading
+  m_EditorClassIdentifier: 
+  upperArm: 20
+  forearm: -152
+  areHandsInFront: 0
+  drop: 9
+  spread: 1
+  isCovered: 0
+  speed: 0.25
+  bob: 0
+  armSwing: 0

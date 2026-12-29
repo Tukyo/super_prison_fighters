@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Back_Leg_Accessory_Knife
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 3
+    segment: 10
+    area:
+      x: 8
+      y: 16
+      width: 6
+      height: 7
+    pixels: 56560b565600000072000000000072000000000072000000567474745656000057000000000057000000
+  frontPieces:
+  - layer: 3
+    segment: 10
+    area:
+      x: 8
+      y: 16
+      width: 6
+      height: 7
+    pixels: 000b00000000567256565600007200000000007200000000747474565656005700000000005700000000
+  slot: 10
+  label: Knife
+  material: 0
+  hiddenHairRows:
+    Min: 0
+    Max: 0

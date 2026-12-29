@@ -21,15 +21,15 @@ public enum BodySegment
     Hand_Back
 }
 
-// Each ramp is four shades of one material, dark to light
+// Each ramp is four shades of one material, dark to light. The fixed details come after these
 public enum PixelRamp
 {
     Jumpsuit,
     Skin,
-    Skin_Detail,
+    Detail,
     Hair,
-    Boots,
-    Shirt,
+    Shoes,
+    Undergarments,
     Metal,
     Grip,
     Muscle,
@@ -38,15 +38,26 @@ public enum PixelRamp
     Gut,
     Liver,
     Lung,
-    Heart
+    Heart,
+    Gloves,
+    Tattoos,
+    Hair_Accessory,
+    Face_Accessory,
+    Torso_Accessory,
+    Front_Leg_Accessory,
+    Back_Leg_Accessory,
+    Hand_Accessory
 }
 
-// What is behind each pixel, from the outside in
+// The numbers are how drawings store them; PixelBody knows which lies over which
 public enum BodyLayer
 {
-    Skin, // And clothes, hair, weapons
-    Muscle,
-    Bone // And organs
+    Skin = 0, // And tattoos, faces, weapons
+    Muscle = 1,
+    Bone = 2, // And organs
+    Accessory = 3,
+    Suit = 4, // And hair, shoes, gloves
+    Undergarments = 5
 }
 
 /// <summary>
@@ -65,4 +76,5 @@ public class PixelBodyData : ScriptableObject
     }
 
     public Piece[] pieces;
+    public Piece[] frontPieces; // The same, seen from the front
 }

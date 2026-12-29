@@ -1,3 +1,4 @@
+using Unity.Netcode;
 using UnityEngine;
 
 [RequireComponent(typeof(MeshRenderer))]
@@ -68,6 +69,8 @@ public class AttackHitbox : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (NetworkManager.Singleton == null) return; // The game is closing
+
         if (isStopped)
         {
             Finish();
@@ -128,6 +131,7 @@ public class AttackHitbox : MonoBehaviour
         }
 
         Vector2 start = position;
+        if (NetworkManager.Singleton.IsServer) Graze(nearest);
         position += direction * nearest;
         travelled += nearest;
 
@@ -150,6 +154,24 @@ public class AttackHitbox : MonoBehaviour
         }
 
         MatterManager.Instance.Knock(start, position, direction, isStopped);
+    }
+
+    // Looks never stop a bullet: whatever sticks out past a body comes off on the way
+    private void Graze(float distance)
+    {
+        foreach (PlayerNetworkController target in PlayerNetworkController.All)
+        {
+            if (target == owner || !target.TryGetPastBody(rewindTicks, out Vector2 center, out PixelPose pose)) continue;
+
+            PixelBody body = target.GetPlayerController().GetPixelBody();
+            if (body.TryGraze(pose, position - center, direction, distance, attack.size.y, out BodySegment segment, out Vector2Int cell)) target.GetDamageController().Graze(segment, cell, direction);
+        }
+
+        for (int i = SeveredPiece.All.Count - 1; i >= 0; i--)
+        {
+            SeveredPiece piece = SeveredPiece.All[i];
+            if (piece.TryGraze(position, direction, distance, attack.size.y, out BodySegment segment, out Vector2Int cell)) piece.Graze(segment, cell, direction);
+        }
     }
 
     private void HitWall(Collider2D wall)

@@ -7,14 +7,14 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 10 · **Done** 14 · **Bluesky** 0 · **Omit** 0  
+> **Open** 12 · **Done** 8 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Combat](IN_PROGRESS/Combat_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -37,11 +37,16 @@
 - [ ] **10.** Pixel gore: hits remove the pixels they strike, pieces fly off and stain the level
   - [x] **10.1** Wounds, down to muscle, bone and organs
   - [x] **10.2** Dismemberment
-  - [ ] **10.3** Blood and stains
+  - [ ] **10.3** Blood, stains and loose matter: built, needs the user's test
 - [ ] **11.** Screen shake and hit-stop
 - [ ] **12.** Deathmatch loop: rounds, scoring, respawns
 - [ ] **13.** 3-4 weapons and a few arenas
 - [ ] **14.** Playtest with friends and tune
 - [x] **15.** Dummies for testing alone, from the Inspector or with F1 to F5 (standing, moving, fighting, you can't die, clear)
+- [ ] **16.** shell-casings
+- [ ] **17.** blood should drip from ledges once it seaps all the way through a platform
+- [ ] **18.** Customization: built, needs the user's test and later a screen
+- [ ] **19.** Prison arena, real light and time of day: built, needs the user's test
+- [ ] **20.** Start screen: host, join and a box for the code
 
 ## Bugs

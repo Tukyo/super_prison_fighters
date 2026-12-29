@@ -3,7 +3,7 @@
 Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bone or an organ. Dismemberment is live and can happen anywhere, like a pixel version of Metal Gear Rising. Nothing is a pre-made limb.
 
 ## How wounds work
-- Each pixel of the body holds its skin, muscle and bone. Organs count as bone's layer, but don't hold anything together.
+- Each pixel of the body holds what he wears, his skin, muscle and bone. Organs count as bone's layer, but don't hold anything together.
 - A bullet hits the exact pixel in its way, or flies past. The body's collider only matters for moving around the level.
 - The server remembers how each body was posed, so it checks the pose the shooter was looking at.
 - A wound is a few small numbers (where, size, depth, seed). Every machine tears the same pixels from them, so only those are sent.
@@ -61,7 +61,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - The server flies the drops and says what each one hit, because bodies move. Soaking in only uses whole numbers, so every machine ends up with the same stains. Someone who joins late gets all of them.
 
 ## How loose matter works
-- Matter is never destroyed. Every pixel a bullet tears off a body comes off as itself: up to three from one spot, because skin, muscle and bone are pixels of their own.
+- Matter is never destroyed. Every pixel a bullet tears off a body comes off as itself: up to six from one spot, because every layer is a pixel of its own.
 - Torn pixels of one material that touched stay together as a clump. How big, how fast and how bouncy is set per material: bone snaps off and flies, organs slump out, cloth slows down in the air.
 - Clumps land on the level and on each other, slide off anything steep, and stay. They don't cost anything while they lie there. Players walk through them.
 - Bullets go through lying matter and knock it away, and what lay on top drops down.

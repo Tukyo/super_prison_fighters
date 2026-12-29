@@ -33,7 +33,7 @@ public class DroppedWeapon : NetworkBehaviour
     /// <summary>
     /// Server only.
     /// </summary>
-    public static void Spawn(DroppedWeapon prefab, WeaponID id, Vector2 position, float angle, float facing, Vector2 velocity, float spin, ushort[] stains)
+    public static void Spawn(DroppedWeapon prefab, WeaponID id, Vector2 position, float angle, float facing, Vector2 velocity, float spin, uint[] stains)
     {
         DroppedWeapon weapon = Instantiate(prefab, position, Quaternion.Euler(0f, 0f, angle));
         weapon.id.Value = id;
@@ -63,11 +63,11 @@ public class DroppedWeapon : NetworkBehaviour
         body = GetComponent<Rigidbody2D>();
         body.gravityScale = gravity / -Physics2D.gravity.y;
 
-        pixelBody.Initialize(look, look.GetJumpsuit(PlayerLookConfig.DummyIndex));
+        pixelBody.Initialize(look);
         pixelBody.SetWeapon(weapons.Get(id.Value).look.body);
         GetComponent<PolygonCollider2D>().SetPath(0, pixelBody.ShowWeaponAlone(facing));
 
-        ushort[] amounts = new ushort[PixelBody.TotalPixels];
+        uint[] amounts = new uint[PixelBody.TotalPixels];
         LevelPixels.Unpack(stains, amounts);
         pixelBody.SetStains(amounts);
         isReady = true;

@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bb0b281ea7362e4c96defb844d1a74a, type: 3}
+  m_Name: BodyPartRegistry
+  m_EditorClassIdentifier: 
+  entries:
+  - {fileID: 11400000, guid: db9fb671bf9f1d147833326e6ff89ef4, type: 2}
+  - {fileID: 11400000, guid: 26be5704855db44448473925e9a69510, type: 2}
+  - {fileID: 11400000, guid: d365d9faa4798284793a2e6c75238f61, type: 2}
+  - {fileID: 11400000, guid: 893a3ded57ebfb148aecb3c32db39ca6, type: 2}
+  - {fileID: 11400000, guid: 91d5e77e1c7f4334dba683b6115805a1, type: 2}
+  - {fileID: 11400000, guid: de1658a1a77de4147a3daeac52c4fdd4, type: 2}
+  - {fileID: 11400000, guid: 233c4ef51a72ed6409f89fed0e3a74b9, type: 2}
+  - {fileID: 11400000, guid: 2109d379324528140bb66b28f7850db2, type: 2}
+  - {fileID: 11400000, guid: 38ff139c3002ae643b8346962cf155c5, type: 2}
+  - {fileID: 11400000, guid: ed18f3be8f25c0d4d930407b16418f9a, type: 2}
+  - {fileID: 11400000, guid: edabe0888ed128543925094dbe9a9958, type: 2}
+  - {fileID: 11400000, guid: 9d5a3a1a016aea34e85dc3bc68e6bc76, type: 2}
+  - {fileID: 11400000, guid: c90ccbaa5d415dc409b7386153e68b15, type: 2}
+  - {fileID: 11400000, guid: 4ee7d5892d4a8a547bf6b18eb502c6e6, type: 2}
+  - {fileID: 11400000, guid: 2ad1ddabb0c355145a78a0b387b88724, type: 2}
+  - {fileID: 11400000, guid: 1a85903985da4f84495e02a276392dd2, type: 2}
+  - {fileID: 11400000, guid: e19449709a57ddd489505e320bddb4d3, type: 2}
+  - {fileID: 11400000, guid: edc93535b7d96a945ace2c9b7b06cdc1, type: 2}
+  - {fileID: 11400000, guid: b748abe9ca161724c9027124397c70a7, type: 2}
+  - {fileID: 11400000, guid: bd39e663df137844995969f667221cf1, type: 2}
+  - {fileID: 11400000, guid: e12772a647e6bfd4da4333e1e99c853d, type: 2}
+  - {fileID: 11400000, guid: 610970587b6ec7148bc89c90f2679f5b, type: 2}
+  - {fileID: 11400000, guid: 0b79b20b3dd9e5b459290d83204318c1, type: 2}
+  - {fileID: 11400000, guid: 411da37e61bf07a479559b83c18316ef, type: 2}
+  - {fileID: 11400000, guid: f2b253fb2f507c34294b856a0614e1d3, type: 2}
+  - {fileID: 11400000, guid: 40d8a0d80f806714599704acb9ab99dd, type: 2}
+  - {fileID: 11400000, guid: 16acaae097d0c81478377059203e1398, type: 2}
+  - {fileID: 11400000, guid: 578d79498e7b57e4bb4ed99bb7ef64dd, type: 2}
+  - {fileID: 11400000, guid: 47941596b60fbf04c9147315333e3f54, type: 2}
+  - {fileID: 11400000, guid: 70b85c165c6ed7c478ff7e18a2c80429, type: 2}
+  - {fileID: 11400000, guid: 00822449b17ca234b93ef82988c0fff3, type: 2}
+  - {fileID: 11400000, guid: 1794f778002a28f41ae851ea4e211358, type: 2}
+  - {fileID: 11400000, guid: 854d22b3a8c073c46b63fb421603ed4c, type: 2}
+  - {fileID: 11400000, guid: 4b64bffbb7755e34d9fdeb80e609a8e5, type: 2}
+  - {fileID: 11400000, guid: 444d0958f80ac734bbb594f2b2298c6c, type: 2}
+  - {fileID: 11400000, guid: 4d4f9b63a061d6646a4ed7d1280f461f, type: 2}
+  - {fileID: 11400000, guid: 4ba1ccf756cec7e4b8238085090768d0, type: 2}
+  - {fileID: 11400000, guid: 7de8469dc8bf0ed4fbdef4dfe9817e3d, type: 2}
+  - {fileID: 11400000, guid: babc02a4f9c958f47aee41549249d780, type: 2}
+  - {fileID: 11400000, guid: 045662c3dbe26184895ea6890839f7af, type: 2}
+  - {fileID: 11400000, guid: 16846ab38bf1ebc45938446084081229, type: 2}
+  - {fileID: 11400000, guid: 120795647212ee940b1b1662ed9ce74d, type: 2}
+  - {fileID: 11400000, guid: 15f011ce1d54a0d41bb8b73ab0ac7449, type: 2}
+  - {fileID: 11400000, guid: 6c8f70ad54b1ef94699e4e642775c4a3, type: 2}
+  - {fileID: 11400000, guid: 7f0efa5592ed40c488b0bdc3b1354244, type: 2}
+  - {fileID: 11400000, guid: 0b9982ca12eb8944e8d9cfe6fc1a6db9, type: 2}
+  - {fileID: 11400000, guid: 515a217c25e79654bbb18c97a6f528cd, type: 2}
+  - {fileID: 11400000, guid: 99940c2aadd9268459ce7f652c7eab9a, type: 2}
+  - {fileID: 11400000, guid: 8bd31f47e0e950c41921d6796c713fee, type: 2}
+  - {fileID: 11400000, guid: a7dda25daf25c4c4b8ee3e4daaba2ad6, type: 2}
+  - {fileID: 11400000, guid: fd5e8c34c5553324faaea62f6b3b0e5b, type: 2}
+  - {fileID: 11400000, guid: 0751bb35b8ecabc41804eccbd29c04e5, type: 2}
+  - {fileID: 11400000, guid: db3c98a976e2c28468b85d4caeb76026, type: 2}
+  - {fileID: 11400000, guid: 0e9d3fea4fb2cf242a6d61102f7f0f6a, type: 2}
+  - {fileID: 11400000, guid: 9fadcac50acebed4480c57b88924d7ce, type: 2}
+  - {fileID: 11400000, guid: 49fbaef47bbdc65489d3711ca8eed04a, type: 2}
+  - {fileID: 11400000, guid: 10a90da6296f9aa49868f5fc60e69300, type: 2}
+  - {fileID: 11400000, guid: 78cf8280786e65146ae8a18bc320a616, type: 2}
+  - {fileID: 11400000, guid: c36224baa876ecc4895fb67b87eb4964, type: 2}
+  - {fileID: 11400000, guid: c1af4fd3cea136147ae6f320a4a9668b, type: 2}
+  - {fileID: 11400000, guid: 9b6f06f09b08fb04e946e6d84f379940, type: 2}
+  - {fileID: 11400000, guid: cb29fd7c99f701c4daa98399ab8d90a5, type: 2}
+  - {fileID: 11400000, guid: b591294fc662aee4ca3dbf3da0534d6e, type: 2}
+  - {fileID: 11400000, guid: b3aeb88750044da46a8e96b79e14be68, type: 2}
+  - {fileID: 11400000, guid: 1d1a9395ef958a54d9505f17e979b769, type: 2}
+  - {fileID: 11400000, guid: bc25dcf0ce6d817458a3a6bbf0fe2d84, type: 2}
+  - {fileID: 11400000, guid: 90c6316ddc977af4b956575748389940, type: 2}
+  - {fileID: 11400000, guid: 6b6d3c4674a5f8f4384a275cf7ba2f4d, type: 2}
+  - {fileID: 11400000, guid: e3518aff43269c9448f8f61e6fe20b38, type: 2}
+  - {fileID: 11400000, guid: c90914eef028e934d8c3d258268dab08, type: 2}
+  - {fileID: 11400000, guid: 494ae04041ad9ef4290c6c2227ed1eb2, type: 2}

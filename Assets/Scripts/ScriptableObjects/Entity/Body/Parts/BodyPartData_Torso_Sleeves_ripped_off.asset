@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Torso_Sleeves_ripped_off
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 5
+    area:
+      x: 8
+      y: 21
+      width: 10
+      height: 18
+    pixels: 000001010101010100000001030302030303010000010303030303030100000101010101010101000001010101010101010000010204030304030100000103040404040301000001030404040403010000010104030404030100000103040404040301000001030404040404030101030304040404030301010304040404040403010103040404030403030100010304040401030100000103030103030000000000010103030000000000000000010000000000
+  - layer: 4
+    segment: 2
+    area:
+      x: 10
+      y: 30
+      width: 5
+      height: 8
+    pixels: 00000001030000000101000001030300010304010103040401010304030101030301000001010000
+  - layer: 4
+    segment: 1
+    area:
+      x: 14
+      y: 30
+      width: 1
+      height: 2
+    pixels: 0301
+  - layer: 4
+    segment: 13
+    area:
+      x: 13
+      y: 33
+      width: 3
+      height: 5
+    pixels: 000101010301010401010301000100
+  frontPieces:
+  - layer: 4
+    segment: 5
+    area:
+      x: 8
+      y: 21
+      width: 10
+      height: 17
+    pixels: 0001010101010101010000010303010103030100000103030101030301000001030401010403010000010101010101010100000103040101040301000001030401010403010000010304010104030100000103040101040301000001030401010403010001030404010104040301010302040101040203010103040401010404030101030404010104040301010303040404040403010001030300000303010000000101000001010100
+  - layer: 4
+    segment: 2
+    area:
+      x: 16
+      y: 34
+      width: 4
+      height: 3
+    pixels: 010101010104030101010100
+  - layer: 4
+    segment: 13
+    area:
+      x: 6
+      y: 34
+      width: 4
+      height: 3
+    pixels: 010101010103040100010101
+  slot: 2
+  label: Sleeves ripped off
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

@@ -3,12 +3,12 @@ using Unity.Mathematics;
 using Unity.Netcode;
 using UnityEngine;
 
-// One pixel of matter before it's part of a clump. Only pixels of the same group can hang together
+// One pixel of matter before it's part of a clump. Only pixels of the same group can hang together, and a group below 0 always does
 public struct MatterPixel
 {
     public int group;
     public Vector2Int cell;
-    public byte color; // See MatterColors
+    public uint color; // See MatterColors
     public ushort blood; // Milliliters it soaked up
 }
 
@@ -23,7 +23,7 @@ public struct ClumpData : INetworkSerializable
     public short velocityY;
     public byte seed;
     public byte[] offsets; // From the first pixel, four bits each way
-    public byte[] colors;
+    public uint[] colors;
     public ushort[] blood;
 
     public void SetOffset(int index, int offsetX, int offsetY) { offsets[index] = (byte)((offsetX + 8) * 16 + offsetY + 8); }
@@ -81,7 +81,7 @@ public struct ClumpData : INetworkSerializable
         Dictionary<int3, int> free = new();
         for (int i = 0; i < pixels.Count; i++) free[GetKey(pixels[i], 0, 0)] = i;
 
-        List<List<int>> clumps = new();
+        List<List<int>> clumps = TakeWholeGroups(pixels, free);
         for (int i = 0; i < pixels.Count; i++)
         {
             if (!free.Remove(GetKey(pixels[i], 0, 0))) continue;
@@ -114,48 +114,44 @@ public struct ClumpData : INetworkSerializable
         return clumps;
     }
 
+    // Hats and masks, starting from the pixel closest to their middle
+    private static List<List<int>> TakeWholeGroups(List<MatterPixel> pixels, Dictionary<int3, int> free)
+    {
+        List<List<int>> clumps = new();
+        for (int group = -1; group >= -2; group--)
+        {
+            List<int> members = new();
+            Vector2 middle = Vector2.zero;
+            for (int i = 0; i < pixels.Count; i++)
+            {
+                if (pixels[i].group != group) continue;
+
+                members.Add(i);
+                middle += pixels[i].cell;
+            }
+
+            if (members.Count == 0) continue;
+
+            middle /= members.Count;
+            members.Sort((a, b) => (pixels[a].cell - middle).sqrMagnitude.CompareTo((pixels[b].cell - middle).sqrMagnitude));
+            Vector2Int first = pixels[members[0]].cell;
+            members.RemoveAll(i => math.abs(pixels[i].cell.x - first.x) > Reach || math.abs(pixels[i].cell.y - first.y) > Reach);
+            foreach (int i in members) free.Remove(GetKey(pixels[i], 0, 0));
+            clumps.Add(members);
+        }
+
+        return clumps;
+    }
+
     private static int3 GetKey(MatterPixel pixel, int stepX, int stepY) { return new int3(pixel.group, pixel.cell.x + stepX, pixel.cell.y + stepY); }
 }
 
 /// <summary>
-/// Matter keeps the color it had on the body: a shade of a PixelRamp, or for jumpsuits, a shade of that player's own.
+/// Matter keeps the color it had on the body, together with what it's made of. 0 is no matter at all.
 /// </summary>
 public static class MatterColors
 {
-    public const int Count = 256;
-
-    private const int FirstJumpsuit = 64; // Below it are the shades PixelBody uses
-    private const int Shades = 4;
-
-    public static byte Get(byte bodyShade, int lookIndex, PlayerLookConfig look)
-    {
-        int shade = bodyShade - 1;
-        if (shade / Shades != (int)PixelRamp.Jumpsuit) return bodyShade;
-
-        int jumpsuit = lookIndex == PlayerLookConfig.DummyIndex ? look.jumpsuits.Length : lookIndex % look.jumpsuits.Length;
-        return (byte)(FirstJumpsuit + jumpsuit * Shades + shade % Shades);
-    }
-
-    public static SurfaceID GetMaterial(int color)
-    {
-        return color >= FirstJumpsuit ? SurfaceID.Cloth : PixelBody.GetMaterial((PixelRamp)((color - 1) / Shades));
-    }
-
-    public static Texture2D CreatePalette(PlayerLookConfig look)
-    {
-        Texture2D palette = new(Count, 1, TextureFormat.RGBA32, false);
-        for (int i = 0; i < look.ramps.Length; i++) SetRamp(palette, 1 + i * Shades, look.ramps[i]);
-        for (int i = 0; i < look.jumpsuits.Length; i++) SetRamp(palette, FirstJumpsuit + i * Shades, look.jumpsuits[i]);
-        SetRamp(palette, FirstJumpsuit + look.jumpsuits.Length * Shades, look.dummyJumpsuit);
-        palette.Apply(false);
-        return palette;
-    }
-
-    private static void SetRamp(Texture2D palette, int first, PixelColors colors)
-    {
-        palette.SetPixel(first, 0, colors.dark);
-        palette.SetPixel(first + 1, 0, colors.mid);
-        palette.SetPixel(first + 2, 0, colors.light);
-        palette.SetPixel(first + 3, 0, colors.bright);
-    }
+    public static uint Pack(Color32 color, SurfaceID material) { return color.r | (uint)color.g << 8 | (uint)color.b << 16 | (uint)(material + 1) << 24; }
+    public static SurfaceID GetMaterial(uint color) { return (SurfaceID)(color >> 24) - 1; }
+    public static Color32 GetColor(uint color) { return new Color32((byte)color, (byte)(color >> 8), (byte)(color >> 16), (byte)(color >> 24)); }
 }

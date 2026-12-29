@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Hair_Accessory_Headphones
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 3
+    segment: 4
+    area:
+      x: 10
+      y: 41
+      width: 5
+      height: 10
+    pixels: 0045450000004547450045474845000045474500004645000000460000000046000000004646000000004646460000004600
+  frontPieces:
+  - layer: 3
+    segment: 4
+    area:
+      x: 7
+      y: 41
+      width: 12
+      height: 10
+    pixels: 004500000000000000004500454845000000000000454845454845000000000000454845454745000000000000454745004546000000000000464500000046000000000000460000000046000000000000460000000046460000000046460000000000464646464646000000000000000046460000000000
+  slot: 13
+  label: Headphones
+  material: 0
+  hiddenHairRows:
+    Min: 0
+    Max: 0

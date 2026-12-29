@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: MatterConfig
   m_EditorClassIdentifier: 
   materials: {fileID: 11400000, guid: 4ad43e88ad775044f905f206a38a7199, type: 2}
-  look: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   pathRadius: 1
   hitRadius: 4
   knockSpeed:

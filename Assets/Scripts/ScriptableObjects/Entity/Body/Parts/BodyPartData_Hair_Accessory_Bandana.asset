@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Hair_Accessory_Bandana
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 3
+    segment: 4
+    area:
+      x: 6
+      y: 41
+      width: 11
+      height: 6
+    pixels: 460000000000000000000046000000000000000000004646000000000000000000464646000000000000000047474747474847474748474747474747474748474747
+  frontPieces:
+  - layer: 3
+    segment: 4
+    area:
+      x: 9
+      y: 43
+      width: 11
+      height: 4
+    pixels: 0000000000000000004646000000000000000046460047484747474847474646004747474847474748460000
+  slot: 13
+  label: Bandana
+  material: 3
+  hiddenHairRows:
+    Min: 45
+    Max: 47

@@ -14,6 +14,7 @@ Shader "Custom/Blood_Shader"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "../Include/Light_Include.hlsl"
 
             // Set by BloodManager for everything bloody
             float4 _BloodDark;
@@ -29,6 +30,7 @@ Shader "Custom/Blood_Shader"
             {
                 float4 positionCS : SV_POSITION;
                 float shade : TEXCOORD0;
+                float2 positionWS : TEXCOORD1;
             };
 
             Varyings Vertex(Attributes input)
@@ -36,12 +38,13 @@ Shader "Custom/Blood_Shader"
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.shade = input.uv.x;
+                output.positionWS = TransformObjectToWorld(input.positionOS.xyz).xy;
                 return output;
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                return half4(lerp(_BloodDark.rgb, _BloodBright.rgb, input.shade), 1);
+                return half4(ApplyLight(lerp(_BloodDark.rgb, _BloodBright.rgb, input.shade), input.positionWS, 0.9, 2, false), 1);
             }
             ENDHLSL
         }

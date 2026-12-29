@@ -55,7 +55,8 @@ public class SeveredPiece : NetworkBehaviour
     private readonly PixelPose startPose = new(); // How it was bent when it came off
     private readonly PixelPose pose = new(); // How it lies now
     private readonly Vector2[] starts = new Vector2[RagdollBones.Data.Length];
-    private int lookIndex;
+    private PrisonerLook prisoner;
+    private bool hasLostHeadgear;
     private bool isReady;
 
     private BodyBlood blood; // Server only
@@ -75,13 +76,14 @@ public class SeveredPiece : NetworkBehaviour
     /// <summary>
     /// Server only. The pose is in the body's own space, around the middle of the body it came off.
     /// </summary>
-    public static SeveredPiece Spawn(SeveredPiece prefab, PiecePixel[] pixels, BodyBlood blood, PixelPose pose, int lookIndex, Vector2 bodyCenter, Vector2 velocity, FloatRange spin)
+    public static SeveredPiece Spawn(SeveredPiece prefab, PiecePixel[] pixels, BodyBlood blood, PixelPose pose, PrisonerLook prisoner, bool hasLostHeadgear, Vector2 bodyCenter, Vector2 velocity, FloatRange spin)
     {
         SeveredPiece piece = Instantiate(prefab, bodyCenter, Quaternion.identity);
         piece.pixels = pixels;
         piece.blood = blood;
         piece.startPose.CopyFrom(pose);
-        piece.lookIndex = lookIndex;
+        piece.prisoner = prisoner;
+        piece.hasLostHeadgear = hasLostHeadgear;
         piece.FindStarts();
         piece.state = new RagdollState { center = bodyCenter, bones = new BoneState[RagdollBones.Data.Length] };
         for (int i = 0; i < piece.starts.Length; i++) piece.state.bones[i].position = piece.starts[i];
@@ -99,6 +101,7 @@ public class SeveredPiece : NetworkBehaviour
     protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
     {
         if (serializer.IsWriter && isReady) pixels = pixelBody.ReadPixels();
+        if (serializer.IsWriter && isReady) hasLostHeadgear = pixelBody.IsHeadgearOff();
 
         int count = serializer.IsWriter ? pixels.Length : 0;
         serializer.SerializeValue(ref count);
@@ -114,7 +117,8 @@ public class SeveredPiece : NetworkBehaviour
         for (int i = 0; i < startPose.segments.Length; i++) serializer.SerializeValue(ref startPose.segments[i]);
         for (int i = 0; i < starts.Length; i++) serializer.SerializeValue(ref starts[i]);
         serializer.SerializeValue(ref startPose.facing);
-        serializer.SerializeValue(ref lookIndex);
+        prisoner.NetworkSerialize(serializer);
+        serializer.SerializeValue(ref hasLostHeadgear);
         serializer.SerializeValue(ref isResting);
         serializer.SerializeValue(ref moveCount);
         state.NetworkSerialize(serializer);
@@ -122,8 +126,9 @@ public class SeveredPiece : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        pixelBody.Initialize(look, look.GetJumpsuit(lookIndex));
-        pixelBody.KeepOnly(pixels, config);
+        pixelBody.Initialize(look);
+        pixelBody.Dress(prisoner);
+        pixelBody.KeepOnly(pixels, hasLostHeadgear, config);
 
         shown = new RagdollState { center = state.center, bones = (BoneState[])state.bones.Clone() };
         ShowState();
@@ -266,6 +271,22 @@ public class SeveredPiece : NetworkBehaviour
     #endregion
 
     #region HITS
+    public bool TryGraze(Vector2 start, Vector2 direction, float maxDistance, int thickness, out BodySegment segment, out Vector2Int cell)
+    {
+        return pixelBody.TryGraze(pose, start - (Vector2)transform.position, direction, maxDistance, thickness, out segment, out cell);
+    }
+
+    // Something sticking out past the body: it comes off, and nothing else happens
+    public void Graze(BodySegment segment, Vector2Int cell, Vector2 direction)
+    {
+        if (!IsServer) return;
+
+        WoundData wound = WoundData.CreateGraze(segment, cell);
+        pixelBody.WoundAndSplit(wound, config, out TornPixels torn);
+        SendWoundRpc(wound);
+        MatterManager.Instance.Throw(torn.pixels, pose, transform.position, Vector2.zero, direction);
+    }
+
     public bool TryHitPixel(Vector2 start, Vector2 direction, float maxDistance, int thickness, out float distance, out BodySegment segment, out Vector2Int cell)
     {
         return pixelBody.TryHitPixel(pose, start - (Vector2)transform.position, direction, maxDistance, thickness, out distance, out segment, out cell);
@@ -280,7 +301,7 @@ public class SeveredPiece : NetworkBehaviour
         SendWoundRpc(wound);
 
         Vector2 moving = ragdoll.GetVelocity(segment);
-        MatterManager.Instance.Throw(torn.pixels, pose, transform.position, moving, direction, lookIndex);
+        MatterManager.Instance.Throw(torn.pixels, pose, transform.position, moving, direction);
         int rest = pixelBody.CountAllShown();
         float bleeding = blood.GetVolume(torn);
         blood.MoveBleeds(pixelBody);
@@ -296,7 +317,7 @@ public class SeveredPiece : NetworkBehaviour
             BodyBlood share = blood.TakeShare(piece.Length, undivided);
             undivided -= piece.Length;
             Vector2 thrown = moving + direction * attack.pieceThrow.GetRandom();
-            Spawn(config.piecePrefab, piece, share, pose, lookIndex, transform.position, thrown, config.pieceSpin).OpenCut(wound, direction, cutVolume);
+            Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, thrown, config.pieceSpin).OpenCut(wound, direction, cutVolume);
         }
 
         if (rest == 0)

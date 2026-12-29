@@ -41,11 +41,11 @@ public class MatterGrid
     private const int MostTicks = 500;
 
     private readonly LevelPixels level;
-    private readonly ushort[] held; // The level's
-    private readonly ushort[] blood;
+    private readonly uint[] held; // The level's
+    private readonly uint[] blood;
 
     public static float ToSteps(float unitsPerSecond) { return unitsPerSecond * Time.fixedDeltaTime / PixelScale.UnitsPerPixel * Steps; }
-    public int Get(int cell) { return held[cell]; }
+    public uint Get(int cell) { return held[cell]; }
     public byte[] Pack() { return LevelPixels.Pack(held); }
     public void Unpack(byte[] packed) { LevelPixels.Unpack(packed, held); }
     public void Clear() { System.Array.Clear(held, 0, held.Length); }
@@ -226,7 +226,7 @@ public class MatterGrid
         foreach (int cell in found)
         {
             Vector2Int pixel = new(cell % level.width + level.origin.x, cell / level.width + level.origin.y);
-            taken.Add(new MatterPixel { cell = pixel, color = (byte)held[cell], blood = blood[cell] });
+            taken.Add(new MatterPixel { cell = pixel, color = held[cell], blood = (ushort)blood[cell] });
             held[cell] = 0;
             blood[cell] = 0;
             changed.Add(cell);

@@ -49,7 +49,10 @@ public class PlayerController : MonoBehaviour
     private Vector2 aim;
     private int wallSide; // -1 left, 1 right, 0 none
     private int handsNeeded; // By the weapon
-    private int lookIndex;
+    private PrisonerLook look;
+    private bool wasDead;
+
+    public static event System.Action OnAnyoneDied; // On every machine, when it's seen
 
     private Vector2 shownOffset; // Hides a correction by sliding the picture over to the right place
 
@@ -58,7 +61,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 GetAim() { return aim; }
     public void SetAim(Vector2 newAim) { aim = newAim; }
     public void SetHandsNeeded(int hands) { handsNeeded = hands; }
-    public int GetLookIndex() { return lookIndex; }
+    public PrisonerLook GetLook() { return look; }
     public void SetLosses(BodyLoss losses) { move.losses = losses; }
     private bool CanHang() { return move.CountHands() > handsNeeded; }
     public Vector2 GetShownOffset() { return shownOffset; }
@@ -71,7 +74,7 @@ public class PlayerController : MonoBehaviour
     }
 
     // Called when the network spawns this player, which can be before Start
-    public void Initialize(Vector2 position, int playerIndex, bool isSimulated)
+    public void Initialize(Vector2 position, PrisonerLook newLook, bool isSimulated)
     {
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<BoxCollider2D>();
@@ -97,11 +100,19 @@ public class PlayerController : MonoBehaviour
         isSprintHeld = false;
         isJumpPressed = false;
         ResetMovement();
-        lookIndex = playerIndex;
-        pixelBody.Initialize(lookConfig, lookConfig.GetJumpsuit(lookIndex));
+        pixelBody.Initialize(lookConfig);
+        SetLook(newLook);
         poseController.Initialize(lookConfig.shoulderHeight);
         vitalsController.Initialize();
     }
+
+    public void SetLook(PrisonerLook newLook)
+    {
+        look = newLook;
+        pixelBody.Dress(look);
+    }
+
+    public PlayerLookConfig GetLookConfig() { return lookConfig; }
 
     void OnDestroy()
     {
@@ -641,6 +652,8 @@ public class PlayerController : MonoBehaviour
         vitalsController.UpdateVitals(move.playerState);
         poseController.UpdatePose(move, aim, wallSide, vitalsController);
         pixelBody.SetVisible(!IsDead());
+        if (IsDead() && !wasDead) OnAnyoneDied?.Invoke();
+        wasDead = IsDead();
         bodyCollider.enabled = !IsDead();
     }
     #endregion

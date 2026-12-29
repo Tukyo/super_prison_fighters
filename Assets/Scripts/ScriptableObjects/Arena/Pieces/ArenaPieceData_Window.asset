@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: ArenaPieceData_Window
+  m_EditorClassIdentifier: 
+  size: {x: 22, y: 18}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285883222
+  - serializedVersion: 2
+    rgba: 4283186740
+  - serializedVersion: 2
+    rgba: 4287391829
+  - serializedVersion: 2
+    rgba: 4280885274
+  - serializedVersion: 2
+    rgba: 4292271318
+  - serializedVersion: 2
+    rgba: 4284365868
+  pixels: 01010101010101010101010101010101010101010101010202020202020202020202020202020202020202010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102ffffffff04ffffffff04ffffffff04ffffff02010102020202020202020202020202020202020202020101010101010101010101010101010101010101010101
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -59
+  isSolid: 0
+  lampReach: 0.4
+  ambient: 0.8
+  sway: {x: 0, y: 0}

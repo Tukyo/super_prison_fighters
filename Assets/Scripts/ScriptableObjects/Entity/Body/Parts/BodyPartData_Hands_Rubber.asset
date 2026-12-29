@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Hands_Rubber
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 1
+    area:
+      x: 18
+      y: 29
+      width: 5
+      height: 6
+    pixels: 3d000000003d3d3d00003d403f3d3d3d3d3f403f00003d3d3f000000003d
+  - layer: 4
+    segment: 0
+    area:
+      x: 23
+      y: 31
+      width: 3
+      height: 4
+    pixels: 3d3d003f403d40403d3d3d3d
+  - layer: 4
+    segment: 2
+    area:
+      x: 18
+      y: 30
+      width: 1
+      height: 1
+    pixels: 3d
+  - layer: 4
+    segment: 13
+    area:
+      x: 18
+      y: 31
+      width: 3
+      height: 4
+    pixels: 3d3d3d3d40403d3d3d3d0000
+  - layer: 4
+    segment: 14
+    area:
+      x: 18
+      y: 31
+      width: 5
+      height: 4
+    pixels: 3d3d3d3d003d40403f3d3d3d3d3f400000003d3d
+  - layer: 4
+    segment: 15
+    area:
+      x: 23
+      y: 32
+      width: 3
+      height: 3
+    pixels: 3d0000403d3d3d3d3d
+  frontPieces:
+  - layer: 4
+    segment: 2
+    area:
+      x: 18
+      y: 27
+      width: 3
+      height: 2
+    pixels: 3d3f003d3d3d
+  - layer: 4
+    segment: 1
+    area:
+      x: 18
+      y: 24
+      width: 3
+      height: 5
+    pixels: 3d403d3d403d3d403d3d3f3d3d3d3d
+  - layer: 4
+    segment: 0
+    area:
+      x: 18
+      y: 20
+      width: 3
+      height: 4
+    pixels: 003d003d3f3d3d403d3d403d
+  - layer: 4
+    segment: 13
+    area:
+      x: 5
+      y: 27
+      width: 3
+      height: 2
+    pixels: 003f3d3d3d3d
+  - layer: 4
+    segment: 14
+    area:
+      x: 5
+      y: 24
+      width: 3
+      height: 5
+    pixels: 3d403d3d403d3d403d3d3f3d3d3d3d
+  - layer: 4
+    segment: 15
+    area:
+      x: 5
+      y: 20
+      width: 3
+      height: 4
+    pixels: 003d003d3f3d3d403d3d403d
+  slot: 6
+  label: Rubber
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

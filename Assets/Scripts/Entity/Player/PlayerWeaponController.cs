@@ -191,6 +191,7 @@ public class PlayerWeaponController : MonoBehaviour
 
         playerController.GetPoseController().Recoil(weapon.look);
         flashTimer = weapon.look.flashDuration;
+        LightManager.Instance.AddFlash((Vector2)transform.position + GetDrawnMuzzle());
         Vector2 flashSize = new(weapon.look.flashLength.GetRandom(), weapon.look.flashHeight.GetRandom());
         flashMaterial.SetVector(FlashSizeID, flashSize * PixelScale.UnitsPerPixel);
     }

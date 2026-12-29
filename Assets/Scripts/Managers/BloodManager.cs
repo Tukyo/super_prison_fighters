@@ -418,7 +418,7 @@ public class BloodManager : NetworkBehaviour
         for (int i = 0; i < drop.size; i++)
         {
             Vector2 offset = isLine ? way / longest * -i : new Vector2(i % 2, i / 2);
-            flying.AddBlock(Vector2Int.FloorToInt(middle + offset), Vector2Int.one, drop.shade, 0f);
+            flying.AddBlock(Vector2Int.FloorToInt(middle + offset), Vector2Int.one, default, drop.shade);
         }
     }
     #endregion

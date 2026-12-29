@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Face_Toothless
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 0
+    segment: 4
+    area:
+      x: 10
+      y: 39
+      width: 8
+      height: 9
+    pixels: 000000055d5d5e00000005055e5d5d000505070508070506050507080606050705070608060b5d000507080808050500050708080505050005050707070500000000050505000000
+  frontPieces:
+  - layer: 0
+    segment: 4
+    area:
+      x: 9
+      y: 39
+      width: 8
+      height: 9
+    pixels: 00005d5d5d5e000000055d5e5d5d050005050706050705050607070608070706050b5d08085d0b050505050508050505050507080807050500050707070705000000050505050000
+  slot: 1
+  label: Toothless
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

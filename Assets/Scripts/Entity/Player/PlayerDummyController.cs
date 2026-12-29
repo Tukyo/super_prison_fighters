@@ -32,9 +32,6 @@ public class PlayerDummyController : NetworkBehaviour
     public bool IsArmed() { return isArmed; }
     public bool IsPartOfScene() { return NetworkObject.InScenePlaced; }
 
-    // Dummies all belong to the server, so spawned ones take a color from their own number. The scene's wears gray
-    public int GetLookIndex() { return IsPartOfScene() ? PlayerLookConfig.DummyIndex : (int)NetworkObjectId; }
-
     public DummyBehaviour GetBehaviour() { return behaviour; }
     public void SetBehaviour(DummyBehaviour newBehaviour) { behaviour = newBehaviour; }
 

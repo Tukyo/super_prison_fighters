@@ -22,6 +22,8 @@ public class PlayerNetworkController : NetworkBehaviour
     private HealthController healthController;
     private PlayerDamageController damageController;
     private PlayerDummyController dummy; // Null for people
+    private PrisonerLook look; // Random until the person playing sends theirs
+    private bool hasLook;
 
     // Owning client
     private readonly PlayerInputState[] inputHistory = new PlayerInputState[HistorySize];
@@ -55,7 +57,10 @@ public class PlayerNetworkController : NetworkBehaviour
         healthController = GetComponent<HealthController>();
         damageController = GetComponent<PlayerDamageController>();
         dummy = GetComponent<PlayerDummyController>();
-        playerController.Initialize(transform.position, dummy == null ? (int)OwnerClientId : dummy.GetLookIndex(), IsServer || IsOwner);
+        if (IsPlayedHere()) TakeLook(playerController.GetLookConfig().GetMyLook());
+        else if (!hasLook) TakeLook(PrisonerLook.CreateRandom(playerController.GetLookConfig()));
+        playerController.Initialize(transform.position, look, IsServer || IsOwner);
+        if (IsPlayedHere() && !IsServer) SendLookToServerRpc(look);
 
         if (dummy == null || dummy.IsArmed())
         {
@@ -79,6 +84,29 @@ public class PlayerNetworkController : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         All.Remove(this);
+        hasLook = false;
+    }
+
+    protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
+    {
+        look.NetworkSerialize(serializer);
+        if (serializer.IsReader) hasLook = true;
+    }
+
+    private void TakeLook(PrisonerLook newLook)
+    {
+        look = newLook;
+        hasLook = true;
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    private void SendLookToServerRpc(PrisonerLook newLook) { SendLookRpc(newLook); }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SendLookRpc(PrisonerLook newLook)
+    {
+        TakeLook(newLook);
+        playerController.SetLook(look);
     }
 
     public override void OnDestroy()

@@ -5,7 +5,6 @@ public class MatterConfig : ScriptableObject
 {
     [Header("References")]
     public MatterRegistry materials;
-    public PlayerLookConfig look; // The colors matter comes in
 
     [Header("Shot Around")]
     // What a bullet does to matter lying in its way. It isn't stopped by it

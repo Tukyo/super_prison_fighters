@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Torso_Accessory_Gold_chain
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 3
+    segment: 5
+    area:
+      x: 12
+      y: 33
+      width: 6
+      height: 6
+    pixels: 00000000504e000000005050000000004f000000004f000000004f0000004f4f00000000
+  frontPieces:
+  - layer: 3
+    segment: 5
+    area:
+      x: 10
+      y: 32
+      width: 6
+      height: 6
+    pixels: 0000504e000000005050000000004f4f0000004f00004f00004f00004f004f000000004f
+  slot: 8
+  label: Gold chain
+  material: 0
+  hiddenHairRows:
+    Min: 0
+    Max: 0

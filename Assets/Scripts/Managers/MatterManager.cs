@@ -54,10 +54,9 @@ public class MatterManager : NetworkBehaviour
     private LevelPixels level;
     private MatterGrid grid;
     private MatterMotion[] motions; // By SurfaceID
-    private byte[] shown; // Follows the grid once things have visibly landed
+    private uint[] shown; // Follows the grid once things have visibly landed
     private bool isChanged;
     private Texture2D texture;
-    private Texture2D palette;
 
     private readonly List<ClumpData> newClumps = new(); // Server only, until the end of the tick
     private readonly List<KnockData> newKnocks = new();
@@ -66,7 +65,6 @@ public class MatterManager : NetworkBehaviour
     private readonly List<int> cells = new();
 
     private static readonly int MatterID = Shader.PropertyToID("_Matter");
-    private static readonly int PaletteID = Shader.PropertyToID("_MatterPalette");
     private static readonly int AreaID = Shader.PropertyToID("_MatterArea");
 
     public MatterGrid GetGrid() { return grid; }
@@ -77,24 +75,22 @@ public class MatterManager : NetworkBehaviour
         Instance = this;
         level = LevelManager.GetPixels();
         grid = new MatterGrid(level);
-        shown = new byte[level.Count];
+        shown = new uint[level.Count];
 
         SurfaceID[] bodyMaterials = { SurfaceID.Metal, SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Bone, SurfaceID.Organ };
         motions = new MatterMotion[System.Enum.GetValues(typeof(SurfaceID)).Length];
         foreach (SurfaceID id in bodyMaterials) motions[(int)id] = new MatterMotion(config.materials.Get(id));
 
-        texture = new Texture2D(level.width, level.height, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
-        palette = MatterColors.CreatePalette(config.look);
+        texture = new Texture2D(level.width, level.height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         isChanged = true;
         Upload();
         Shader.SetGlobalTexture(MatterID, texture);
-        Shader.SetGlobalTexture(PaletteID, palette);
         Shader.SetGlobalVector(AreaID, new Vector4(level.origin.x, level.origin.y, level.width, level.height));
 
         flying.Create(GetComponent<MeshFilter>());
         PixelMesh lying = new();
         lying.Create(lyingMesh);
-        lying.AddBlock(level.origin, new Vector2Int(level.width, level.height), 0f, 0f);
+        lying.AddBlock(level.origin, new Vector2Int(level.width, level.height), default, 0f);
         lying.Upload();
     }
 
@@ -102,7 +98,6 @@ public class MatterManager : NetworkBehaviour
     {
         if (Instance == this) Instance = null;
         Destroy(texture);
-        Destroy(palette);
         Destroy(lyingMesh.sharedMesh);
         flying.Remove();
         base.OnDestroy();
@@ -125,15 +120,8 @@ public class MatterManager : NetworkBehaviour
     /// <summary>
     /// Server only. Lets go of pixels torn off a body, from where they were on it.
     /// </summary>
-    public void Throw(List<MatterPixel> pixels, PixelPose pose, Vector2 center, Vector2 velocity, Vector2 direction, int lookIndex)
+    public void Throw(List<MatterPixel> pixels, PixelPose pose, Vector2 center, Vector2 velocity, Vector2 direction)
     {
-        for (int i = 0; i < pixels.Count; i++)
-        {
-            MatterPixel pixel = pixels[i];
-            pixel.color = MatterColors.Get(pixel.color, lookIndex, config.look);
-            pixels[i] = pixel;
-        }
-
         foreach (List<int> members in ClumpData.Divide(pixels, config.materials, (uint)UnityEngine.Random.Range(1, int.MaxValue)))
         {
             MatterPixel first = pixels[members[0]];
@@ -203,7 +191,7 @@ public class MatterManager : NetworkBehaviour
             velocityY = velocityY,
             seed = (byte)seed,
             offsets = new byte[size],
-            colors = new byte[size],
+            colors = new uint[size],
             blood = new ushort[size]
         };
     }
@@ -331,19 +319,19 @@ public class MatterManager : NetworkBehaviour
 
         for (int i = 0; i < flight.clump.colors.Length; i++)
         {
-            flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, flight.clump.colors[i], BloodConfig.GetShare(flight.clump.blood[i], bloodConfig.matterCapacity) / 255f);
+            flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, MatterColors.GetColor(flight.clump.colors[i]), BloodConfig.GetShare(flight.clump.blood[i], bloodConfig.matterCapacity) / 255f);
         }
     }
 
     private void Show(int cell)
     {
-        shown[cell] = (byte)grid.Get(cell);
+        shown[cell] = grid.Get(cell);
         isChanged = true;
     }
 
     private void ShowAll()
     {
-        for (int i = 0; i < shown.Length; i++) shown[i] = (byte)grid.Get(i);
+        for (int i = 0; i < shown.Length; i++) shown[i] = grid.Get(i);
         isChanged = true;
     }
 

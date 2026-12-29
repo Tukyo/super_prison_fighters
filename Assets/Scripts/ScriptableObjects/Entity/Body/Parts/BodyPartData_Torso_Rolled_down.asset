@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Torso_Rolled_down
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 5
+    area:
+      x: 8
+      y: 16
+      width: 11
+      height: 11
+    pixels: 00000000000000000101010000000000000000010403000000000001010101040300000000000104030104030101010101010403010403020202020201040301040302030303020104030104030202020202010403010403010101010101010104020002020202020204040401000303030303030304040300
+  frontPieces:
+  - layer: 4
+    segment: 5
+    area:
+      x: 8
+      y: 18
+      width: 10
+      height: 9
+    pixels: 000001010000010100000000010100000101000000000101000001010000010101010101010101010103010103030101030101030104010104010301010304040404040403010103030404010403030104040404040404040404
+  slot: 2
+  label: Rolled down
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

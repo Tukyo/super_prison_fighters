@@ -23,7 +23,7 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`
 - [x] `SurfaceData` and `SurfaceRegistry`: what flies off each surface (Metal, Stone, Wood, Cloth, Flesh, Bone, Organ); the attack only decides how hard
 - [x] `Surface`: set on every block of the level; a body needs none, its pixels already know what they are
-- [x] `ImpactEffect`: throws the pieces, which bounce off the level; a hit on a body uses the layer it hits and the one under it
+- [x] `ImpactEffect`: throws sparks and chips off the level. Bodies lose their real pixels instead, see [Gore](Gore_TODO.md)
 - [x] Surfaces tested by the user: "literally looks amazing"
 - [x] `PlayerDummyController`: makes a player a dummy that stands, moves or fights by pressing the buttons for it; its Inspector and F1 to F5 spawn more
 - [x] `Prefab_Entity_Player_Dummy`: a variant of the player, so changes to the player reach the dummies

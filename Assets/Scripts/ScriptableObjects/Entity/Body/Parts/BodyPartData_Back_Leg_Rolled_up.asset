@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Back_Leg_Rolled_up
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 10
+    area:
+      x: 8
+      y: 12
+      width: 7
+      height: 15
+    pixels: 000101010000000404040404000001030403010000010304030100000101010301000001020404030100010304040301000103040403010001030404030100010304040303010001030404030100010304040301000103040303010001010303010000000001010000
+  - layer: 4
+    segment: 11
+    area:
+      x: 7
+      y: 12
+      width: 6
+      height: 5
+    pixels: 010101010100000404040404000103040301000103040301000101010300
+  frontPieces:
+  - layer: 4
+    segment: 10
+    area:
+      x: 8
+      y: 13
+      width: 6
+      height: 13
+    pixels: 040101010100040404040400010304030100010301030100010304030100010304040100010304040301010304040301010304040301010304040301010304040301010203030201000101010100
+  - layer: 4
+    segment: 11
+    area:
+      x: 8
+      y: 13
+      width: 5
+      height: 4
+    pixels: 0401010101040404040401030403010003010301
+  slot: 5
+  label: Rolled up
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Face_Stitches
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 0
+    segment: 4
+    area:
+      x: 10
+      y: 39
+      width: 8
+      height: 9
+    pixels: 000000050505050000000565075d5e0005055d6508050506050507086507050705070608086667000507085d655d050005070808650705000505075d655d00000000050565000000
+  frontPieces:
+  - layer: 0
+    segment: 4
+    area:
+      x: 9
+      y: 39
+      width: 8
+      height: 9
+    pixels: 000005050505000000055d5d5e076500050507060507655d0607070608650706050b5d080866670505050508086505050507070808655d05000507075d6505000000050505650000
+  slot: 1
+  label: Stitches
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0

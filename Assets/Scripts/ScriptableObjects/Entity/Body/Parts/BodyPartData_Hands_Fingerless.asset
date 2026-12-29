@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02efe8b9a09feea4495a877dc9752099, type: 3}
+  m_Name: BodyPartData_Hands_Fingerless
+  m_EditorClassIdentifier: 
+  pieces:
+  - layer: 4
+    segment: 1
+    area:
+      x: 21
+      y: 31
+      width: 2
+      height: 4
+    pixels: 3d3d3d403d3f003d
+  - layer: 4
+    segment: 0
+    area:
+      x: 23
+      y: 31
+      width: 2
+      height: 4
+    pixels: 3d003f3d403d3d3d
+  - layer: 4
+    segment: 14
+    area:
+      x: 21
+      y: 31
+      width: 2
+      height: 4
+    pixels: 3d003d3d3d403d3d
+  - layer: 4
+    segment: 15
+    area:
+      x: 23
+      y: 32
+      width: 2
+      height: 3
+    pixels: 3d00403d3d3d
+  frontPieces:
+  - layer: 4
+    segment: 1
+    area:
+      x: 18
+      y: 24
+      width: 3
+      height: 2
+    pixels: 3d403d3d3d3d
+  - layer: 4
+    segment: 0
+    area:
+      x: 18
+      y: 21
+      width: 3
+      height: 3
+    pixels: 3d3d3d3d403d3d403d
+  - layer: 4
+    segment: 14
+    area:
+      x: 5
+      y: 24
+      width: 3
+      height: 2
+    pixels: 3d403d3d3d3d
+  - layer: 4
+    segment: 15
+    area:
+      x: 5
+      y: 21
+      width: 3
+      height: 3
+    pixels: 3d3d3d3d403d3d403d
+  slot: 6
+  label: Fingerless
+  material: 3
+  hiddenHairRows:
+    Min: 0
+    Max: 0
