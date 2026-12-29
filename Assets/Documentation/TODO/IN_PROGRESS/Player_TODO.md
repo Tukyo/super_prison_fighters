@@ -4,7 +4,7 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 
 ## Architecture
 - [x] `InputManager`: owns the input actions and hands them out by name (`Player/Move`)
-- [x] `PlayerController`: reads input in `Update`, moves in `FixedUpdate`, drives the shader values
+- [x] `PlayerController`: collects input, runs one movement tick when `PlayerNetworkController` asks, drives the shader values
 - [x] `PlayerMovementConfig`: every speed, jump and collision value, in one asset
 - [x] `PlayerState`: Idle, Running, Jumping, Falling, Wall_Sliding, Dead
 

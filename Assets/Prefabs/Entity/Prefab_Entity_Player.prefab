@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 5868346444877852362}
   - component: {fileID: 9047613493569020169}
   - component: {fileID: 7528906031969212254}
+  - component: {fileID: 3143387481295639065}
+  - component: {fileID: 5690959708761008449}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -124,9 +126,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: 9f59c73b78575024a96db2d501cc6392, type: 2}
+  lookConfig: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   bodyRenderer: {fileID: 2227308116266701159}
   isDummy: 0
-  playerState: 3
 --- !u!114 &9047613493569020169
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -156,6 +158,47 @@ MonoBehaviour:
   hitboxPrefab: {fileID: 1642414721464598913, guid: 5d73a59b2dd0813499413729b426b264, type: 3}
   weaponRenderer: {fileID: 309246010106061970}
   startingWeapon: 0
+--- !u!114 &3143387481295639065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28e1f96beff334c45b730c253eb6a0e0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  config: {fileID: 11400000, guid: 3ff08da0fc0af5c49aefeb82dc470550, type: 2}
+--- !u!114 &5690959708761008449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  GlobalObjectIdHash: 0
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
 --- !u!1 &5010069913703500309
 GameObject:
   m_ObjectHideFlags: 0

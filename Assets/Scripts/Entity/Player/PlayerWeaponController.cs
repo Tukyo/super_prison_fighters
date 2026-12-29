@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering.Universal;
 
 [RequireComponent(typeof(PlayerController))]
-[RequireComponent(typeof(HealthController))]
+[RequireComponent(typeof(PlayerNetworkController))]
 public class PlayerWeaponController : MonoBehaviour
 {
     [Header("References")]
@@ -15,7 +15,7 @@ public class PlayerWeaponController : MonoBehaviour
     [SerializeField] private WeaponID startingWeapon = WeaponID.Pistol;
 
     private PlayerController playerController;
-    private HealthController healthController;
+    private PlayerNetworkController networkController;
     private PixelPerfectCamera pixelCamera;
     private Transform cameraTransform;
     private Material weaponMaterial;
@@ -43,7 +43,7 @@ public class PlayerWeaponController : MonoBehaviour
     void Start()
     {
         playerController = GetComponent<PlayerController>();
-        healthController = GetComponent<HealthController>();
+        networkController = GetComponent<PlayerNetworkController>();
         pixelCamera = Camera.main.GetComponent<PixelPerfectCamera>();
         cameraTransform = pixelCamera.transform;
         weaponMaterial = weaponRenderer.material;
@@ -58,10 +58,8 @@ public class PlayerWeaponController : MonoBehaviour
 
     void Update()
     {
-        UpdateAim();
-
-        isTriggerHeld = attackAction.IsPressed();
-        if (attackAction.WasPressedThisFrame()) isTriggerPressed = true;
+        if (networkController.IsOwner) ReadInput();
+        else aim = playerController.GetAim();
 
         flashTimer -= Time.deltaTime;
         UpdateLook();
@@ -69,7 +67,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (healthController.IsDead())
+        if (playerController.IsDead())
         {
             burstShotsLeft = 0;
             isTriggerPressed = false;
@@ -117,6 +115,14 @@ public class PlayerWeaponController : MonoBehaviour
         weaponMaterial.SetVector(GripSizeID, weapon.look.gripSize);
     }
 
+    private void ReadInput()
+    {
+        UpdateAim();
+
+        isTriggerHeld = attackAction.IsPressed();
+        if (attackAction.WasPressedThisFrame()) isTriggerPressed = true;
+    }
+
     #region AIM
     private void UpdateAim()
     {
@@ -126,7 +132,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (isMouseAiming) look = GetMouseWorldPosition() - (Vector2)transform.position;
         if (look.sqrMagnitude > 0.1f) aim = look.normalized;
 
-        playerController.SetFacing(aim.x < 0f ? -1f : 1f);
+        playerController.SetAim(aim);
     }
 
     // The picture is centred on screen at a whole-number zoom, so this stays right when there are black borders
@@ -164,7 +170,7 @@ public class PlayerWeaponController : MonoBehaviour
         }
 
         flashTimer = weapon.look.flashDuration;
-        playerController.AddVelocity(-aim * weapon.kick);
+        if (networkController.IsServer) playerController.AddVelocity(-aim * weapon.kick);
     }
     #endregion
 
@@ -180,7 +186,7 @@ public class PlayerWeaponController : MonoBehaviour
         weaponTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
         weaponTransform.localScale = scale;
 
-        weaponRenderer.enabled = !healthController.IsDead();
+        weaponRenderer.enabled = !playerController.IsDead();
         weaponMaterial.SetFloat(FlashID, flashTimer > 0f ? 1f : 0f);
     }
     #endregion

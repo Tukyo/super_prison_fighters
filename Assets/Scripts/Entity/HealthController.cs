@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 
 public class HealthController : MonoBehaviour
@@ -25,6 +26,7 @@ public class HealthController : MonoBehaviour
 
     public void TakeDamage(float damage, Vector2 knockback)
     {
+        if (!NetworkManager.Singleton.IsServer) return; // Only the server decides damage
         if (isDead) return;
 
         health -= damage;
