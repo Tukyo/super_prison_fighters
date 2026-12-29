@@ -1,0 +1,32 @@
+using UnityEngine;
+
+public enum WeaponID
+{
+    Pistol
+}
+
+public enum FireMode
+{
+    Automatic, // Hold to keep firing
+    Semi_Automatic, // One shot per press
+    Burst // A set number of shots per press
+}
+
+[CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/Combat/WeaponData")]
+public class WeaponData : ScriptableObject
+{
+    [Header("Parts")]
+    public AttackData attack;
+    public WeaponLookData look;
+
+    [Header("Firing")]
+    public FireMode fireMode = FireMode.Semi_Automatic;
+    public float fireInterval = 0.15f; // Seconds between shots, or between bursts
+    public int bulletsPerShot = 1;
+    public float spread = 2f; // Degrees, across the whole cone
+    public float kick = 1.5f; // Speed the shooter is pushed back by
+
+    [Header("Burst Only")]
+    public int burstCount = 3;
+    public float burstInterval = 0.05f;
+}

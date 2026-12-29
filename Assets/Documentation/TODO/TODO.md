@@ -7,14 +7,14 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 9 · **Done** 5 · **Bluesky** 0 · **Omit** 0  
+> **Open** 8 · **Done** 6 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress |      |
+| In Progress | [Combat](IN_PROGRESS/Combat_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -24,7 +24,7 @@
 - [x] **3.** Sort the template files into Scenes and Settings
 - [x] **4.** First commit and push
 - [x] **5.** Low-res pixel rendering (480x270)
-- [ ] **6.** Player movement, offline
+- [x] **6.** Player movement, offline
 - [ ] **7.** Attack system (one hitbox system for guns and melee) and the first gun
 - [ ] **8.** Online: friends join by code, two players moving, shooting and dying
 - [ ] **9.** Turn on Run In Background, so an unfocused window stays connected
