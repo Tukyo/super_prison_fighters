@@ -8,6 +8,8 @@ public enum PlayerState
     Jumping,
     Falling,
     Wall_Sliding,
+    Crouching,
+    Sliding,
     Dead
 }
 
@@ -34,8 +36,10 @@ public class PlayerController : MonoBehaviour
 
     private InputAction moveAction;
     private InputAction jumpAction;
+    private InputAction crouchAction;
     private float moveInput;
     private bool isJumpHeld;
+    private bool isCrouchHeld;
     private bool isJumpPressed; // Kept until the next tick takes it
 
     private PlayerMoveState move;
@@ -54,7 +58,11 @@ public class PlayerController : MonoBehaviour
     public Collider2D GetBodyCollider() { return bodyCollider; }
     public PixelBody GetPixelBody() { return pixelBody; }
     public PlayerPoseController GetPoseController() { return poseController; }
-    public Vector2 GetShoulderOffset() { return Vector2.up * (lookConfig.shoulderHeight * PixelScale.UnitsPerPixel); }
+    public Vector2 GetShoulderOffset()
+    {
+        int height = move.isCrouched ? lookConfig.crouchShoulderHeight : lookConfig.shoulderHeight;
+        return Vector2.up * (height * PixelScale.UnitsPerPixel);
+    }
 
     // Called when the network spawns this player, which can be before Start
     public void Initialize(Vector2 position, int playerIndex, bool isSimulated)
@@ -72,11 +80,13 @@ public class PlayerController : MonoBehaviour
 
         moveAction = InputManager.Get("Player/Move");
         jumpAction = InputManager.Get("Player/Jump");
+        crouchAction = InputManager.Get("Player/Crouch");
         shownOffset = Vector2.zero;
 
         aim = Vector2.right;
         moveInput = 0f;
         isJumpHeld = false;
+        isCrouchHeld = false;
         isJumpPressed = false;
         ResetMovement();
         pixelBody.Initialize(lookConfig, isDummy ? lookConfig.dummyJumpsuit : lookConfig.GetJumpsuit(playerIndex));
@@ -100,6 +110,7 @@ public class PlayerController : MonoBehaviour
 
         moveInput = moveAction.ReadValue<Vector2>().x;
         isJumpHeld = jumpAction.IsPressed();
+        isCrouchHeld = crouchAction.IsPressed();
         if (jumpAction.WasPressedThisFrame()) isJumpPressed = true;
     }
 
@@ -111,6 +122,7 @@ public class PlayerController : MonoBehaviour
             move = moveInput,
             isJumpPressed = isJumpPressed,
             isJumpHeld = isJumpHeld,
+            isCrouchHeld = isCrouchHeld,
             aim = aim
         };
 
@@ -174,9 +186,10 @@ public class PlayerController : MonoBehaviour
         if (input.isJumpPressed) move.jumpBufferTimer = config.jumpBufferTime;
 
         UpdateWallSide(position);
+        UpdateCrouch(input, position);
         UpdateRun(input, deltaTime);
 
-        TryJump();
+        TryJump(position);
 
         float startSpeed = move.velocity.y;
         UpdateGravity(input, deltaTime);
@@ -190,6 +203,7 @@ public class PlayerController : MonoBehaviour
 
         move.position = position;
         body.MovePosition(position);
+        SetBodyShape(move.isCrouched);
     }
 
     // Shows a state that was simulated somewhere else
@@ -198,10 +212,9 @@ public class PlayerController : MonoBehaviour
         move = shown;
         aim = shown.aim;
         transform.position = shown.position;
+        SetBodyShape(shown.isCrouched);
         if (shown.playerState == PlayerState.Wall_Sliding) UpdateWallSide(shown.position); // Isn't sent, but the pose needs it
     }
-
-    private bool IsGrounded() { return move.playerState == PlayerState.Idle || move.playerState == PlayerState.Running; }
 
     private void UpdateWallSide(Vector2 position)
     {
@@ -213,19 +226,41 @@ public class PlayerController : MonoBehaviour
         if (isWallRight) wallSide = 1;
     }
 
+    private void UpdateCrouch(PlayerInputState input, Vector2 position)
+    {
+        bool wantsCrouch = input.isCrouchHeld && move.IsGrounded();
+        if (wantsCrouch == move.isCrouched) return;
+
+        if (!wantsCrouch)
+        {
+            move.isCrouched = !HasRoomToStand(position);
+            return;
+        }
+
+        bool isFast = Mathf.Abs(move.velocity.x) >= config.runSpeed * config.slideStartShare;
+        move.isCrouched = true;
+        move.playerState = isFast ? PlayerState.Sliding : PlayerState.Crouching;
+    }
+
     private void UpdateRun(PlayerInputState input, float deltaTime)
     {
         if (move.wallJumpLockTimer > 0f) return;
 
+        if (move.isCrouched && move.playerState == PlayerState.Sliding)
+        {
+            move.velocity.x = Mathf.MoveTowards(move.velocity.x, 0f, config.slideFriction * deltaTime);
+            return;
+        }
+
         bool isSteering = Mathf.Abs(input.move) > 0.01f;
         float acceleration = isSteering ? config.airAcceleration : config.airDeceleration;
 
-        if (IsGrounded())
+        if (move.IsGrounded())
         {
             acceleration = isSteering ? config.groundAcceleration : config.groundDeceleration;
         }
 
-        move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * config.runSpeed, acceleration * deltaTime);
+        move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * (move.isCrouched ? config.crouchSpeed : config.runSpeed), acceleration * deltaTime);
     }
 
     private void UpdateGravity(PlayerInputState input, float deltaTime)
@@ -238,9 +273,10 @@ public class PlayerController : MonoBehaviour
         move.velocity.y = Mathf.Max(move.velocity.y - gravity * deltaTime, -maxFallSpeed);
     }
 
-    private void TryJump()
+    private void TryJump(Vector2 position)
     {
         if (move.jumpBufferTimer <= 0f) return;
+        if (move.isCrouched && !HasRoomToStand(position)) return;
 
         if (move.coyoteTimer > 0f)
         {
@@ -256,6 +292,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        move.isCrouched = false;
         move.jumpBufferTimer = 0f;
         move.coyoteTimer = 0f;
     }
@@ -265,6 +302,13 @@ public class PlayerController : MonoBehaviour
         if (isLanded)
         {
             move.coyoteTimer = config.coyoteTime;
+            if (move.isCrouched)
+            {
+                bool isSliding = move.playerState == PlayerState.Sliding && Mathf.Abs(move.velocity.x) > config.crouchSpeed;
+                move.playerState = isSliding ? PlayerState.Sliding : PlayerState.Crouching;
+                return;
+            }
+
             move.playerState = Mathf.Abs(move.velocity.x) > 0.01f ? PlayerState.Running : PlayerState.Idle;
             return;
         }
@@ -278,13 +322,36 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateTimers(float deltaTime)
     {
-        if (!IsGrounded()) move.coyoteTimer -= deltaTime;
+        if (!move.IsGrounded()) move.coyoteTimer -= deltaTime;
         move.jumpBufferTimer -= deltaTime;
         move.wallJumpLockTimer -= deltaTime;
     }
     #endregion
 
     #region COLLISION
+    // Crouching lowers the top of the body and leaves the feet where they are
+    private Vector2 GetShapeSize(bool isCrouched)
+    {
+        return isCrouched ? new Vector2(bodySize.x, config.crouchHeight * PixelScale.UnitsPerPixel) : bodySize;
+    }
+
+    private Vector2 GetShapeOffset(bool isCrouched) { return Vector2.down * ((bodySize.y - GetShapeSize(isCrouched).y) * 0.5f); }
+
+    public void SetBodyShape(bool isCrouched)
+    {
+        Vector2 size = GetShapeSize(isCrouched);
+        if (bodyCollider.size == size) return;
+
+        bodyCollider.size = size;
+        bodyCollider.offset = GetShapeOffset(isCrouched);
+    }
+
+    private bool HasRoomToStand(Vector2 position)
+    {
+        Vector2 checkSize = bodySize - Vector2.one * (config.skinWidth * 2f);
+        return Physics2D.OverlapBox(position, checkSize, 0f, config.solidLayers) == null;
+    }
+
     private Vector2 MoveHorizontally(Vector2 position, float distance)
     {
         Vector2 direction = distance < 0f ? Vector2.left : Vector2.right;
@@ -308,8 +375,8 @@ public class PlayerController : MonoBehaviour
     private float SweepDistance(Vector2 position, Vector2 direction, float distance, LayerMask layers, out bool isBlocked)
     {
         float skin = config.skinWidth;
-        Vector2 castSize = bodySize - Vector2.one * (skin * 2f);
-        RaycastHit2D hit = Physics2D.BoxCast(position, castSize, 0f, direction, distance + skin, layers);
+        Vector2 castSize = GetShapeSize(move.isCrouched) - Vector2.one * (skin * 2f);
+        RaycastHit2D hit = Physics2D.BoxCast(position + GetShapeOffset(move.isCrouched), castSize, 0f, direction, distance + skin, layers);
 
         isBlocked = hit.collider != null;
         if (!isBlocked) return distance;

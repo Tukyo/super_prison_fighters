@@ -23,6 +23,7 @@ The server owns everything it can: movement, shots, damage, deaths, and later go
 - The trigger is part of the tick, like moving. The server fires the real bullet; every other machine draws its own copy, which does no damage.
 - The shooter sees their bullet right away. Everyone else sees it when the shooter's delayed picture reaches the moment they fired.
 - What the shooter sees is what they hit: the server checks each bullet against where players were on the shooter's screen, up to 15 ticks (300 ms) back. The cost is that the person being shot can be hit slightly after they felt safe.
+- The rewind also restores whether a player was crouched, since that changes their hitbox.
 - Spread comes from the shot's number, so every machine draws the same bullets.
 
 ## Step 2: shooting between players

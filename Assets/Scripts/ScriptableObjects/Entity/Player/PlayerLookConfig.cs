@@ -19,6 +19,7 @@ public class PlayerLookConfig : ScriptableObject
     [Header("Body")]
     public PixelColors[] ramps; // In the order of PixelRamp; each player's jumpsuit replaces the first
     public int shoulderHeight = 10; // Pixels above the body's centre; arms turn around it and shots start from it
+    public int crouchShoulderHeight = -1; // The same while crouched or sliding
 
     public PixelColors GetJumpsuit(int playerIndex) { return jumpsuits[playerIndex % jumpsuits.Length]; }
 }

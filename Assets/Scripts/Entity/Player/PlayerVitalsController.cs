@@ -38,8 +38,8 @@ public class PlayerVitalsController : MonoBehaviour
 
     private void UpdateExertion(PlayerState state)
     {
-        bool isExerting = state == PlayerState.Running || state == PlayerState.Wall_Sliding;
-        bool isResting = state == PlayerState.Idle;
+        bool isExerting = state == PlayerState.Running || state == PlayerState.Wall_Sliding || state == PlayerState.Sliding;
+        bool isResting = state == PlayerState.Idle || state == PlayerState.Crouching;
 
         if (isExerting) exertion += Time.deltaTime / config.exertionBuildTime;
         if (isResting) exertion -= Time.deltaTime / config.exertionRecoveryTime;

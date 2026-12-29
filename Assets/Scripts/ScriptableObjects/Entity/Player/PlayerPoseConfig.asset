@@ -21,6 +21,30 @@ MonoBehaviour:
   stanceKnee: 14
   swingKnee: 80
   leanPerSpeed: 0.9
+  crouchFront:
+    thigh: 98
+    knee: 140
+  crouchBack:
+    thigh: 76
+    knee: 146
+  crouchLean: 14
+  crouchHeadDuck: 2
+  crouchCycleLength: 40
+  crouchSwing: 18
+  slideFront:
+    thigh: 82
+    knee: 6
+  slideBack:
+    thigh: 92
+    knee: 150
+  slideLean: -24
+  slideBackwardFront:
+    thigh: 96
+    knee: 150
+  slideBackwardBack:
+    thigh: -74
+    knee: 6
+  slideBackwardLean: 24
   jumpFront:
     thigh: -4
     knee: 4

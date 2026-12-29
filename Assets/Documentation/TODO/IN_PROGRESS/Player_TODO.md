@@ -6,7 +6,7 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 - [x] `InputManager`: owns the input actions and hands them out by name (`Player/Move`)
 - [x] `PlayerController`: collects input, runs one movement tick when `PlayerNetworkController` asks, drives the body's look
 - [x] `PlayerMovementConfig`: every speed, jump and collision value, in one asset
-- [x] `PlayerState`: Idle, Running, Jumping, Falling, Wall_Sliding, Dead
+- [x] `PlayerState`: Idle, Running, Jumping, Falling, Wall_Sliding, Crouching, Sliding, Dead
 
 ## Movement
 - [x] Run with separate ground and air acceleration
@@ -41,8 +41,10 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Arms bend at the elbow; on a wall slide, any hand the weapon doesn't need braces against the wall
 - [x] With no weapon, arms hang at his sides and swing while running
 - [ ] A hand that was cut off can't brace
-- [ ] Hold to crouch, with a smaller hitbox, and no standing up without room
-- [ ] Slide when crouching at full speed, and jumping out of it
+- [x] Hold to crouch (Ctrl, S, C or B): hitbox goes from 45 to 33 pixels, slower walking, no standing up without room
+- [x] Crouching at 90% of run speed or more starts a slide, about 168 pixels long; it ends in a crouch, and jumping out keeps the speed
+- [x] Checked: 20,000 random ticks never escaped the level, and crouching adds no wall overlaps
+- [x] Crouch and slide tested by the user
 - [x] Poses tested by the user: "beyond perfect"
 - [ ] Muscle, bone and organs, shown where the body is hit
 - [ ] Dismemberment: what is cut off becomes its own object with physics

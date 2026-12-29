@@ -68,3 +68,4 @@ MonoBehaviour:
     light: {r: 0.24705882, g: 0.20392157, b: 0.16862746, a: 1}
     bright: {r: 0.32941177, g: 0.27450982, b: 0.22352941, a: 1}
   shoulderHeight: 10
+  crouchShoulderHeight: -1

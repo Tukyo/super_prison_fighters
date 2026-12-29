@@ -30,6 +30,24 @@ public class PlayerPoseConfig : ScriptableObject
     public float swingKnee = 80f; // Added while the leg comes forward
     public float leanPerSpeed = 0.9f; // Degrees forward for each unit per second
 
+    [Header("Crouching")]
+    public LegPose crouchFront = new() { thigh = 98f, knee = 140f };
+    public LegPose crouchBack = new() { thigh = 76f, knee = 146f };
+    public float crouchLean = 14f; // Degrees forward
+    public int crouchHeadDuck = 2; // Pixels the head sinks into the shoulders
+    public int crouchCycleLength = 40; // Pixels covered by two steps
+    public float crouchSwing = 18f; // Degrees each way
+
+    [Header("Sliding")]
+    public LegPose slideFront = new() { thigh = 82f, knee = 6f };
+    public LegPose slideBack = new() { thigh = 92f, knee = 150f };
+    public float slideLean = -24f; // Leaning back
+
+    [Header("Sliding Backward")]
+    public LegPose slideBackwardFront = new() { thigh = 96f, knee = 150f };
+    public LegPose slideBackwardBack = new() { thigh = -74f, knee = 6f };
+    public float slideBackwardLean = 24f;
+
     [Header("In The Air")]
     public LegPose jumpFront = new() { thigh = -4f, knee = 4f }; // Stretched out, pushing off
     public LegPose jumpBack = new() { thigh = -14f, knee = 10f };

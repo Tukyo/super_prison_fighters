@@ -10,6 +10,14 @@ public class PlayerMovementConfig : ScriptableObject
     public float airAcceleration = 85f;
     public float airDeceleration = 40f;
 
+    [Header("Crouch")]
+    public int crouchHeight = 33; // Pixels; standing is 45
+    public float crouchSpeed = 4f;
+
+    [Header("Slide")]
+    [Range(0f, 1f)] public float slideStartShare = 0.9f; // Part of run speed needed for a crouch to become a slide
+    public float slideFriction = 9f; // Speed lost per second, until it is down to crouch speed
+
     [Header("Jump")]
     public float jumpHeight = 3.5f;
     public float timeToApex = 0.32f;

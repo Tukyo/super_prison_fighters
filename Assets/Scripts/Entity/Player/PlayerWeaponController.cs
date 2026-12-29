@@ -170,7 +170,6 @@ public class PlayerWeaponController : MonoBehaviour
     /// </summary>
     public void LaunchShot(ShotData shot, float rewindTicks)
     {
-        Vector2 start = shot.position + playerController.GetShoulderOffset();
         float muzzleDistance = weapon.look.muzzleDistance * PixelScale.UnitsPerPixel;
         Vector2 drawnMuzzle = (Vector2)transform.position + GetDrawnMuzzle();
         uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
@@ -182,7 +181,7 @@ public class PlayerWeaponController : MonoBehaviour
             Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
-            hitbox.Launch(weapon.attack, networkController, start, direction, muzzleDistance, drawnMuzzle, rewindTicks);
+            hitbox.Launch(weapon.attack, networkController, shot.position, direction, muzzleDistance, drawnMuzzle, rewindTicks);
         }
 
         playerController.GetPoseController().Recoil(weapon.look);
@@ -197,7 +196,7 @@ public class PlayerWeaponController : MonoBehaviour
     private Vector2 GetDrawnMuzzle()
     {
         PlayerPoseController pose = playerController.GetPoseController();
-        Vector2 drawnShoulder = playerController.GetShownOffset() + playerController.GetShoulderOffset() + pose.GetShoulderShift();
+        Vector2 drawnShoulder = playerController.GetShownOffset() + pose.GetDrawnShoulder();
         return drawnShoulder + pose.GetShownAim() * (weapon.look.muzzleDistance * PixelScale.UnitsPerPixel);
     }
 

@@ -17,6 +17,10 @@ MonoBehaviour:
   groundDeceleration: 140
   airAcceleration: 85
   airDeceleration: 40
+  crouchHeight: 33
+  crouchSpeed: 4
+  slideStartShare: 0.9
+  slideFriction: 9
   jumpHeight: 3.5
   timeToApex: 0.32
   fallGravityMultiplier: 1.35

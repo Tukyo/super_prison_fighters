@@ -83,6 +83,7 @@ public class PlayerNetworkController : NetworkBehaviour
     }
 
     public HealthController GetHealthController() { return healthController; }
+    public PlayerController GetPlayerController() { return playerController; }
     public Collider2D GetBodyCollider() { return playerController.GetBodyCollider(); }
 
     void Update()
@@ -126,7 +127,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private ShotData CreateShot(PlayerInputState input, int tick)
     {
         PlayerMoveState state = playerController.GetMoveState();
-        return new ShotData { tick = tick, position = state.position, aim = input.aim, shotNumber = state.weapon.shotCount };
+        return new ShotData { tick = tick, position = state.position + playerController.GetShoulderOffset(), aim = input.aim, shotNumber = state.weapon.shotCount };
     }
 
     #region OWNER
@@ -157,7 +158,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerMoveState predicted = stateHistory[tick % HistorySize];
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
-        bool isStateRight = predicted.playerState == serverState.playerState && predicted.weapon.shotCount == serverState.weapon.shotCount;
+        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.weapon.shotCount == serverState.weapon.shotCount;
         if (isPositionRight && isVelocityRight && isStateRight) return;
 
         CorrectionCount++;
@@ -218,11 +219,12 @@ public class PlayerNetworkController : NetworkBehaviour
     private int GetServerTick() { return Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime); }
 
     /// <summary>
-    /// How far this player has moved since that many ticks ago. False if they can't be hit, because they are or were dead.
+    /// How far this player has moved since that many ticks ago, and whether they were crouched then. False if they can't be hit, because they are or were dead.
     /// </summary>
-    public bool TryGetRewindOffset(float ticks, out Vector2 offset)
+    public bool TryGetRewindOffset(float ticks, out Vector2 offset, out bool wasCrouched)
     {
         offset = Vector2.zero;
+        wasCrouched = playerController.GetMoveState().isCrouched;
         if (playerController.IsDead()) return false;
         if (ticks <= 0f) return true;
 
@@ -235,6 +237,7 @@ public class PlayerNetworkController : NetworkBehaviour
 
         Vector2 pastPosition = Vector2.Lerp(earlier.state.position, later.state.position, pastTick - earlierTick);
         offset = playerController.GetBodyPosition() - pastPosition;
+        wasCrouched = pastTick - earlierTick < 0.5f ? earlier.state.isCrouched : later.state.isCrouched;
         return true;
     }
 

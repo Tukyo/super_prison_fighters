@@ -62,6 +62,8 @@ public class PlayerPoseController : MonoBehaviour
     private float drop; // How far the body moves down to keep a foot on the ground
     private float runAmount; // 0 still, 1 running
     private float runPhase;
+    private float duckAmount; // 0 standing, 1 crouched
+    private float crouchWalkAmount;
     private float clock; // For everything that repeats
     private float landing; // 1 is a hard landing, fading to 0
     private float fallSpeed;
@@ -83,7 +85,7 @@ public class PlayerPoseController : MonoBehaviour
     private float recoilRecoverSpeed;
 
     private Vector2 shoulder;
-    private Vector2 shoulderShift;
+    private Vector2 drawnShoulder;
     private float shownAimAngle;
     private float shownFacing;
 
@@ -96,6 +98,8 @@ public class PlayerPoseController : MonoBehaviour
         drop = 0f;
         runAmount = 0f;
         runPhase = 0f;
+        duckAmount = 0f;
+        crouchWalkAmount = 0f;
         clock = 0f;
         landing = 0f;
         fallSpeed = 0f;
@@ -112,11 +116,11 @@ public class PlayerPoseController : MonoBehaviour
         recoilRise = 0f;
         shownAimAngle = 0f;
         shownFacing = 1f;
-        shoulderShift = Vector2.zero;
+        drawnShoulder = shoulder * PixelScale.UnitsPerPixel;
     }
 
-    // How far the pose has moved the shoulder, in units
-    public Vector2 GetShoulderShift() { return shoulderShift; }
+    // Where the shoulder is drawn, in units from the body's centre
+    public Vector2 GetDrawnShoulder() { return drawnShoulder; }
 
     // Where the gun is drawn pointing, which recoil moves away from the real aim
     public Vector2 GetShownAim()
@@ -144,7 +148,8 @@ public class PlayerPoseController : MonoBehaviour
         float forwardSpeed = move.velocity.x * facing;
         float blend = 1f - Mathf.Exp(-config.blendSpeed * Time.deltaTime);
         bool isRunning = move.playerState == PlayerState.Running;
-        bool isGrounded = isRunning || move.playerState == PlayerState.Idle;
+        bool isCrouchWalking = move.playerState == PlayerState.Crouching && Mathf.Abs(forwardSpeed) > 0.1f;
+        bool isGrounded = move.IsGrounded();
 
         clock += Time.deltaTime;
         UpdateLanding(move, isGrounded);
@@ -159,15 +164,22 @@ public class PlayerPoseController : MonoBehaviour
         back = BlendLeg(back, targetBack, blend);
 
         runAmount = Mathf.Lerp(runAmount, isRunning ? 1f : 0f, blend);
+        crouchWalkAmount = Mathf.Lerp(crouchWalkAmount, isCrouchWalking ? 1f : 0f, blend);
+        duckAmount = Mathf.Lerp(duckAmount, move.isCrouched ? 1f : 0f, blend);
         lean = Mathf.Lerp(lean, targetLean, blend);
         looseFront = BlendArm(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
         looseBack = BlendArm(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
-        if (isRunning) runPhase += forwardSpeed * Time.deltaTime / (config.runCycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
+        int cycleLength = isCrouchWalking ? config.crouchCycleLength : config.runCycleLength;
+        if (isRunning || isCrouchWalking) runPhase += forwardSpeed * Time.deltaTime / (cycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
 
         LegPose shownFront = BlendLeg(front, GetRunPose(runPhase), runAmount);
         LegPose shownBack = BlendLeg(back, GetRunPose(runPhase + Mathf.PI), runAmount);
-        shownFront = BlendLeg(shownFront, config.landFront, landing);
-        shownBack = BlendLeg(shownBack, config.landBack, landing);
+        shownFront = AddCrouchStep(shownFront, runPhase);
+        shownBack = AddCrouchStep(shownBack, runPhase + Mathf.PI);
+
+        float landingShown = landing * (1f - duckAmount); // Already low
+        shownFront = BlendLeg(shownFront, config.landFront, landingShown);
+        shownBack = BlendLeg(shownBack, config.landBack, landingShown);
 
         float lowest = Mathf.Min(GetLowestPoint(FrontLeg, shownFront), GetLowestPoint(BackLeg, shownBack));
         UpdateDrop(isGrounded, lowest - GroundHeight, blend);
@@ -175,7 +187,7 @@ public class PlayerPoseController : MonoBehaviour
 
         PoseLeg(FrontLeg, shownFront, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
         PoseLeg(BackLeg, shownBack, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
-        PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle ? vitals : null);
+        PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle || move.playerState == PlayerState.Crouching ? vitals : null);
 
         pixelBody.SetFacing(facing);
         pixelBody.ApplyPose();
@@ -197,6 +209,17 @@ public class PlayerPoseController : MonoBehaviour
             case PlayerState.Falling:
                 PickAirPose(move.velocity.y, out newFront, out newBack, out newLean);
                 newLean += forwardSpeed * config.airLeanPerSpeed;
+                break;
+            case PlayerState.Crouching:
+                newFront = config.crouchFront;
+                newBack = config.crouchBack;
+                newLean = config.crouchLean;
+                break;
+            case PlayerState.Sliding:
+                bool isForward = forwardSpeed >= 0f;
+                newFront = isForward ? config.slideFront : config.slideBackwardFront;
+                newBack = isForward ? config.slideBack : config.slideBackwardBack;
+                newLean = isForward ? config.slideLean : config.slideBackwardLean;
                 break;
             case PlayerState.Wall_Sliding:
                 PickWallPose(wallAhead < 0f, out newFront, out newBack, out newLean);
@@ -272,6 +295,12 @@ public class PlayerPoseController : MonoBehaviour
         };
     }
 
+    private LegPose AddCrouchStep(LegPose pose, float phase)
+    {
+        float swing = config.crouchSwing * crouchWalkAmount;
+        return new LegPose { thigh = pose.thigh + swing * Mathf.Sin(phase), knee = pose.knee + swing * Mathf.Max(0f, Mathf.Cos(phase)) };
+    }
+
     private static LegPose BlendLeg(LegPose from, LegPose to, float amount)
     {
         return new LegPose { thigh = Mathf.Lerp(from.thigh, to.thigh, amount), knee = Mathf.Lerp(from.knee, to.knee, amount) };
@@ -331,7 +360,7 @@ public class PlayerPoseController : MonoBehaviour
         // The head and arms move in whole pixels and don't lean, which would scramble the face
         Vector2 leanShift = RoundToPixels(Turn(shoulder - HipCenter, -lean) - (shoulder - HipCenter));
         chestShift += leanShift;
-        headShift += leanShift;
+        headShift += leanShift + Vector2.down * Mathf.Round(config.crouchHeadDuck * duckAmount);
 
         shownFacing = facing;
         shownAimAngle = Mathf.Atan2(aim.y, Mathf.Abs(aim.x)) * Mathf.Rad2Deg + recoilRise;
@@ -346,7 +375,7 @@ public class PlayerPoseController : MonoBehaviour
         PoseArm(BackArm, looseBack, runPhase, heldHands < 2, armShift, chestShift, BodySegment.Upper_Arm_Back, BodySegment.Forearm_Back, BodySegment.Hand_Back);
 
         pixelBody.SetHeadInFront(heldHands > 0 && shownAimAngle > config.headInFrontAngle);
-        shoulderShift = new Vector2(armShift.x * facing, armShift.y) * PixelScale.UnitsPerPixel;
+        drawnShoulder = new Vector2(armShift.x * facing, shoulder.y + armShift.y) * PixelScale.UnitsPerPixel;
     }
     #endregion
 

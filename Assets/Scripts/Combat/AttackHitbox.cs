@@ -114,11 +114,15 @@ public class AttackHitbox : MonoBehaviour
     private bool TryHitTarget(PlayerNetworkController target, float distance, out RaycastHit2D targetHit)
     {
         targetHit = default;
-        if (!target.TryGetRewindOffset(rewindTicks, out Vector2 offset)) return false;
+        if (!target.TryGetRewindOffset(rewindTicks, out Vector2 offset, out bool wasCrouched)) return false;
+
+        bool isCrouched = target.GetPlayerController().GetMoveState().isCrouched;
+        target.GetPlayerController().SetBodyShape(wasCrouched);
 
         ContactFilter2D targetFilter = new();
         targetFilter.SetLayerMask(1 << target.gameObject.layer);
         int hitCount = Physics2D.BoxCast(position + offset, size, angle, direction, targetFilter, hits, distance);
+        target.GetPlayerController().SetBodyShape(isCrouched);
 
         for (int i = 0; i < hitCount; i++)
         {

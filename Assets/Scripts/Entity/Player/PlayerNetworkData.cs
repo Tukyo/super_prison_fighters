@@ -8,6 +8,7 @@ public struct PlayerInputState : INetworkSerializable
     public float move;
     public bool isJumpPressed;
     public bool isJumpHeld;
+    public bool isCrouchHeld;
     public bool isTriggerPressed;
     public bool isTriggerHeld;
     public Vector2 aim;
@@ -19,6 +20,7 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref move);
         serializer.SerializeValue(ref isJumpPressed);
         serializer.SerializeValue(ref isJumpHeld);
+        serializer.SerializeValue(ref isCrouchHeld);
         serializer.SerializeValue(ref isTriggerPressed);
         serializer.SerializeValue(ref isTriggerHeld);
         serializer.SerializeValue(ref aim);
@@ -33,10 +35,17 @@ public struct PlayerMoveState : INetworkSerializable
     public Vector2 velocity;
     public Vector2 aim;
     public PlayerState playerState;
+    public bool isCrouched; // The small body, for crouching and sliding
     public float coyoteTimer;
     public float jumpBufferTimer;
     public float wallJumpLockTimer;
     public WeaponState weapon;
+
+    public readonly bool IsGrounded()
+    {
+        return playerState == PlayerState.Idle || playerState == PlayerState.Running
+            || playerState == PlayerState.Crouching || playerState == PlayerState.Sliding;
+    }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -44,6 +53,7 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref velocity);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref playerState);
+        serializer.SerializeValue(ref isCrouched);
         serializer.SerializeValue(ref coyoteTimer);
         serializer.SerializeValue(ref jumpBufferTimer);
         serializer.SerializeValue(ref wallJumpLockTimer);
@@ -72,7 +82,7 @@ public struct WeaponState : INetworkSerializable
 public struct ShotData : INetworkSerializable
 {
     public int tick;
-    public Vector2 position;
+    public Vector2 position; // The shoulder it was fired from
     public Vector2 aim;
     public int shotNumber;
 
