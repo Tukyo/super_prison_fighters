@@ -31,7 +31,22 @@ public enum PixelRamp
     Boots,
     Shirt,
     Metal,
-    Grip
+    Grip,
+    Muscle,
+    Bone,
+    Brain,
+    Gut,
+    Liver,
+    Lung,
+    Heart
+}
+
+// What is behind each pixel, from the outside in
+public enum BodyLayer
+{
+    Skin, // And clothes, hair, weapons
+    Muscle,
+    Bone // And organs
 }
 
 /// <summary>
@@ -43,6 +58,7 @@ public class PixelBodyData : ScriptableObject
     [System.Serializable]
     public struct Piece
     {
+        public BodyLayer layer;
         public BodySegment segment;
         public RectInt area; // Where it sits on the body's canvas, from the bottom left
         public byte[] pixels; // Row by row from the bottom

@@ -18,6 +18,7 @@ GameObject:
   - component: {fileID: 3143387481295639065}
   - component: {fileID: 8058032173350801403}
   - component: {fileID: 1251164741798423222}
+  - component: {fileID: 5433151222006348404}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -174,6 +175,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   config: {fileID: 11400000, guid: 9d80a1fc08490b24a8e20fc4a1432abd, type: 2}
+  canDie: 1
 --- !u!114 &7528906031969212254
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -231,6 +233,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: efdcbad86f6136b4ebb3b07dc03a82ee, type: 2}
+--- !u!114 &5433151222006348404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6934149bf81eec14fac414540e18cb31, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  config: {fileID: 11400000, guid: 50a335c2bff55274c9d04970bf8d2b56, type: 2}
+  pixelBody: {fileID: 539817339752212091}
 --- !u!1 &5010069913703500309
 GameObject:
   m_ObjectHideFlags: 0
@@ -423,3 +440,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d0f70bfc23e247541aaf8b8700a829df, type: 2}
   - {fileID: 11400000, guid: d2fdfa52334809949b3839f4161a7e3d, type: 2}
   - {fileID: 11400000, guid: cb5d6679e09392d41b0b56b12d42dfac, type: 2}
+  - {fileID: 11400000, guid: 263edbc288fe2074ea0a40a754eec991, type: 2}

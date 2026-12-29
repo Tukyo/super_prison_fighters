@@ -1,6 +1,21 @@
 using Unity.Collections;
 using UnityEngine;
 
+// How a body is bent at one moment, so the server can look back at an earlier one
+public class PixelPose
+{
+    public readonly Vector4[] segments = new Vector4[PixelBody.SegmentCount]; // Cosine and sine of the turn, then an offset
+    public float facing = 1f;
+    public bool isHeadInFront;
+
+    public void CopyFrom(PixelPose other)
+    {
+        other.segments.CopyTo(segments, 0);
+        facing = other.facing;
+        isHeadInFront = other.isHeadInFront;
+    }
+}
+
 /// <summary>
 /// Puts a body together from its parts and draws it. The shader reads one canvas per segment, so a segment can turn without redrawing.
 /// </summary>
@@ -13,15 +28,28 @@ public class PixelBody : MonoBehaviour
     // These match PixelBody_Shader
     private const int CanvasWidth = 34;
     private const int CanvasHeight = 50;
-    private const int SegmentCount = 16;
+    public const int SegmentCount = 16;
     private const int ShadesPerRamp = 4;
     private const int PaletteSize = 64;
+    private const int CanvasPixels = CanvasWidth * CanvasHeight;
+    private static readonly Vector2 CanvasCenter = new(13f, 25.5f); // The body's centre on the canvas
+
+    // Which segments grow into each other
+    private static readonly BodySegment[,] Links =
+    {
+        { BodySegment.Torso, BodySegment.Neck }, { BodySegment.Neck, BodySegment.Head },
+        { BodySegment.Torso, BodySegment.Upper_Arm_Front }, { BodySegment.Upper_Arm_Front, BodySegment.Forearm_Front }, { BodySegment.Forearm_Front, BodySegment.Hand_Front },
+        { BodySegment.Torso, BodySegment.Upper_Arm_Back }, { BodySegment.Upper_Arm_Back, BodySegment.Forearm_Back }, { BodySegment.Forearm_Back, BodySegment.Hand_Back },
+        { BodySegment.Torso, BodySegment.Thigh_Front }, { BodySegment.Thigh_Front, BodySegment.Shin_Front }, { BodySegment.Shin_Front, BodySegment.Foot_Front },
+        { BodySegment.Torso, BodySegment.Thigh_Back }, { BodySegment.Thigh_Back, BodySegment.Shin_Back }, { BodySegment.Shin_Back, BodySegment.Foot_Back }
+    };
 
     private MeshRenderer meshRenderer;
     private Material material;
     private Texture2DArray canvases;
     private MaterialPropertyBlock properties;
-    private readonly Vector4[] poses = new Vector4[SegmentCount];
+    private readonly PixelPose pose = new();
+    private readonly byte[] damage = new byte[SegmentCount * CanvasPixels];
     private Texture2D palette; // Not a color array, because the SRP Batcher would share one between every player
 
     private static readonly int CanvasesID = Shader.PropertyToID("_Canvases");
@@ -35,17 +63,17 @@ public class PixelBody : MonoBehaviour
         meshRenderer = GetComponent<MeshRenderer>();
         material = meshRenderer.material;
         properties = new MaterialPropertyBlock();
-        canvases = new Texture2DArray(CanvasWidth, CanvasHeight, SegmentCount, TextureFormat.R8, false, true)
+        canvases = new Texture2DArray(CanvasWidth, CanvasHeight, SegmentCount, TextureFormat.RGBA32, false, true)
         {
             filterMode = FilterMode.Point
         };
 
         for (int i = 0; i < SegmentCount; i++)
         {
-            NativeArray<byte> canvas = canvases.GetPixelData<byte>(0, i);
-            for (int j = 0; j < canvas.Length; j++) canvas[j] = 0;
+            ClearCanvas(i);
         }
 
+        System.Array.Clear(damage, 0, damage.Length);
         foreach (PixelBodyData part in parts) DrawPart(part);
         canvases.Apply(false);
 
@@ -67,15 +95,22 @@ public class PixelBody : MonoBehaviour
 
     public void SetWeapon(PixelBodyData weapon)
     {
-        NativeArray<byte> canvas = canvases.GetPixelData<byte>(0, (int)BodySegment.Weapon);
-        for (int i = 0; i < canvas.Length; i++) canvas[i] = 0;
-
+        ClearCanvas((int)BodySegment.Weapon);
         DrawPart(weapon);
         canvases.Apply(false);
     }
 
-    public void SetFacing(float facing) { material.SetFloat(FacingID, facing); }
-    public void SetHeadInFront(bool isInFront) { material.SetFloat(HeadInFrontID, isInFront ? 1f : 0f); }
+    public void SetFacing(float newFacing)
+    {
+        pose.facing = newFacing;
+        material.SetFloat(FacingID, newFacing);
+    }
+
+    public void SetHeadInFront(bool isInFront)
+    {
+        pose.isHeadInFront = isInFront;
+        material.SetFloat(HeadInFrontID, isInFront ? 1f : 0f);
+    }
 
     /// <summary>
     /// Turns a segment around a joint, and moves that joint to where the pose puts it. Pixels from the body's centre.
@@ -87,22 +122,178 @@ public class PixelBody : MonoBehaviour
         float cos = Mathf.Cos(degrees * Mathf.Deg2Rad);
         float offsetX = joint.x - (cos * posedJoint.x + sin * posedJoint.y);
         float offsetY = joint.y - (cos * posedJoint.y - sin * posedJoint.x);
-        poses[(int)segment] = new Vector4(cos, sin, offsetX, offsetY);
+        pose.segments[(int)segment] = new Vector4(cos, sin, offsetX, offsetY);
     }
 
     public void ApplyPose()
     {
-        properties.SetVectorArray(PosesID, poses);
+        properties.SetVectorArray(PosesID, pose.segments);
         meshRenderer.SetPropertyBlock(properties);
     }
 
+    public PixelPose GetPose() { return pose; }
+
     public void SetVisible(bool isVisible) { meshRenderer.enabled = isVisible; }
+
+    #region WOUNDS
+    /// <summary>
+    /// Follows a bullet through the body in a given pose, to the first pixel still there. The start is in units from the body's centre,
+    /// and thickness is in pixels. False when it flies past.
+    /// </summary>
+    public bool TryHitPixel(PixelPose from, Vector2 start, Vector2 direction, float maxDistance, int thickness, out float distance, out BodySegment segment, out Vector2Int cell)
+    {
+        const float step = 0.5f;
+        const float bodyReach = 48f; // Nothing on the body is farther from its centre than this
+
+        distance = 0f;
+        segment = BodySegment.Torso;
+        cell = default;
+
+        Vector2 pixelStart = new Vector2(start.x * from.facing, start.y) / PixelScale.UnitsPerPixel;
+        Vector2 path = new(direction.x * from.facing, direction.y);
+        Vector2 across = new(-path.y, path.x);
+        float length = maxDistance / PixelScale.UnitsPerPixel;
+
+        // Skips the empty air before and after the body
+        float closest = -Vector2.Dot(pixelStart, path);
+        float first = Mathf.Max(0f, closest - bodyReach);
+        float last = Mathf.Min(length, closest + bodyReach);
+        if ((pixelStart + path * closest).magnitude > bodyReach) return false;
+
+        for (float travelled = first; travelled <= last; travelled += step)
+        {
+            Vector2 middle = pixelStart + path * travelled;
+            distance = travelled * PixelScale.UnitsPerPixel;
+            if (TryReadPixel(from, middle, out segment, out cell)) return true;
+
+            for (float side = 1f; side <= thickness * 0.5f; side++)
+            {
+                if (TryReadPixel(from, middle + across * side, out segment, out cell)) return true;
+                if (TryReadPixel(from, middle - across * side, out segment, out cell)) return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Moves a canvas pixel along a direction in the world, staying on the canvas
+    public Vector2Int PushCell(PixelPose from, Vector2Int cell, BodySegment segment, Vector2 direction, int distance)
+    {
+        Vector4 turn = from.segments[(int)segment];
+        Vector2 path = new(direction.x * from.facing, direction.y);
+        Vector2 drawn = new(turn.x * path.x + turn.y * path.y, turn.x * path.y - turn.y * path.x);
+        Vector2Int pushed = cell + Vector2Int.RoundToInt(drawn * distance);
+
+        return new Vector2Int(Mathf.Clamp(pushed.x, 0, CanvasWidth - 1), Mathf.Clamp(pushed.y, 0, CanvasHeight - 1));
+    }
+
+    private bool TryReadPixel(PixelPose from, Vector2 pixel, out BodySegment segment, out Vector2Int cell)
+    {
+        segment = BodySegment.Head;
+        if (from.isHeadInFront && IsPixelThere(from, pixel, segment, out cell)) return true;
+
+        for (int i = 0; i < SegmentCount; i++)
+        {
+            segment = (BodySegment)i;
+            if (segment != BodySegment.Weapon && IsPixelThere(from, pixel, segment, out cell)) return true;
+        }
+
+        cell = default;
+        return false;
+    }
+
+    private bool IsPixelThere(PixelPose from, Vector2 pixel, BodySegment segment, out Vector2Int cell)
+    {
+        Vector4 turn = from.segments[(int)segment];
+        Vector2 drawn = new Vector2(turn.x * pixel.x + turn.y * pixel.y, turn.x * pixel.y - turn.y * pixel.x) + new Vector2(turn.z, turn.w);
+        cell = Vector2Int.FloorToInt(drawn + CanvasCenter);
+
+        return IsOnCanvas(cell) && IsShown(canvases.GetPixelData<Color32>(0, (int)segment)[cell.y * CanvasWidth + cell.x]);
+    }
+
+    // Tears around the pixel it hit, and across a joint into the segments it grows into
+    public void Wound(WoundData wound, GoreConfig config)
+    {
+        WoundSegment(wound.segment, wound, config);
+
+        for (int i = 0; i < Links.GetLength(0); i++)
+        {
+            if (Links[i, 0] == wound.segment) WoundSegment(Links[i, 1], wound, config);
+            if (Links[i, 1] == wound.segment) WoundSegment(Links[i, 0], wound, config);
+        }
+
+        canvases.Apply(false);
+    }
+
+    private void WoundSegment(BodySegment segment, WoundData wound, GoreConfig config)
+    {
+        NativeArray<Color32> canvas = canvases.GetPixelData<Color32>(0, (int)segment);
+        float radius = wound.size * 0.5f;
+        int reach = Mathf.CeilToInt(radius) + 1;
+
+        for (int y = wound.y - reach; y <= wound.y + reach; y++)
+        {
+            for (int x = wound.x - reach; x <= wound.x + reach; x++)
+            {
+                if (!IsOnCanvas(new Vector2Int(x, y))) continue;
+
+                // The same on every machine, and in both segments where they overlap
+                float ragged = Unity.Mathematics.math.hash(new Unity.Mathematics.int3(x, y, wound.seed)) / (float)uint.MaxValue - 0.5f;
+                float distance = new Vector2(x - wound.x, y - wound.y).magnitude + ragged;
+                if (distance > radius) continue;
+
+                int torn = distance <= radius * 0.5f ? wound.depth : Mathf.Max(1, wound.depth - 1);
+                int index = y * CanvasWidth + x;
+                int damageIndex = (int)segment * CanvasPixels + index;
+                damage[damageIndex] = (byte)Mathf.Min(byte.MaxValue, damage[damageIndex] + torn);
+
+                Color32 pixel = canvas[index];
+                pixel.a = (byte)config.GetLayersGone(damage[damageIndex]);
+                canvas[index] = pixel;
+            }
+        }
+    }
+
+    public void ClearWounds()
+    {
+        System.Array.Clear(damage, 0, damage.Length);
+
+        for (int i = 0; i < SegmentCount; i++)
+        {
+            NativeArray<Color32> canvas = canvases.GetPixelData<Color32>(0, i);
+            for (int j = 0; j < canvas.Length; j++)
+            {
+                Color32 pixel = canvas[j];
+                pixel.a = 0;
+                canvas[j] = pixel;
+            }
+        }
+
+        canvases.Apply(false);
+    }
+
+    private static bool IsOnCanvas(Vector2Int cell) { return cell.x >= 0 && cell.x < CanvasWidth && cell.y >= 0 && cell.y < CanvasHeight; }
+
+    // Matches the shader: red is skin, green muscle, blue bone, and alpha is how many of them are gone
+    private static bool IsShown(Color32 pixel)
+    {
+        if (pixel.r == 0) return false;
+        if (pixel.a == 0) return true;
+        return pixel.a == 1 ? pixel.g != 0 || pixel.b != 0 : pixel.a == 2 && pixel.b != 0;
+    }
+    #endregion
+
+    private void ClearCanvas(int segment)
+    {
+        NativeArray<Color32> canvas = canvases.GetPixelData<Color32>(0, segment);
+        for (int i = 0; i < canvas.Length; i++) canvas[i] = default;
+    }
 
     private void DrawPart(PixelBodyData part)
     {
         foreach (PixelBodyData.Piece piece in part.pieces)
         {
-            NativeArray<byte> canvas = canvases.GetPixelData<byte>(0, (int)piece.segment);
+            NativeArray<Color32> canvas = canvases.GetPixelData<Color32>(0, (int)piece.segment);
             RectInt area = piece.area;
 
             for (int i = 0; i < piece.pixels.Length; i++)
@@ -111,7 +302,11 @@ public class PixelBody : MonoBehaviour
 
                 int x = area.x + i % area.width;
                 int y = area.y + i / area.width;
-                canvas[y * CanvasWidth + x] = piece.pixels[i];
+                Color32 pixel = canvas[y * CanvasWidth + x];
+                if (piece.layer == BodyLayer.Skin) pixel.r = piece.pixels[i];
+                if (piece.layer == BodyLayer.Muscle) pixel.g = piece.pixels[i];
+                if (piece.layer == BodyLayer.Bone) pixel.b = piece.pixels[i];
+                canvas[y * CanvasWidth + x] = pixel;
             }
         }
     }

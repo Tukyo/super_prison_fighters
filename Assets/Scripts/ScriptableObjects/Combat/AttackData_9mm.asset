@@ -13,9 +13,17 @@ MonoBehaviour:
   m_Name: AttackData_9mm
   m_EditorClassIdentifier: 
   look: {fileID: 11400000, guid: 03c59c7990ee63e4c8e6f1739da1bfc4, type: 2}
-  size: {x: 9, y: 4}
+  size: {x: 9, y: 2}
   damage: 25
-  knockback: 12
+  woundSize:
+    Min: 4
+    Max: 6
+  woundReach:
+    Min: 0
+    Max: 4
+  woundDepth:
+    Min: 1
+    Max: 2
   speed: 45
   lifetime: 1.5
   solidLayers:

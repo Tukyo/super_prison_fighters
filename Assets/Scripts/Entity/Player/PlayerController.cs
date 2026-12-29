@@ -62,8 +62,6 @@ public class PlayerController : MonoBehaviour
     public void SetAim(Vector2 newAim) { aim = newAim; }
     public void SetCanHang(bool newCanHang) { canHang = newCanHang; }
     public Vector2 GetShownOffset() { return shownOffset; }
-    public Vector2 GetBodyPosition() { return body.position; }
-    public Collider2D GetBodyCollider() { return bodyCollider; }
     public PixelBody GetPixelBody() { return pixelBody; }
     public PlayerPoseController GetPoseController() { return poseController; }
     public Vector2 GetShoulderOffset()
@@ -82,7 +80,6 @@ public class PlayerController : MonoBehaviour
         spawnPosition = position;
         body.interpolation = isSimulated ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
 
-        healthController.OnDamaged += AddVelocity;
         healthController.OnDied += HandleDied;
         healthController.OnRespawned += HandleRespawned;
 
@@ -109,7 +106,6 @@ public class PlayerController : MonoBehaviour
     {
         if (healthController == null) return; // Never spawned
 
-        healthController.OnDamaged -= AddVelocity;
         healthController.OnDied -= HandleDied;
         healthController.OnRespawned -= HandleRespawned;
     }
@@ -174,7 +170,6 @@ public class PlayerController : MonoBehaviour
     #endregion
 
     #region MOVEMENT
-    public void AddVelocity(Vector2 added) { move.velocity += added; }
     public void SetMoveState(PlayerMoveState newState) { move = newState; }
 
     // Moves the body to the corrected position at once, and leaves the picture where it was to slide over
@@ -229,6 +224,7 @@ public class PlayerController : MonoBehaviour
     private void FinishTick(Vector2 position, float deltaTime)
     {
         UpdateTimers(deltaTime);
+        move.runPhase = Mathf.Repeat(move.runPhase + poseController.GetPhaseStep(move, move.velocity.x, deltaTime), Mathf.PI * 2f);
 
         move.position = position;
         body.MovePosition(position);

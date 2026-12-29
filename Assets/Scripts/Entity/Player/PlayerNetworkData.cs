@@ -40,6 +40,7 @@ public struct PlayerMoveState : INetworkSerializable
     public Vector2 aim;
     public PlayerState playerState;
     public bool isCrouched; // The small body, for crouching and sliding
+    public float runPhase; // Where the legs are in their cycle, so every machine draws the body where the server hits it
     public float coyoteTimer;
     public float jumpBufferTimer;
     public float wallJumpLockTimer;
@@ -70,6 +71,7 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref playerState);
         serializer.SerializeValue(ref isCrouched);
+        serializer.SerializeValue(ref runPhase);
         serializer.SerializeValue(ref coyoteTimer);
         serializer.SerializeValue(ref jumpBufferTimer);
         serializer.SerializeValue(ref wallJumpLockTimer);

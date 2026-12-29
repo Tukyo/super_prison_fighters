@@ -74,7 +74,11 @@ Shader "Custom/PixelBody_Shader"
                 int2 cell = (int2)floor(drawn + CANVAS_CENTER);
                 if (any(cell < 0) || any(cell >= CANVAS_SIZE)) return 0;
 
-                return (int)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, segment).r * 255);
+                // Red is skin, green muscle, blue bone, and alpha is how many of them are gone
+                int4 layers = (int4)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, segment) * 255);
+                if (layers.r == 0 || layers.a > 2) return 0;
+                if (layers.a == 0) return layers.r;
+                return layers.a == 1 && layers.g > 0 ? layers.g : layers.b;
             }
 
             half4 Fragment(Varyings input) : SV_Target

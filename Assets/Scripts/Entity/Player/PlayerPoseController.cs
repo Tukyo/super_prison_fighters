@@ -187,9 +187,10 @@ public class PlayerPoseController : MonoBehaviour
         lean = Mathf.Lerp(lean, targetLean, blend);
         looseFront = BlendArm(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
         looseBack = BlendArm(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
-        float runCycleLength = Mathf.Lerp(config.jogCycleLength, config.runCycleLength, sprintAmount);
-        float cycleLength = isCrouchWalking ? config.crouchCycleLength : runCycleLength;
-        if (isRunning || isCrouchWalking) runPhase += forwardSpeed * Time.deltaTime / (cycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
+        // Moves smoothly by itself, and drifts onto the shared phase so everyone's legs agree
+        runPhase += GetPhaseStep(move, move.velocity.x, Time.deltaTime);
+        float drift = Mathf.DeltaAngle(runPhase * Mathf.Rad2Deg, move.runPhase * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+        runPhase += drift * blend;
 
         LegPose shownFront = BlendLeg(front, GetRunPose(runPhase), runAmount);
         LegPose shownBack = BlendLeg(back, GetRunPose(runPhase + Mathf.PI), runAmount);
@@ -211,6 +212,19 @@ public class PlayerPoseController : MonoBehaviour
 
         pixelBody.SetFacing(facing);
         pixelBody.ApplyPose();
+    }
+
+    // How far the legs get through their cycle, in radians. Backward steps count down
+    public float GetPhaseStep(PlayerMoveState move, float speed, float deltaTime)
+    {
+        int cycleLength;
+        if (move.playerState == PlayerState.Jogging) cycleLength = config.jogCycleLength;
+        else if (move.playerState == PlayerState.Sprinting) cycleLength = config.runCycleLength;
+        else if (move.playerState == PlayerState.Crouching) cycleLength = config.crouchCycleLength;
+        else return 0f;
+
+        float facing = move.aim.x < 0f ? -1f : 1f;
+        return speed * facing * deltaTime / (cycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
     }
 
     #region LEGS

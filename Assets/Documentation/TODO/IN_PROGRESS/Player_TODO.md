@@ -62,8 +62,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Crouch and slide tested by the user
 - [x] Kick sliding, kept on purpose: shooting away from the slide pushes him along, and fast enough clicking keeps it going forever (each shot adds 1.5 speed, friction takes 1.35 between shots). Don't fix it
 - [x] Poses tested by the user: "beyond perfect"
-- [ ] Muscle, bone and organs, shown where the body is hit
-- [ ] Dismemberment: what is cut off becomes its own object with physics
+- [x] Muscle, bone and organs behind his pixels, see [Gore](Gore_TODO.md)
 - [ ] More than one version of each part
 - [ ] Color picker for each clothing item, hair and skin
 

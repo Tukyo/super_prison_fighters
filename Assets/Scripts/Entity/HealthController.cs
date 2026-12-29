@@ -8,8 +8,10 @@ public class HealthController : NetworkBehaviour
     [Header("References")]
     [SerializeField] private HealthConfig config;
 
+    [Header("Settings")]
+    [SerializeField] private bool canDie = true;
+
     // Server only
-    public event Action<Vector2> OnDamaged; // Knockback
     public event Action OnDied;
     public event Action OnRespawned;
 
@@ -23,12 +25,11 @@ public class HealthController : NetworkBehaviour
         if (IsServer) health.Value = config.maxHealth;
     }
 
-    public void TakeDamage(float damage, Vector2 knockback)
+    public void TakeDamage(float damage)
     {
         if (!IsServer || IsDead()) return;
 
-        health.Value -= damage;
-        OnDamaged?.Invoke(knockback);
+        if (canDie) health.Value -= damage;
 
         if (!IsDead()) return;
 

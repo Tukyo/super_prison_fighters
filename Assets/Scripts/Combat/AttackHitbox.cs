@@ -19,6 +19,9 @@ public class AttackHitbox : MonoBehaviour
     private Vector2 direction;
     private float angle;
     private float age;
+    private bool isStopped;
+    private bool hasHitWall;
+    private RaycastHit2D wallHit;
     private float travelled; // Since leaving the muzzle
     private float lastTravelled;
     private Vector2 muzzle;
@@ -64,6 +67,12 @@ public class AttackHitbox : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (isStopped)
+        {
+            Finish();
+            return;
+        }
+
         age += Time.fixedDeltaTime;
         if (age >= attack.lifetime)
         {
@@ -78,62 +87,55 @@ public class AttackHitbox : MonoBehaviour
     private void Sweep(float distance)
     {
         float nearest = distance;
-        bool isHit = false;
-        RaycastHit2D nearestHit = default;
-        HealthController nearestHealth = null;
+        RaycastHit2D wall = default;
+        PlayerNetworkController nearestTarget = null;
+        PixelPose nearestPose = null;
+        BodySegment nearestSegment = default;
+        Vector2Int nearestCell = default;
 
         if (Physics2D.BoxCast(position, size, angle, direction, solidFilter, hits, distance) > 0)
         {
-            isHit = true;
-            nearestHit = hits[0];
-            nearest = hits[0].distance;
+            wall = hits[0];
+            nearest = wall.distance;
         }
 
         foreach (PlayerNetworkController target in PlayerNetworkController.All)
         {
             if (target == owner) continue;
-            if (!TryHitTarget(target, nearest, out RaycastHit2D targetHit)) continue;
+            if (!target.TryGetPastBody(rewindTicks, out Vector2 center, out PixelPose pose)) continue;
 
-            isHit = true;
-            nearestHit = targetHit;
-            nearest = targetHit.distance;
-            nearestHealth = target.GetHealthController();
+            PixelBody body = target.GetPlayerController().GetPixelBody();
+            if (!body.TryHitPixel(pose, position - center, direction, nearest, attack.size.y, out float bodyDistance, out BodySegment segment, out Vector2Int cell)) continue;
+
+            nearest = bodyDistance;
+            nearestTarget = target;
+            nearestPose = pose;
+            nearestSegment = segment;
+            nearestCell = cell;
         }
 
         position += direction * nearest;
         travelled += nearest;
-        if (!isHit) return;
 
-        if (nearestHealth != null) nearestHealth.TakeDamage(attack.damage, direction * attack.knockback);
-        Instantiate(sparkPrefab).Play(look, nearestHit.point, nearestHit.normal);
-        Destroy(gameObject);
-        enabled = false;
+        if (nearestTarget != null)
+        {
+            isStopped = true;
+            nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack);
+            nearestTarget.GetHealthController().TakeDamage(attack.damage);
+        }
+        else if (wall.collider != null)
+        {
+            isStopped = true;
+            hasHitWall = true;
+            wallHit = wall;
+        }
     }
 
-    // Instead of moving the target back in time, casts from the same distance to where the target is now
-    private bool TryHitTarget(PlayerNetworkController target, float distance, out RaycastHit2D targetHit)
+    // A tick after the hit, so the bullet is drawn all the way there first
+    private void Finish()
     {
-        targetHit = default;
-        if (!target.TryGetRewindOffset(rewindTicks, out Vector2 offset, out bool wasCrouched)) return false;
-
-        bool isCrouched = target.GetPlayerController().GetMoveState().isCrouched;
-        target.GetPlayerController().SetBodyShape(wasCrouched);
-
-        ContactFilter2D targetFilter = new();
-        targetFilter.SetLayerMask(1 << target.gameObject.layer);
-        int hitCount = Physics2D.BoxCast(position + offset, size, angle, direction, targetFilter, hits, distance);
-        target.GetPlayerController().SetBodyShape(isCrouched);
-
-        for (int i = 0; i < hitCount; i++)
-        {
-            if (hits[i].collider != target.GetBodyCollider()) continue;
-
-            targetHit = hits[i];
-            targetHit.point -= offset;
-            return true;
-        }
-
-        return false;
+        if (hasHitWall) Instantiate(sparkPrefab).Play(look, wallHit.point, wallHit.normal);
+        Destroy(gameObject);
     }
 
     private void UpdateLook()

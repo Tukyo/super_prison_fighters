@@ -20,6 +20,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerController playerController;
     private PlayerWeaponController weaponController; // Null on the dummy
     private HealthController healthController;
+    private PlayerDamageController damageController;
 
     // Owning client
     private readonly PlayerInputState[] inputHistory = new PlayerInputState[HistorySize];
@@ -33,6 +34,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private int lastSimulatedTick;
     private bool isBuffering;
     private readonly Snapshot[] pastStates = new Snapshot[HistorySize]; // By server tick, to rewind targets
+    private readonly PixelPose[] pastPoses = new PixelPose[HistorySize];
 
     // Other clients
     private struct Snapshot
@@ -50,6 +52,7 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         playerController = GetComponent<PlayerController>();
         healthController = GetComponent<HealthController>();
+        damageController = GetComponent<PlayerDamageController>();
         playerController.Initialize(transform.position, (int)OwnerClientId, IsServer || IsOwner);
 
         if (!playerController.IsDummy())
@@ -83,8 +86,8 @@ public class PlayerNetworkController : NetworkBehaviour
     }
 
     public HealthController GetHealthController() { return healthController; }
+    public PlayerDamageController GetDamageController() { return damageController; }
     public PlayerController GetPlayerController() { return playerController; }
-    public Collider2D GetBodyCollider() { return playerController.GetBodyCollider(); }
 
     void Update()
     {
@@ -185,6 +188,8 @@ public class PlayerNetworkController : NetworkBehaviour
 
         PlayerMoveState state = playerController.GetMoveState();
         pastStates[serverTick % HistorySize] = new Snapshot { tick = serverTick, state = state };
+        pastPoses[serverTick % HistorySize] ??= new PixelPose();
+        pastPoses[serverTick % HistorySize].CopyFrom(playerController.GetPixelBody().GetPose());
         SendStateRpc(state, serverTick, lastSimulatedTick);
     }
 
@@ -219,12 +224,14 @@ public class PlayerNetworkController : NetworkBehaviour
     private int GetServerTick() { return Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime); }
 
     /// <summary>
-    /// How far this player has moved since that many ticks ago, and whether they were crouched then. False if they can't be hit, because they are or were dead.
+    /// Where this body was, and how it was bent, that many ticks ago. With 0 it's the body as drawn right now. False if they can't be hit,
+    /// because they are or were dead.
     /// </summary>
-    public bool TryGetRewindOffset(float ticks, out Vector2 offset, out bool wasCrouched)
+    public bool TryGetPastBody(float ticks, out Vector2 center, out PixelPose pose)
     {
-        offset = Vector2.zero;
-        wasCrouched = playerController.GetMoveState().isCrouched;
+        PixelBody pixelBody = playerController.GetPixelBody();
+        center = pixelBody.transform.position;
+        pose = pixelBody.GetPose();
         if (playerController.IsDead()) return false;
         if (ticks <= 0f) return true;
 
@@ -235,9 +242,9 @@ public class PlayerNetworkController : NetworkBehaviour
         if (earlier.tick != earlierTick || later.tick != earlierTick + 1) return true; // Only just joined
         if (earlier.state.playerState == PlayerState.Dead || later.state.playerState == PlayerState.Dead) return false;
 
-        Vector2 pastPosition = Vector2.Lerp(earlier.state.position, later.state.position, pastTick - earlierTick);
-        offset = playerController.GetBodyPosition() - pastPosition;
-        wasCrouched = pastTick - earlierTick < 0.5f ? earlier.state.isCrouched : later.state.isCrouched;
+        float progress = pastTick - earlierTick;
+        center = Vector2.Lerp(earlier.state.position, later.state.position, progress);
+        pose = pastPoses[(progress < 0.5f ? earlierTick : earlierTick + 1) % HistorySize];
         return true;
     }
 
