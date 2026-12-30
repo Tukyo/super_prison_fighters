@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d510dedd972101408b1f7cc2db62043, type: 3}
+  m_Name: CustomizeZoneData_Chest
+  m_EditorClassIdentifier: 
+  segments: 0500000006000000020000000d000000
+  tabs:
+  - label: SUIT
+    slot: 2
+    color: 2
+    clothes: 0
+    photoCorner: {x: 7, y: 23}
+  - label: SHIRT
+    slot: 3
+    color: 3
+    clothes: 1
+    photoCorner: {x: 7, y: 23}
+  - label: KIT
+    slot: 8
+    color: 9
+    clothes: 0
+    photoCorner: {x: 7, y: 26}
+  - label: INK
+    slot: 16
+    color: 6
+    clothes: 2
+    photoCorner: {x: 7, y: 25}
+  - label: ARMS
+    slot: 15
+    color: 6
+    clothes: 2
+    photoCorner: {x: 12, y: 23}
+  viewCenter: {x: -205, y: 73}
+  viewZoom: 10

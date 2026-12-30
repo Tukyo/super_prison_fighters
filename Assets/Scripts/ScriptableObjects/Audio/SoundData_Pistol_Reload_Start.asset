@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Pistol_Reload_Start
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 8978bbb4af791f343908035110f705ff, type: 3}
+  - {fileID: 8300000, guid: f09bc82d597394d43a0cc47d2308473d, type: 3}
+  - {fileID: 8300000, guid: b372fb235e20c5845b2582b599df633a, type: 3}
+  - {fileID: 8300000, guid: a138243b0b01ac4438443ddbe379e4d8, type: 3}
+  category: 1
+  volume: 0.5
+  pitch:
+    Min: 0.97
+    Max: 1.03
+  isLooping: 0
+  isRecord: 0

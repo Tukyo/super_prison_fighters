@@ -4,7 +4,9 @@ using UnityEngine;
 public class NetworkConfigData : ScriptableObject
 {
     [Header("Session")]
-    public int maxPlayers = 4; // Including the host
+    public int maxPlayers = 8; // Including the host. Everyone needs a cell
+    public string menuScene = "Scene_Menu";
+    public string arenaScene = "Scene_Main";
 
     [Header("Client To Server")]
     public int inputsPerMessage = 4; // Each message repeats this many recent ticks, to survive lost messages

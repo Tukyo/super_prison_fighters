@@ -19,6 +19,9 @@ public enum LookColor
     Hand_Accessory
 }
 
+// What of it shows, for looking at what's under his clothes
+public enum ShownClothes { All, No_Suit, Nothing }
+
 /// <summary>
 /// Everything one prisoner picked. It never changes how hard he is to hit or to kill.
 /// </summary>

@@ -89,6 +89,15 @@ public class PlayerPoseController : MonoBehaviour
     private float recoilRise;
     private float recoilRecoverSpeed;
 
+    private static readonly Vector2 Waist = new(-1f, -3f); // Where he keeps his magazines
+    private static readonly Vector2 GripBottom = new(11f, 2.5f); // Of the gun, held straight ahead
+    private const float ReloadTilt = 14f; // Degrees the gun points up meanwhile
+    private float reloadProgress = -1f; // 0 to 1, below 0 when he isn't
+    private float reloadAmount; // How much his free hand is busy with it
+    private float reloadTilt;
+    private Vector2 reloadPoint;
+    private Vector2 gripPoint;
+
     private Vector2 shoulder;
     private Vector2 drawnShoulder;
     private float shownAimAngle;
@@ -120,6 +129,9 @@ public class PlayerPoseController : MonoBehaviour
         kickAge = 0f;
         recoilPush = 0f;
         recoilRise = 0f;
+        reloadProgress = -1f;
+        reloadAmount = 0f;
+        reloadTilt = 0f;
         shownAimAngle = 0f;
         shownFacing = 1f;
         drawnShoulder = shoulder * PixelScale.UnitsPerPixel;
@@ -135,7 +147,19 @@ public class PlayerPoseController : MonoBehaviour
         return new Vector2(direction.x * shownFacing, direction.y);
     }
 
+    public float GetRunPhase() { return runPhase; }
     public void SetHeldHands(int hands) { heldHands = hands; }
+    public void SetReload(float progress) { reloadProgress = progress; }
+
+    // The bottom of the grip, in units from the body's centre
+    public Vector2 GetGrip() { return new Vector2(gripPoint.x * shownFacing, gripPoint.y) * PixelScale.UnitsPerPixel; }
+
+    // Where the new one is while he brings it up, in units from the body's centre
+    public bool TryGetNewMagazine(out Vector2 place)
+    {
+        place = new Vector2(reloadPoint.x * shownFacing, reloadPoint.y) * PixelScale.UnitsPerPixel;
+        return isBackHandFree && reloadProgress > TakenAt && reloadProgress < InsertedAt;
+    }
 
     public void Recoil(WeaponLookData look)
     {
@@ -418,8 +442,11 @@ public class PlayerPoseController : MonoBehaviour
         headShift += leanShift + Vector2.down * Mathf.Round(config.crouchHeadDuck * duckAmount);
 
         shownFacing = facing;
-        shownAimAngle = Mathf.Atan2(aim.y, Mathf.Abs(aim.x)) * Mathf.Rad2Deg + recoilRise;
+        reloadTilt = Mathf.Lerp(reloadTilt, reloadProgress >= 0f ? ReloadTilt : 0f, 1f - Mathf.Exp(-config.blendSpeed * Time.deltaTime));
+        shownAimAngle = Mathf.Atan2(aim.y, Mathf.Abs(aim.x)) * Mathf.Rad2Deg + recoilRise + reloadTilt;
         Vector2 armShift = chestShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * recoilPush);
+
+        UpdateReload(armShift, chestShift);
 
         pixelBody.SetSegment(BodySegment.Torso, -lean, HipCenter, HipCenter + chestShift - leanShift);
         pixelBody.SetSegment(BodySegment.Neck, 0f, shoulder, shoulder + chestShift);
@@ -431,6 +458,29 @@ public class PlayerPoseController : MonoBehaviour
 
         pixelBody.SetHeadInFront(heldHands > 0 && shownAimAngle > config.headInFrontAngle);
         drawnShoulder = new Vector2(armShift.x * facing, shoulder.y + armShift.y) * PixelScale.UnitsPerPixel;
+    }
+    #endregion
+
+    #region RELOADING
+    // Parts of the whole reload
+    private const float DownAt = 0.2f; // His hand is at his waist
+    private const float TakenAt = 0.42f; // The new magazine is in it
+    private const float UpAt = 0.78f; // Right under the gun
+    private const float InsertedAt = 0.9f;
+
+    private void UpdateReload(Vector2 armShift, Vector2 chestShift)
+    {
+        gripPoint = shoulder + Turn(GripBottom - shoulder, shownAimAngle) + armShift;
+        float wanted = reloadProgress >= 0f && reloadProgress < InsertedAt ? 1f : 0f;
+        reloadAmount = Mathf.MoveTowards(reloadAmount, wanted, Time.deltaTime * 9f);
+        if (reloadProgress < 0f) return;
+
+        Vector2 waist = Waist + chestShift;
+        Vector2 under = gripPoint + Turn(Vector2.down * 5f, shownAimAngle);
+        if (reloadProgress < DownAt) reloadPoint = Vector2.Lerp(gripPoint, waist, Mathf.SmoothStep(0f, 1f, reloadProgress / DownAt));
+        else if (reloadProgress < TakenAt) reloadPoint = waist;
+        else if (reloadProgress < UpAt) reloadPoint = Vector2.Lerp(waist, under, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TakenAt, UpAt, reloadProgress)));
+        else reloadPoint = Vector2.Lerp(under, gripPoint, Mathf.InverseLerp(UpAt, InsertedAt, reloadProgress));
     }
     #endregion
 
@@ -458,6 +508,14 @@ public class PlayerPoseController : MonoBehaviour
             SolveArm(arm, start, GetBracePoint(arm), out float upperBrace, out float lowerBrace);
             upperTurn = Mathf.LerpAngle(upperTurn, upperBrace, braceAmount);
             lowerTurn = Mathf.LerpAngle(lowerTurn, lowerBrace, braceAmount);
+        }
+
+        if (upperArm == BodySegment.Upper_Arm_Back && isFree && reloadAmount > 0.01f)
+        {
+            start = Vector2.Lerp(start, arm.shoulder + chestShift, reloadAmount);
+            SolveArm(arm, start, reloadPoint, out float upperReach, out float lowerReach);
+            upperTurn = Mathf.LerpAngle(upperTurn, upperReach, reloadAmount);
+            lowerTurn = Mathf.LerpAngle(lowerTurn, lowerReach, reloadAmount);
         }
 
         Vector2 elbow = start + Turn(arm.elbow - arm.shoulder, upperTurn);

@@ -13,13 +13,17 @@ public class GoreConfig : ScriptableObject
     public int smallestPiece = 4; // Pixels; anything smaller falls off as loose matter
     public float pieceGravity = 45f;
     [Range(0f, 1f)] public float pieceBounciness = 0.25f;
-    [Range(0f, 1f)] public float pieceFriction = 0.6f;
+    [Range(0f, 1f)] public float pieceFriction = 0.45f;
     public FloatRange pieceSpin = new(-500f, 500f); // Degrees per second
     public float pieceSmoothing = 22f; // For everyone but the host; higher follows closer
 
     [Header("Limp Bodies")]
-    public float limpDamping = 2.5f; // How much bones resist swinging
+    public float limpDamping = 1.2f; // How much bones resist swinging
     [Range(0f, 1f)] public float deathThrow = 0.5f; // Part of the killing shot's throw the body gets
+
+    public float toppleSpeed = 3.2f; // Units per second his head goes over with when he dies. His feet stay where they are
+    public float stiffTime = 0.5f; // Seconds his legs still hold him straight, so he falls over instead of folding up
+    public float stiffness = 60f; // How hard they do
 
     [Header("Coming To Rest")]
     // Once nothing has moved farther than this for a while, it locks in place

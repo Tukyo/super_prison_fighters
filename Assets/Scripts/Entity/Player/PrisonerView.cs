@@ -16,7 +16,7 @@ public class PrisonerView : MonoBehaviour
     private static readonly Vector2 Knee = new(2.4f, -10.7f);
 
     // Closest to you first
-    private static readonly BodySegment[] Standing =
+    public static readonly BodySegment[] Standing =
     {
         BodySegment.Hand_Front, BodySegment.Hand_Back, BodySegment.Forearm_Front, BodySegment.Forearm_Back, BodySegment.Head,
         BodySegment.Upper_Arm_Front, BodySegment.Upper_Arm_Back, BodySegment.Torso, BodySegment.Neck, BodySegment.Shin_Front,
@@ -37,6 +37,20 @@ public class PrisonerView : MonoBehaviour
         BodySegment.Hand_Front, BodySegment.Hand_Back, BodySegment.Forearm_Front, BodySegment.Forearm_Back
     };
 
+    // One arm doing something else than the pose, or on its way
+    private struct Reach
+    {
+        public Vector2 from; // Degrees of the upper arm and the forearm, as in a pose
+        public Vector2 to;
+        public bool isResting; // On its way back to the pose, or there
+        public float startedAt;
+        public float time;
+    }
+
+    private Reach leftReach = new() { isResting = true };
+    private Reach rightReach = new() { isResting = true };
+    private Vector2 leftHand; // Pixels from his middle
+    private Vector2 rightHand;
     private PrisonerPoseData pose;
     private float phase;
 
@@ -49,6 +63,12 @@ public class PrisonerView : MonoBehaviour
         pixelBody.Dress(look);
         SetPose(newPose);
     }
+
+    public void SetGlow(BodySegment[] segments) { pixelBody.SetGlow(segments); }
+
+    // Once he is shown
+    public void SetLook(PrisonerLook look) { pixelBody.Dress(look); }
+    public void SetLookPartly(PrisonerLook whole, PrisonerLook worn, ShownClothes clothes) { pixelBody.DressPartly(whole, worn, clothes); }
 
     public void SetPose(PrisonerPoseData newPose)
     {
@@ -83,14 +103,18 @@ public class PrisonerView : MonoBehaviour
         Vector2 elbow = new(Elbow.x * side, Elbow.y);
         Vector2 wrist = new(Wrist.x * side, Wrist.y);
         float swing = Mathf.Sin(time) * pose.armSwing;
-        float upperAngle = (pose.upperArm + swing) * side;
-        float forearmAngle = (pose.forearm + swing) * side;
+        Vector2 arm = GetArm(side < 0f ? leftReach : rightReach);
+        float upperAngle = (arm.x + swing) * side;
+        float forearmAngle = (arm.y + swing) * side;
 
         Vector2 posedShoulder = shoulder + body;
         Vector2 posedElbow = posedShoulder + Turn(elbow - shoulder, upperAngle);
         pixelBody.SetSegment(upperArm, upperAngle, shoulder, posedShoulder);
         pixelBody.SetSegment(forearm, forearmAngle, elbow, posedElbow);
         pixelBody.SetSegment(hand, forearmAngle, wrist, posedElbow + Turn(wrist - elbow, forearmAngle));
+        Vector2 fingers = posedElbow + Turn((wrist - elbow) * 1.4f, forearmAngle);
+        if (side < 0f) leftHand = fingers;
+        else rightHand = fingers;
 
         Vector2 step = new(pose.spread * side, 0f);
         Vector2 knee = new(Knee.x * side, Knee.y);
@@ -98,6 +122,37 @@ public class PrisonerView : MonoBehaviour
         pixelBody.SetSegment(shin, 0f, knee, knee + step);
         pixelBody.SetSegment(foot, 0f, knee, knee + step);
     }
+
+    #region HANDS
+    // Left is your left. The angles are the same as in a pose
+    public void MoveHand(bool isLeft, Vector2 angles, float time)
+    {
+        Vector2 from = GetArm(isLeft ? leftReach : rightReach);
+        SetReach(isLeft, new Reach { from = from, to = angles, startedAt = Time.time, time = time });
+    }
+
+    public void RestHand(bool isLeft, float time)
+    {
+        Vector2 from = GetArm(isLeft ? leftReach : rightReach);
+        SetReach(isLeft, new Reach { from = from, isResting = true, startedAt = Time.time, time = time });
+    }
+
+    // Pixels from the middle of the world
+    public Vector2 GetHand(bool isLeft) { return (Vector2)transform.position / PixelScale.UnitsPerPixel + (isLeft ? leftHand : rightHand); }
+
+    private void SetReach(bool isLeft, Reach reach)
+    {
+        if (isLeft) leftReach = reach;
+        else rightReach = reach;
+    }
+
+    private Vector2 GetArm(Reach reach)
+    {
+        Vector2 to = reach.isResting ? new Vector2(pose.upperArm, pose.forearm) : reach.to;
+        float share = reach.time > 0f ? Mathf.SmoothStep(0f, 1f, (Time.time - reach.startedAt) / reach.time) : 1f;
+        return new Vector2(Mathf.LerpAngle(reach.from.x, to.x, share), Mathf.LerpAngle(reach.from.y, to.y, share));
+    }
+    #endregion
 
     private static Vector2 Turn(Vector2 way, float degrees) { return Quaternion.Euler(0f, 0f, degrees) * way; }
 }

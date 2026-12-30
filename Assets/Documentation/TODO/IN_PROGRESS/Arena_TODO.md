@@ -1,6 +1,6 @@
 # Arena
 
-The fight happens in the cell block of a prison, with the other prisoners watching. Everything is built from a kit of pieces, so other rooms can be too.
+The fight happens in the cell block of a prison, with the other prisoners watching. Everything is built from a kit of pieces, so other rooms can be too: the menu's cells and the title use it as well.
 
 ## How the kit works
 - `ArenaPieceData` is one piece: its pixels, which layer it's on, and how much light gets to it. `ArenaPiece` puts one in the scene, always on whole pixels. Its position is its bottom left corner.
@@ -17,9 +17,10 @@ The fight happens in the cell block of a prison, with the other prisoners watchi
 - `SkyManager` is the time of day. It follows the server's clock, so nothing is sent. `SkyConfig` has the start hour, how fast time goes, and the colors for each hour. There is one sky behind the whole building.
 
 ## Built
+- [x] The floor, walls, ceiling and pillars are stone and the platforms metal, for sparks and footsteps
 - [x] 55 pieces and the cell block, in the layout the arena already had
 - [x] Lamps, two that flicker, muzzle flashes, and sun and moon through the windows
-- [x] Time of day: starts at 3:48 at night, sunrise after about 9 minutes (at a speed of 0.25)
+- [x] Time of day: starts at 3:48 at night, sunrise after about 4.5 minutes (`hoursPerMinute` is 0.5, set by the user)
 - [x] Fans, cables, chains and a hook that move
 - [x] Every piece a prisoner can wear is also drawn from the front. `PrisonerView` shows any look facing you
 - [x] `CrowdMember`: 58 prisoners in cells, 16 cells with more than one; they cheer when someone dies. Open cells are empty
@@ -30,4 +31,4 @@ The fight happens in the cell block of a prison, with the other prisoners watchi
 ## Later
 - [ ] Blood on the background; the user wants to see it in the game first
 - [ ] Time of day following the rounds, once there are rounds
-- [ ] Looking at and turning your own prisoner, for customizing and the main menu
+- [x] Looking at and turning your own prisoner, for customizing and the main menu

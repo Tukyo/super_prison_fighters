@@ -13,6 +13,7 @@ public struct PlayerInputState : INetworkSerializable
     public bool isSprintHeld;
     public bool isTriggerPressed;
     public bool isTriggerHeld;
+    public bool isReloadPressed;
     public Vector2 aim;
     public float viewedTick; // The server tick this player was seeing everyone else at
 
@@ -27,6 +28,7 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isSprintHeld);
         serializer.SerializeValue(ref isTriggerPressed);
         serializer.SerializeValue(ref isTriggerHeld);
+        serializer.SerializeValue(ref isReloadPressed);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref viewedTick);
     }
@@ -105,6 +107,18 @@ public struct WeaponState : INetworkSerializable
     public int burstShotsLeft;
     public bool isTriggerPending; // Kept until the shot goes off, so a press just before the weapon is ready still counts
     public int shotCount; // Also seeds each shot's spread, so every machine draws the same one
+    public bool isLoaded; // Got its first bullets
+    public bool isChambered; // The next shot is ready
+    public bool hasMagazine;
+    public byte bullets; // In the magazine
+    public bool isReloading;
+    public float reloadTimer; // Seconds left
+    public byte emptyCount; // Goes up each time the trigger is pulled for nothing
+
+    public readonly bool HasSameAmmo(WeaponState other)
+    {
+        return isChambered == other.isChambered && hasMagazine == other.hasMagazine && bullets == other.bullets && isReloading == other.isReloading;
+    }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -113,6 +127,13 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref burstShotsLeft);
         serializer.SerializeValue(ref isTriggerPending);
         serializer.SerializeValue(ref shotCount);
+        serializer.SerializeValue(ref isLoaded);
+        serializer.SerializeValue(ref isChambered);
+        serializer.SerializeValue(ref hasMagazine);
+        serializer.SerializeValue(ref bullets);
+        serializer.SerializeValue(ref isReloading);
+        serializer.SerializeValue(ref reloadTimer);
+        serializer.SerializeValue(ref emptyCount);
     }
 }
 

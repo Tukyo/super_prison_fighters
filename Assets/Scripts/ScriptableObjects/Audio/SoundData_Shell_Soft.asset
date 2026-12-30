@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Shell_Soft
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 53a67bada2556644ebd69574dfb4587c, type: 3}
+  - {fileID: 8300000, guid: 04f259021210cef4bbfe16f051d0e721, type: 3}
+  - {fileID: 8300000, guid: 37a7f45f46cb29d42aeaad801509ffd2, type: 3}
+  - {fileID: 8300000, guid: 5b1815b52b5097b41b695f540073fc82, type: 3}
+  - {fileID: 8300000, guid: 95beadc3d11963c40aecb21789d376fc, type: 3}
+  - {fileID: 8300000, guid: 70607bd4859858f459c5b5f312cd6886, type: 3}
+  - {fileID: 8300000, guid: a6ff82881b77cef4b909e129f33f979b, type: 3}
+  - {fileID: 8300000, guid: 6a66fee2de8f7bb40bf7be10632ea397, type: 3}
+  - {fileID: 8300000, guid: 359a11a34e6d1674cae0c299cec34657, type: 3}
+  category: 1
+  volume: 0.3
+  pitch:
+    Min: 0.92
+    Max: 1.08
+  isLooping: 0
+  isRecord: 0

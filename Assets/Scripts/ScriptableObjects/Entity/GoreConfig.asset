@@ -18,13 +18,16 @@ MonoBehaviour:
   smallestPiece: 4
   pieceGravity: 45
   pieceBounciness: 0.25
-  pieceFriction: 0.6
+  pieceFriction: 0.45
   pieceSpin:
     Min: -500
     Max: 500
   pieceSmoothing: 22
-  limpDamping: 2.5
+  limpDamping: 1.2
   deathThrow: 0.5
+  toppleSpeed: 3.2
+  stiffTime: 0.5
+  stiffness: 60
   restPixels: 1.5
   restDegrees: 8
   restDelay: 0.5

@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Step_Stone_Walk
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: b6f5ab3eb1918584793502bc7b0c88da, type: 3}
+  - {fileID: 8300000, guid: 417909487570eb74cb65242605ea28f3, type: 3}
+  - {fileID: 8300000, guid: 9fd4fb83a467eb040a9d9bc83376778f, type: 3}
+  - {fileID: 8300000, guid: 006493e47b66b594d9b19415d27a8cb8, type: 3}
+  - {fileID: 8300000, guid: c9239f3bbe1a47c4fbcee1ec5bf692c5, type: 3}
+  - {fileID: 8300000, guid: a3e66f63618afbf44b74ff9d10f85dca, type: 3}
+  - {fileID: 8300000, guid: 026f903ebc64a0944a3757ba95a1219f, type: 3}
+  - {fileID: 8300000, guid: 5b3d0c79e40253148bb3b88a43cdea40, type: 3}
+  - {fileID: 8300000, guid: 3c9b7627b9a68ea4db37450c099f4743, type: 3}
+  - {fileID: 8300000, guid: 5701e8e4265c94148b56dc3b3048e25f, type: 3}
+  - {fileID: 8300000, guid: 57c61c680b8af0e4cbf6851997264453, type: 3}
+  - {fileID: 8300000, guid: 90d2064ca829c6d4b8d294f64cffec17, type: 3}
+  - {fileID: 8300000, guid: 533b184104002454caac0e64d467b828, type: 3}
+  - {fileID: 8300000, guid: 87df3a6d381b1ac4b92d208721785671, type: 3}
+  - {fileID: 8300000, guid: 3d237a18e5db9a24aa8b6c1e76148404, type: 3}
+  category: 1
+  volume: 0.35
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 6
+  isLooping: 0
+  isRecord: 0

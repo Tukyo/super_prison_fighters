@@ -8,7 +8,9 @@ public enum SurfaceID
     Cloth,
     Flesh,
     Bone,
-    Organ
+    Organ,
+    Shell,
+    Magazine
 }
 
 /// <summary>

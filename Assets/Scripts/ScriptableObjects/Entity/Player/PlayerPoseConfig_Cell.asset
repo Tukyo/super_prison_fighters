@@ -1,0 +1,135 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a3667ec36cb03d46b21d9a2faf7a31e, type: 3}
+  m_Name: PlayerPoseConfig_Cell
+  m_EditorClassIdentifier: 
+  restedBreathDepth: 1
+  spentBreathDepth: 2
+  headDelay: 0.12
+  runCycleLength: 84
+  thighSwing: 36
+  thighForward: 8
+  stanceKnee: 14
+  swingKnee: 80
+  jogCycleLength: 34
+  jogThighSwing: 20
+  jogSwingKnee: 34
+  hopStride: 0.4
+  leanPerSpeed: 1.5
+  crouchFront:
+    thigh: 88
+    knee: 88
+  crouchBack:
+    thigh: 80
+    knee: 82
+  crouchLean: 6
+  crouchHeadDuck: 0
+  crouchCycleLength: 40
+  crouchSwing: 18
+  slideFront:
+    thigh: 82
+    knee: 6
+  slideBack:
+    thigh: 92
+    knee: 150
+  slideLean: -24
+  slideBackwardFront:
+    thigh: 96
+    knee: 150
+  slideBackwardBack:
+    thigh: -74
+    knee: 6
+  slideBackwardLean: 24
+  jumpFront:
+    thigh: -4
+    knee: 4
+  jumpBack:
+    thigh: -14
+    knee: 10
+  topFront:
+    thigh: 100
+    knee: 112
+  topBack:
+    thigh: 84
+    knee: 98
+  fallFront:
+    thigh: 98
+    knee: 98
+  fallBack:
+    thigh: 82
+    knee: 84
+  fullPoseSpeed: 14
+  topLean: 6
+  fallLean: 0
+  airLeanPerSpeed: 0.6
+  fallFlutter: 3
+  fallFlutterRate: 3.5
+  landFront:
+    thigh: 58
+    knee: 88
+  landBack:
+    thigh: 22
+    knee: 78
+  hardLandingSpeed: 24
+  landRecoverSpeed: 9
+  wallFront:
+    thigh: 72
+    knee: 96
+  wallBack:
+    thigh: 12
+    knee: 34
+  wallAwayFront:
+    thigh: 26
+    knee: 40
+  wallAwayBack:
+    thigh: 10
+    knee: 88
+  wallLean: -7
+  wallAwayLean: -6
+  wallSway: 9
+  wallSwayRate: 2.2
+  braceHeight: 7
+  braceAwayHeight: 1
+  braceSlip: 2
+  hangFront:
+    thigh: 14
+    knee: 26
+  hangBack:
+    thigh: -4
+    knee: 20
+  hangAwayLean: -9
+  hangSway: 6
+  hangSwayRate: 0.6
+  climbFront:
+    thigh: 112
+    knee: 128
+  climbBack:
+    thigh: -12
+    knee: 14
+  climbLean: 20
+  restFrontArm:
+    upperArm: -4
+    elbow: 14
+  restBackArm:
+    upperArm: 8
+    elbow: 14
+  airFrontArm:
+    upperArm: -30
+    elbow: 55
+  airBackArm:
+    upperArm: 42
+    elbow: 40
+  armSwing: 16
+  runElbow: 14
+  blendSpeed: 10
+  footFollow: 0.5
+  headInFrontAngle: 55

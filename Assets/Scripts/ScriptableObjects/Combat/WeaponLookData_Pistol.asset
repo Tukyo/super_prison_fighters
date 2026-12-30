@@ -13,7 +13,22 @@ MonoBehaviour:
   m_Name: WeaponLookData_Pistol
   m_EditorClassIdentifier: 
   body: {fileID: 11400000, guid: 5ebf759afc518634ab5127c99b74e3b3, type: 2}
+  openBody: {fileID: 11400000, guid: 96033f95dc4729041963c177db25c473, type: 2}
+  bodyWithoutMagazine: {fileID: 11400000, guid: 2593394e4e62733488d95e2725ee8bb8, type: 2}
+  openBodyWithoutMagazine: {fileID: 11400000, guid: 183ed7be4e1d73d42aabfa9564352c96, type: 2}
+  slideTime: 0.07
   muzzleDistance: 21
+  shotSound: 2
+  emptySound: 3
+  reloadStartSound: 4
+  reloadEndSound: 5
+  shell: {fileID: 11400000, guid: 1045f96ac2b1248439b6d0579fe6af9a, type: 2}
+  shellDistance: 15
+  shellSpeed:
+    Min: 5
+    Max: 12
+  shellTilt: 25
+  shellSpread: 35
   recoilPush:
     Min: 2
     Max: 3

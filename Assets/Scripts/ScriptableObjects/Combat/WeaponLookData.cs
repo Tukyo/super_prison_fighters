@@ -5,7 +5,24 @@ public class WeaponLookData : ScriptableObject
 {
     [Header("Weapon")]
     public PixelBodyData body; // Its pixels, placed in the hands
+    public PixelBodyData openBody; // With the slide back
+    public PixelBodyData bodyWithoutMagazine;
+    public PixelBodyData openBodyWithoutMagazine;
+    public float slideTime = 0.07f; // Seconds the slide stays back after a shot
     public int muzzleDistance = 21; // Pixels from the shoulder
+
+    [Header("Sound")]
+    public SoundID shotSound = SoundID.None;
+    public SoundID emptySound = SoundID.None; // Pulling the trigger with nothing in it
+    public SoundID reloadStartSound = SoundID.None;
+    public SoundID reloadEndSound = SoundID.None;
+
+    [Header("Shells")]
+    public LoosePieceData shell;
+    public int shellDistance = 15; // Pixels from the shoulder to where they come out
+    public FloatRange shellSpeed = new(5f, 12f); // Units per second
+    public float shellTilt = 25f; // Degrees back from straight up out of the gun
+    public float shellSpread = 35f; // Degrees to either side of that
 
     [Header("Recoil")]
     public IntRange recoilPush = new(2, 3); // Pixels the arms are pushed back

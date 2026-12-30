@@ -46,6 +46,7 @@ public class SeveredPiece : NetworkBehaviour
     [SerializeField] private GoreConfig config;
     [SerializeField] private PlayerLookConfig look;
     [SerializeField] private PixelBody pixelBody;
+    [SerializeField] private BodyFallSound fallSound;
 
     public static readonly List<SeveredPiece> All = new(); // Oldest first
 
@@ -58,6 +59,7 @@ public class SeveredPiece : NetworkBehaviour
     private PrisonerLook prisoner;
     private bool hasLostHeadgear;
     private bool isReady;
+    private bool isBody; // Has the torso, so it falls like a body
 
     private BodyBlood blood; // Server only
     private RagdollBones ragdoll; // Server only
@@ -92,6 +94,9 @@ public class SeveredPiece : NetworkBehaviour
         piece.ragdoll.Throw(velocity, spin);
         return piece;
     }
+
+    // Server only. For a whole body, the way the shot went
+    public void Topple(float way) { ragdoll.Topple(way * config.toppleSpeed, config.stiffTime); }
 
     private void FindStarts()
     {
@@ -139,6 +144,7 @@ public class SeveredPiece : NetworkBehaviour
             ragdoll = new RagdollBones(gameObject.layer, pixelBody, startPose, starts, state.center, config, material);
         }
 
+        isBody = pixelBody.CountShownIn(1 << (int)BodySegment.Torso) > 0;
         isReady = true;
         All.Add(this);
     }
@@ -160,6 +166,7 @@ public class SeveredPiece : NetworkBehaviour
         if (blood.IsBleeding()) blood.Run(pose, transform.position, Vector2.zero, false, Time.fixedDeltaTime);
         if (ragdoll.IsResting && hasSentRest) return;
 
+        ragdoll.HoldStraight(Time.fixedDeltaTime, config);
         ragdoll.UpdateRest(Time.fixedDeltaTime, config);
         ReadRagdoll();
 
@@ -192,6 +199,7 @@ public class SeveredPiece : NetworkBehaviour
         }
 
         ShowState();
+        if (isBody) fallSound.UpdateFall(shown.center);
         if (!isResting || !HasArrived()) return;
 
         shown.center = state.center;

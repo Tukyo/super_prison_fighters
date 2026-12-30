@@ -50,6 +50,18 @@ public class ArenaPiece : MonoBehaviour
         Rebuild();
     }
 
+    public ArenaPieceData GetData() { return data; }
+
+    // Its first frame, without mirroring. Pixels from the middle of the world
+    public Color32 GetColor(Vector2Int place)
+    {
+        Vector2Int pixel = place - Vector2Int.RoundToInt((Vector2)transform.position / PixelScale.UnitsPerPixel);
+        pixel.x = Mathf.Clamp(pixel.x, 0, data.size.x - 1);
+        pixel.y = Mathf.Clamp(pixel.y, 0, data.size.y - 1);
+        byte color = data.pixels[pixel.y * data.size.x + pixel.x];
+        return color == 0 || color == ArenaPieceData.Glass ? new Color32(0, 0, 0, 255) : data.colors[color - 1];
+    }
+
     private void Rebuild()
     {
         if (data == null || shader == null) return;
@@ -74,6 +86,7 @@ public class ArenaPiece : MonoBehaviour
         mesh.Clear();
         mesh.SetVertices(corners);
         mesh.SetUVs(0, places);
+        mesh.SetUVs(1, new Vector4[4]); // It doesn't fall. Left out, the shader would get the places again
         mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
         mesh.RecalculateBounds();
 

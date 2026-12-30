@@ -27,6 +27,7 @@ public class InputManager : MonoBehaviour
         CacheAllActions();
 
         actions.Player.Enable();
+        actions.UI.Enable();
     }
 
     void OnDestroy()
@@ -34,6 +35,7 @@ public class InputManager : MonoBehaviour
         if (Instance != this) return;
 
         actions.Player.Disable();
+        actions.UI.Disable();
         actions.Dispose();
         Instance = null;
     }

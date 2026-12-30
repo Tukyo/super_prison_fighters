@@ -33,4 +33,12 @@ public class BodyPartData : PixelBodyData
     public string label;
     public SurfaceID material = SurfaceID.Cloth; // How it flies once it's shot off
     public IntRange hiddenHairRows; // For hats: rows of the canvas where hair is inside it, up to but not including the last
+
+    // His hair, hats and masks always stay on
+    public static bool IsOff(Piece piece, ShownClothes clothes)
+    {
+        if (piece.segment == BodySegment.Head || clothes == ShownClothes.All) return false;
+        if (piece.layer == BodyLayer.Suit) return true;
+        return clothes == ShownClothes.Nothing && (piece.layer == BodyLayer.Accessory || piece.layer == BodyLayer.Undergarments);
+    }
 }

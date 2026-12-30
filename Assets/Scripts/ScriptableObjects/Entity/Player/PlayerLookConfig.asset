@@ -42,6 +42,35 @@ MonoBehaviour:
       rgba: 4281225348
     - serializedVersion: 2
       rgba: 4282397749
+  firstLook:
+    parts: 0b0601010101000100000000000000000000
+    colors:
+    - serializedVersion: 2
+      rgba: 4286031327
+    - serializedVersion: 2
+      rgba: 4281870891
+    - serializedVersion: 2
+      rgba: 4280248025
+    - serializedVersion: 2
+      rgba: 4290430924
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4283185707
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4282397749
+    - serializedVersion: 2
+      rgba: 4282397749
   parts: {fileID: 11400000, guid: 83a710a3cd8dffc4f8484d7d14cad96f, type: 2}
   bareChance: 0.55
   skinColors:

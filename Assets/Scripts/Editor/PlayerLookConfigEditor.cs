@@ -14,27 +14,33 @@ public class PlayerLookConfigEditor : Editor
     public override void OnInspectorGUI()
     {
         DrawDefaultInspector();
-        GUILayout.Space(10);
-        EditorGUILayout.LabelField("Your Prisoner", EditorStyles.boldLabel);
+        DrawLook("Your Prisoner", "Used the next time you join, when Is Random is off.", ref config.myLook);
+        DrawLook("First Prisoner", "What a new player starts with in the menu.", ref config.firstLook);
+    }
 
-        bool isUnset = config.myLook.parts == null || config.myLook.parts.Length != PrisonerLook.SlotCount || config.myLook.colors.Length != PrisonerLook.ColorCount;
+    private void DrawLook(string title, string help, ref PrisonerLook edited)
+    {
+        GUILayout.Space(10);
+        EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
+
+        bool isUnset = edited.parts == null || edited.parts.Length != PrisonerLook.SlotCount || edited.colors.Length != PrisonerLook.ColorCount;
         if (GUILayout.Button("Randomize") || isUnset)
         {
             Undo.RecordObject(config, "Randomize Prisoner");
-            config.myLook = PrisonerLook.CreateRandom(config);
+            edited = PrisonerLook.CreateRandom(config);
             EditorUtility.SetDirty(config);
         }
 
-        EditorGUILayout.HelpBox("Used the next time you join, when Is Random is off.", MessageType.Info);
+        EditorGUILayout.HelpBox(help, MessageType.Info);
         EditorGUI.BeginChangeCheck();
-        PrisonerLook look = new() { parts = (byte[])config.myLook.parts.Clone(), colors = (Color32[])config.myLook.colors.Clone() };
+        PrisonerLook look = new() { parts = (byte[])edited.parts.Clone(), colors = (Color32[])edited.colors.Clone() };
         for (int i = 0; i < look.parts.Length; i++) look.parts[i] = DrawSlot((LookSlot)i, look.parts[i]);
         GUILayout.Space(6);
         for (int i = 0; i < look.colors.Length; i++) look.colors[i] = EditorGUILayout.ColorField(GetName((LookColor)i) + " Color", look.colors[i]);
         if (!EditorGUI.EndChangeCheck()) return;
 
         Undo.RecordObject(config, "Change Prisoner");
-        config.myLook = look;
+        edited = look;
         EditorUtility.SetDirty(config);
     }
 

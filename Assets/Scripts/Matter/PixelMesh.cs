@@ -15,12 +15,16 @@ public class PixelMesh
 
     public void Create(MeshFilter filter)
     {
-        mesh = new Mesh { indexFormat = IndexFormat.UInt32 };
+        mesh = new Mesh { indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave };
         mesh.MarkDynamic();
         filter.sharedMesh = mesh;
     }
 
-    public void Remove() { Object.Destroy(mesh); }
+    public void Remove()
+    {
+        if (Application.isPlaying) Object.Destroy(mesh);
+        else Object.DestroyImmediate(mesh);
+    }
 
     public void Clear()
     {

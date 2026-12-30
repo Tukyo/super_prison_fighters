@@ -13,7 +13,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: Tukyo Games
-  productName: Tukyowave
+  productName: Super Prison Fighters
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.13725491, g: 0.12156863, b: 0.1254902, a: 1}
@@ -601,14 +601,14 @@ PlayerSettings:
   editorAssembliesCompatibilityLevel: 1
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: Tukyowave
+  metroPackageName: SuperPrisonFighters
   metroPackageVersion: 
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
   metroCertificateIssuer: 
   metroCertificateNotAfter: 0000000000000000
-  metroApplicationDescription: Tukyowave
+  metroApplicationDescription: Super Prison Fighters
   wsaImages: {}
   metroTileShortName: 
   metroTileShowName: 0
@@ -682,7 +682,7 @@ PlayerSettings:
   cloudProjectId: 5f09c078-2951-42c9-beb4-72a8a79b084f
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: Tukyowave
+  projectName: Super Prison Fighters
   organizationId: tukyo
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0

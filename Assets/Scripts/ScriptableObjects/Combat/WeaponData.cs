@@ -18,6 +18,7 @@ public class WeaponData : ScriptableObject
     [Header("Parts")]
     public AttackData attack;
     public WeaponLookData look;
+    public MagazineData magazine;
 
     [Header("Holding")]
     [Range(0, 2)] public int handsNeeded = 1; // Any hand it doesn't need can do something else
@@ -28,6 +29,9 @@ public class WeaponData : ScriptableObject
     public int bulletsPerShot = 1;
     public float spread = 2f; // Degrees, across the whole cone
     public float kick = 1.5f; // Speed the shooter is pushed back by
+
+    [Header("Reloading")]
+    public float reloadTime = 1.2f; // Seconds
 
     [Header("Burst Only")]
     public int burstCount = 3;

@@ -47,6 +47,7 @@ public class RagdollBones
     };
 
     private const float MassPerPixel = 0.02f;
+    private const int FirstLegBone = 6;
     private const float SmallestMass = 0.15f; // A tiny bone on a heavy one makes joints shake
 
     private readonly Rigidbody2D[] bones = new Rigidbody2D[Data.Length];
@@ -60,6 +61,7 @@ public class RagdollBones
     private readonly float[] restAngles = new float[Data.Length];
     private float restTime;
     private float awakeTime;
+    private float stiffTime; // Seconds left
 
     public bool IsResting { get; private set; }
 
@@ -152,6 +154,52 @@ public class RagdollBones
 
             bone.linearVelocity = velocity;
             bone.angularVelocity = spin.GetRandom();
+        }
+    }
+
+    /// <summary>
+    /// Tips the whole body over its feet. Below 0 is to the left.
+    /// </summary>
+    public void Topple(float speed, float newStiffTime)
+    {
+        stiffTime = newStiffTime;
+        float lowest = float.MaxValue;
+        float highest = float.MinValue;
+        foreach (Rigidbody2D bone in bones)
+        {
+            if (bone == null) continue;
+
+            lowest = Mathf.Min(lowest, bone.position.y);
+            highest = Mathf.Max(highest, bone.position.y);
+        }
+
+        float height = Mathf.Max(0.3f, highest - lowest); // Someone who was crouched or lying doesn't spin like mad
+        foreach (Rigidbody2D bone in bones)
+        {
+            if (bone == null) continue;
+
+            bone.linearVelocity += Vector2.right * (speed * (bone.position.y - lowest) / height);
+            bone.angularVelocity -= speed / height * Mathf.Rad2Deg;
+        }
+    }
+
+    // His legs straighten out toward how they were drawn, which is standing
+    public void HoldStraight(float deltaTime, GoreConfig config)
+    {
+        if (stiffTime <= 0f) return;
+
+        stiffTime -= deltaTime;
+        for (int i = FirstLegBone; i < Data.Length; i++)
+        {
+            Rigidbody2D bone = bones[i];
+            Rigidbody2D parent = bones[Data[i].parent];
+            if (bone == null || parent == null) continue;
+
+            float drawn = Mathf.DeltaAngle(startPose.GetAngle(Data[Data[i].parent].segments[0]), startPose.GetAngle(Data[i].segments[0])) * startPose.facing;
+            float bend = Mathf.DeltaAngle(parent.rotation, bone.rotation) + drawn;
+            float push = -bend * config.stiffness * deltaTime;
+            bone.angularVelocity += push;
+            parent.angularVelocity -= push * bone.inertia / parent.inertia;
         }
     }
 

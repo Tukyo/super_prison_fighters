@@ -44,10 +44,16 @@ Shader "Custom/Arena_Shader"
             float4 _StainArea; // The bottom left pixel, then the size; nothing outside of play
             TEXTURE2D(_Stains);
 
+            // Set by TitleCollapse
+            float _FallTime; // Seconds since the title started to break
+            float4 _BrokenArea; // The bottom left pixel
+            TEXTURE2D(_BrokenLook); // What each pixel's piece is made of inside, and how bright it is there
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float4 place : TEXCOORD0;
+                float4 fall : TEXCOORD1; // Pixels per second it flies off with, when, and 1 if it falls as a broken piece, 2 as it is
             };
 
             struct Varyings
@@ -55,13 +61,30 @@ Shader "Custom/Arena_Shader"
                 float4 positionCS : SV_POSITION;
                 float2 positionWS : TEXCOORD0;
                 float4 place : TEXCOORD1; // Pixel within the piece, then its size
+                float2 moved : TEXCOORD2; // Units it fell from its place, so its blood comes along
+                nointerpolation float isBroken : TEXCOORD3;
             };
+
+            // In whole pixels. It cracks apart a moment before it goes
+            float2 GetFall(float4 fall)
+            {
+                const float crackTime = 0.12; // Matches TitleCollapse
+                const float gravity = 1620;
+
+                float time = _FallTime - fall.z;
+                if (fall.w < 0.5 || time <= -crackTime) return 0;
+                if (time <= 0) return sign(fall.xy);
+                return round(fall.xy * time - float2(0, 0.5 * gravity * time * time));
+            }
 
             Varyings Vertex(Attributes input)
             {
                 Varyings output;
-                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
-                output.positionWS = TransformObjectToWorld(input.positionOS.xyz).xy;
+                output.moved = GetFall(input.fall) / 36;
+                output.isBroken = input.fall.w > 0.5 && input.fall.w < 1.5 && _FallTime > input.fall.z;
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz) + float3(output.moved, 0);
+                output.positionCS = TransformWorldToHClip(positionWS);
+                output.positionWS = positionWS.xy;
                 output.place = input.place;
                 return output;
             }
@@ -93,6 +116,15 @@ Shader "Custom/Arena_Shader"
                 return pixel;
             }
 
+            // Fresh stone inside, lit from above, the same way the rubble is drawn
+            float3 ShowBroken(float3 color, float2 place)
+            {
+                float4 look = LOAD_TEXTURE2D(_BrokenLook, (int2)(place - _BrokenArea.xy));
+                float3 drawn = LinearToSRGB(color);
+                if (any(look.rgb > 0)) drawn = lerp(drawn, look.rgb, 0.65);
+                return SRGBToLinear(min(drawn * look.a * 2.5, 0.92));
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 size = input.place.zw;
@@ -107,7 +139,10 @@ Shader "Custom/Arena_Shader"
                 clip(color.a - 0.1);
                 if (color.a < 0.9) return half4(SRGBToLinear(GetSky(input.positionWS)), 1);
 
-                float2 cell = floor(input.positionWS * 36) - _StainArea.xy;
+                float2 place = floor((input.positionWS - input.moved) * 36);
+                if (input.isBroken > 0.5) color.rgb = ShowBroken(color.rgb, place);
+
+                float2 cell = place - _StainArea.xy;
                 bool isInArea = all(cell >= 0) && all(cell < _StainArea.zw);
                 float amount = _IsSolid > 0.5 && isInArea ? LOAD_TEXTURE2D(_Stains, (int2)cell).r : 0;
                 if (amount > 0)
@@ -116,7 +151,8 @@ Shader "Custom/Arena_Shader"
                     color.rgb = lerp(color.rgb, blood, lerp(_BloodThin, 1, amount));
                 }
 
-                return half4(ApplyLight(color.rgb, input.positionWS, _Light.x, _Light.y, _IsSolid < 0.5), 1);
+                float2 reach = input.isBroken > 0.5 ? float2(0.85, 1.8) : _Light.xy; // Like loose matter
+                return half4(ApplyLight(color.rgb, input.positionWS, reach.x, reach.y, _IsSolid < 0.5), 1);
             }
             ENDHLSL
         }

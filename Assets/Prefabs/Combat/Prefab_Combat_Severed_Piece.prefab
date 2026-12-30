@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 2578173251811524639}
   - component: {fileID: 128876124439400520}
   - component: {fileID: 2214825832504867645}
+  - component: {fileID: 6802268010736014778}
   m_Layer: 10
   m_Name: Prefab_Combat_Severed_Piece
   m_TagString: Untagged
@@ -77,6 +78,20 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 50a335c2bff55274c9d04970bf8d2b56, type: 2}
   look: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   pixelBody: {fileID: 8674840483455330070}
+  fallSound: {fileID: 6802268010736014778}
+--- !u!114 &6802268010736014778
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5606103600346761262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 570c9b4fb7a729c4a9204a062ac111dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 82c7a494586191c419c0c03cb8c46200, type: 2}
 --- !u!1 &6508687422874352807
 GameObject:
   m_ObjectHideFlags: 0
@@ -179,3 +194,5 @@ MonoBehaviour:
   parts:
   - {fileID: 11400000, guid: 0a19324caf3b69045b063740078994d5, type: 2}
   - {fileID: 11400000, guid: 263edbc288fe2074ea0a40a754eec991, type: 2}
+  closeRenderer: {fileID: 0}
+  isFrontView: 0

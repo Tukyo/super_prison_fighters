@@ -12,7 +12,6 @@ public class LightManager : MonoBehaviour
 
     [Header("References")]
     [SerializeField] private LightConfig config;
-    [SerializeField] private Camera arenaCamera;
 
     private const int MostLights = 32; // These match the shaders
     private const int RaysPerLight = 5;
@@ -27,6 +26,8 @@ public class LightManager : MonoBehaviour
 
     private LevelPixels level;
     private Texture2D solidTexture;
+    private byte[] solid; // What stops light: the level, and any LightWall
+    private int shownWalls = -1;
     private RenderTexture playerMask;
     private RenderTexture reach;
     private RenderTexture lit; // With the players' shadows, for the background
@@ -59,11 +60,9 @@ public class LightManager : MonoBehaviour
         Instance = this;
         level = LevelManager.GetPixels();
 
-        byte[] solid = new byte[level.Count];
-        for (int i = 0; i < solid.Length; i++) solid[i] = level.solid[i] ? byte.MaxValue : (byte)0;
+        solid = new byte[level.Count];
         solidTexture = new Texture2D(level.width, level.height, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
-        solidTexture.SetPixelData(solid, 0);
-        solidTexture.Apply(false);
+        MarkWalls();
 
         playerMask = Create(level.width, level.height, RenderTextureFormat.R8);
         reach = Create(Directions, MostLights * RaysPerLight, RenderTextureFormat.RGHalf);
@@ -108,12 +107,32 @@ public class LightManager : MonoBehaviour
         return texture;
     }
 
+    private void MarkWalls()
+    {
+        shownWalls = LightWall.Version;
+        for (int i = 0; i < solid.Length; i++) solid[i] = level.solid[i] ? byte.MaxValue : (byte)0;
+        foreach (LightWall wall in LightWall.All) MarkWall(wall.GetArea());
+
+        solidTexture.SetPixelData(solid, 0);
+        solidTexture.Apply(false);
+    }
+
+    private void MarkWall(RectInt area)
+    {
+        foreach (Vector2Int pixel in area.allPositionsWithin)
+        {
+            if (level.TryGetCell(pixel.x, pixel.y, out int cell)) solid[cell] = byte.MaxValue;
+        }
+    }
+
     // Only for show, so every machine lights its own
     public void AddFlash(Vector2 position) { flashes.Add(new Flash { position = position, endsAt = Time.time + config.flashDuration }); }
 
     private void Draw(ScriptableRenderContext context, Camera drawn)
     {
-        if (drawn != arenaCamera) return;
+        if (drawn != CameraManager.Instance.GetMainCamera()) return;
+
+        if (shownWalls != LightWall.Version) MarkWalls();
 
         int count = ListLights();
         commands.Clear();

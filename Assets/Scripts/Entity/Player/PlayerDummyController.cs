@@ -74,6 +74,13 @@ public class PlayerDummyController : NetworkBehaviour
 
         Vector2 toTarget = target.transform.position - self.transform.position;
         input.aim = Quaternion.Euler(0f, 0f, aimOff) * toTarget.normalized;
+        WeaponState weapon = self.GetPlayerController().GetMoveState().weapon;
+        if (weapon.isLoaded && !weapon.isChambered)
+        {
+            input.isReloadPressed = !weapon.isReloading;
+            return;
+        }
+
         if (Time.time < nextShot) return;
 
         nextShot = Time.time + shotDelay.GetRandom();

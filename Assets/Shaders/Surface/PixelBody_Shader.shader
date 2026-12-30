@@ -7,6 +7,8 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] _EmberShade ("Ember Shade", Float) = 0
         [HideInInspector] _HeadInFront ("Head In Front", Float) = 0
         [HideInInspector] [NoScaleOffset] _Canvases ("Canvases", 2DArray) = "" {}
+        [HideInInspector] [NoScaleOffset] _GhostCanvases ("Ghost Canvases", 2DArray) = "" {}
+        [HideInInspector] _Ghost ("Ghost", Float) = 0
         [HideInInspector] [NoScaleOffset] _StainCanvases ("Stain Canvases", 2DArray) = "" {}
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
@@ -44,14 +46,18 @@ Shader "Custom/PixelBody_Shader"
                 float _Ambient;
                 float _Tint;
                 float _IsShadowed;
+                float _Ghost; // How much you see of what he took off in the menu, 0 for nothing
             CBUFFER_END
 
             float _Order[SEGMENT_COUNT]; // Segments, closest to you first; below 0 for none
+
+            float _Glows[SEGMENT_COUNT]; // 1 for what is lit up in the menu
 
             float4 _Poses[SEGMENT_COUNT]; // Cosine and sine of the turn, then an offset
             TEXTURE2D(_Palette);
             float4 _Smoke; // Where a cigarette smokes, then 1 if there is one
             TEXTURE2D_ARRAY(_Canvases); // The shade showing at each pixel
+            TEXTURE2D_ARRAY(_GhostCanvases); // The same with everything on
             TEXTURE2D_ARRAY(_StainCanvases); // How full of blood each pixel is
 
             // Set by BloodManager
@@ -95,11 +101,12 @@ Shader "Custom/PixelBody_Shader"
                 return (int2)floor(drawn + CANVAS_CENTER);
             }
 
-            int ReadSegment(float2 pixel, int segment)
+            int ReadSegment(float2 pixel, int segment, bool isGhost)
             {
                 int2 cell = GetCell(pixel, segment);
                 if (any(cell < 0) || any(cell >= CANVAS_SIZE)) return 0;
 
+                if (isGhost) return (int)round(LOAD_TEXTURE2D_ARRAY(_GhostCanvases, cell, segment).r * 255);
                 return (int)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, segment).r * 255);
             }
 
@@ -114,32 +121,44 @@ Shader "Custom/PixelBody_Shader"
                 return frac(sin(floor(rise) * 12.9898) * 43758.5453) > 0.25 + away.y * 0.045;
             }
 
-            int FindShade(float2 pixel, out int segment)
+            int FindShade(float2 pixel, bool isGhost, out int segment)
             {
                 segment = HEAD;
-                int shade = _HeadInFront > 0.5 ? ReadSegment(pixel, HEAD) : 0;
+                int shade = _HeadInFront > 0.5 ? ReadSegment(pixel, HEAD, isGhost) : 0;
 
                 for (int i = 0; i < SEGMENT_COUNT && shade == 0; i++)
                 {
                     if (_Order[i] < 0) continue;
 
                     segment = (int)_Order[i];
-                    shade = ReadSegment(pixel, segment);
+                    shade = ReadSegment(pixel, segment, isGhost);
                 }
 
                 return shade;
+            }
+
+            float3 GetColor(int shade, int segment)
+            {
+                float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
+                float glow = _Glows[segment] * (0.7 + 0.3 * sin(_Time.y * 6));
+                return saturate(color * (1 + 0.35 * glow) + 0.1 * glow);
             }
 
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 pixel = float2(input.pixel.x * _Facing, input.pixel.y);
                 int segment;
-                int shade = FindShade(pixel, segment);
+                int shade = FindShade(pixel, false, segment);
+
+                int ghostSegment = 0;
+                int ghost = _Ghost > 0 ? FindShade(pixel, true, ghostSegment) : 0;
+                if (shade == 0 && ghost != 0) return half4(ApplyLight(SRGBToLinear(GetColor(ghost, ghostSegment)), input.positionWS, _LampReach, _Ambient, false), _Ghost);
 
                 if (shade == 0 && IsSmoke(pixel)) return half4(0.2, 0.2, 0.23, 1);
                 clip(shade - 1);
 
-                float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
+                float3 color = GetColor(shade, segment);
+                if (ghost != 0 && ghost != shade) color = lerp(color, GetColor(ghost, ghostSegment), _Ghost);
                 float3 lit = SRGBToLinear(color);
                 if (shade == (int)_EmberShade) return half4(lit * (0.6 + 0.8 * abs(sin(_Time.y * 2.3))), 1);
 
@@ -155,7 +174,7 @@ Shader "Custom/PixelBody_Shader"
             half4 MaskFragment(Varyings input) : SV_Target
             {
                 int segment;
-                clip(FindShade(float2(input.pixel.x * _Facing, input.pixel.y), segment) - 1);
+                clip(FindShade(float2(input.pixel.x * _Facing, input.pixel.y), false, segment) - 1);
                 return 1;
             }
             ENDHLSL
@@ -165,6 +184,7 @@ Shader "Custom/PixelBody_Shader"
             Tags { "LightMode" = "Universal2D" }
             Cull Off
             ZWrite Off
+            Blend SrcAlpha OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex Vertex

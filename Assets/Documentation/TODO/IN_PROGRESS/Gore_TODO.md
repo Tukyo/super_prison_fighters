@@ -50,6 +50,8 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Joining a match with 400 bodies on the floor takes about 4 seconds, and every pixel matches
 - [x] Checked through Relay: every body, limb and gun lies the same on both machines, also after joining late
 - [x] Ragdolls tested by the user, with a whole floor of them
+- [x] Bodies fall over instead of folding up: the shot tips him over his feet, and his legs hold him straight for the first half second (`toppleSpeed`, `stiffTime` on `GoreConfig`). Before, 4 of 12 ended up lying flat, now 10 of 12
+- [x] The new fall tested by the user: "works great"
 - [ ] Picking up a dropped weapon
 
 ## How blood works
@@ -64,6 +66,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - Matter is never destroyed. Every pixel a bullet tears off a body comes off as itself: up to six from one spot, because every layer is a pixel of its own.
 - Torn pixels of one material that touched stay together as a clump. How big, how fast and how bouncy is set per material: bone snaps off and flies, organs slump out, cloth slows down in the air.
 - Clumps land on the level and on each other, slide off anything steep, and stay. They don't cost anything while they lie there. Players walk through them.
+- Shells and magazines are loose matter too. They fall over instead of standing on end, and slide off each other instead of stacking up.
 - Bullets go through lying matter and knock it away, and what lay on top drops down.
 - The server sends each clump with its pixels, about 100 bytes a shot. Every machine works out right away where it ends up, with whole numbers only.
 

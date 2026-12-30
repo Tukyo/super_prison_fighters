@@ -147,7 +147,7 @@ public class BloodManager : NetworkBehaviour
 
     #region SPURTS
     /// <summary>
-    /// Server only. The point and velocity are in units, the length in pixels. The source is the body it comes out of.
+    /// Server only, or offline. The point and velocity are in units, the length in pixels. The source is the body it comes out of.
     /// </summary>
     public void AddSpurt(Vector2 point, Vector2 velocity, int length, PixelBody source)
     {
@@ -170,14 +170,14 @@ public class BloodManager : NetworkBehaviour
 
     void FixedUpdate()
     {
-        if (!IsSpawned || !IsServer) return;
+        if (IsSpawned && !IsServer) return; // Offline, as on the title screen, it runs alone
 
         if (drops.Count > 0) FlyDrops();
         if (newSpurts.Count + newLandings.Count == 0) return;
 
         SpurtData[] spurts = newSpurts.ToArray();
         LandingData[] landings = newLandings.ToArray();
-        SendBloodRpc(spurts, landings);
+        if (IsSpawned) SendBloodRpc(spurts, landings);
         foreach (LandingData landing in landings) Land(landing);
         for (int i = 0; i < spurts.Length; i++) Spill(spurts[i], newSources[i]);
 
@@ -361,12 +361,13 @@ public class BloodManager : NetworkBehaviour
         stained.Add(body);
     }
 
-    // Server only
+    // Server only, or offline
     public void Clear()
     {
         newSpurts.Clear();
         newSources.Clear();
-        ClearRpc();
+        if (IsSpawned) ClearRpc();
+        else ClearAll();
     }
 
     [Rpc(SendTo.ClientsAndHost)]

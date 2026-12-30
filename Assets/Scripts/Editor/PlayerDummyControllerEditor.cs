@@ -157,13 +157,13 @@ public class PlayerDummyControllerEditor : Editor
     }
 
     private static GameObject GetPlayer() { return NetworkManager.Singleton.LocalClient.PlayerObject.gameObject; }
-    private static Vector2 GetSpawnPoint() { return NetworkManager.Singleton.GetComponent<ConnectionManager>().GetRandomSpawnPoint(); }
+    private static Vector2 GetSpawnPoint() { return LevelManager.GetRandomSpawnPoint(); }
 
     // At the mouse, or at a spawn point when that isn't over an open spot of the level
     private static Vector2 PickPlace()
     {
         Vector2 mouse = GetPlayer().GetComponent<PlayerWeaponController>().GetMouseWorldPosition();
-        Vector2 onScreen = Camera.main.WorldToViewportPoint(mouse);
+        Vector2 onScreen = CameraManager.Instance.GetMainCamera().WorldToViewportPoint(mouse);
         bool isInView = onScreen.x > 0f && onScreen.x < 1f && onScreen.y > 0f && onScreen.y < 1f;
         bool isOpen = Physics2D.OverlapBox(mouse, new Vector2(0.7f, 1.3f), 0f, LayerMask.GetMask("Ground", "Wall", "Ceiling")) == null;
 

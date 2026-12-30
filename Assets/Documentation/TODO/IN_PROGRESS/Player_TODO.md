@@ -64,7 +64,8 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Poses tested by the user: "beyond perfect"
 - [x] Muscle, bone and organs behind his pixels, see [Gore](Gore_TODO.md)
 - [x] More than one version of each part
-- [ ] Color picker for each clothing item, hair and skin
+- [x] Colors for each clothing item, hair and skin, picked in Customize
+- [x] Longer stride, asked for by the user because the footsteps came too often: about 5 steps a second, jogging, sprinting or sneaking
 
 ## Still to do
 - [ ] Remove the input actions we don't use (Previous, Next, Interact)
@@ -79,10 +80,10 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - Any hit to the head knocks off hat and mask, each in one piece. A hat hides the hair inside it until then.
 
 ## Customization
-- [x] 71 pieces, drawn and approved as pictures first
-- [x] Every dummy and player gets a random look; your own is set on `PlayerLookConfig`
+- [x] 73 pieces, drawn and approved as pictures first
+- [x] Your own look comes from the menu and is saved on your PC. Dummies are random. If you start an arena directly, `PlayerLookConfig` decides
 - [x] Checked: the body under 300 random looks was the same to the pixel, and 40 headshots did the same with and without hair, hats and masks
 - [x] Checked through Relay on one PC: every look the same on both machines, also after joining in the middle of a fight
-- [ ] Tested by the user
-- [ ] A screen to customize in, once the menu exists
+- [x] Tested by the user
+- [x] A screen to customize in, see [Menu](Menu_TODO.md)
 - [ ] Body armor as an accessory that chips away before the clothes; comes with upgrades

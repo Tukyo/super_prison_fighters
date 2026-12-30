@@ -12,7 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a765e904cad5444a943a7a9c254fcf4, type: 3}
   m_Name: NetworkConfigData
   m_EditorClassIdentifier: 
-  maxPlayers: 4
+  maxPlayers: 8
+  menuScene: Scene_Menu
+  arenaScene: Scene_Main
   inputsPerMessage: 4
   bufferedInputs: 2
   maxQueuedInputs: 6

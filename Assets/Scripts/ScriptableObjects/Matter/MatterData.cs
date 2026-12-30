@@ -21,4 +21,6 @@ public class MatterData : ScriptableObject
     [Header("Landing")]
     [Range(0f, 1f)] public float bounciness = 0f;
     [Range(0f, 1f)] public float slide = 0.4f; // Part of its sideways speed kept each time it touches the ground
+    public bool isLyingDown; // Falls over instead of standing on its short side
+    public CollisionSoundData sound; // None is silent
 }

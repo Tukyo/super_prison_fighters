@@ -23,3 +23,9 @@ MonoBehaviour:
     data: {fileID: 11400000, guid: e6471b05d1f88684488dfab61f79789b, type: 2}
   - id: 0
     data: {fileID: 11400000, guid: 1d8f5dd1a76a7564a86a899dbe2a77d9, type: 2}
+  - id: 1
+    data: {fileID: 11400000, guid: 264c291711a4c144289c1008fc5bc528, type: 2}
+  - id: 7
+    data: {fileID: 11400000, guid: 3ff59306635203d4196e438b10648827, type: 2}
+  - id: 8
+    data: {fileID: 11400000, guid: 5ed6b69cfcd8575449f5afd7d5831eb0, type: 2}

@@ -14,11 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attack: {fileID: 11400000, guid: 9ac44efb9b034654c950aed1f1882d04, type: 2}
   look: {fileID: 11400000, guid: 2df5c8d08d4ec4448bdb8c1f61793dcf, type: 2}
+  magazine: {fileID: 11400000, guid: f5d8b7fa4a067b74b963b6f805d41b9a, type: 2}
   handsNeeded: 1
   fireMode: 1
   fireInterval: 0.15
   bulletsPerShot: 1
   spread: 2
   kick: 1.5
+  reloadTime: 1.2
   burstCount: 3
   burstInterval: 0.05

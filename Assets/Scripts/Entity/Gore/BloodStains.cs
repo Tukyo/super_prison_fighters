@@ -72,6 +72,7 @@ public class BloodStains
     /// </summary>
     public void Soak(int cell, int velocityX, int velocityY, uint seed, int volume)
     {
+        bool isOnBackdrop = IsBackdrop(cell);
         for (uint step = 0; volume > 0; step++)
         {
             int taken = config.GetTaken((int)level.blood[cell], volume, step, GetCapacity(cell));
@@ -88,11 +89,14 @@ public class BloodStains
             if (x < 0 || x >= level.width || y < 0 || y >= level.height) continue;
 
             int next = y * level.width + x;
-            if (level.solid[next] || level.matter[next] != 0) cell = next;
+            bool isPart = isOnBackdrop ? IsBackdrop(next) : level.solid[next] || level.matter[next] != 0;
+            if (isPart) cell = next;
         }
     }
 
-    private int GetCapacity(int cell) { return level.solid[cell] ? config.pixelCapacity : config.matterCapacity; }
+    private int GetCapacity(int cell) { return level.solid[cell] || IsBackdrop(cell) ? config.pixelCapacity : config.matterCapacity; }
+
+    private bool IsBackdrop(int cell) { return level.backdrop[cell] && !level.solid[cell] && level.matter[cell] == 0; }
 
     // One pixel to a side: mostly the way it was flying, sometimes any way
     public static Vector2Int PushOn(int velocityX, int velocityY, uint random, int wander)

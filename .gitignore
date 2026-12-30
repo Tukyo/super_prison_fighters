@@ -115,3 +115,7 @@ InitTestScene*.unity*
 
 # Custom
 .claude
+
+# Ableton analysis files
+*.asd
+*.asd.meta

@@ -25,6 +25,8 @@ The server owns everything it can: movement, shots, damage, deaths and gore. Cli
 - What the shooter sees is what they hit: the server checks each bullet against where players were on the shooter's screen, up to 15 ticks (300 ms) back. The cost is that the person being shot can be hit slightly after they felt safe.
 - The rewind also restores how the body was bent, since bullets hit its pixels. The legs' place in their cycle is shared, so every machine draws the same stride.
 - Spread comes from the shot's number, so every machine draws the same bullets.
+- Ammo and reloading are part of the same tick, in `WeaponState`. Shells and magazines come from the server as loose matter.
+- Sounds aren't sent. Every machine makes them from what it shows.
 
 ## Step 2: shooting between players
 - [x] Trigger, fire timing and kick as part of the predicted tick
@@ -44,5 +46,7 @@ The server owns everything it can: movement, shots, damage, deaths and gore. Cli
 - [x] Checked through Relay on one PC: joining, moving, shooting and dying all work
 - [x] Tested by the user
 - [ ] Tested between two PCs on different internet connections
-- [ ] A simple host and join screen, which needs a shader-drawn pixel font first
-- [ ] Handle the host leaving and players dropping out
+- [x] Host and join from the menu, see [Menu](Menu_TODO.md)
+- [x] The host leaving takes everyone else back to their own cell
+- [ ] If the connection to Relay drops for a moment, the match ends. Seen once; there's no way back into it yet
+- [ ] Players dropping out during a fight: only checked when they leave themselves

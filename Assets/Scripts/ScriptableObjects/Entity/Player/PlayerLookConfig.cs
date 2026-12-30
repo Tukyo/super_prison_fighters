@@ -15,6 +15,7 @@ public class PlayerLookConfig : ScriptableObject
     [Header("Your Prisoner")]
     public bool isRandom = true; // A new look every time you join, instead of the one below
     [HideInInspector] public PrisonerLook myLook; // Edited with the pickers under this
+    [HideInInspector] public PrisonerLook firstLook; // What a new player starts with in the menu. Also edited there
 
     [Header("References")]
     public BodyPartRegistry parts;
@@ -35,7 +36,26 @@ public class PlayerLookConfig : ScriptableObject
     public int shoulderHeight = 10; // Pixels above the body's centre; arms turn around it and shots start from it
     public int crouchShoulderHeight = -1; // The same while crouched or sliding
 
-    public PrisonerLook GetMyLook() { return isRandom ? PrisonerLook.CreateRandom(this) : myLook; }
+    // What was picked in the menu comes first. The settings above are for starting in an arena directly
+    public PrisonerLook GetMyLook()
+    {
+        if (PlayerProfile.IsLoaded) return PlayerProfile.Look;
+        return isRandom ? PrisonerLook.CreateRandom(this) : myLook;
+    }
+
+    // What you can pick from for each color
+    public Color[] GetChoices(LookColor color)
+    {
+        switch (color)
+        {
+            case LookColor.Skin: return skinColors;
+            case LookColor.Hair: return hairColors;
+            case LookColor.Jumpsuit: return jumpsuitColors;
+            case LookColor.Undergarments: return undergarmentColors;
+            case LookColor.Tattoos: return tattooColors;
+            default: return accessoryColors;
+        }
+    }
 
     /// <summary>
     /// Four shades of a color, the way the drawings are shaded.

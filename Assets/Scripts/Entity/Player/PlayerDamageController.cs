@@ -237,7 +237,11 @@ public class PlayerDamageController : NetworkBehaviour
 
         PiecePixel[] left = pixelBody.ReadPixels();
         pixelBody.SetVisible(false); // What was on it is on the one he leaves behind now
-        if (left.Length > 0) SpawnPiece(left, blood, lastThrow * config.deathThrow, new FloatRange(-60f, 60f));
+        if (left.Length == 0) return;
+
+        bool wasPushed = Mathf.Abs(lastThrow.x) > 0.1f; // Otherwise he drops to either side
+        float way = wasPushed ? Mathf.Sign(lastThrow.x) : Random.value < 0.5f ? -1f : 1f;
+        SpawnPiece(left, blood, lastThrow * config.deathThrow, new FloatRange(-60f, 60f)).Topple(way);
     }
 
     private bool IsUseless(BodySegment segment) { return pixelBody.GetShareLeft(segment) < UselessShare; }

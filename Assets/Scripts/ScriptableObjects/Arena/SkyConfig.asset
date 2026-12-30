@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SkyConfig
   m_EditorClassIdentifier: 
   startHour: 3.8
-  hoursPerMinute: 100
+  hoursPerMinute: 0.5
   hours:
   - hour: 4.6
     top: {r: 0.08, g: 0.1, b: 0.27, a: 1}

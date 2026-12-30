@@ -27,6 +27,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PixelBody pixelBody;
     [SerializeField] private PlayerPoseController poseController;
     [SerializeField] private PlayerVitalsController vitalsController;
+    [SerializeField] private PlayerSoundController soundController;
 
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
@@ -104,6 +105,7 @@ public class PlayerController : MonoBehaviour
         SetLook(newLook);
         poseController.Initialize(lookConfig.shoulderHeight);
         vitalsController.Initialize();
+        soundController.Initialize();
     }
 
     public void SetLook(PrisonerLook newLook)
@@ -651,6 +653,7 @@ public class PlayerController : MonoBehaviour
         pixelBody.transform.localPosition = shownOffset;
         vitalsController.UpdateVitals(move.playerState);
         poseController.UpdatePose(move, aim, wallSide, vitalsController);
+        soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);
         pixelBody.SetVisible(!IsDead());
         if (IsDead() && !wasDead) OnAnyoneDied?.Invoke();
         wasDead = IsDead();

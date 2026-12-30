@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d671d5471bde9594aa04611d11433d35, type: 3}
+  m_Name: MenuConfig
+  m_EditorClassIdentifier: 
+  splashFadeTime: 0.1
+  waitTime: 0.4
+  flyTime: 0.14
+  flySize: 5
+  shakeSize: 20
+  shakeTime: 0.1
+  rubbleSpeed: 4
+  rubbleLift: 4
+  bloodTime: 1.6
+  sprayTime:
+    Min: 0.05
+    Max: 0.25
+  spraySpeed:
+    Min: 4
+    Max: 14
+  strandsPerSpot: 7
+  runSpeed:
+    Min: 22
+    Max: 48
+  dripTime:
+    Min: 0.5
+    Max: 1.2
+  dripSize: 4
+  promptBlinkTime: 0.6
+  collapseTime: 1.7
+  collapseShake: 7
+  breakForce: 1.6
+  breakSpeed: 1500
+  darkTime: 0.7
+  doorTime: 0.35
+  walkInTime: 0.9
+  standUpTime: 0.4
+  riseTime: 0.35
+  walkSpeed: 30
+  cigaretteTime: 14
+  relightTime: 9

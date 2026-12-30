@@ -19,53 +19,110 @@ public class SessionManager : MonoBehaviour
     [SerializeField] private NetworkConfigData config;
 
     [Header("Testing")]
-    [SerializeField] private string codeToJoin; // Until there is a start screen: enter a code, then right-click this component > Join
+    [SerializeField] private string codeToJoin; // For an arena started directly: enter a code, then right-click this component > Join
+
+    public const int CodeLength = 6;
+
+    public event System.Action<string> OnEnded; // It didn't work, or it's over. Says why, or nothing when you left yourself
 
     private NetworkManager networkManager;
     private UnityTransport transport;
+    private bool hasConnected;
+    private bool isLeaving;
 
     public string JoinCode { get; private set; }
+    public string EndReason { get; private set; } = ""; // Of the last session
 
     void Awake()
     {
         networkManager = GetComponent<NetworkManager>();
         transport = GetComponent<UnityTransport>();
+        networkManager.OnClientConnectedCallback += HandleConnected;
+        networkManager.OnClientStopped += HandleStopped;
+    }
+
+    void OnDestroy()
+    {
+        networkManager.OnClientConnectedCallback -= HandleConnected;
+        networkManager.OnClientStopped -= HandleStopped;
     }
 
     public async void Host()
     {
-        await SignIn();
-        Allocation allocation = await RelayService.Instance.CreateAllocationAsync(config.maxPlayers - 1); // The host isn't counted
-        string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
-        if (this == null) return; // Play stopped while waiting
+        try
+        {
+            await Prepare();
+            Allocation allocation = await RelayService.Instance.CreateAllocationAsync(config.maxPlayers - 1); // The host isn't counted
+            string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
+            if (this == null) return; // Play stopped while waiting
 
-        transport.SetRelayServerData(allocation.ToRelayServerData(RelayProtocol.DTLS));
-        if (!networkManager.StartHost()) return;
-
-        JoinCode = code;
-        Debug.Log($"Join code: {code}");
+            transport.SetRelayServerData(allocation.ToRelayServerData(RelayProtocol.DTLS));
+            JoinCode = code;
+            if (!networkManager.StartHost()) OnEnded?.Invoke("CAN'T HOST");
+            else Debug.Log($"Join code: {code}");
+        }
+        catch (RequestFailedException exception)
+        {
+            Fail(exception, "NO INTERNET");
+        }
     }
 
     public async void Join(string code)
     {
-        await SignIn();
-        JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(code);
-        if (this == null) return;
+        try
+        {
+            await Prepare();
+            JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(code);
+            if (this == null) return;
 
-        transport.SetRelayServerData(allocation.ToRelayServerData(RelayProtocol.DTLS));
-        if (networkManager.StartClient()) JoinCode = code;
+            transport.SetRelayServerData(allocation.ToRelayServerData(RelayProtocol.DTLS));
+            JoinCode = code;
+            if (!networkManager.StartClient()) OnEnded?.Invoke("CAN'T JOIN");
+        }
+        catch (RelayServiceException exception)
+        {
+            Fail(exception, exception.Reason == RelayExceptionReason.NetworkError ? "NO INTERNET" : "WRONG CODE");
+        }
+        catch (RequestFailedException exception)
+        {
+            Fail(exception, "NO INTERNET");
+        }
+    }
+
+    public void Leave()
+    {
+        isLeaving = true;
+        networkManager.Shutdown();
     }
 
     [ContextMenu("Join")]
-    private void JoinTypedCode()
+    private void JoinTypedCode() { Join(codeToJoin); }
+
+    private void Fail(RequestFailedException exception, string reason)
     {
-        Join(codeToJoin);
+        Debug.LogWarning(exception.Message);
+        if (this != null) OnEnded?.Invoke(reason);
     }
 
     // Relay only talks to signed-in players. This makes an anonymous account, with nothing to fill in
-    private async Task SignIn()
+    private async Task Prepare()
     {
+        hasConnected = false;
+        isLeaving = false;
+        while (networkManager.ShutdownInProgress) await Task.Yield(); // The last game is still closing
+
         if (UnityServices.State != ServicesInitializationState.Initialized) await UnityServices.InitializeAsync();
         if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+    }
+
+    private void HandleConnected(ulong clientId)
+    {
+        if (clientId == networkManager.LocalClientId) hasConnected = true;
+    }
+
+    private void HandleStopped(bool wasHost)
+    {
+        EndReason = isLeaving ? "" : hasConnected ? "HOST LEFT" : "CAN'T JOIN";
+        OnEnded?.Invoke(EndReason);
     }
 }

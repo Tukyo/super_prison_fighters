@@ -7,14 +7,14 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 12 · **Done** 8 · **Bluesky** 0 · **Omit** 0  
+> **Open** 10 · **Done** 11 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -32,7 +32,8 @@
 - [ ] **8.** Online: friends join by code, two players moving, shooting and dying
   - [x] **8.1** Two players moving
   - [x] **8.2** Shooting, dying and respawning
-  - [ ] **8.3** Join by code
+  - [x] **8.3** Join by code
+  - [ ] **8.4** Checked between two PCs on different connections
 - [x] **9.** Turn on Run In Background, so an unfocused window stays connected
 - [ ] **10.** Pixel gore: hits remove the pixels they strike, pieces fly off and stain the level
   - [x] **10.1** Wounds, down to muscle, bone and organs
@@ -43,10 +44,11 @@
 - [ ] **13.** 3-4 weapons and a few arenas
 - [ ] **14.** Playtest with friends and tune
 - [x] **15.** Dummies for testing alone, from the Inspector or with F1 to F5 (standing, moving, fighting, you can't die, clear)
-- [ ] **16.** shell-casings
+- [x] **16.** shell-casings
 - [ ] **17.** blood should drip from ledges once it seaps all the way through a platform
-- [ ] **18.** Customization: built, needs the user's test and later a screen
+- [x] **18.** Customization, with its own screen in the menu
 - [ ] **19.** Prison arena, real light and time of day: built, needs the user's test
-- [ ] **20.** Start screen: host, join and a box for the code
+- [x] **20.** Start screen: title, your cell as the menu, joining with a code, and a lobby
+- [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc)
 
 ## Bugs

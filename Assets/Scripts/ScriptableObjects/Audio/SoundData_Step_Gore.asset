@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Step_Gore
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: a41d00ada1d6e714bad9f28af476a37d, type: 3}
+  - {fileID: 8300000, guid: b8971ccb793bcf442af2b64830ce503b, type: 3}
+  - {fileID: 8300000, guid: 2dce3b92beacee64b98fa7ab2329cfde, type: 3}
+  - {fileID: 8300000, guid: 83cfbf7ef4e73c84a953f773d1f32560, type: 3}
+  - {fileID: 8300000, guid: 5e47100a9331ef940b33041df1786513, type: 3}
+  - {fileID: 8300000, guid: 6803669eba95281468a869177740a513, type: 3}
+  - {fileID: 8300000, guid: 41b4db674367f4b499ffb88a3390d3bd, type: 3}
+  - {fileID: 8300000, guid: a2b8dee3ae84800448614ed898ffc609, type: 3}
+  category: 1
+  volume: 0.35
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 6
+  isLooping: 0
+  isRecord: 0

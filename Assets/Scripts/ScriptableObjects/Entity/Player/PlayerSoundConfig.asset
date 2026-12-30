@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74b4a1ff78376144cb40ecbb7b90cbbc, type: 3}
+  m_Name: PlayerSoundConfig
+  m_EditorClassIdentifier: 
+  grounds:
+  - surface: 1
+    sounds: {fileID: 11400000, guid: 9140283b656339849855b03390d59223, type: 2}
+  - surface: 0
+    sounds: {fileID: 11400000, guid: 5d3ed7983b0935f4bb05c3b66077f0a2, type: 2}
+  gore: {fileID: 11400000, guid: ee7f196843797be41ad7886a0c7e56b8, type: 2}
+  goreMaterials: 0400000006000000
+  leastGore: 3
+  leastBlood: 0.5
+  jogging: 0.55
+  sprinting: 1
+  crouching: 0.2
+  jumping: 0.6
+  vaulting: 0.7
+  landingSpeeds:
+    Min: 4
+    Max: 24
+  slidingSpeeds:
+    Min: 1
+    Max: 11
+  bodyFallSpeeds:
+    Min: 0.8
+    Max: 14
+  slidePitch:
+    Min: 0.85
+    Max: 1.15
+  slideFadeTime: 0.12
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 832

@@ -12,6 +12,7 @@ public class SkyManager : MonoBehaviour
     public static SkyManager Instance { get; private set; }
     public Vector4 WindowBeam { get; private set; } // Color, then how far it slants
     public float LampStrength { get; private set; } = 1f;
+    public float Brightness { get; set; } = 1f; // Of the light that gets everywhere; 0 is pitch black
 
     private static readonly int TopID = Shader.PropertyToID("_SkyTop");
     private static readonly int BottomID = Shader.PropertyToID("_SkyBottom");
@@ -70,9 +71,9 @@ public class SkyManager : MonoBehaviour
         const float fade = 0.05f; // Part of its way across the sky
         float height = Mathf.Clamp01(Mathf.Min(travelled, 1f - travelled) / fade);
         Color beam = Color.Lerp(from.beam, to.beam, progress) * height;
-        WindowBeam = new Vector4(beam.r, beam.g, beam.b, Mathf.Lerp(config.mostSlant, -config.mostSlant, travelled));
+        WindowBeam = new Vector4(beam.r * Brightness, beam.g * Brightness, beam.b * Brightness, Mathf.Lerp(config.mostSlant, -config.mostSlant, travelled));
         LampStrength = Mathf.Lerp(from.lamps, to.lamps, progress);
 
-        Shader.SetGlobalVector(AmbientID, new Vector4(ambient.r, ambient.g, ambient.b, 1f));
+        Shader.SetGlobalVector(AmbientID, new Vector4(ambient.r * Brightness, ambient.g * Brightness, ambient.b * Brightness, 1f));
     }
 }

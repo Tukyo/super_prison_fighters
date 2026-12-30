@@ -23,6 +23,7 @@ public class AttackHitbox : MonoBehaviour
     private float age;
     private bool isStopped;
     private Vector2 hitNormal;
+    private Vector2 hitPoint; // On the wall itself, not where the middle of the bullet was
     private Surface hitSurface; // Null when it hit a body
     private float travelled; // Since leaving the muzzle
     private float lastTravelled;
@@ -149,6 +150,8 @@ public class AttackHitbox : MonoBehaviour
         {
             isStopped = true;
             hitNormal = wall.normal;
+            hitPoint = wall.point;
+            travelled += Mathf.Max(0f, Vector2.Dot(hitPoint - position, direction)); // Drawn all the way to it
             HitWall(wall.collider);
             if (wall.collider.TryGetComponent(out DroppedWeapon dropped)) dropped.Hit(wall.point, direction);
         }
@@ -182,7 +185,7 @@ public class AttackHitbox : MonoBehaviour
     // A tick after the hit, so the bullet is drawn all the way there first
     private void Finish()
     {
-        if (hitSurface != null) Instantiate(impactPrefab).Play(surfaces.Get(hitSurface.GetID()), look.impactStrength, GetDrawnPoint(travelled), hitNormal, direction);
+        if (hitSurface != null) Instantiate(impactPrefab).Play(surfaces.Get(hitSurface.GetID()), look.impactStrength, hitPoint, hitNormal, direction);
         Destroy(gameObject);
     }
 

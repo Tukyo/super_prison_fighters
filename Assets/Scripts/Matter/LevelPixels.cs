@@ -10,6 +10,7 @@ public class LevelPixels
     public readonly int width;
     public readonly int height;
     public readonly bool[] solid;
+    public readonly bool[] backdrop; // Something right behind the open pixels that takes blood, like the title's wall. Empty in the arena
     public readonly uint[] matter; // MatterColors, 0 when empty
     public readonly uint[] blood; // Milliliters
 
@@ -34,6 +35,7 @@ public class LevelPixels
         width = Mathf.Max(1, size.x);
         height = Mathf.Max(1, size.y);
         solid = new bool[width * height];
+        backdrop = new bool[solid.Length];
         matter = new uint[solid.Length];
         blood = new uint[solid.Length];
         foreach (Collider2D block in blocks) MarkSolid(block);

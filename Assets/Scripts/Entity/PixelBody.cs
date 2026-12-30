@@ -92,10 +92,10 @@ public class PixelBody : MonoBehaviour
     [SerializeField] private bool isFrontView;
 
     // These match PixelBody_Shader
-    private const int CanvasWidth = 34;
-    private const int CanvasHeight = 58;
+    public const int CanvasWidth = 34;
+    public const int CanvasHeight = 58;
     public const int SegmentCount = 16;
-    private const int ShadesPerRamp = 4;
+    public const int ShadesPerRamp = 4;
     private const int PaletteSize = 256;
     private const int CanvasPixels = CanvasWidth * CanvasHeight;
     private static readonly Vector2 CanvasCenter = new(13f, 25.5f); // The body's centre on the canvas
@@ -106,7 +106,7 @@ public class PixelBody : MonoBehaviour
     public const int LayerCount = 6;
     public const int SkinDepth = 3;
     private const int SuitDepth = 1;
-    private static readonly int[] Depths = { 3, 4, 5, 0, 1, 2 }; // By BodyLayer
+    public static readonly int[] Depths = { 3, 4, 5, 0, 1, 2 }; // By BodyLayer
     private const float ClothTear = 1.2f; // Pixels that clothes tear beyond the wound
     private const int HairAccessoryGroup = -1; // Fly off in one piece
     private const int FaceAccessoryGroup = -2;
@@ -143,6 +143,8 @@ public class PixelBody : MonoBehaviour
     private readonly SurfaceID[] accessoryMaterials = new SurfaceID[SegmentCount];
     private readonly Color32[] paletteColors = new Color32[PaletteSize];
     private PlayerLookConfig config;
+    private ShownClothes clothes;
+    private Texture2DArray ghostCanvases; // Only once something was taken off in the menu
     private PrisonerLook look;
     private bool hasLook;
     private int emberNumber = -1; // The pixel of the head that glows
@@ -161,6 +163,7 @@ public class PixelBody : MonoBehaviour
     private bool hasCover;
     private PixelBodyData weaponData;
     private bool isWeaponShown;
+    private readonly bool[] weaponShape = new bool[CanvasPixels]; // At rest
     private readonly uint[] stains = new uint[TotalPixels]; // Milliliters of blood that landed on each pixel, not his own
     private readonly byte[] stainShares = new byte[TotalPixels];
     private Texture2DArray stainCanvases;
@@ -171,6 +174,9 @@ public class PixelBody : MonoBehaviour
     private static readonly int PaletteID = Shader.PropertyToID("_Palette");
     private static readonly int FacingID = Shader.PropertyToID("_Facing");
     private static readonly int PosesID = Shader.PropertyToID("_Poses");
+    private static readonly int GhostID = Shader.PropertyToID("_Ghost");
+    private static readonly int GhostCanvasesID = Shader.PropertyToID("_GhostCanvases");
+    private static readonly int GlowsID = Shader.PropertyToID("_Glows");
     private static readonly int HeadInFrontID = Shader.PropertyToID("_HeadInFront");
     private static readonly int StainsID = Shader.PropertyToID("_StainCanvases");
     private static readonly int SmokeID = Shader.PropertyToID("_Smoke");
@@ -209,18 +215,42 @@ public class PixelBody : MonoBehaviour
 
     #region LOOK
     /// <summary>
+    /// For the menu: he only wears a part of it, and you can faintly see everything else.
+    /// </summary>
+    public void DressPartly(PrisonerLook whole, PrisonerLook worn, ShownClothes wornClothes)
+    {
+        const float ghostAmount = 0.28f; // Matches PrisonerPortrait
+
+        Dress(whole);
+        if (ghostCanvases == null)
+        {
+            ghostCanvases = new Texture2DArray(CanvasWidth, CanvasHeight, SegmentCount, TextureFormat.R8, false, true) { filterMode = FilterMode.Point };
+            material.SetTexture(GhostCanvasesID, ghostCanvases);
+        }
+
+        for (int i = 0; i < SegmentCount; i++) ghostCanvases.SetPixelData(shown, 0, i, i * CanvasPixels);
+        ghostCanvases.Apply(false);
+
+        clothes = wornClothes;
+        Dress(worn);
+        clothes = ShownClothes.All;
+        material.SetFloat(GhostID, ghostAmount);
+    }
+
+    /// <summary>
     /// Puts a prisoner's clothes, hair, face and colors on. Wounds stay where they are.
     /// </summary>
     public void Dress(PrisonerLook newLook)
     {
         look = newLook;
         hasLook = true;
+        material.SetFloat(GhostID, 0f);
         for (int i = 0; i < SegmentCount; i++)
         {
             if (i != (int)BodySegment.Weapon) ClearCanvas(i);
         }
 
-        foreach (PixelBodyData part in parts) DrawPart(part, false);
+        foreach (PixelBodyData part in parts) DrawPart(part, false, ShownClothes.All);
         for (int i = 0; i < PrisonerLook.SlotCount; i++) DrawSlot((LookSlot)i);
 
         ListBodyPixels();
@@ -254,7 +284,7 @@ public class PixelBody : MonoBehaviour
         BodyPartData part = GetPart(slot);
         if (part == null) return;
 
-        DrawPart(part, slot >= LookSlot.Face_Tattoo);
+        DrawPart(part, slot >= LookSlot.Face_Tattoo, clothes);
         foreach (PixelBodyData.Piece piece in isFrontView ? part.frontPieces : part.pieces)
         {
             if (piece.layer == BodyLayer.Accessory) accessoryMaterials[(int)piece.segment] = part.material;
@@ -323,6 +353,7 @@ public class PixelBody : MonoBehaviour
         Destroy(material);
         Destroy(stainCanvases);
         Destroy(canvases);
+        Destroy(ghostCanvases);
         Destroy(palette);
     }
 
@@ -331,6 +362,21 @@ public class PixelBody : MonoBehaviour
         weaponData = weapon;
         isWeaponShown = false;
         SetWeaponShown(true);
+        for (int i = 0; i < CanvasPixels; i++) weaponShape[i] = shown[(int)BodySegment.Weapon * CanvasPixels + i] != 0;
+    }
+
+    // The same weapon looking different, such as with its slide back. The blood on it stays
+    public void ChangeWeaponLook(PixelBodyData weapon)
+    {
+        if (weapon == weaponData) return;
+
+        weaponData = weapon;
+        if (!isWeaponShown) return;
+
+        ClearCanvas((int)BodySegment.Weapon);
+        DrawPart(weaponData, false, ShownClothes.All);
+        RefreshWeapon();
+        Upload();
     }
 
     public void SetWeaponShown(bool isShown)
@@ -341,7 +387,7 @@ public class PixelBody : MonoBehaviour
         ClearCanvas((int)BodySegment.Weapon);
         System.Array.Clear(stains, (int)BodySegment.Weapon * CanvasPixels, CanvasPixels);
         UploadStains();
-        if (isShown) DrawPart(weaponData, false);
+        if (isShown) DrawPart(weaponData, false, ShownClothes.All);
         RefreshWeapon();
         Upload();
     }
@@ -480,6 +526,14 @@ public class PixelBody : MonoBehaviour
     public bool IsVisible() { return meshRenderer.enabled; }
 
     public void SetVisible(bool isVisible) { meshRenderer.enabled = isVisible; }
+
+    // Lights these up, and nothing else. Shows with the next pose
+    public void SetGlow(BodySegment[] segments)
+    {
+        float[] glows = new float[SegmentCount];
+        foreach (BodySegment segment in segments) glows[(int)segment] = 1f;
+        properties.SetFloatArray(GlowsID, glows);
+    }
 
     #region WOUNDS
     /// <summary>
@@ -740,8 +794,15 @@ public class PixelBody : MonoBehaviour
             if (!IsOnCanvas(cell)) continue;
 
             int next = GetNumber(GetSegment(number), cell);
-            if (shown[next] != 0) number = next;
+            if (IsSoaking(next)) number = next;
         }
+    }
+
+    // The slide of a gun moves at its own moment on every machine, so blood goes by how the gun looks at rest
+    private bool IsSoaking(int number)
+    {
+        if (number / CanvasPixels != (int)BodySegment.Weapon) return shown[number] != 0;
+        return isWeaponShown && weaponShape[number % CanvasPixels];
     }
 
     public void UploadStains()
@@ -1093,10 +1154,12 @@ public class PixelBody : MonoBehaviour
         palette.Apply(false);
     }
 
-    private void DrawPart(PixelBodyData part, bool isTattoo)
+    private void DrawPart(PixelBodyData part, bool isTattoo, ShownClothes shownClothes)
     {
         foreach (PixelBodyData.Piece piece in isFrontView ? part.frontPieces : part.pieces)
         {
+            if (BodyPartData.IsOff(piece, shownClothes)) continue;
+
             RectInt area = piece.area;
             byte[] layer = layers[Depths[(int)piece.layer]];
 

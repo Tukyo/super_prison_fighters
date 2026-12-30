@@ -43,12 +43,14 @@ public class MatterManager : NetworkBehaviour
     [SerializeField] private MatterConfig config;
     [SerializeField] private MeshFilter lyingMesh; // Drawn behind the players, unlike what flies
 
-    private struct Flight
+    private class Flight
     {
         public ClumpData clump;
         public List<ClumpStep> path;
         public int[] cells; // Where it ends up
         public float bornAt;
+        public List<ClumpImpact> impacts; // Null when it makes no sound
+        public int heard; // How many of those already sounded
     }
 
     private LevelPixels level;
@@ -63,11 +65,13 @@ public class MatterManager : NetworkBehaviour
     private readonly List<Flight> flights = new();
     private readonly PixelMesh flying = new();
     private readonly List<int> cells = new();
+    private readonly List<int> around = new();
 
     private static readonly int MatterID = Shader.PropertyToID("_Matter");
     private static readonly int AreaID = Shader.PropertyToID("_MatterArea");
 
     public MatterGrid GetGrid() { return grid; }
+    public bool HasFlights() { return flights.Count > 0; }
     public bool IsLying(int cell) { return shown[cell] != 0; } // And visibly there, not still on its way
 
     void Awake()
@@ -77,9 +81,9 @@ public class MatterManager : NetworkBehaviour
         grid = new MatterGrid(level);
         shown = new uint[level.Count];
 
-        SurfaceID[] bodyMaterials = { SurfaceID.Metal, SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Bone, SurfaceID.Organ };
+        SurfaceID[] looseMaterials = { SurfaceID.Metal, SurfaceID.Stone, SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Bone, SurfaceID.Organ, SurfaceID.Shell, SurfaceID.Magazine };
         motions = new MatterMotion[System.Enum.GetValues(typeof(SurfaceID)).Length];
-        foreach (SurfaceID id in bodyMaterials) motions[(int)id] = new MatterMotion(config.materials.Get(id));
+        foreach (SurfaceID id in looseMaterials) motions[(int)id] = new MatterMotion(config.materials.Get(id));
 
         texture = new Texture2D(level.width, level.height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         isChanged = true;
@@ -151,6 +155,29 @@ public class MatterManager : NetworkBehaviour
     }
 
     /// <summary>
+    /// Server only. Lets a whole drawing fall, such as a shell. The place is its middle.
+    /// </summary>
+    public void Eject(LoosePieceData piece, Vector2 place, Vector2 velocity)
+    {
+        Vector2Int middle = piece.size / 2;
+        List<int> filled = new();
+        for (int i = 0; i < piece.pixels.Length; i++)
+        {
+            if (piece.pixels[i].a != 0) filled.Add(i);
+        }
+
+        Vector2Int start = Vector2Int.FloorToInt(place / PixelScale.UnitsPerPixel);
+        ClumpData clump = CreateClump(start, filled.Count, ToShort(MatterGrid.ToSteps(velocity.x)), ToShort(MatterGrid.ToSteps(velocity.y)), (uint)UnityEngine.Random.Range(0, 256));
+        for (int i = 0; i < filled.Count; i++)
+        {
+            clump.SetOffset(i, filled[i] % piece.size.x - middle.x, filled[i] / piece.size.x - middle.y);
+            clump.colors[i] = MatterColors.Pack(piece.pixels[filled[i]], piece.material);
+        }
+
+        newClumps.Add(clump);
+    }
+
+    /// <summary>
     /// Server only. Knocks away what lies in the path of a bullet, and around where it stops.
     /// </summary>
     public void Knock(Vector2 from, Vector2 to, Vector2 direction, bool isStopped)
@@ -181,6 +208,24 @@ public class MatterManager : NetworkBehaviour
         });
     }
 
+    /// <summary>
+    /// Offline only, for this machine alone. It can come off later: then only its flight is worked out now.
+    /// </summary>
+    public void Launch(ClumpData clump, float bornAt) { Fly(clump, bornAt); }
+
+    // Everything in the air lies where it was going to land
+    public void FinishFlights()
+    {
+        foreach (Flight flight in flights)
+        {
+            foreach (int cell in flight.cells) Show(cell);
+        }
+
+        flights.Clear();
+        flying.Clear();
+        flying.Upload();
+    }
+
     private static ClumpData CreateClump(Vector2Int start, int size, short velocityX, short velocityY, uint seed)
     {
         return new ClumpData
@@ -197,6 +242,71 @@ public class MatterManager : NetworkBehaviour
     }
 
     private static short ToShort(float number) { return (short)Mathf.Clamp(number, short.MinValue, short.MaxValue); }
+    #endregion
+
+    #region UNDERFOOT
+    // How many pixels of these lie at someone's feet
+    public int CountLying(Vector2 feet, float reach, SurfaceID[] materials)
+    {
+        int count = 0;
+        foreach (int cell in ListAround(feet, reach, 0, 3))
+        {
+            if (shown[cell] != 0 && System.Array.IndexOf(materials, MatterColors.GetMaterial(shown[cell])) >= 0) count++;
+        }
+
+        return count;
+    }
+
+    // How soaked the ground is, as a part of what it can hold
+    public float GetGroundBlood(Vector2 feet, float reach)
+    {
+        int capacity = BloodManager.Instance.GetConfig().pixelCapacity;
+        int count = 0;
+        float blood = 0f;
+        foreach (int cell in ListAround(feet, reach, -3, -1))
+        {
+            bool isTop = level.solid[cell] && cell + level.width < level.Count && !level.solid[cell + level.width];
+            if (!isTop) continue;
+
+            count++;
+            blood += Mathf.Min(1f, level.blood[cell] / (float)capacity);
+        }
+
+        return count > 0 ? blood / count : 0f;
+    }
+
+    /// <summary>
+    /// Whatever lies there and has a sound makes it, very softly.
+    /// </summary>
+    public void Rattle(Vector2 feet, float reach)
+    {
+        foreach (int cell in ListAround(feet, reach, 0, 3))
+        {
+            if (shown[cell] == 0) continue;
+
+            CollisionSoundData sound = config.materials.Get(MatterColors.GetMaterial(shown[cell])).sound;
+            if (sound == null) continue;
+
+            AudioManager.Instance.PlayCollision(sound, SurfaceID.Stone, feet, sound.speeds.Min);
+            return;
+        }
+    }
+
+    // Pixels up or down from the feet
+    private List<int> ListAround(Vector2 feet, float reach, int from, int to)
+    {
+        around.Clear();
+        Vector2Int middle = Vector2Int.RoundToInt(feet / PixelScale.UnitsPerPixel);
+        for (int y = from; y <= to; y++)
+        {
+            for (int x = -Mathf.RoundToInt(reach); x <= reach; x++)
+            {
+                if (level.TryGetCell(middle.x + x, middle.y + y, out int cell)) around.Add(cell);
+            }
+        }
+
+        return around;
+    }
     #endregion
 
     #region EVERY MACHINE
@@ -217,17 +327,18 @@ public class MatterManager : NetworkBehaviour
 
     private void Apply(ClumpData[] clumps, KnockData[] knocks)
     {
-        foreach (ClumpData clump in clumps) Fly(clump);
+        foreach (ClumpData clump in clumps) Fly(clump, Time.time);
         foreach (KnockData knock in knocks) Scatter(knock);
     }
 
-    private void Fly(ClumpData clump)
+    private void Fly(ClumpData clump, float bornAt)
     {
         cells.Clear();
         SurfaceID material = MatterColors.GetMaterial(clump.colors[0]);
-        List<ClumpStep> path = grid.Drop(clump, motions[(int)material], cells);
+        List<ClumpImpact> impacts = config.materials.Get(material).sound != null ? new List<ClumpImpact>() : null;
+        List<ClumpStep> path = grid.Drop(clump, motions[(int)material], cells, impacts);
         foreach (int cell in cells) BloodManager.Instance.GetStains().Refresh(cell);
-        flights.Add(new Flight { clump = clump, path = path, cells = cells.ToArray(), bornAt = Time.time });
+        flights.Add(new Flight { clump = clump, path = path, cells = cells.ToArray(), bornAt = bornAt, impacts = impacts });
     }
 
     private void Scatter(KnockData knock)
@@ -258,16 +369,17 @@ public class MatterManager : NetworkBehaviour
                 clump.blood[i] = pixels[members[i]].blood;
             }
 
-            Fly(clump);
+            Fly(clump, Time.time);
         }
     }
 
-    // Server only
+    // Server only, or offline
     public void Clear()
     {
         newClumps.Clear();
         newKnocks.Clear();
-        ClearRpc();
+        if (IsSpawned) ClearRpc();
+        else ClearAll();
     }
 
     [Rpc(SendTo.ClientsAndHost)]
@@ -293,6 +405,9 @@ public class MatterManager : NetworkBehaviour
         {
             Flight flight = flights[i];
             float ticks = (Time.time - flight.bornAt) / Time.fixedDeltaTime;
+            if (ticks < 0f) continue; // Hasn't come off yet
+
+            Sound(flight, ticks);
             if (ticks < flight.path.Count - 1)
             {
                 DrawFlight(flight, ticks);
@@ -306,6 +421,19 @@ public class MatterManager : NetworkBehaviour
 
         if (hadFlights) flying.Upload();
         Upload();
+    }
+
+    private void Sound(Flight flight, float ticks)
+    {
+        if (flight.impacts == null) return;
+
+        CollisionSoundData sound = config.materials.Get(MatterColors.GetMaterial(flight.clump.colors[0])).sound;
+        for (; flight.heard < flight.impacts.Count && flight.impacts[flight.heard].tick <= ticks; flight.heard++)
+        {
+            ClumpImpact impact = flight.impacts[flight.heard];
+            ClumpStep step = flight.path[impact.tick];
+            AudioManager.Instance.PlayCollision(sound, impact.surface, new Vector2(step.x, step.y) * PixelScale.UnitsPerPixel, impact.speed / MatterGrid.ToSteps(1f));
+        }
     }
 
     private void DrawFlight(Flight flight, float ticks)

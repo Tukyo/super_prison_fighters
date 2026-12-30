@@ -1,0 +1,621 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d47a33702051e10428087ed1b03d787d, type: 3}
+  m_Name: HandFontData_Main
+  m_EditorClassIdentifier: 
+  letters:
+  - letter: 65
+    strokes:
+    - points:
+      - {x: 0, y: 10}
+      - {x: 2.6, y: 0}
+      - {x: 5.4, y: 10}
+      isRound: 0
+    - points:
+      - {x: 1, y: 6.6}
+      - {x: 4.6, y: 6.3}
+      isRound: 0
+  - letter: 66
+    strokes:
+    - points:
+      - {x: 0.2, y: 0}
+      - {x: 0.4, y: 10}
+      isRound: 0
+    - points:
+      - {x: 0.2, y: 0.2}
+      - {x: 3.6, y: 0.2}
+      - {x: 4.6, y: 2.2}
+      - {x: 3.4, y: 4.5}
+      - {x: 0.4, y: 4.8}
+      isRound: 1
+    - points:
+      - {x: 0.4, y: 4.8}
+      - {x: 4, y: 4.8}
+      - {x: 5.4, y: 7.2}
+      - {x: 4, y: 9.8}
+      - {x: 0.4, y: 10}
+      isRound: 1
+  - letter: 67
+    strokes:
+    - points:
+      - {x: 5.2, y: 1.6}
+      - {x: 3.6, y: -0.2}
+      - {x: 0.6, y: 1}
+      - {x: -0.1, y: 5.2}
+      - {x: 0.9, y: 9.2}
+      - {x: 3.6, y: 10.4}
+      - {x: 5.4, y: 8.4}
+      isRound: 1
+  - letter: 68
+    strokes:
+    - points:
+      - {x: 0.4, y: 0}
+      - {x: 0.2, y: 10}
+      isRound: 0
+    - points:
+      - {x: 0.1, y: 0.2}
+      - {x: 3.6, y: 0.2}
+      - {x: 5.6, y: 3.6}
+      - {x: 5.2, y: 7.6}
+      - {x: 3, y: 9.9}
+      - {x: 0.2, y: 10}
+      isRound: 1
+  - letter: 69
+    strokes:
+    - points:
+      - {x: 4.8, y: 0.2}
+      - {x: 0.3, y: 0.4}
+      - {x: 0.1, y: 9.9}
+      - {x: 5, y: 9.6}
+      isRound: 0
+    - points:
+      - {x: 0.3, y: 5}
+      - {x: 3.9, y: 4.7}
+      isRound: 0
+  - letter: 70
+    strokes:
+    - points:
+      - {x: 4.9, y: 0.1}
+      - {x: 0.3, y: 0.4}
+      - {x: 0.1, y: 10.2}
+      isRound: 0
+    - points:
+      - {x: 0.3, y: 5}
+      - {x: 3.8, y: 4.8}
+      isRound: 0
+  - letter: 71
+    strokes:
+    - points:
+      - {x: 5.2, y: 1.6}
+      - {x: 3.4, y: -0.2}
+      - {x: 0.6, y: 1.2}
+      - {x: -0.1, y: 5.4}
+      - {x: 1, y: 9.4}
+      - {x: 3.6, y: 10.2}
+      - {x: 5.2, y: 8.4}
+      - {x: 5.1, y: 5.8}
+      isRound: 1
+    - points:
+      - {x: 2.9, y: 5.8}
+      - {x: 5.6, y: 5.6}
+      isRound: 0
+  - letter: 72
+    strokes:
+    - points:
+      - {x: 0.2, y: 0}
+      - {x: 0.4, y: 10}
+      isRound: 0
+    - points:
+      - {x: 5, y: -0.3}
+      - {x: 5.2, y: 10}
+      isRound: 0
+    - points:
+      - {x: 0.3, y: 5.2}
+      - {x: 5.1, y: 4.7}
+      isRound: 0
+  - letter: 73
+    strokes:
+    - points:
+      - {x: 0.6, y: 0}
+      - {x: 0.8, y: 10}
+      isRound: 0
+  - letter: 74
+    strokes:
+    - points:
+      - {x: 3.9, y: 0}
+      - {x: 4, y: 6}
+      - {x: 3.4, y: 9.6}
+      - {x: 1.4, y: 10.4}
+      - {x: 0, y: 8.2}
+      isRound: 1
+    - points:
+      - {x: 1.7, y: 0.2}
+      - {x: 5.4, y: 0}
+      isRound: 0
+  - letter: 75
+    strokes:
+    - points:
+      - {x: 0.3, y: 0}
+      - {x: 0.3, y: 10}
+      isRound: 0
+    - points:
+      - {x: 4.8, y: 0.1}
+      - {x: 0.5, y: 5.4}
+      isRound: 0
+    - points:
+      - {x: 1.6, y: 4.6}
+      - {x: 5.2, y: 10.2}
+      isRound: 0
+  - letter: 76
+    strokes:
+    - points:
+      - {x: 0.3, y: 0}
+      - {x: 0.1, y: 9.8}
+      - {x: 4.8, y: 9.7}
+      isRound: 0
+  - letter: 77
+    strokes:
+    - points:
+      - {x: 0, y: 10}
+      - {x: 0.5, y: 0}
+      - {x: 3.2, y: 6.2}
+      - {x: 6, y: 0}
+      - {x: 6.6, y: 10}
+      isRound: 0
+  - letter: 78
+    strokes:
+    - points:
+      - {x: 0.1, y: 10}
+      - {x: 0.3, y: 0.1}
+      - {x: 4.7, y: 9.9}
+      - {x: 4.9, y: -0.2}
+      isRound: 0
+  - letter: 79
+    strokes:
+    - points:
+      - {x: 3.2, y: -0.1}
+      - {x: 0.8, y: 0.8}
+      - {x: -0.1, y: 5}
+      - {x: 0.9, y: 9.4}
+      - {x: 3.4, y: 10.2}
+      - {x: 5.4, y: 8}
+      - {x: 5.5, y: 3}
+      - {x: 4, y: 0.1}
+      - {x: 2.4, y: 0.2}
+      isRound: 1
+  - letter: 80
+    strokes:
+    - points:
+      - {x: 0.4, y: 0}
+      - {x: 0.2, y: 10.2}
+      isRound: 0
+    - points:
+      - {x: 0.2, y: 0.3}
+      - {x: 3.8, y: 0}
+      - {x: 5.2, y: 2.6}
+      - {x: 3.8, y: 5.2}
+      - {x: 0.4, y: 5.6}
+      isRound: 1
+  - letter: 81
+    strokes:
+    - points:
+      - {x: 3.2, y: -0.1}
+      - {x: 0.8, y: 0.8}
+      - {x: -0.1, y: 5}
+      - {x: 0.9, y: 9.2}
+      - {x: 3.4, y: 9.8}
+      - {x: 5.4, y: 7.8}
+      - {x: 5.5, y: 3}
+      - {x: 4, y: 0.1}
+      - {x: 2.4, y: 0.2}
+      isRound: 1
+    - points:
+      - {x: 3.2, y: 7.2}
+      - {x: 6, y: 10.8}
+      isRound: 0
+  - letter: 82
+    strokes:
+    - points:
+      - {x: 0.4, y: 0}
+      - {x: 0.2, y: 10.2}
+      isRound: 0
+    - points:
+      - {x: 0.2, y: 0.3}
+      - {x: 3.8, y: 0}
+      - {x: 5, y: 2.4}
+      - {x: 3.6, y: 4.8}
+      - {x: 0.4, y: 5.2}
+      isRound: 1
+    - points:
+      - {x: 1.8, y: 5.2}
+      - {x: 5.2, y: 10.1}
+      isRound: 0
+  - letter: 83
+    strokes:
+    - points:
+      - {x: 5, y: 1.4}
+      - {x: 3.4, y: -0.2}
+      - {x: 0.8, y: 0.8}
+      - {x: 0.4, y: 3.4}
+      - {x: 2.6, y: 4.9}
+      - {x: 5, y: 6.4}
+      - {x: 5, y: 9}
+      - {x: 2.6, y: 10.4}
+      - {x: 0, y: 8.8}
+      isRound: 1
+  - letter: 84
+    strokes:
+    - points:
+      - {x: 0, y: 0.4}
+      - {x: 5.8, y: 0}
+      isRound: 0
+    - points:
+      - {x: 3, y: 0.2}
+      - {x: 2.9, y: 10.1}
+      isRound: 0
+  - letter: 85
+    strokes:
+    - points:
+      - {x: 0.1, y: 0}
+      - {x: 0.1, y: 6.6}
+      - {x: 0.8, y: 9.8}
+      - {x: 3, y: 10.4}
+      - {x: 4.9, y: 8.8}
+      - {x: 5.1, y: 3}
+      - {x: 5.1, y: -0.2}
+      isRound: 1
+  - letter: 86
+    strokes:
+    - points:
+      - {x: 0, y: 0}
+      - {x: 2.7, y: 10}
+      - {x: 5.3, y: -0.2}
+      isRound: 0
+  - letter: 87
+    strokes:
+    - points:
+      - {x: 0, y: 0}
+      - {x: 1.9, y: 10}
+      - {x: 4, y: 3.4}
+      - {x: 6.1, y: 10}
+      - {x: 8, y: -0.2}
+      isRound: 0
+  - letter: 88
+    strokes:
+    - points:
+      - {x: 0.2, y: 0}
+      - {x: 5, y: 10}
+      isRound: 0
+    - points:
+      - {x: 4.9, y: -0.1}
+      - {x: 0, y: 10.1}
+      isRound: 0
+  - letter: 89
+    strokes:
+    - points:
+      - {x: 0, y: 0}
+      - {x: 2.6, y: 4.9}
+      isRound: 0
+    - points:
+      - {x: 5.1, y: -0.2}
+      - {x: 2.6, y: 4.9}
+      - {x: 2.4, y: 10.1}
+      isRound: 0
+  - letter: 90
+    strokes:
+    - points:
+      - {x: 0.2, y: 0.3}
+      - {x: 5, y: 0}
+      - {x: 0.1, y: 9.9}
+      - {x: 5.3, y: 9.6}
+      isRound: 0
+  - letter: 48
+    strokes:
+    - points:
+      - {x: 3, y: -0.1}
+      - {x: 0.7, y: 0.9}
+      - {x: 0, y: 5}
+      - {x: 0.8, y: 9.2}
+      - {x: 2.8, y: 10.2}
+      - {x: 4.8, y: 8.4}
+      - {x: 5, y: 3}
+      - {x: 3.8, y: 0.1}
+      - {x: 2.4, y: 0.1}
+      isRound: 1
+    - points:
+      - {x: 3.6, y: 3}
+      - {x: 1.5, y: 7.2}
+      isRound: 0
+  - letter: 49
+    strokes:
+    - points:
+      - {x: 0.2, y: 2.2}
+      - {x: 2.2, y: 0}
+      - {x: 2.2, y: 10}
+      isRound: 0
+    - points:
+      - {x: 0.4, y: 10}
+      - {x: 4.1, y: 9.8}
+      isRound: 0
+  - letter: 50
+    strokes:
+    - points:
+      - {x: 0.2, y: 2.2}
+      - {x: 1.6, y: -0.2}
+      - {x: 4.2, y: 0.2}
+      - {x: 4.7, y: 2.8}
+      - {x: 2.8, y: 6.4}
+      - {x: 0.1, y: 9.8}
+      isRound: 1
+    - points:
+      - {x: 0.1, y: 9.8}
+      - {x: 5.1, y: 9.6}
+      isRound: 0
+  - letter: 51
+    strokes:
+    - points:
+      - {x: 0.3, y: 0.8}
+      - {x: 2.6, y: -0.4}
+      - {x: 4.7, y: 1.6}
+      - {x: 3.8, y: 4.2}
+      - {x: 1.6, y: 4.8}
+      isRound: 1
+    - points:
+      - {x: 1.6, y: 4.8}
+      - {x: 4.4, y: 5}
+      - {x: 5.1, y: 7.8}
+      - {x: 3.2, y: 10.3}
+      - {x: 0.1, y: 9.2}
+      isRound: 1
+  - letter: 52
+    strokes:
+    - points:
+      - {x: 3.6, y: 0}
+      - {x: 0, y: 6.7}
+      - {x: 5.3, y: 6.4}
+      isRound: 0
+    - points:
+      - {x: 3.9, y: 3.4}
+      - {x: 3.8, y: 10.2}
+      isRound: 0
+  - letter: 53
+    strokes:
+    - points:
+      - {x: 4.7, y: 0.1}
+      - {x: 0.8, y: 0.3}
+      - {x: 0.5, y: 4.4}
+      isRound: 0
+    - points:
+      - {x: 0.5, y: 4.4}
+      - {x: 3, y: 3.7}
+      - {x: 5, y: 5.8}
+      - {x: 4.4, y: 9.2}
+      - {x: 2, y: 10.4}
+      - {x: 0, y: 8.9}
+      isRound: 1
+  - letter: 54
+    strokes:
+    - points:
+      - {x: 4.3, y: 0.1}
+      - {x: 1.6, y: 2}
+      - {x: 0.1, y: 6}
+      - {x: 0.8, y: 9.6}
+      - {x: 3, y: 10.2}
+      - {x: 4.9, y: 8}
+      - {x: 4, y: 5.4}
+      - {x: 1.8, y: 5.3}
+      - {x: 0.4, y: 7}
+      isRound: 1
+  - letter: 55
+    strokes:
+    - points:
+      - {x: 0, y: 0.3}
+      - {x: 5, y: 0}
+      - {x: 1.9, y: 10.2}
+      isRound: 0
+    - points:
+      - {x: 1.6, y: 5.2}
+      - {x: 4.5, y: 5}
+      isRound: 0
+  - letter: 56
+    strokes:
+    - points:
+      - {x: 4.4, y: 1.4}
+      - {x: 2.6, y: -0.3}
+      - {x: 0.6, y: 1.2}
+      - {x: 1.2, y: 3.8}
+      - {x: 4.2, y: 5.8}
+      - {x: 5, y: 8.2}
+      - {x: 2.8, y: 10.4}
+      - {x: 0.2, y: 8.6}
+      - {x: 0.8, y: 5.9}
+      - {x: 3.8, y: 3.8}
+      - {x: 4.5, y: 1.6}
+      isRound: 1
+  - letter: 57
+    strokes:
+    - points:
+      - {x: 4.7, y: 2.6}
+      - {x: 3.2, y: -0.1}
+      - {x: 0.8, y: 0.6}
+      - {x: 0.1, y: 3.2}
+      - {x: 1.6, y: 5.4}
+      - {x: 4, y: 4.6}
+      - {x: 4.8, y: 2.4}
+      isRound: 1
+    - points:
+      - {x: 4.7, y: 2.4}
+      - {x: 4, y: 10.1}
+      isRound: 0
+  - letter: 46
+    strokes:
+    - points:
+      - {x: 0.5, y: 9.6}
+      - {x: 0.7, y: 10}
+      isRound: 0
+  - letter: 44
+    strokes:
+    - points:
+      - {x: 0.9, y: 9.2}
+      - {x: 0.3, y: 11.6}
+      isRound: 0
+  - letter: 58
+    strokes:
+    - points:
+      - {x: 0.5, y: 3.2}
+      - {x: 0.7, y: 3.6}
+      isRound: 0
+    - points:
+      - {x: 0.5, y: 8.6}
+      - {x: 0.7, y: 9}
+      isRound: 0
+  - letter: 39
+    strokes:
+    - points:
+      - {x: 0.6, y: -0.2}
+      - {x: 0.4, y: 2.4}
+      isRound: 0
+  - letter: 33
+    strokes:
+    - points:
+      - {x: 0.6, y: -0.3}
+      - {x: 0.8, y: 6.8}
+      isRound: 0
+    - points:
+      - {x: 0.7, y: 9.6}
+      - {x: 0.8, y: 10}
+      isRound: 0
+  - letter: 63
+    strokes:
+    - points:
+      - {x: 0.2, y: 1.8}
+      - {x: 1.8, y: -0.4}
+      - {x: 4.4, y: 0.8}
+      - {x: 4.1, y: 3.4}
+      - {x: 2.2, y: 5}
+      - {x: 2.1, y: 7}
+      isRound: 1
+    - points:
+      - {x: 2, y: 9.6}
+      - {x: 2.2, y: 10}
+      isRound: 0
+  - letter: 45
+    strokes:
+    - points:
+      - {x: 0.2, y: 5.4}
+      - {x: 3.6, y: 5.1}
+      isRound: 0
+  - letter: 95
+    strokes:
+    - points:
+      - {x: 0, y: 10.3}
+      - {x: 4.6, y: 10.1}
+      isRound: 0
+  - letter: 47
+    strokes:
+    - points:
+      - {x: 4.2, y: -0.4}
+      - {x: 0, y: 10.6}
+      isRound: 0
+  - letter: 43
+    strokes:
+    - points:
+      - {x: 0.1, y: 5.4}
+      - {x: 4.5, y: 5.2}
+      isRound: 0
+    - points:
+      - {x: 2.3, y: 3}
+      - {x: 2.3, y: 7.6}
+      isRound: 0
+  - letter: 38
+    strokes:
+    - points:
+      - {x: 5, y: 10.2}
+      - {x: 1.2, y: 3.4}
+      - {x: 1.4, y: 0.4}
+      - {x: 3.2, y: 0.2}
+      - {x: 3.4, y: 2.4}
+      - {x: 0.4, y: 6.2}
+      - {x: 0.6, y: 9.4}
+      - {x: 2.8, y: 10.1}
+      - {x: 5, y: 6.4}
+      isRound: 1
+  - letter: 35
+    strokes:
+    - points:
+      - {x: 1.8, y: 1}
+      - {x: 1, y: 9.4}
+      isRound: 0
+    - points:
+      - {x: 4.2, y: 0.8}
+      - {x: 3.4, y: 9.2}
+      isRound: 0
+    - points:
+      - {x: 0.2, y: 3.8}
+      - {x: 5.4, y: 3.4}
+      isRound: 0
+    - points:
+      - {x: 0, y: 7}
+      - {x: 5.2, y: 6.6}
+      isRound: 0
+  - letter: 40
+    strokes:
+    - points:
+      - {x: 2.4, y: -0.6}
+      - {x: 0.4, y: 2.4}
+      - {x: 0.3, y: 7.4}
+      - {x: 2.2, y: 10.8}
+      isRound: 1
+  - letter: 41
+    strokes:
+    - points:
+      - {x: 0.2, y: -0.6}
+      - {x: 2.2, y: 2.4}
+      - {x: 2.3, y: 7.4}
+      - {x: 0.4, y: 10.8}
+      isRound: 1
+  - letter: 60
+    strokes:
+    - points:
+      - {x: 9, y: 5}
+      - {x: 0, y: 5}
+      isRound: 0
+    - points:
+      - {x: 4, y: 1}
+      - {x: 0, y: 5}
+      - {x: 4, y: 9}
+      isRound: 0
+  - letter: 62
+    strokes:
+    - points:
+      - {x: 0, y: 3}
+      - {x: 3.75, y: 7.5}
+      - {x: 7.5, y: 3}
+      isRound: 0
+  - letter: 64
+    strokes:
+    - points:
+      - {x: 9, y: 3.75}
+      - {x: 7.5, y: 1.25}
+      - {x: 5, y: 0}
+      - {x: 2.5, y: 0}
+      - {x: 0, y: 2.5}
+      - {x: 0, y: 6.25}
+      - {x: 2.5, y: 8.75}
+      - {x: 6.25, y: 8.75}
+      - {x: 8.75, y: 6.25}
+      isRound: 0
+    - points:
+      - {x: 10, y: 0}
+      - {x: 10, y: 3.75}
+      - {x: 6.25, y: 3.75}
+      isRound: 0

@@ -15,9 +15,12 @@ public class ArenaLight : MonoBehaviour
 
     private float nextChange;
     private float level = 1f;
+    private float share = 1f; // For fading it
 
-    public Color GetColor() { return color * (strength * level); }
+    public Color GetColor() { return color * (strength * level * share); }
     public int GetRadius() { return radius; }
+
+    public void SetShare(float newShare) { share = newShare; }
 
     void OnEnable() { All.Add(this); }
     void OnDisable() { All.Remove(this); }
