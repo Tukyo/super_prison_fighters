@@ -68,10 +68,12 @@ public class BloodStains
 
     #region SOAKING
     /// <summary>
-    /// Fills the pixel it hit, then pushes on the way it was flying through those already full. The same on every machine.
+    /// Fills the pixel it hit, then pushes on the way it was flying through those already full. The same on every machine. Returns the
+    /// last pixel that took some, the only one that can end up with more than it soaks up.
     /// </summary>
-    public void Soak(int cell, int velocityX, int velocityY, uint seed, int volume)
+    public int Soak(int cell, int velocityX, int velocityY, uint seed, int volume)
     {
+        int last = cell;
         bool isOnBackdrop = IsBackdrop(cell);
         for (uint step = 0; volume > 0; step++)
         {
@@ -80,6 +82,7 @@ public class BloodStains
             {
                 level.blood[cell] += (uint)taken;
                 volume -= taken;
+                last = cell;
                 Refresh(cell);
             }
 
@@ -92,6 +95,22 @@ public class BloodStains
             bool isPart = isOnBackdrop ? IsBackdrop(next) : level.solid[next] || level.matter[next] != 0;
             if (isPart) cell = next;
         }
+
+        return last;
+    }
+
+    // On the underside of the level, with a whole drop more than it soaks up
+    public bool CanDrip(int cell)
+    {
+        int below = cell - level.width;
+        bool isUnderside = below >= 0 && level.solid[cell] && !level.solid[below];
+        return isUnderside && level.blood[cell] >= config.pixelCapacity + config.dropVolume;
+    }
+
+    public void TakeDrop(int cell)
+    {
+        level.blood[cell] -= (uint)config.dropVolume;
+        Refresh(cell);
     }
 
     private int GetCapacity(int cell) { return level.solid[cell] || IsBackdrop(cell) ? config.pixelCapacity : config.matterCapacity; }

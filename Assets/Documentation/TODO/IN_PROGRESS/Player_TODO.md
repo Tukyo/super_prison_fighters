@@ -71,6 +71,12 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [ ] Remove the input actions we don't use (Previous, Next, Interact)
 - [x] Player prefab: `Prefab_Entity_Player`, with Body and Weapon children
 
+## Names
+- [x] `PlayerNameController`: the name from the menu above every player, your own too. White, not affected by the light, gone while he is dead. It sinks along when he crouches. The distance is `nameGap` on `PlayerLookConfig`
+- [x] Someone without a name is P1, P2 and so on. Dummies have none
+- [x] Checked through Relay with two players from the menu: the same names on both, also after joining again
+- [x] Seen by the user: "looked great"
+
 ## How customization works
 - A look is a piece per slot and a color per group, about 60 bytes, sent once when someone joins. `PrisonerLook` is what someone picked, `BodyPartData` is one piece, and `BodyPartRegistry` lists them all. A new piece only needs a new asset at the end of that list.
 - Slots: hair, face, torso, shirt, front leg, back leg, hands and feet. Hair, face, torso, hands and each leg also take an accessory. Tattoos are picked for face, arms, chest and legs.

@@ -47,6 +47,10 @@ public class BloodConfig : ScriptableObject
     public int soakSteps = 64; // Pixels it can push on; past that the last one takes the rest
     [Range(0, 100)] public int soakWander = 35; // Percent of those steps that stray from the way it was flying
 
+    [Header("Dripping")]
+    // From the underside of the level, once it holds more than it can soak up
+    public FloatRange dripDelay = new(0.3f, 2.5f); // Seconds between two drops from the same pixel
+
     [Header("Look")]
     public Color darkColor = new(0.36f, 0.03f, 0.06f);
     public Color brightColor = new(0.62f, 0.06f, 0.09f);

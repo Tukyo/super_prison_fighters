@@ -60,6 +60,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - About a third sprays out along with the bullet. The rest gathers behind the wound and leaves with every heartbeat, which speeds up as he runs low, and stops after 3 seconds. The dead and loose pieces have no heartbeat, so it just runs out.
 - Blood leaves as strands. The front is faster, so a strand stretches and snaps into drops of one to four pixels. A pixel in the air is always 10 ml.
 - Blood lands on whatever is in its way: the level, loose matter, bodies and guns. It belongs to the pixel it soaked into and goes wherever that pixel goes. A full pixel pushes it on, mostly the way it was flying: 5 ml in the level, 12 ml in loose matter and on bodies and guns.
+- A pixel on the underside of the level that holds a whole drop more than it soaks up lets go of one now and then (`dripDelay` on `BloodConfig`), until it has nothing left to spare. The server picks when. The drop is real blood and stains what is below.
 - The server flies the drops and says what each one hit, because bodies move. Soaking in only uses whole numbers, so every machine ends up with the same stains. Someone who joins late gets all of them.
 
 ## How loose matter works
@@ -78,7 +79,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Pieces take their share and bleed it out
 - [x] Blood flies in strands
 - [x] Checked with 20 dummies per count: 3 body shots killed 2, 4 killed 6, 5 killed 18, 6 killed 19. Shooting off a leg killed 6 of 20
-- [ ] Tested by the user
+- [x] Tested by the user: feels ok for now, look at it again once there are more weapons
 
 ## Step 5: stains
 - [x] `BloodManager`: flying drops and what they hit. `BloodStains`: what soaked into the level and loose matter
@@ -86,7 +87,10 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Bodies, guns and loose matter take blood too
 - [x] Every player sees the same stains; checked through Relay on one PC, also after joining in the middle of a fight
 - [x] F5 clears them, along with the bodies
-- [ ] Tested by the user, also how much a pixel of level holds
+- [x] Blood drips from the underside of a soaked platform
+- [x] Checked: no blood made or lost while 50 pixels drip, and the same stains on two machines through Relay, also after joining while it drips
+- [x] Dripping seen by the user: "looked great"
+- [x] Tested by the user, also how much a pixel of level holds
 
 ## Step 6: loose matter
 - [x] `LevelManager` and `LevelPixels`: the level, the matter lying in it and the blood in both, as pixels
@@ -96,7 +100,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Checked after 56 deaths: every pixel of matter and every ml of blood was still there, 122,840 and 370,000
 - [x] Checked through Relay on one PC: all matter, and all blood on bodies, guns, matter and level, the same on both machines, also after joining in the middle of a fight
 - [x] Six dummies fighting ran at 2.3 ms a frame; 1 in 100 frames took over 15 ms
-- [ ] Tested by the user
+- [x] Tested by the user: "looks pretty insane"
 - [ ] Players kicking it around
 
 ## Later

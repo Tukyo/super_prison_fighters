@@ -17,9 +17,15 @@ public class LobbyPlayer : NetworkBehaviour
     private bool hasLook;
 
     public int GetSeat() { return seat.Value; }
-    public string GetName() { return shownName.Value.ToString(); }
     public PrisonerLook GetLook() { return look; }
     public bool HasLook() { return hasLook; }
+
+    // Whoever didn't type one goes by the number of their cell
+    public string GetShownName()
+    {
+        string typedName = shownName.Value.ToString();
+        return typedName.Length > 0 ? typedName : "P" + (seat.Value + 1);
+    }
 
     public static LobbyPlayer GetMine()
     {

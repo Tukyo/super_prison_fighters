@@ -43,6 +43,9 @@ MonoBehaviour:
   bodyCapacity: 12
   soakSteps: 64
   soakWander: 35
+  dripDelay:
+    Min: 0.3
+    Max: 2.5
   darkColor: {r: 0.36, g: 0.03, b: 0.06, a: 1}
   brightColor: {r: 0.62, g: 0.06, b: 0.09, a: 1}
   thinStain: 0.5

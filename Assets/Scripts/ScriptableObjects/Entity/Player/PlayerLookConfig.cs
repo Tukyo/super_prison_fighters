@@ -35,6 +35,7 @@ public class PlayerLookConfig : ScriptableObject
     public int emberShade; // The glowing tip of a cigarette
     public int shoulderHeight = 10; // Pixels above the body's centre; arms turn around it and shots start from it
     public int crouchShoulderHeight = -1; // The same while crouched or sliding
+    public int nameGap = 10; // Pixels between the top of his head and his name; leaves room for tall hair and hats
 
     // What was picked in the menu comes first. The settings above are for starting in an arena directly
     public PrisonerLook GetMyLook()

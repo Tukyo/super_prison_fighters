@@ -237,14 +237,8 @@ public class CellMenuController : MonoBehaviour
         {
             LobbyPlayer player = FindPlayer(seat);
             if (player == null) cells[seat].ShowEmpty();
-            else cells[seat].ShowPlayer(player.GetLook(), GetShownName(player), player.IsOwner);
+            else cells[seat].ShowPlayer(player.GetLook(), player.GetShownName(), player.IsOwner);
         }
-    }
-
-    private static string GetShownName(LobbyPlayer player)
-    {
-        string playerName = player.GetName();
-        return playerName.Length > 0 ? playerName : "P" + (player.GetSeat() + 1);
     }
 
     private static LobbyPlayer FindPlayer(int seat)

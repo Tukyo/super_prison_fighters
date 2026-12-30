@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 10 · **Done** 11 · **Bluesky** 0 · **Omit** 0  
+> **Open** 7 · **Done** 15 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 0 fixed
 
 ## Projects
@@ -35,20 +35,21 @@
   - [x] **8.3** Join by code
   - [ ] **8.4** Checked between two PCs on different connections
 - [x] **9.** Turn on Run In Background, so an unfocused window stays connected
-- [ ] **10.** Pixel gore: hits remove the pixels they strike, pieces fly off and stain the level
+- [x] **10.** Pixel gore: hits remove the pixels they strike, pieces fly off and stain the level
   - [x] **10.1** Wounds, down to muscle, bone and organs
   - [x] **10.2** Dismemberment
-  - [ ] **10.3** Blood, stains and loose matter: built, needs the user's test
+  - [x] **10.3** Blood, stains and loose matter
 - [ ] **11.** Screen shake and hit-stop
 - [ ] **12.** Deathmatch loop: rounds, scoring, respawns
 - [ ] **13.** 3-4 weapons and a few arenas
 - [ ] **14.** Playtest with friends and tune
 - [x] **15.** Dummies for testing alone, from the Inspector or with F1 to F5 (standing, moving, fighting, you can't die, clear)
 - [x] **16.** shell-casings
-- [ ] **17.** blood should drip from ledges once it seaps all the way through a platform
+- [x] **17.** blood should drip from ledges once it seaps all the way through a platform
 - [x] **18.** Customization, with its own screen in the menu
-- [ ] **19.** Prison arena, real light and time of day: built, needs the user's test
+- [x] **19.** Prison arena, real light and time of day
 - [x] **20.** Start screen: title, your cell as the menu, joining with a code, and a lobby
 - [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc)
+- [x] **22.** Names above the players, gone while they are dead
 
 ## Bugs

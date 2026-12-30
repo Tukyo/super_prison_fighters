@@ -26,7 +26,7 @@ The fight happens in the cell block of a prison, with the other prisoners watchi
 - [x] `CrowdMember`: 58 prisoners in cells, 16 cells with more than one; they cheer when someone dies. Open cells are empty
 - [x] Checked: about 1.3 ms a frame on an RTX 3090. Not checked on a weaker card
 - [x] Checked through Relay on one PC
-- [ ] Tested by the user
+- [x] Tested by the user
 
 ## Later
 - [ ] Blood on the background; the user wants to see it in the game first

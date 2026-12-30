@@ -248,3 +248,4 @@ MonoBehaviour:
   emberShade: 113
   shoulderHeight: 10
   crouchShoulderHeight: -1
+  nameGap: 10

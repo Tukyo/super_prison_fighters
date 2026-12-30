@@ -88,6 +88,13 @@ public class BloodManager : NetworkBehaviour
         public Vector2 right;
     }
 
+    // A pixel under the level that lets go of a drop now and then
+    private struct Drip
+    {
+        public int cell;
+        public float nextAt;
+    }
+
     private LevelPixels level;
     private BloodStains stains;
     private int gravity; // BloodStains.Steps per tick, every tick
@@ -95,6 +102,9 @@ public class BloodManager : NetworkBehaviour
     private readonly List<SpurtData> newSpurts = new(); // Server only, until the end of the tick
     private readonly List<PixelBody> newSources = new();
     private readonly List<LandingData> newLandings = new();
+    private readonly List<int> newDrips = new(); // The pixels they fall from
+    private readonly List<Drip> drips = new(); // Server only
+    private readonly HashSet<int> dripping = new(); // Their pixels
     private readonly List<Catcher> catchers = new();
     private readonly List<Catcher> nearby = new();
     private readonly List<Drop> drops = new();
@@ -173,24 +183,29 @@ public class BloodManager : NetworkBehaviour
         if (IsSpawned && !IsServer) return; // Offline, as on the title screen, it runs alone
 
         if (drops.Count > 0) FlyDrops();
-        if (newSpurts.Count + newLandings.Count == 0) return;
+        PickDrips();
+        if (newSpurts.Count + newLandings.Count + newDrips.Count == 0) return;
 
         SpurtData[] spurts = newSpurts.ToArray();
         LandingData[] landings = newLandings.ToArray();
-        if (IsSpawned) SendBloodRpc(spurts, landings);
+        int[] falling = newDrips.ToArray();
+        if (IsSpawned) SendBloodRpc(spurts, landings, falling);
         foreach (LandingData landing in landings) Land(landing);
         for (int i = 0; i < spurts.Length; i++) Spill(spurts[i], newSources[i]);
+        foreach (int cell in falling) LetGo(cell);
 
         newSpurts.Clear();
         newSources.Clear();
         newLandings.Clear();
+        newDrips.Clear();
     }
 
     [Rpc(SendTo.NotServer)]
-    private void SendBloodRpc(SpurtData[] spurts, LandingData[] landings)
+    private void SendBloodRpc(SpurtData[] spurts, LandingData[] landings, int[] falling)
     {
         foreach (LandingData landing in landings) Land(landing);
         foreach (SpurtData spurt in spurts) Spill(spurt, null);
+        foreach (int cell in falling) LetGo(cell);
     }
 
     // The front is the fastest, so the strand stretches, and tears wherever two drops drift apart
@@ -350,7 +365,8 @@ public class BloodManager : NetworkBehaviour
         int volume = landing.size * config.dropVolume;
         if (landing.target == 0)
         {
-            stains.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume);
+            int last = stains.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume);
+            if (!IsSpawned || IsServer) StartDripping(last);
             return;
         }
 
@@ -360,6 +376,48 @@ public class BloodManager : NetworkBehaviour
         body.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume, config);
         stained.Add(body);
     }
+
+    #region DRIPPING
+    // Server only, or offline
+    private void StartDripping(int cell)
+    {
+        if (stains.CanDrip(cell) && dripping.Add(cell)) drips.Add(new Drip { cell = cell, nextAt = Time.time + config.dripDelay.GetRandom() });
+    }
+
+    // It goes on until the pixel has nothing left to spare
+    private void PickDrips()
+    {
+        for (int i = drips.Count - 1; i >= 0; i--)
+        {
+            Drip drip = drips[i];
+            if (Time.time < drip.nextAt) continue;
+
+            if (!stains.CanDrip(drip.cell))
+            {
+                dripping.Remove(drip.cell);
+                drips.RemoveAt(i);
+                continue;
+            }
+
+            newDrips.Add(drip.cell);
+            drip.nextAt = Time.time + config.dripDelay.GetRandom();
+            drips[i] = drip;
+        }
+    }
+
+    // Takes one drop out of the pixel, and lets it fall from right under it
+    private void LetGo(int cell)
+    {
+        stains.TakeDrop(cell);
+        Spill(new SpurtData
+        {
+            x = (short)(level.origin.x + cell % level.width),
+            y = (short)(level.origin.y + cell / level.width - 1),
+            length = 1,
+            seed = (ushort)math.hash(new uint2((uint)cell, (uint)nextDrop))
+        }, null);
+    }
+    #endregion
 
     // Server only, or offline
     public void Clear()
@@ -376,6 +434,8 @@ public class BloodManager : NetworkBehaviour
     private void ClearAll()
     {
         drops.Clear();
+        drips.Clear();
+        dripping.Clear();
         flying.Clear();
         flying.Upload();
         stains.Clear();
