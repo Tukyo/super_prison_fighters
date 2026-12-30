@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: AttackData_9mm
   m_EditorClassIdentifier: 
   look: {fileID: 11400000, guid: 03c59c7990ee63e4c8e6f1739da1bfc4, type: 2}
+  hitSounds: {fileID: 0}
   size: {x: 9, y: 2}
+  isBlunt: 0
   pieceThrow:
     Min: 3
     Max: 7
@@ -31,3 +33,8 @@ MonoBehaviour:
   solidLayers:
     serializedVersion: 2
     m_Bits: 2880
+  bluntBleeding: 140
+  headBleeding: 1.5
+  woundBleeding: 1.5
+  push: 3.5
+  isFoldingOver: 0

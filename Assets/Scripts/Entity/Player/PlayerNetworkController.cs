@@ -19,6 +19,7 @@ public class PlayerNetworkController : NetworkBehaviour
 
     private PlayerController playerController;
     private PlayerWeaponController weaponController; // Null on the dummy
+    private PlayerMeleeController meleeController;
     private HealthController healthController;
     private PlayerDamageController damageController;
     private PlayerDummyController dummy; // Null for people
@@ -48,6 +49,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private readonly List<Snapshot> snapshots = new();
     private float shownTick;
     private readonly Queue<ShotData> pendingShots = new(); // Wait until the shooter is shown at the tick they fired
+    private readonly Queue<HitData> pendingHits = new(); // The same, for the sound of a punch or kick
 
     public int CorrectionCount { get; private set; } // How often the server disagreed with the prediction
 
@@ -55,6 +57,7 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         playerController = GetComponent<PlayerController>();
         healthController = GetComponent<HealthController>();
+        meleeController = GetComponent<PlayerMeleeController>();
         damageController = GetComponent<PlayerDamageController>();
         dummy = GetComponent<PlayerDummyController>();
         if (IsPlayedHere()) TakeLook(playerController.GetLookConfig().GetMyLook());
@@ -76,6 +79,7 @@ public class PlayerNetworkController : NetworkBehaviour
         queuedInputs.Clear();
         snapshots.Clear();
         pendingShots.Clear();
+        pendingHits.Clear();
         System.Array.Clear(pastStates, 0, HistorySize);
         CorrectionCount = 0;
         All.Add(this);
@@ -115,6 +119,7 @@ public class PlayerNetworkController : NetworkBehaviour
         base.OnDestroy();
     }
 
+    public PlayerWeaponController GetWeaponController() { return weaponController; }
     public HealthController GetHealthController() { return healthController; }
     public PlayerDamageController GetDamageController() { return damageController; }
     public PlayerController GetPlayerController() { return playerController; }
@@ -125,6 +130,7 @@ public class PlayerNetworkController : NetworkBehaviour
 
         if (IsPlayedHere()) playerController.ReadInput();
         if (IsPlayedHere() && weaponController != null) weaponController.ReadInput();
+        if (IsPlayedHere()) meleeController.ReadInput();
         if (!IsServer && !IsOwner) ShowSnapshots();
 
         playerController.UpdateLook(config.correctionSmoothing);
@@ -149,6 +155,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerInputState input = playerController.TakeInput(tick);
         input.viewedTick = viewedTick;
         if (weaponController != null) weaponController.AddInput(ref input);
+        meleeController.AddInput(ref input);
 
         return input;
     }
@@ -165,6 +172,7 @@ public class PlayerNetworkController : NetworkBehaviour
         bool isShot = false;
         playerController.Simulate(input);
         if (weaponController != null) weaponController.Simulate(input, out isShot);
+        meleeController.Simulate(input);
 
         return isShot;
     }
@@ -182,6 +190,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerInputState input = TakeInput(inputTick);
 
         if (Simulate(input)) weaponController.LaunchShot(CreateShot(input, inputTick), 0f); // For show; the server fires the real one
+        meleeController.Strike(input.aim, 0f, false);
         inputHistory[inputTick % HistorySize] = input;
         stateHistory[inputTick % HistorySize] = playerController.GetMoveState();
 
@@ -204,7 +213,8 @@ public class PlayerNetworkController : NetworkBehaviour
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
         bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.HasSameAmmo(serverState.weapon);
-        if (isPositionRight && isVelocityRight && isStateRight) return;
+        bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.flinch.count == serverState.flinch.count;
+        if (isPositionRight && isVelocityRight && isStateRight && isMeleeRight) return;
 
         CorrectionCount++;
         playerController.SetMoveState(serverState);
@@ -256,12 +266,17 @@ public class PlayerNetworkController : NetworkBehaviour
 
     private void SimulateInput(PlayerInputState input, float rewindTicks)
     {
-        if (!Simulate(input)) return;
+        bool isShot = Simulate(input);
+        meleeController.Strike(input.aim, rewindTicks, true);
+        if (!isShot) return;
 
         ShotData shot = CreateShot(input, GetServerTick());
         weaponController.LaunchShot(shot, rewindTicks);
         SendShotRpc(shot);
     }
+
+    // Server only
+    public void ShareHit(SoundID sound, Vector2 place) { SendHitRpc(new HitData { tick = GetServerTick(), sound = sound, place = place }); }
 
     private int GetServerTick() { return Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime); }
 
@@ -325,6 +340,12 @@ public class PlayerNetworkController : NetworkBehaviour
         if (!IsOwner) pendingShots.Enqueue(shot); // The shooter already showed their own
     }
 
+    [Rpc(SendTo.NotServer)]
+    private void SendHitRpc(HitData hit)
+    {
+        if (!IsOwner) pendingHits.Enqueue(hit); // Whoever threw it already heard it
+    }
+
     private void ShowSnapshots()
     {
         if (snapshots.Count == 0) return;
@@ -353,6 +374,12 @@ public class PlayerNetworkController : NetworkBehaviour
         while (pendingShots.Count > 0 && pendingShots.Peek().tick <= shownTick)
         {
             weaponController.LaunchShot(pendingShots.Dequeue(), 0f);
+        }
+
+        while (pendingHits.Count > 0 && pendingHits.Peek().tick <= shownTick)
+        {
+            HitData hit = pendingHits.Dequeue();
+            AudioManager.Instance.PlayAt(hit.sound, hit.place, 1f);
         }
     }
     #endregion

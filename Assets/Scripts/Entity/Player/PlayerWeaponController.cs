@@ -13,7 +13,7 @@ public class PlayerWeaponController : MonoBehaviour
     [SerializeField] private MeshFilter magazineMesh; // The new one in his hand
 
     [Header("Weapon")]
-    [SerializeField] private WeaponID startingWeapon = WeaponID.Pistol;
+    [SerializeField] private WeaponID startingWeapon = WeaponID.Fists;
 
     private PlayerController playerController;
     private PlayerNetworkController networkController;
@@ -73,13 +73,25 @@ public class PlayerWeaponController : MonoBehaviour
         weaponID = id;
         weapon = weaponRegistry.Get(id);
         flashTimer = 0f;
-
-        playerController.GetPixelBody().SetWeapon(weapon.look.body);
+        flashRenderer.enabled = false;
         playerController.GetPoseController().SetHeldHands(weapon.handsNeeded);
         playerController.SetHandsNeeded(weapon.handsNeeded);
+
+        if (!IsGun())
+        {
+            playerController.GetPixelBody().SetWeaponShown(false);
+            return;
+        }
+
+        playerController.GetPixelBody().SetWeapon(weapon.look.body);
         flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
         DrawHandMagazine();
     }
+
+    public bool IsGun() { return weapon != null && weapon.melee == null; }
+
+    // What a press of the trigger swings. Null for a gun
+    public MeleeData GetMelee() { return weapon == null ? null : weapon.melee; }
 
     #region INPUT
     public void ReadInput()
@@ -125,8 +137,10 @@ public class PlayerWeaponController : MonoBehaviour
     /// </summary>
     public void Simulate(PlayerInputState input, out bool isShot)
     {
-        PlayerMoveState state = playerController.GetMoveState();
         isShot = false;
+        if (!IsGun()) return;
+
+        PlayerMoveState state = playerController.GetMoveState();
         if (!state.weapon.isLoaded) Load(ref state.weapon);
 
         if (state.playerState == PlayerState.Dead || state.CountHands() < Mathf.Max(1, weapon.handsNeeded))
@@ -309,7 +323,7 @@ public class PlayerWeaponController : MonoBehaviour
     /// </summary>
     public void Drop(Vector2 thrown)
     {
-        if (hasDropped) return;
+        if (hasDropped || !IsGun()) return;
 
         hasDropped = true;
         Vector2 shownAim = playerController.GetPoseController().GetShownAim();
@@ -334,9 +348,11 @@ public class PlayerWeaponController : MonoBehaviour
 
     public void UpdateLook()
     {
+        if (!networkController.IsPlayedHere()) aim = playerController.GetAim();
+        if (!IsGun()) return;
+
         flashTimer -= Time.deltaTime;
         playerController.GetPixelBody().SetWeaponShown(playerController.GetMoveState().CountHands() > 0);
-        if (!networkController.IsPlayedHere()) aim = playerController.GetAim();
 
         Vector2 shownAim = playerController.GetPoseController().GetShownAim();
         flashRenderer.transform.localPosition = GetDrawnMuzzle();

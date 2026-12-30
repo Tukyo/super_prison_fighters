@@ -43,6 +43,10 @@ MonoBehaviour:
   climbTime: 0.32
   climbExitSpeed: 6
   ledgeCooldown: 0.25
+  wallMemoryTime: 0.42
+  excessFade: 1
+  pushFriction: 30
+  flinchTime: 0.3
   solidLayers:
     serializedVersion: 2
     m_Bits: 832

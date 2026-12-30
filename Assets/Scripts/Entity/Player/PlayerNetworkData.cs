@@ -14,6 +14,7 @@ public struct PlayerInputState : INetworkSerializable
     public bool isTriggerPressed;
     public bool isTriggerHeld;
     public bool isReloadPressed;
+    public bool isKickPressed;
     public Vector2 aim;
     public float viewedTick; // The server tick this player was seeing everyone else at
 
@@ -29,6 +30,7 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isTriggerPressed);
         serializer.SerializeValue(ref isTriggerHeld);
         serializer.SerializeValue(ref isReloadPressed);
+        serializer.SerializeValue(ref isKickPressed);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref viewedTick);
     }
@@ -49,6 +51,9 @@ public struct PlayerMoveState : INetworkSerializable
     public float wallJumpLockTimer;
     public float ledgeCooldownTimer; // Can't grab again right after letting go
     public bool hasJumped; // In the air from a jump, not from walking off or dropping
+    public float wallSpeed; // What running into a wall just cost him, for a kick to give back
+    public float wallSpeedTimer;
+    public float push; // Sideways speed from being hit, on top of his own
 
     // Only while on a ledge
     public Vector2 ledge; // Its top corner
@@ -58,11 +63,21 @@ public struct PlayerMoveState : INetworkSerializable
     public float climbProgress; // 0 to 1
     public Vector2 climbStart;
     public WeaponState weapon;
+    public MeleeState melee;
+    public FlinchState flinch;
 
     public readonly bool HasLost(BodyLoss part) { return (losses & part) == part; }
     public readonly bool HasNoLegs() { return HasLost(BodyLoss.Front_Leg | BodyLoss.Back_Leg); }
     public readonly bool HasBothLegs() { return (losses & (BodyLoss.Front_Leg | BodyLoss.Back_Leg)) == 0; }
     public readonly int CountHands() { return (HasLost(BodyLoss.Front_Hand) ? 0 : 1) + (HasLost(BodyLoss.Back_Hand) ? 0 : 1); }
+
+    public readonly bool HasLimb(MeleeLimb limb, bool isFront)
+    {
+        if (limb == MeleeLimb.Hands) return !HasLost(isFront ? BodyLoss.Front_Hand : BodyLoss.Back_Hand);
+        return !HasLost(isFront ? BodyLoss.Front_Leg : BodyLoss.Back_Leg);
+    }
+
+    public readonly int CountLimbs(MeleeLimb limb) { return (HasLimb(limb, true) ? 1 : 0) + (HasLimb(limb, false) ? 1 : 0); }
 
     public readonly bool IsOnLedge() { return playerState == PlayerState.Hanging || playerState == PlayerState.Climbing; }
 
@@ -86,6 +101,9 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref wallJumpLockTimer);
         serializer.SerializeValue(ref ledgeCooldownTimer);
         serializer.SerializeValue(ref hasJumped);
+        serializer.SerializeValue(ref wallSpeed);
+        serializer.SerializeValue(ref wallSpeedTimer);
+        serializer.SerializeValue(ref push);
         if (IsOnLedge())
         {
             serializer.SerializeValue(ref ledge);
@@ -97,6 +115,8 @@ public struct PlayerMoveState : INetworkSerializable
         }
 
         weapon.NetworkSerialize(serializer);
+        melee.NetworkSerialize(serializer);
+        flinch.NetworkSerialize(serializer);
     }
 }
 
@@ -134,6 +154,75 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref isReloading);
         serializer.SerializeValue(ref reloadTimer);
         serializer.SerializeValue(ref emptyCount);
+    }
+}
+
+public enum MeleeMove : byte
+{
+    None,
+    Punch, // Or a swing with what he holds
+    Kick
+}
+
+public struct MeleeState : INetworkSerializable
+{
+    public MeleeMove move; // The last one, also when it's over
+    public float time; // Seconds since it started
+    public byte count; // Goes up with each one
+    public bool isBackLimb;
+    public bool isBackNext;
+    public MeleeMove nextMove; // The newest press, kept for a moment in case he's almost ready
+    public float nextMoveTimer;
+    public bool hasKickedOff; // This kick already turned him around on a wall
+
+    public void Stop()
+    {
+        move = MeleeMove.None;
+        nextMove = MeleeMove.None;
+    }
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref move);
+        serializer.SerializeValue(ref time);
+        serializer.SerializeValue(ref count);
+        serializer.SerializeValue(ref isBackLimb);
+        serializer.SerializeValue(ref isBackNext);
+        serializer.SerializeValue(ref nextMove);
+        serializer.SerializeValue(ref nextMoveTimer);
+        serializer.SerializeValue(ref hasKickedOff);
+    }
+}
+
+// How getting hit looks. It never holds him back
+public struct FlinchState : INetworkSerializable
+{
+    public float timer; // Seconds left
+    public byte count; // Goes up with each hit
+    public bool isFoldedOver;
+    public bool isPushedRight;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref timer);
+        serializer.SerializeValue(ref count);
+        serializer.SerializeValue(ref isFoldedOver);
+        serializer.SerializeValue(ref isPushedRight);
+    }
+}
+
+// A punch or kick that landed, for everyone who has yet to see it
+public struct HitData : INetworkSerializable
+{
+    public int tick;
+    public SoundID sound;
+    public Vector2 place;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref tick);
+        serializer.SerializeValue(ref sound);
+        serializer.SerializeValue(ref place);
     }
 }
 

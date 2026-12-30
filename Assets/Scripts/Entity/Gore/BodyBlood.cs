@@ -86,6 +86,18 @@ public class BodyBlood
         });
     }
 
+    /// <summary>
+    /// All at once out of one spot, for a hit that doesn't open anything.
+    /// </summary>
+    public void Spit(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 way, float volume, Vector2 center, Vector2 velocity)
+    {
+        source = body;
+        if (!body.TryFindNearest(segment, cell, out BodySegment nearestSegment, out Vector2Int nearest)) return;
+
+        Vector2 point = center + PixelBody.GetDrawnPoint(nearestSegment, nearest + new Vector2(0.5f, 0.5f), pose);
+        Spray(point, velocity, way * config.spitSpeed.GetRandom(), config.burstSpread, Mathf.RoundToInt(volume / config.dropVolume));
+    }
+
     // After it lost pixels, so nothing bleeds from thin air
     public void MoveBleeds(PixelBody body)
     {

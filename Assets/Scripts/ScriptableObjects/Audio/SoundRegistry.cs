@@ -20,7 +20,17 @@ public enum SoundID
     Vault_Stone,
     Vault_Gore,
     Body_Fall_Stone,
-    Body_Fall_Metal
+    Body_Fall_Metal,
+    Arm_Swing,
+    Leg_Swing,
+    Arm_Hit_Cloth,
+    Arm_Hit_Flesh,
+    Arm_Hit_Stone,
+    Arm_Hit_Metal,
+    Leg_Hit_Cloth,
+    Leg_Hit_Flesh,
+    Leg_Hit_Stone,
+    Leg_Hit_Metal
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1df342444c82cef4b9dcd5bdd6555fbf, type: 3}
   m_Name: WeaponData_Pistol
   m_EditorClassIdentifier: 
+  melee: {fileID: 0}
   attack: {fileID: 11400000, guid: 9ac44efb9b034654c950aed1f1882d04, type: 2}
   look: {fileID: 11400000, guid: 2df5c8d08d4ec4448bdb8c1f61793dcf, type: 2}
   magazine: {fileID: 11400000, guid: f5d8b7fa4a067b74b963b6f805d41b9a, type: 2}

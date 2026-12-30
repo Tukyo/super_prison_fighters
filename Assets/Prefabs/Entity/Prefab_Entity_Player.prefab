@@ -21,6 +21,7 @@ GameObject:
   - component: {fileID: 5433151222006348404}
   - component: {fileID: 2639341030263280014}
   - component: {fileID: 1894104451786122254}
+  - component: {fileID: 788686293813099813}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -139,6 +140,7 @@ MonoBehaviour:
   vitalsController: {fileID: 1251164741798423222}
   soundController: {fileID: 2639341030263280014}
   nameController: {fileID: 1894104451786122254}
+  meleeController: {fileID: 788686293813099813}
 --- !u!114 &5690959708761008449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -198,7 +200,7 @@ MonoBehaviour:
   droppedPrefab: {fileID: 8730340225463697450, guid: 7bdb6be24805913448397e444e5c9ccf, type: 3}
   flashRenderer: {fileID: 309246010106061970}
   magazineMesh: {fileID: 4906504400136618869}
-  startingWeapon: 0
+  startingWeapon: 1
 --- !u!114 &3143387481295639065
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -282,6 +284,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   label: {fileID: 5026600034454579811}
+--- !u!114 &788686293813099813
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae331ec1989f77b4ab5b2f192bddf496, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  kick: {fileID: 11400000, guid: 1819f31fc4c43d24abae5f322a9b567f, type: 2}
+  poseConfig: {fileID: 11400000, guid: bd785d4c786bc0545b5ccb666b055ac1, type: 2}
 --- !u!1 &5010069913703500309
 GameObject:
   m_ObjectHideFlags: 0

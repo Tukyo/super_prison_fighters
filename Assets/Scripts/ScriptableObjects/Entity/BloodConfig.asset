@@ -24,6 +24,9 @@ MonoBehaviour:
     Min: 5
     Max: 14
   burstSpread: 0.35
+  spitSpeed:
+    Min: 2.5
+    Max: 6
   heartRate:
     Min: 130
     Max: 200

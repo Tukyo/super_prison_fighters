@@ -2,7 +2,8 @@ using UnityEngine;
 
 public enum WeaponID
 {
-    Pistol
+    Pistol,
+    Fists
 }
 
 public enum FireMode
@@ -16,6 +17,7 @@ public enum FireMode
 public class WeaponData : ScriptableObject
 {
     [Header("Parts")]
+    public MeleeData melee; // Hits with this instead of firing. The rest is only for guns then
     public AttackData attack;
     public WeaponLookData look;
     public MagazineData magazine;

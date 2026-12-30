@@ -29,7 +29,26 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] `Prefab_Entity_Player_Dummy`: a variant of the player, so changes to the player reach the dummies
 - [x] Sparks start where the bullet touches the wall, not at the middle of its hitbox
 - [x] Bullets are drawn from the visible gun tip and merge onto their real path; the user likes the natural spread this gives, so leave it
-- [ ] Hitboxes that stay on the player, for melee
+- [x] Attacks that stay on the player, for melee: see below
+
+## Melee
+Everyone starts with empty hands now, dummies too. The pistol is still there: set `Starting Weapon` on the player prefab to try it.
+- `MeleeData` is one swing: which limbs, how far, when it hits, and what hitting a wall does. `MeleeLookData` has its poses, `AttackData` what it does to a body. A weapon that swings is a `WeaponData` with a `MeleeData`; Fists is the first.
+- `PlayerMeleeController` runs punches and kicks as part of the tick, so they are predicted. The server decides the hits, on the exact pixel, rewound to what the attacker saw. One swing hits everyone once.
+- One punch or kick per click. Only the newest press counts, and only if it comes at most 0.1 seconds before he's ready (`Buffer Time` on `MeleeData`), so nothing goes off late. Limbs take turns, and only the ones he still has. With one hand he punches slower.
+- **Blunt attacks never cut.** He loses blood out of his mouth, or out of an open wound if that's where he's hit, which costs more. The head costs more too, and loses hat and mask. Cutting is what weapons are for.
+- Hits shove him and show for a moment, but never take control away.
+- The kick works with anything in his hands: right mouse button or left trigger.
+- Kicking a wall turns his speed around and adds 3. He can be up to 0.1 seconds late. Speed above sprinting fades by 1 a second while he keeps going that way, so going from wall to wall gets faster and faster. There's no limit yet.
+- His fists stay up for a moment after a punch. Otherwise his arms hang, and swing while he runs.
+- [x] Poses drawn first and approved by the user: "AMAZING"
+- [x] Checked: 15 punches, 10 kicks or 10 punches to the head kill, and not one pixel of the body comes off
+- [x] Checked: wall to wall goes from 13 to 29 in ten kicks, and normal running and jumping never passes 10
+- [x] Checked through Relay: both see the same hits, bodies and blood, and wall kicks need no corrections
+- [x] Dummies run up and brawl when they have no gun
+- [x] Speed of punches and kicks set with the user: "a lot better"
+- [ ] Tested by the user: how many hits it takes, and how fast wall kicks get
+- [x] Sounds, see [Audio](Audio_TODO.md)
 
 ## Ammo and reloading
 - `MagazineData` is a magazine: how many bullets, and how it looks from empty to full. Weapons can share one. The pistol's standard one has 12.

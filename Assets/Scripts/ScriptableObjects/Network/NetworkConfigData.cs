@@ -22,4 +22,8 @@ public class NetworkConfigData : ScriptableObject
 
     [Header("Hits")]
     public int maxRewindTicks = 15; // How far back the server will go to match what the shooter saw
+
+    [Header("Packets")]
+    // Through Relay, the normal 1296 sometimes ends up just too big. That packet never arrives, and everything after it waits forever
+    public int packetSize = 1000; // Bytes
 }

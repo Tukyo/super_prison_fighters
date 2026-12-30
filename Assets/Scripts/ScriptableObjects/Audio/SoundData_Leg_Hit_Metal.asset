@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Leg_Hit_Metal
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 2c4bf41c170caaa45ba159cc2d304694, type: 3}
+  - {fileID: 8300000, guid: 6dbdc84d365c90a42b29be8e603261fe, type: 3}
+  - {fileID: 8300000, guid: 7fdfa2c5707cf674cb52b6e9f3567fee, type: 3}
+  - {fileID: 8300000, guid: 781afd3b7e2949146b49f35404319042, type: 3}
+  - {fileID: 8300000, guid: 0da92a99e0519c64b83d2053217a2c78, type: 3}
+  - {fileID: 8300000, guid: 830c138580e9b344ca6480028257d673, type: 3}
+  category: 1
+  volume: 0.75
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

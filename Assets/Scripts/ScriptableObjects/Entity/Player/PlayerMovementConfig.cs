@@ -48,6 +48,14 @@ public class PlayerMovementConfig : ScriptableObject
     public float climbExitSpeed = 6f; // Forward speed at the top when still holding
     public float ledgeCooldown = 0.25f; // Seconds before he can grab again after letting go
 
+    [Header("Kicking Off Walls")]
+    public float wallMemoryTime = 0.42f; // Seconds after running into a wall that a kick still turns that speed around
+    public float excessFade = 1f; // Speed above sprinting lost per second, while he keeps steering that way in the air or sprinting
+
+    [Header("Getting Hit")]
+    public float pushFriction = 30f; // How fast a shove wears off, in speed per second
+    public float flinchTime = 0.3f; // Seconds it shows
+
     [Header("Collision")]
     public LayerMask solidLayers; // Everything that blocks the body
     public LayerMask wallLayers; // What can be slid down and jumped off

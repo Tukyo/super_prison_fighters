@@ -29,6 +29,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerVitalsController vitalsController;
     [SerializeField] private PlayerSoundController soundController;
     [SerializeField] private PlayerNameController nameController;
+    [SerializeField] private PlayerMeleeController meleeController;
 
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
@@ -108,6 +109,7 @@ public class PlayerController : MonoBehaviour
         vitalsController.Initialize();
         soundController.Initialize();
         nameController.Initialize();
+        meleeController.Initialize();
     }
 
     public void SetLook(PrisonerLook newLook)
@@ -117,6 +119,7 @@ public class PlayerController : MonoBehaviour
     }
 
     public PlayerLookConfig GetLookConfig() { return lookConfig; }
+    public PlayerMovementConfig GetMovementConfig() { return config; }
 
     void OnDestroy()
     {
@@ -183,6 +186,17 @@ public class PlayerController : MonoBehaviour
     }
     #endregion
 
+    // Server only. Shoves him, but he keeps full control
+    public void TakeHit(Vector2 shove, bool isFoldedOver)
+    {
+        move.push = shove.x;
+        move.velocity.y += Mathf.Max(0f, shove.y);
+        move.flinch.timer = config.flinchTime;
+        move.flinch.count++;
+        move.flinch.isFoldedOver = isFoldedOver;
+        move.flinch.isPushedRight = shove.x >= 0f;
+    }
+
     #region MOVEMENT
     public void SetMoveState(PlayerMoveState newState) { move = newState; }
 
@@ -227,7 +241,10 @@ public class PlayerController : MonoBehaviour
         float fallDistance = (startSpeed + move.velocity.y) * 0.5f * deltaTime;
 
         float moveDistance = StopUnderLedge(input, position, move.velocity.x * deltaTime);
+        float runSpeed = move.velocity.x;
         position = MoveHorizontally(position, moveDistance);
+        RememberWall(runSpeed);
+        position = MoveByPush(position, deltaTime);
         position = MoveVertically(position, fallDistance, out bool isLanded);
 
         UpdateState(input, isLanded);
@@ -288,6 +305,14 @@ public class PlayerController : MonoBehaviour
         if (move.isCrouched && move.playerState == PlayerState.Sliding)
         {
             move.velocity.x = Mathf.MoveTowards(move.velocity.x, 0f, config.slideFriction * deltaTime);
+            return;
+        }
+
+        bool isTooFast = input.move * move.velocity.x > 0f && Mathf.Abs(move.velocity.x) > config.sprintSpeed;
+        bool isSprinting = input.isSprintHeld && move.HasBothLegs() && !move.isCrouched;
+        if (isTooFast && (!move.IsGrounded() || isSprinting))
+        {
+            move.velocity.x = Mathf.MoveTowards(move.velocity.x, Mathf.Sign(move.velocity.x) * config.sprintSpeed, config.excessFade * deltaTime);
             return;
         }
 
@@ -386,6 +411,9 @@ public class PlayerController : MonoBehaviour
         move.jumpBufferTimer -= deltaTime;
         move.wallJumpLockTimer -= deltaTime;
         move.ledgeCooldownTimer -= deltaTime;
+        move.wallSpeedTimer -= deltaTime;
+        if (move.wallSpeedTimer <= 0f) move.wallSpeed = 0f;
+        move.flinch.timer = Mathf.Max(0f, move.flinch.timer - deltaTime);
     }
     #endregion
 
@@ -624,6 +652,26 @@ public class PlayerController : MonoBehaviour
         return position + direction * allowedDistance;
     }
 
+    // The most speed a wall took from him lately, so holding on against it doesn't overwrite it
+    private void RememberWall(float runSpeed)
+    {
+        bool isStopped = move.velocity.x == 0f && Mathf.Abs(runSpeed) > Mathf.Abs(move.wallSpeed);
+        if (!isStopped) return;
+
+        move.wallSpeed = runSpeed;
+        move.wallSpeedTimer = config.wallMemoryTime;
+    }
+
+    private Vector2 MoveByPush(Vector2 position, float deltaTime)
+    {
+        if (move.push == 0f) return position;
+
+        Vector2 direction = move.push < 0f ? Vector2.left : Vector2.right;
+        float allowedDistance = SweepDistance(position, direction, Mathf.Abs(move.push) * deltaTime, config.solidLayers, out bool isBlocked);
+        move.push = isBlocked ? 0f : Mathf.MoveTowards(move.push, 0f, config.pushFriction * deltaTime);
+        return position + direction * allowedDistance;
+    }
+
     private Vector2 MoveVertically(Vector2 position, float distance, out bool isLanded)
     {
         Vector2 direction = distance > 0f ? Vector2.up : Vector2.down;
@@ -654,6 +702,7 @@ public class PlayerController : MonoBehaviour
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
         pixelBody.transform.localPosition = shownOffset;
         vitalsController.UpdateVitals(move.playerState);
+        meleeController.UpdateLook(move, aim, poseController);
         poseController.UpdatePose(move, aim, wallSide, vitalsController);
         soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);
         pixelBody.SetVisible(!IsDead());

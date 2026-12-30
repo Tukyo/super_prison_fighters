@@ -638,6 +638,38 @@ public class PixelBody : MonoBehaviour
         return IsOnCanvas(cell) && shown[GetNumber(segment, cell)] != 0;
     }
 
+    // What a hit there sounds like: whatever is left on the outside. Hair and hats don't count
+    public SurfaceID GetOutside(BodySegment segment, Vector2Int cell)
+    {
+        if (segment == BodySegment.Head) return SurfaceID.Flesh;
+
+        int number = GetNumber(segment, cell);
+        for (int depth = Mathf.Max(SuitDepth, gone[number]); depth < SkinDepth; depth++)
+        {
+            if (layers[depth][number] != 0) return SurfaceID.Cloth;
+        }
+
+        return SurfaceID.Flesh;
+    }
+
+    // His skin is gone somewhere within a few pixels
+    public bool IsOpenNear(BodySegment segment, Vector2Int cell, int reach)
+    {
+        for (int y = cell.y - reach; y <= cell.y + reach; y++)
+        {
+            for (int x = cell.x - reach; x <= cell.x + reach; x++)
+            {
+                Vector2Int near = new(x, y);
+                if (!IsOnCanvas(near)) continue;
+
+                int number = GetNumber(segment, near);
+                if (gone[number] > SkinDepth && layers[SkinDepth][number] != 0) return true;
+            }
+        }
+
+        return false;
+    }
+
     // Tears around the pixel it hit, and across a joint into the segment it grows into
     private TornPixels Wound(WoundData wound, GoreConfig config)
     {

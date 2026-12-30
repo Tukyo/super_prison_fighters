@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -98,6 +99,10 @@ public class PlayerPoseController : MonoBehaviour
     private Vector2 reloadPoint;
     private Vector2 gripPoint;
 
+    private readonly List<PoseLayer> layers = new(); // Over everything else, for one frame
+    private float shownLean; // With the layers
+    private float layerArms; // How much they have his arms
+
     private Vector2 shoulder;
     private Vector2 drawnShoulder;
     private float shownAimAngle;
@@ -149,6 +154,7 @@ public class PlayerPoseController : MonoBehaviour
 
     public float GetRunPhase() { return runPhase; }
     public void SetHeldHands(int hands) { heldHands = hands; }
+    public void AddLayer(PoseLayer layer) { layers.Add(layer); }
     public void SetReload(float progress) { reloadProgress = progress; }
 
     // The bottom of the grip, in units from the body's centre
@@ -203,46 +209,70 @@ public class PlayerPoseController : MonoBehaviour
         braceAmount = Mathf.Lerp(braceAmount, isBracing ? 1f : 0f, blend);
 
         PickPose(move, wallSide * facing, forwardSpeed, out LegPose targetFront, out LegPose targetBack, out float targetLean);
-        front = BlendLeg(front, targetFront, blend);
-        back = BlendLeg(back, targetBack, blend);
+        front = LegPose.Blend(front, targetFront, blend);
+        back = LegPose.Blend(back, targetBack, blend);
 
         runAmount = Mathf.Lerp(runAmount, isRunning ? 1f : 0f, blend);
         if (isRunning) sprintAmount = Mathf.Lerp(sprintAmount, move.playerState == PlayerState.Sprinting ? 1f : 0f, blend);
         crouchWalkAmount = Mathf.Lerp(crouchWalkAmount, isCrouchWalking ? 1f : 0f, blend);
         duckAmount = Mathf.Lerp(duckAmount, move.isCrouched ? 1f : 0f, blend);
         lean = Mathf.Lerp(lean, targetLean, blend);
-        looseFront = BlendArm(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
-        looseBack = BlendArm(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
+        looseFront = ArmPose.Blend(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
+        looseBack = ArmPose.Blend(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
         // Moves smoothly by itself, and drifts onto the shared phase so everyone's legs agree
         runPhase += GetPhaseStep(move, move.velocity.x, Time.deltaTime);
         float drift = Mathf.DeltaAngle(runPhase * Mathf.Rad2Deg, move.runPhase * Mathf.Rad2Deg) * Mathf.Deg2Rad;
         runPhase += drift * blend;
 
         float stride = move.HasBothLegs() ? 1f : config.hopStride;
-        LegPose shownFront = BlendLeg(front, GetRunPose(runPhase, stride), runAmount);
-        LegPose shownBack = BlendLeg(back, GetRunPose(runPhase + Mathf.PI, stride), runAmount);
+        LegPose shownFront = LegPose.Blend(front, GetRunPose(runPhase, stride), runAmount);
+        LegPose shownBack = LegPose.Blend(back, GetRunPose(runPhase + Mathf.PI, stride), runAmount);
         shownFront = AddCrouchStep(shownFront, runPhase);
         shownBack = AddCrouchStep(shownBack, runPhase + Mathf.PI);
 
         float landingShown = landing * (1f - duckAmount); // Already low
-        shownFront = BlendLeg(shownFront, config.landFront, landingShown);
-        shownBack = BlendLeg(shownBack, config.landBack, landingShown);
+        shownFront = LegPose.Blend(shownFront, config.landFront, landingShown);
+        shownBack = LegPose.Blend(shownBack, config.landBack, landingShown);
+
+        LegPose standingFront = shownFront;
+        LegPose standingBack = shownBack;
+        float frontSole = config.footFollow;
+        float backSole = config.footFollow;
+        shownLean = lean;
+        layerArms = 0f;
+        foreach (PoseLayer layer in layers)
+        {
+            shownFront = LegPose.Blend(shownFront, layer.pose.frontLeg, layer.frontLeg);
+            shownBack = LegPose.Blend(shownBack, layer.pose.backLeg, layer.backLeg);
+            frontSole = Mathf.Lerp(frontSole, 1f, layer.frontSole);
+            backSole = Mathf.Lerp(backSole, 1f, layer.backSole);
+            shownLean = Mathf.Lerp(shownLean, layer.pose.lean, layer.body);
+            layerArms = Mathf.Max(layerArms, layer.arms);
+        }
+
+        // Kicking with the only leg he has left, he hangs in the air for a moment instead of dropping onto it
+        if (move.HasBothLegs())
+        {
+            standingFront = shownFront;
+            standingBack = shownBack;
+        }
 
         float lowest = move.HasNoLegs() ? HipCenter.y - 4f : float.MaxValue; // Sits on what's left
-        if (!move.HasLost(BodyLoss.Front_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(FrontLeg, shownFront));
-        if (!move.HasLost(BodyLoss.Back_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(BackLeg, shownBack));
-        if (move.playerState == PlayerState.Climbing) drop = Mathf.Max(0f, GetLowestPoint(FrontLeg, shownFront) - ledgePoint.y); // Foot on the ledge
+        if (!move.HasLost(BodyLoss.Front_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(FrontLeg, standingFront, frontSole));
+        if (!move.HasLost(BodyLoss.Back_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(BackLeg, standingBack, backSole));
+        if (move.playerState == PlayerState.Climbing) drop = Mathf.Max(0f, GetLowestPoint(FrontLeg, shownFront, frontSole) - ledgePoint.y); // Foot on the ledge
         else UpdateDrop(isGrounded, lowest - GroundHeight, blend);
         Vector2 bodyShift = Vector2.down * Mathf.Round(drop);
 
-        PoseLeg(FrontLeg, shownFront, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
-        PoseLeg(BackLeg, shownBack, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
+        PoseLeg(FrontLeg, shownFront, frontSole, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
+        PoseLeg(BackLeg, shownBack, backSole, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
         isFrontHandFree = !move.HasLost(BodyLoss.Front_Hand) && heldHands < 1;
         isBackHandFree = !move.HasLost(BodyLoss.Back_Hand) && heldHands < (move.HasLost(BodyLoss.Front_Hand) ? 1 : 2);
         PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle || move.playerState == PlayerState.Crouching ? vitals : null);
 
         pixelBody.SetFacing(facing);
         pixelBody.ApplyPose();
+        layers.Clear();
     }
 
     // How far the legs get through their cycle, in radians. Backward steps count down
@@ -312,8 +342,8 @@ public class PlayerPoseController : MonoBehaviour
         float amount = Mathf.Clamp01(Mathf.Abs(verticalSpeed) / config.fullPoseSpeed);
         bool isRising = verticalSpeed > 0f;
 
-        newFront = BlendLeg(config.topFront, isRising ? config.jumpFront : config.fallFront, amount);
-        newBack = BlendLeg(config.topBack, isRising ? config.jumpBack : config.fallBack, amount);
+        newFront = LegPose.Blend(config.topFront, isRising ? config.jumpFront : config.fallFront, amount);
+        newBack = LegPose.Blend(config.topBack, isRising ? config.jumpBack : config.fallBack, amount);
         newLean = Mathf.Lerp(config.topLean, isRising ? 0f : config.fallLean, amount);
         if (isRising) return;
 
@@ -380,11 +410,6 @@ public class PlayerPoseController : MonoBehaviour
         return new LegPose { thigh = pose.thigh + swing * Mathf.Sin(phase), knee = pose.knee + swing * Mathf.Max(0f, Mathf.Cos(phase)) };
     }
 
-    private static LegPose BlendLeg(LegPose from, LegPose to, float amount)
-    {
-        return new LegPose { thigh = Mathf.Lerp(from.thigh, to.thigh, amount), knee = Mathf.Lerp(from.knee, to.knee, amount) };
-    }
-
     private void SolveLeg(LegJoints leg, LegPose pose, out float thighTurn, out float shinTurn, out Vector2 knee, out Vector2 ankle)
     {
         thighTurn = pose.thigh - leg.thighAngle;
@@ -393,21 +418,21 @@ public class PlayerPoseController : MonoBehaviour
         ankle = knee + Turn(leg.ankle - leg.knee, shinTurn);
     }
 
-    private float GetLowestPoint(LegJoints leg, LegPose pose)
+    private float GetLowestPoint(LegJoints leg, LegPose pose, float footFollow)
     {
         SolveLeg(leg, pose, out _, out float shinTurn, out _, out Vector2 ankle);
-        float footTurn = shinTurn * config.footFollow;
+        float footTurn = shinTurn * footFollow;
 
         return ankle.y + Mathf.Min(Turn(HeelFromAnkle, footTurn).y, Turn(ToeFromAnkle, footTurn).y);
     }
 
-    private void PoseLeg(LegJoints leg, LegPose pose, Vector2 shift, BodySegment thigh, BodySegment shin, BodySegment foot)
+    private void PoseLeg(LegJoints leg, LegPose pose, float footFollow, Vector2 shift, BodySegment thigh, BodySegment shin, BodySegment foot)
     {
         SolveLeg(leg, pose, out float thighTurn, out float shinTurn, out Vector2 knee, out Vector2 ankle);
 
         pixelBody.SetSegment(thigh, thighTurn, leg.hip, leg.hip + shift);
         pixelBody.SetSegment(shin, shinTurn, leg.knee, knee + shift);
-        pixelBody.SetSegment(foot, shinTurn * config.footFollow, leg.ankle, ankle + shift);
+        pixelBody.SetSegment(foot, shinTurn * footFollow, leg.ankle, ankle + shift);
     }
     #endregion
 
@@ -437,9 +462,10 @@ public class PlayerPoseController : MonoBehaviour
         Vector2 headShift = bodyShift + GetBreathShift(breathing, config.headDelay);
 
         // The head and arms move in whole pixels and don't lean, which would scramble the face
-        Vector2 leanShift = RoundToPixels(Turn(shoulder - HipCenter, -lean) - (shoulder - HipCenter));
+        Vector2 leanShift = RoundToPixels(Turn(shoulder - HipCenter, -shownLean) - (shoulder - HipCenter));
         chestShift += leanShift;
         headShift += leanShift + Vector2.down * Mathf.Round(config.crouchHeadDuck * duckAmount);
+        foreach (PoseLayer layer in layers) headShift.x += Mathf.Round(layer.pose.headShift * layer.body);
 
         shownFacing = facing;
         reloadTilt = Mathf.Lerp(reloadTilt, reloadProgress >= 0f ? ReloadTilt : 0f, 1f - Mathf.Exp(-config.blendSpeed * Time.deltaTime));
@@ -448,7 +474,7 @@ public class PlayerPoseController : MonoBehaviour
 
         UpdateReload(armShift, chestShift);
 
-        pixelBody.SetSegment(BodySegment.Torso, -lean, HipCenter, HipCenter + chestShift - leanShift);
+        pixelBody.SetSegment(BodySegment.Torso, -shownLean, HipCenter, HipCenter + chestShift - leanShift);
         pixelBody.SetSegment(BodySegment.Neck, 0f, shoulder, shoulder + chestShift);
         pixelBody.SetSegment(BodySegment.Head, 0f, shoulder, shoulder + headShift);
 
@@ -491,23 +517,34 @@ public class PlayerPoseController : MonoBehaviour
         Vector2 start = shoulder + Turn(arm.shoulder - shoulder, shownAimAngle) + armShift;
         float upperTurn = shownAimAngle;
         float lowerTurn = shownAimAngle;
+        float handTurn = 0f;
 
         if (heldHands == 0)
         {
             ArmPose running = new() { upperArm = config.armSwing * Mathf.Sin(swingPhase), elbow = config.runElbow };
-            ArmPose shown = BlendArm(loose, running, runAmount);
+            ArmPose shown = ArmPose.Blend(loose, running, runAmount);
 
-            start = arm.shoulder + chestShift;
+            bool isFront = upperArm == BodySegment.Upper_Arm_Front;
+            float shift = 0f;
+            foreach (PoseLayer layer in layers)
+            {
+                shown = ArmPose.Blend(shown, isFront ? layer.pose.frontArm : layer.pose.backArm, layer.arms);
+                shift = Mathf.Lerp(shift, isFront ? layer.pose.frontShift : layer.pose.backShift, layer.arms);
+                handTurn = Mathf.Lerp(handTurn, 0f, layer.arms) + (isFront ? layer.frontHandTurn : layer.backHandTurn);
+            }
+
+            start = arm.shoulder + chestShift + Vector2.right * Mathf.Round(shift);
             upperTurn = shown.upperArm - AngleFromDown(arm.elbow - arm.shoulder);
             lowerTurn = shown.upperArm + shown.elbow - AngleFromDown(arm.wrist - arm.elbow);
         }
 
-        if (isFree && braceAmount > 0.01f)
+        float bracing = heldHands == 0 ? braceAmount * (1f - layerArms) : braceAmount;
+        if (isFree && bracing > 0.01f)
         {
-            start = Vector2.Lerp(start, arm.shoulder + chestShift, braceAmount);
+            start = Vector2.Lerp(start, arm.shoulder + chestShift, bracing);
             SolveArm(arm, start, GetBracePoint(arm), out float upperBrace, out float lowerBrace);
-            upperTurn = Mathf.LerpAngle(upperTurn, upperBrace, braceAmount);
-            lowerTurn = Mathf.LerpAngle(lowerTurn, lowerBrace, braceAmount);
+            upperTurn = Mathf.LerpAngle(upperTurn, upperBrace, bracing);
+            lowerTurn = Mathf.LerpAngle(lowerTurn, lowerBrace, bracing);
         }
 
         if (upperArm == BodySegment.Upper_Arm_Back && isFree && reloadAmount > 0.01f)
@@ -523,12 +560,7 @@ public class PlayerPoseController : MonoBehaviour
 
         pixelBody.SetSegment(upperArm, upperTurn, arm.shoulder, start);
         pixelBody.SetSegment(forearm, lowerTurn, arm.elbow, elbow);
-        pixelBody.SetSegment(hand, lowerTurn, arm.wrist, wrist);
-    }
-
-    private static ArmPose BlendArm(ArmPose from, ArmPose to, float amount)
-    {
-        return new ArmPose { upperArm = Mathf.Lerp(from.upperArm, to.upperArm, amount), elbow = Mathf.Lerp(from.elbow, to.elbow, amount) };
+        pixelBody.SetSegment(hand, lowerTurn + handTurn, arm.wrist, wrist);
     }
 
     private Vector2 GetBracePoint(ArmJoints arm)

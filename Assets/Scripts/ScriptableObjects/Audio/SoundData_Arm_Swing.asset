@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Arm_Swing
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 48d562adcc9d3b146bdba26764aed956, type: 3}
+  - {fileID: 8300000, guid: a606d794a8ed1cc48aa5d91a63d12e82, type: 3}
+  - {fileID: 8300000, guid: c78320dcfbbbf8d45ad5cda9d9fd91c5, type: 3}
+  - {fileID: 8300000, guid: a328be59cbf726a4e992069ed37d0883, type: 3}
+  - {fileID: 8300000, guid: 797c296d4809adc439760c210f7412a1, type: 3}
+  - {fileID: 8300000, guid: 9fb6d1c6980796843a537a1d55b26b55, type: 3}
+  category: 1
+  volume: 0.35
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

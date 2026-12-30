@@ -19,7 +19,8 @@ public class PlayerDummyController : NetworkBehaviour
 
     [Header("Fighting")]
     [SerializeField] private float aimError = 9f; // Degrees, at most
-    [SerializeField] private FloatRange shotDelay = new(0.25f, 0.8f); // Seconds
+    [SerializeField] private FloatRange shotDelay = new(0.25f, 0.8f); // Seconds, for punches and kicks too
+    [SerializeField] [Range(0f, 1f)] private float kickChance = 0.3f; // Instead of a punch
 
     private float move;
     private bool isSprinting;
@@ -74,6 +75,12 @@ public class PlayerDummyController : NetworkBehaviour
 
         Vector2 toTarget = target.transform.position - self.transform.position;
         input.aim = Quaternion.Euler(0f, 0f, aimOff) * toTarget.normalized;
+        if (!self.GetWeaponController().IsGun())
+        {
+            Brawl(toTarget, ref input);
+            return;
+        }
+
         WeaponState weapon = self.GetPlayerController().GetMoveState().weapon;
         if (weapon.isLoaded && !weapon.isChambered)
         {
@@ -85,6 +92,23 @@ public class PlayerDummyController : NetworkBehaviour
 
         nextShot = Time.time + shotDelay.GetRandom();
         input.isTriggerPressed = true;
+    }
+
+    // Runs up to him first
+    private void Brawl(Vector2 toTarget, ref PlayerInputState input)
+    {
+        const float closeEnough = 0.6f; // Units
+        const float farAway = 4f;
+
+        float distance = Mathf.Abs(toTarget.x);
+        bool isClose = distance < closeEnough;
+        input.move = isClose ? 0f : Mathf.Sign(toTarget.x);
+        input.isSprintHeld = distance > farAway;
+        if (!isClose || Mathf.Abs(toTarget.y) > 1f || Time.time < nextShot) return;
+
+        nextShot = Time.time + shotDelay.GetRandom();
+        input.isKickPressed = Random.value < kickChance;
+        input.isTriggerPressed = !input.isKickPressed;
     }
 
     // The nearest one alive, person or dummy

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Arm_Hit_Cloth
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: df3f3b467a0b0d744aff1cbae3aafe4d, type: 3}
+  - {fileID: 8300000, guid: 33d27f912db594d46be6ca7bbc750ee4, type: 3}
+  - {fileID: 8300000, guid: 9d8545fba709d8b43924126abcfc4a18, type: 3}
+  - {fileID: 8300000, guid: 1ed8e24a5202ecd48aadd68aa2f057c3, type: 3}
+  - {fileID: 8300000, guid: 70afa47f40c36514ab473b133b4bb5bb, type: 3}
+  - {fileID: 8300000, guid: ccc364e2b03cada48a3db3eedbcbd074, type: 3}
+  category: 1
+  volume: 0.5
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

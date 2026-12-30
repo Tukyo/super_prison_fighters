@@ -5,6 +5,11 @@ public struct LegPose
 {
     public float thigh; // Degrees from straight down, positive is forward
     public float knee; // Degrees the shin folds back from the thigh
+
+    public static LegPose Blend(LegPose from, LegPose to, float amount)
+    {
+        return new LegPose { thigh = Mathf.Lerp(from.thigh, to.thigh, amount), knee = Mathf.Lerp(from.knee, to.knee, amount) };
+    }
 }
 
 [System.Serializable]
@@ -12,6 +17,39 @@ public struct ArmPose
 {
     public float upperArm; // Degrees from straight down, positive is forward
     public float elbow; // Degrees the forearm folds up from the upper arm
+
+    public static ArmPose Blend(ArmPose from, ArmPose to, float amount)
+    {
+        return new ArmPose { upperArm = Mathf.Lerp(from.upperArm, to.upperArm, amount), elbow = Mathf.Lerp(from.elbow, to.elbow, amount) };
+    }
+}
+
+// Everything at once, to lay over another pose
+[System.Serializable]
+public struct BodyPose
+{
+    public float lean; // Degrees forward
+    public LegPose frontLeg;
+    public LegPose backLeg;
+    public ArmPose frontArm;
+    public ArmPose backArm;
+    public int frontShift; // Pixels a shoulder goes forward
+    public int backShift;
+    public int headShift; // Pixels forward
+}
+
+// How much of a pose shows, from 0 to 1 for each part
+public struct PoseLayer
+{
+    public BodyPose pose;
+    public float body; // Lean and head
+    public float arms;
+    public float frontLeg;
+    public float backLeg;
+    public float frontHandTurn; // Degrees
+    public float backHandTurn;
+    public float frontSole; // 1 keeps the sole square to the shin, for a kick
+    public float backSole;
 }
 
 [CreateAssetMenu(fileName = "PlayerPoseConfig", menuName = "Scriptable Objects/Entity/Player/PlayerPoseConfig")]
@@ -111,4 +149,36 @@ public class PlayerPoseConfig : ScriptableObject
     public float blendSpeed = 18f; // How fast one pose turns into the next; higher is faster
     [Range(0f, 1f)] public float footFollow = 0.5f; // How much the foot tilts with the shin
     [Range(0f, 90f)] public float headInFrontAngle = 55f; // Aiming up more than this puts the arms behind the head
+
+    [Header("Fists Up")]
+    public float guardTime = 0.8f; // Seconds after a punch
+    public BodyPose guard = new()
+    {
+        lean = 6f,
+        frontLeg = new LegPose { thigh = 32f, knee = 38f },
+        backLeg = new LegPose { thigh = -16f, knee = 16f },
+        frontArm = new ArmPose { upperArm = 22f, elbow = 112f },
+        backArm = new ArmPose { upperArm = 48f, elbow = 92f }
+    };
+
+    [Header("Getting Hit")]
+    // From the front; from behind he leans the other way
+    public BodyPose snapBack = new()
+    {
+        lean = -16f,
+        frontLeg = new LegPose { thigh = 12f, knee = 20f },
+        backLeg = new LegPose { thigh = -26f, knee = 22f },
+        frontArm = new ArmPose { upperArm = 8f, elbow = 40f },
+        backArm = new ArmPose { upperArm = 34f, elbow = 36f },
+        headShift = -2
+    };
+    public BodyPose foldOver = new()
+    {
+        lean = 22f,
+        frontLeg = new LegPose { thigh = 44f, knee = 40f },
+        backLeg = new LegPose { thigh = 2f, knee = 40f },
+        frontArm = new ArmPose { upperArm = 62f, elbow = 22f },
+        backArm = new ArmPose { upperArm = 78f, elbow = 14f },
+        headShift = 1
+    };
 }

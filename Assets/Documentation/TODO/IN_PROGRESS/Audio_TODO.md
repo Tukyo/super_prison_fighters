@@ -11,7 +11,10 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - `PlayerSoundController` makes steps, jumps, landings and vaults from the movement each machine shows, so nothing is sent. A step sounds when a foot really comes down.
 - `MovementSoundData` has the sounds for one kind of ground. `PlayerSoundConfig` links them to a `SurfaceID`, and has the loudness: sneaking is almost silent, sprinting the loudest. Gore under his feet, or soaked ground, replaces the ground's own sounds.
 - `AudioManager.PlayCollision` is for anything that hits something. A `CollisionSoundData` has a hard and a soft sound, and the speeds it's heard at. What it hits decides which one: the soft surfaces are on `AudioConfig`. For loose matter it's set on its `MatterData`.
+- Punches and kicks are two sounds. The swing is on `MeleeLookData` and starts with the press, so its loudest part has to come when it hits: 0.10 seconds in for a punch, 0.16 for a kick. The hit is on `AttackData`: a `HitSoundData` with a sound for each surface, and it starts right at the impact. A surface that isn't listed is silent.
+- Online, whoever throws a punch hears it land right away on his own machine. Everyone else hears it when they see it.
 - The files are in `Assets/Audio`, in a folder for each part of the game. Folders are made when something goes in them.
+- Files and folders are named like everything else: capitals and underscores, general to specific, numbered from `_00`. A sound has the same name as its `SoundData`: `Step_Stone_Run/Step_Stone_Run_00.wav`.
 
 ## A new sound
 1. Put the file in its folder in `Assets/Audio`. Everything is WAV, with the silence at the start and end trimmed off.
@@ -33,6 +36,9 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] Steps on stone, metal and gore, and vaulting. Jumping and landing are his feet making their step, as the user wants
 - [x] Bodies hitting the floor: `BodyFallSound`, on stone and metal
 - [ ] Sliding and wall sliding: silent until there's a real sound. Loops cut out of the steps were tried, and the user called them very bad. `MovementSoundData` has a place for a loop
-- [ ] Hits, voices and the knife. The user has 167 sounds in another project (`websocket_test`)
+- [x] Punches and kicks, made by the user: swings, and hits on cloth, flesh, stone and metal, 6 takes each
+- [x] Checked through Relay: in a brawl one player heard 28 hits and the other 27
+- [ ] Volumes of punches and kicks set by ear
+- [ ] Bullets hitting things, voices and the knife. The user has 167 sounds in another project (`websocket_test`)
 - [ ] The menu: title hit, rubble, chalk, lighter, dice
 - [ ] Music in fights

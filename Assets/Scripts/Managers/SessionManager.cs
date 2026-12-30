@@ -39,13 +39,20 @@ public class SessionManager : MonoBehaviour
         transport = GetComponent<UnityTransport>();
         networkManager.OnClientConnectedCallback += HandleConnected;
         networkManager.OnClientStopped += HandleStopped;
+        networkManager.OnServerStarted += LimitPackets;
+        networkManager.OnClientStarted += LimitPackets;
     }
 
     void OnDestroy()
     {
         networkManager.OnClientConnectedCallback -= HandleConnected;
         networkManager.OnClientStopped -= HandleStopped;
+        networkManager.OnServerStarted -= LimitPackets;
+        networkManager.OnClientStarted -= LimitPackets;
     }
+
+    // Can only be set once it's running
+    private void LimitPackets() { networkManager.MaximumTransmissionUnitSize = config.packetSize; }
 
     public async void Host()
     {

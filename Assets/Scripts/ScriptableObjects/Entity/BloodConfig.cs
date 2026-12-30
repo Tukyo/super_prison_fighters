@@ -21,6 +21,9 @@ public class BloodConfig : ScriptableObject
     public FloatRange burstSpeed = new(5f, 14f); // Units per second
     [Range(0f, 1f)] public float burstSpread = 0.35f; // Sideways, as part of its speed
 
+    [Header("Blunt Hits")]
+    public FloatRange spitSpeed = new(2.5f, 6f); // Units per second, out of his mouth or an open wound
+
     [Header("Spurts")]
     // The rest, back out of the wound
     public FloatRange heartRate = new(130f, 200f); // Beats per minute, from full of blood to almost dead

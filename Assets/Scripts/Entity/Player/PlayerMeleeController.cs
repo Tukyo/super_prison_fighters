@@ -1,0 +1,377 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>
+/// Punches and kicks. The swing is part of the tick, like moving, so it can be predicted and replayed. Only the server decides what it hits.
+/// </summary>
+[RequireComponent(typeof(PlayerController))]
+[RequireComponent(typeof(PlayerNetworkController))]
+[RequireComponent(typeof(PlayerWeaponController))]
+public class PlayerMeleeController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private MeleeData kick; // Works with anything in his hands
+    [SerializeField] private PlayerPoseConfig poseConfig;
+
+    private const float LongestTime = 10f; // Seconds it keeps counting after a swing
+    private const float HipHeight = -2f; // Pixels from the body's centre
+    private const float CrouchHipHeight = -12f;
+    private const float FrontHandTurn = 23f; // Degrees that keep a fist level at the end of a straight arm
+    private const float BackHandTurn = 18f;
+    private const float LayerSpeed = 9f; // How fast his fists come up, in parts per second
+
+    private PlayerController playerController;
+    private PlayerNetworkController networkController;
+    private PlayerWeaponController weaponController;
+    private InputAction kickAction;
+    private bool isKickPressed; // Kept until the next tick takes it
+
+    // On the server, and on the machine of whoever is playing him
+    private readonly HashSet<Object> struck = new(); // By this swing, so it hits everything once
+    private int struckCount;
+    private bool hasHitSomething;
+
+    // Runs smoothly between ticks
+    private float shownTime;
+    private int shownCount;
+    private float shownFlinch;
+    private int shownFlinchCount;
+    private float guardAmount;
+    private float standAmount; // 1 when his legs have nothing else to do
+
+    public void Initialize()
+    {
+        playerController = GetComponent<PlayerController>();
+        networkController = GetComponent<PlayerNetworkController>();
+        weaponController = GetComponent<PlayerWeaponController>();
+        kickAction = InputManager.Get("Player/Kick");
+        isKickPressed = false;
+        struck.Clear();
+        struckCount = 0;
+        shownCount = 0;
+        shownFlinch = 0f;
+        shownFlinchCount = 0;
+        guardAmount = 0f;
+        standAmount = 1f;
+    }
+
+    #region INPUT
+    public void ReadInput()
+    {
+        if (kickAction.WasPressedThisFrame()) isKickPressed = true;
+    }
+
+    public void AddInput(ref PlayerInputState input)
+    {
+        input.isKickPressed = isKickPressed;
+        isKickPressed = false;
+    }
+    #endregion
+
+    #region SWINGING
+    // Null for a punch when what he holds isn't for hitting
+    private MeleeData GetData(MeleeMove move)
+    {
+        if (move == MeleeMove.Kick) return kick;
+        return move == MeleeMove.Punch ? weaponController.GetMelee() : null;
+    }
+
+    public void Simulate(PlayerInputState input)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        if (state.playerState == PlayerState.Dead || state.IsOnLedge())
+        {
+            state.melee.Stop();
+            playerController.SetMoveState(state);
+            return;
+        }
+
+        state.melee.nextMoveTimer -= Time.fixedDeltaTime;
+        if (state.melee.nextMoveTimer <= 0f) state.melee.nextMove = MeleeMove.None;
+        if (input.isTriggerPressed) Remember(ref state.melee, MeleeMove.Punch);
+        if (input.isKickPressed) Remember(ref state.melee, MeleeMove.Kick);
+
+        MeleeData current = GetData(state.melee.move);
+        if (current != null)
+        {
+            float speed = state.CountLimbs(current.limb) == 1 ? current.oneLimbSpeed : 1f;
+            state.melee.time = Mathf.Min(state.melee.time + Time.fixedDeltaTime * speed, LongestTime);
+        }
+
+        bool isSwinging = current != null && state.melee.time < current.duration;
+        if (!isSwinging) StartNext(ref state);
+        else if (current.isKickingOff && !state.melee.hasKickedOff && current.IsStriking(state.melee.time)) TryKickOff(ref state, current, input.aim);
+
+        playerController.SetMoveState(state);
+    }
+
+    private void Remember(ref MeleeState melee, MeleeMove move)
+    {
+        MeleeData data = GetData(move);
+        if (data == null) return;
+
+        melee.nextMove = move;
+        melee.nextMoveTimer = data.bufferTime;
+    }
+
+    private void StartNext(ref PlayerMoveState state)
+    {
+        if (state.melee.nextMove == MeleeMove.None) return;
+
+        MeleeMove move = state.melee.nextMove;
+        state.melee.nextMove = MeleeMove.None;
+        Begin(ref state, move);
+    }
+
+    private void Begin(ref PlayerMoveState state, MeleeMove move)
+    {
+        MeleeData data = GetData(move);
+        if (data == null) return;
+
+        bool hasFront = state.HasLimb(data.limb, true);
+        bool hasBack = state.HasLimb(data.limb, false);
+        if (!hasFront && !hasBack) return;
+
+        state.melee.isBackLimb = hasFront && hasBack ? state.melee.isBackNext : hasBack;
+        state.melee.isBackNext = !state.melee.isBackLimb;
+        state.melee.move = move;
+        state.melee.time = 0f;
+        state.melee.hasKickedOff = false;
+        state.melee.count++;
+    }
+
+    /// <summary>
+    /// Turns his speed around and adds a bit. He may have run into the wall a moment ago, so it goes by the speed he had then.
+    /// </summary>
+    private void TryKickOff(ref PlayerMoveState state, MeleeData data, Vector2 aim)
+    {
+        PlayerMovementConfig movement = playerController.GetMovementConfig();
+        Vector2 direction = data.LimitAim(aim);
+        RaycastHit2D wall = Physics2D.Raycast(GetStart(state, data), direction, data.reach * PixelScale.UnitsPerPixel, movement.wallLayers);
+        if (wall.collider == null) return;
+
+        float side = direction.x < 0f ? -1f : 1f;
+        float incoming = Mathf.Max(0f, state.velocity.x * side, state.wallSpeed * side);
+        state.velocity.x = -side * (incoming + data.wallBoost);
+        state.velocity.y = Mathf.Max(state.velocity.y, data.wallLift);
+        state.playerState = PlayerState.Jumping;
+        state.hasJumped = true;
+        state.wallJumpLockTimer = movement.wallJumpLockTime;
+        state.wallSpeed = 0f;
+        state.melee.hasKickedOff = true;
+    }
+
+    private Vector2 GetStart(PlayerMoveState state, MeleeData data)
+    {
+        if (data.limb == MeleeLimb.Hands) return state.position + playerController.GetShoulderOffset();
+        return state.position + Vector2.up * ((state.isCrouched ? CrouchHipHeight : HipHeight) * PixelScale.UnitsPerPixel);
+    }
+    #endregion
+
+    #region HITTING
+    /// <summary>
+    /// After each tick. The rewind is how far in the past he was seeing everyone else. Only the server's does anything. A client
+    /// tries it on what is on his screen, just to hear his own hits right away.
+    /// </summary>
+    public void Strike(Vector2 aim, float rewindTicks, bool isReal)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        MeleeData data = GetData(state.melee.move);
+        if (data == null || !data.IsStriking(state.melee.time)) return;
+
+        if (struckCount != state.melee.count)
+        {
+            struckCount = state.melee.count;
+            struck.Clear();
+            hasHitSomething = false;
+        }
+
+        AttackData attack = data.attack;
+        Vector2 start = GetStart(state, data);
+        Vector2 direction = data.LimitAim(aim);
+        float reach = data.reach * PixelScale.UnitsPerPixel;
+
+        RaycastHit2D wall = Physics2D.Raycast(start, direction, reach, attack.solidLayers);
+        Surface surface = null;
+        if (wall.collider != null)
+        {
+            if (!wall.collider.TryGetComponent(out DroppedWeapon dropped)) reach = wall.distance;
+            else if (isReal && struck.Add(dropped)) dropped.Hit(wall.point, direction);
+            wall.collider.TryGetComponent(out surface);
+        }
+
+        StrikePlayers(attack, start, direction, reach, rewindTicks, isReal);
+        StrikePieces(attack, start, direction, reach, isReal);
+        if (isReal && struck.Add(MatterManager.Instance)) MatterManager.Instance.Knock(start, start + direction * reach, direction, false);
+
+        // Once, and not when someone was in between
+        if (surface == null || hasHitSomething) return;
+
+        hasHitSomething = true;
+        SoundHit(attack, surface.GetID(), wall.point, isReal);
+    }
+
+    private void SoundHit(AttackData attack, SurfaceID surface, Vector2 place, bool isReal)
+    {
+        SoundID sound = attack.hitSounds.Get(surface);
+        AudioManager.Instance.PlayAt(sound, place, 1f);
+        if (isReal) networkController.ShareHit(sound, place);
+    }
+
+    private void StrikePlayers(AttackData attack, Vector2 start, Vector2 direction, float reach, float rewindTicks, bool isReal)
+    {
+        foreach (PlayerNetworkController target in PlayerNetworkController.All)
+        {
+            if (target == networkController || struck.Contains(target)) continue;
+            if (!target.TryGetPastBody(rewindTicks, out Vector2 center, out PixelPose pose)) continue;
+
+            PixelBody body = target.GetPlayerController().GetPixelBody();
+            if (!body.TryHitPixel(pose, start - center, direction, reach, attack.size.y, out float distance, out BodySegment segment, out Vector2Int cell)) continue;
+
+            struck.Add(target);
+            hasHitSomething = true;
+            SoundHit(attack, body.GetOutside(segment, cell), start + direction * distance, isReal);
+            if (isReal) target.GetDamageController().HitBody(pose, segment, cell, direction, attack);
+        }
+    }
+
+    // Backward, because one can fall apart
+    private void StrikePieces(AttackData attack, Vector2 start, Vector2 direction, float reach, bool isReal)
+    {
+        for (int i = SeveredPiece.All.Count - 1; i >= 0; i--)
+        {
+            SeveredPiece piece = SeveredPiece.All[i];
+            if (struck.Contains(piece)) continue;
+            if (!piece.TryHitPixel(start, direction, reach, attack.size.y, out float distance, out BodySegment segment, out Vector2Int cell)) continue;
+
+            struck.Add(piece);
+            hasHitSomething = true;
+            SoundHit(attack, piece.GetPixelBody().GetOutside(segment, cell), start + direction * distance, isReal);
+            if (isReal) piece.Hit(segment, cell, start + direction * distance, direction, attack);
+        }
+    }
+    #endregion
+
+    #region LOOK
+    /// <summary>
+    /// Lays the guard, the swing and getting hit over whatever pose he is in, in that order.
+    /// </summary>
+    public void UpdateLook(PlayerMoveState state, Vector2 aim, PlayerPoseController poseController)
+    {
+        UpdateClocks(state);
+        bool isStanding = state.playerState == PlayerState.Idle;
+        standAmount = Mathf.MoveTowards(standAmount, isStanding ? 1f : 0f, Time.deltaTime * LayerSpeed);
+
+        AddGuard(state, poseController);
+        AddSwing(state, aim, poseController);
+        AddFlinch(state, aim, poseController);
+    }
+
+    private void UpdateClocks(PlayerMoveState state)
+    {
+        float tick = Time.fixedDeltaTime;
+        bool isNewSwing = shownCount != state.melee.count;
+        shownTime = isNewSwing ? state.melee.time : Mathf.Clamp(shownTime + Time.deltaTime, state.melee.time - tick, state.melee.time + tick);
+        shownCount = state.melee.count;
+        if (isNewSwing) SoundSwing(state);
+
+        bool isNewFlinch = shownFlinchCount != state.flinch.count;
+        shownFlinch = isNewFlinch ? state.flinch.timer : Mathf.Clamp(shownFlinch - Time.deltaTime, state.flinch.timer - tick, state.flinch.timer + tick);
+        shownFlinchCount = state.flinch.count;
+    }
+
+    // Every machine makes it from what it shows. Someone who joins in the middle of one doesn't hear it
+    private void SoundSwing(PlayerMoveState state)
+    {
+        MeleeData data = GetData(state.melee.move);
+        if (data != null && state.melee.time < data.strikeStart) AudioManager.Instance.PlayAt(data.look.swingSound, transform.position, 1f);
+    }
+
+    // His fists stay up for a moment after a punch
+    private void AddGuard(PlayerMoveState state, PlayerPoseController poseController)
+    {
+        MeleeData punch = GetData(MeleeMove.Punch);
+        bool isPunching = punch != null && state.melee.move == MeleeMove.Punch && state.melee.time < punch.duration + poseConfig.guardTime;
+        bool isFree = state.playerState == PlayerState.Idle || state.playerState == PlayerState.Crouching;
+        guardAmount = Mathf.MoveTowards(guardAmount, isPunching && isFree ? 1f : 0f, Time.deltaTime * LayerSpeed);
+        if (guardAmount == 0f) return;
+
+        float amount = Mathf.SmoothStep(0f, 1f, guardAmount);
+        poseController.AddLayer(new PoseLayer { pose = poseConfig.guard, body = amount * standAmount, arms = amount, frontLeg = amount * standAmount, backLeg = amount * standAmount });
+    }
+
+    private void AddSwing(PlayerMoveState state, Vector2 aim, PlayerPoseController poseController)
+    {
+        MeleeData data = GetData(state.melee.move);
+        if (data == null || shownTime >= data.duration) return;
+
+        float angle = data.GetAngle(aim);
+        float extended = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(data.windupEnd, data.strikeStart, shownTime));
+        float amount = Mathf.SmoothStep(0f, 1f, shownTime / data.windupEnd);
+        if (shownTime > data.strikeEnd) amount = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(data.strikeEnd, data.duration, shownTime));
+
+        MeleePose strike = data.look.GetStrike(angle);
+        bool isKick = data.limb == MeleeLimb.Legs;
+        if (isKick) strike.activeLeg.thigh += angle;
+        else strike.activeArm.upperArm += angle;
+
+        MeleePose shown = MeleeLookData.Blend(data.look.windup, strike, extended);
+        if (isKick && !state.IsGrounded()) shown.otherLeg = data.look.otherLegInAir;
+        AddMeleePose(shown, isKick, state, amount, extended, poseController);
+    }
+
+    private void AddMeleePose(MeleePose shown, bool isKick, PlayerMoveState state, float amount, float extended, PlayerPoseController poseController)
+    {
+        bool isBack = state.melee.isBackLimb;
+        bool isBackLeg = isKick && isBack;
+        float otherLeg = state.isCrouched ? 0f : amount;
+        float activeLegs = isKick ? amount : amount * standAmount;
+        float otherLegs = isKick ? otherLeg : amount * standAmount;
+        float fist = isKick ? 0f : extended * amount;
+
+        poseController.AddLayer(new PoseLayer
+        {
+            pose = new BodyPose
+            {
+                lean = shown.lean,
+                frontLeg = isBackLeg ? shown.otherLeg : shown.activeLeg,
+                backLeg = isBackLeg ? shown.activeLeg : shown.otherLeg,
+                frontArm = isBack ? shown.otherArm : shown.activeArm,
+                backArm = isBack ? shown.activeArm : shown.otherArm,
+                frontShift = isBack ? shown.otherShift : shown.activeShift,
+                backShift = isBack ? shown.activeShift : shown.otherShift
+            },
+            body = amount,
+            arms = amount,
+            frontLeg = isBackLeg ? otherLegs : activeLegs,
+            backLeg = isBackLeg ? activeLegs : otherLegs,
+            frontHandTurn = isBack ? 0f : FrontHandTurn * fist,
+            backHandTurn = isBack ? BackHandTurn * fist : 0f,
+            frontSole = isKick && !isBack ? amount : 0f,
+            backSole = isBackLeg ? amount : 0f
+        });
+    }
+
+    // Only for show. It never stops him from doing anything
+    private void AddFlinch(PlayerMoveState state, Vector2 aim, PlayerPoseController poseController)
+    {
+        const float hitShare = 0.2f; // Of the time, until he's thrown back all the way
+
+        if (shownFlinch <= 0f) return;
+
+        float passed = 1f - shownFlinch / playerController.GetMovementConfig().flinchTime;
+        float amount = passed < hitShare ? passed / hitShare : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hitShare, 1f, passed));
+        BodyPose pose = state.flinch.isFoldedOver ? poseConfig.foldOver : poseConfig.snapBack;
+
+        bool isFromBehind = state.flinch.isPushedRight == aim.x >= 0f;
+        if (isFromBehind)
+        {
+            pose.lean = -pose.lean;
+            pose.headShift = -pose.headShift;
+        }
+
+        poseController.AddLayer(new PoseLayer { pose = pose, body = amount, arms = amount, frontLeg = amount * standAmount, backLeg = amount * standAmount });
+    }
+    #endregion
+}

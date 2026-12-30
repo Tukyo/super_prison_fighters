@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Arm_Hit_Metal
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c2e3d717d62645649a35ac7204362426, type: 3}
+  - {fileID: 8300000, guid: b32ea7f1797ca6b43a1814b69e34e329, type: 3}
+  - {fileID: 8300000, guid: 31cb68e2ce6c51140873b8d12c034ead, type: 3}
+  - {fileID: 8300000, guid: 40370be279e98ef44b6d11757901ce05, type: 3}
+  - {fileID: 8300000, guid: f39101acbcbba4c4aac1f40a48b93260, type: 3}
+  - {fileID: 8300000, guid: 8c9733b8b2b3d8344a5e145310701ff0, type: 3}
+  category: 1
+  volume: 0.85
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

@@ -7,14 +7,14 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 7 · **Done** 15 · **Bluesky** 0 · **Omit** 0  
-> **Bugs** 0 open · 0 fixed
+> **Open** 6 · **Done** 16 · **Bluesky** 0 · **Omit** 0  
+> **Bugs** 0 open · 1 fixed
 
 ## Projects
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -25,10 +25,10 @@
 - [x] **4.** First commit and push
 - [x] **5.** Low-res pixel rendering (960x540)
 - [x] **6.** Player movement, offline
-- [ ] **7.** Attack system (one hitbox system for guns and melee) and the first gun
+- [x] **7.** Attack system (one hitbox system for guns and melee) and the first gun
   - [x] **7.1** Shared hitbox system
   - [x] **7.2** Pistol
-  - [ ] **7.3** Melee hitboxes
+  - [x] **7.3** Melee hitboxes: fists and a kick
 - [ ] **8.** Online: friends join by code, two players moving, shooting and dying
   - [x] **8.1** Two players moving
   - [x] **8.2** Shooting, dying and respawning
@@ -53,3 +53,5 @@
 - [x] **22.** Names above the players, gone while they are dead
 
 ## Bugs
+
+- [x] Playing online, someone could stop getting bodies, blood and healing until they left. See [Networking](IN_PROGRESS/Networking_TODO.md)

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Arm_Hit_Flesh
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 9bc92fab7a23dda45ba52c3a0f897f47, type: 3}
+  - {fileID: 8300000, guid: 8cc29e1785fd4cb4f837308e5cc7db53, type: 3}
+  - {fileID: 8300000, guid: 23d74dd84923ae74e87c5abc07036f59, type: 3}
+  - {fileID: 8300000, guid: 5e7ffe61a39333b4d92acd218974e24a, type: 3}
+  - {fileID: 8300000, guid: c310d97e2ad154541bf349378197a77e, type: 3}
+  - {fileID: 8300000, guid: df1403adda86e2d489bf1ac27d8ccf33, type: 3}
+  category: 1
+  volume: 0.5
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

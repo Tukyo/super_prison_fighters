@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Leg_Swing
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 8296bbb3e26a51144b3d77e4cad5de2b, type: 3}
+  - {fileID: 8300000, guid: c6427d743ddbc324bb9ec011b8d5ad63, type: 3}
+  - {fileID: 8300000, guid: 0ab5651577d8e7248b04926587949e1a, type: 3}
+  - {fileID: 8300000, guid: fd591739c566f2a4bbdf33db33d0d9ea, type: 3}
+  - {fileID: 8300000, guid: dcd385fb2866c18458bef78c4e87b2bd, type: 3}
+  - {fileID: 8300000, guid: 919ffebad06c54d4fa9b64f58e966320, type: 3}
+  category: 1
+  volume: 0.35
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

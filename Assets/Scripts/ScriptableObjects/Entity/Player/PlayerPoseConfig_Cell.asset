@@ -133,3 +133,55 @@ MonoBehaviour:
   blendSpeed: 10
   footFollow: 0.5
   headInFrontAngle: 55
+  guardTime: 0.8
+  guard:
+    lean: 6
+    frontLeg:
+      thigh: 32
+      knee: 38
+    backLeg:
+      thigh: -16
+      knee: 16
+    frontArm:
+      upperArm: 22
+      elbow: 112
+    backArm:
+      upperArm: 48
+      elbow: 92
+    frontShift: 0
+    backShift: 0
+    headShift: 0
+  snapBack:
+    lean: -16
+    frontLeg:
+      thigh: 12
+      knee: 20
+    backLeg:
+      thigh: -26
+      knee: 22
+    frontArm:
+      upperArm: 8
+      elbow: 40
+    backArm:
+      upperArm: 34
+      elbow: 36
+    frontShift: 0
+    backShift: 0
+    headShift: -2
+  foldOver:
+    lean: 22
+    frontLeg:
+      thigh: 44
+      knee: 40
+    backLeg:
+      thigh: 2
+      knee: 40
+    frontArm:
+      upperArm: 62
+      elbow: 22
+    backArm:
+      upperArm: 78
+      elbow: 14
+    frontShift: 0
+    backShift: 0
+    headShift: 1

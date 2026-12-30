@@ -22,3 +22,4 @@ MonoBehaviour:
   correctionSmoothing: 18
   maxSmoothedCorrection: 3
   maxRewindTicks: 15
+  packetSize: 1000

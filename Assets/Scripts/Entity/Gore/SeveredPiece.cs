@@ -304,6 +304,12 @@ public class SeveredPiece : NetworkBehaviour
     {
         if (!IsServer) return;
 
+        if (attack.isBlunt)
+        {
+            Shove(segment, point, direction, attack);
+            return;
+        }
+
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
         List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config, out TornPixels torn);
         SendWoundRpc(wound);
@@ -337,6 +343,11 @@ public class SeveredPiece : NetworkBehaviour
 
         blood.Open(pixelBody, pose, wound, direction, bleeding, transform.position, moving);
         ragdoll.UpdateShapes(pixelBody);
+        Shove(segment, point, direction, attack);
+    }
+
+    private void Shove(BodySegment segment, Vector2 point, Vector2 direction, AttackData attack)
+    {
         ragdoll.Push(segment, point, direction * attack.pieceThrow.GetRandom());
         hasSentRest = false;
         moveCount++;

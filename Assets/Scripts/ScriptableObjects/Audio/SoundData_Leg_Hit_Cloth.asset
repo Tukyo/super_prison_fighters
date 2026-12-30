@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Leg_Hit_Cloth
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 20a422b3ac87d35479cdb9a92386433e, type: 3}
+  - {fileID: 8300000, guid: f1ccbf5b418840844ab54325af46acd8, type: 3}
+  - {fileID: 8300000, guid: 3e6b38d2bf96b8644845b5edbf29f0d4, type: 3}
+  - {fileID: 8300000, guid: 0b75beed843fc4141b32984360d8001c, type: 3}
+  - {fileID: 8300000, guid: 2c2680fac7c5e934cb1e3439a08f76a0, type: 3}
+  - {fileID: 8300000, guid: 3746a1d2dc6d1d046ab386c69b2690be, type: 3}
+  category: 1
+  volume: 0.6
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

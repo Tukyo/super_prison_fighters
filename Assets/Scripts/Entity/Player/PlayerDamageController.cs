@@ -69,6 +69,8 @@ public class PlayerDamageController : NetworkBehaviour
     [SerializeField] private PixelBody pixelBody;
 
     private const float UselessShare = 0.4f; // With less than this left, a part doesn't work anymore
+    private const int OpenWoundReach = 4; // Pixels around a blunt hit where an open wound counts
+    private static readonly Vector2Int Mouth = new(19, 41); // On the body's canvas
     private const int CutInHalfBones = 4; // Pixels of the torso's bone in something that came off
 
     private HealthController healthController;
@@ -140,6 +142,12 @@ public class PlayerDamageController : NetworkBehaviour
     {
         if (!IsServer) return;
 
+        if (attack.isBlunt)
+        {
+            Bruise(pose, segment, cell, direction, attack);
+            return;
+        }
+
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
         List<PiecePixel[]> loose = AddWound(wound, out TornPixels torn);
         SendWoundRpc(wound);
@@ -170,6 +178,27 @@ public class PlayerDamageController : NetworkBehaviour
 
         UpdateLosses();
         if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
+        UpdateHealth();
+    }
+
+    // Nothing comes off but his hat and mask. He spits out blood, or loses it where he was already open
+    private void Bruise(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack)
+    {
+        bool isHead = segment == BodySegment.Head;
+        bool isOpen = pixelBody.IsOpenNear(segment, cell, OpenWoundReach);
+        if (isHead && !pixelBody.IsHeadgearOff()) Graze(segment, cell, direction);
+
+        float volume = attack.bluntBleeding;
+        if (isHead) volume *= attack.headBleeding;
+        if (isOpen) volume *= attack.woundBleeding;
+
+        Vector2 ahead = new(pose.facing * 0.6f, 0.8f);
+        BodySegment from = isOpen ? segment : BodySegment.Head;
+        Vector2 velocity = playerController.GetMoveState().velocity;
+        blood.Spit(pixelBody, pixelBody.GetPose(), from, isOpen ? cell : Mouth, isOpen ? -direction : ahead, volume, pixelBody.transform.position, velocity);
+
+        lastThrow = direction * attack.pieceThrow.GetRandom();
+        playerController.TakeHit(direction * attack.push, !isHead && attack.isFoldingOver);
         UpdateHealth();
     }
 
