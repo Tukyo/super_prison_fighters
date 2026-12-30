@@ -25,7 +25,7 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] Splash sound
 - [x] Sounds from their side of the screen
 - [x] Pistol shots: 6 takes, made by the user
-- [x] Menu theme, made by a friend of the user, who said to put it in the game
+- [x] Menu theme, made by a friend of the user, who said to put it in the game and that it can be public
 - [ ] Volumes set by ear: theme 0.35, shots 0.5 and splash 1 are a first guess
 - [x] Glock empty, reload start and end
 - [x] Shells landing hard (15) or soft (9), for any gun
