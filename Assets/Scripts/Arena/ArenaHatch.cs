@@ -27,6 +27,8 @@ public class ArenaHatch : MonoBehaviour
     private ArenaLight[] usedLights;
     private float stateTime; // Seconds in this state
     private int shownDoors;
+    private int lastFlash;
+    private bool hasDispensed; // Only the sound; the server lets the real thing out
 
     public bool IsBusy() { return state != HatchState.Closed; }
     public Vector2 GetMouth() { return mouth.position; }
@@ -37,6 +39,8 @@ public class ArenaHatch : MonoBehaviour
         if (IsBusy()) ShowLights(0f, 0f); // Someone else's screen can still be closing it
 
         config = newConfig;
+        lastFlash = -1;
+        hasDispensed = false;
         usedLights = isSpecial ? specialLights : lights;
         SetState(HatchState.Warning);
         ShowDoors(0f);
@@ -62,7 +66,7 @@ public class ArenaHatch : MonoBehaviour
                 SwingOpen();
                 break;
             case HatchState.Open:
-                if (stateTime >= config.openTime) SetState(HatchState.Closing);
+                if (stateTime >= config.openTime) StartClosing();
                 break;
             case HatchState.Closing:
                 SwingClosed();
@@ -76,12 +80,16 @@ public class ArenaHatch : MonoBehaviour
         {
             ShowLights(config.openLight, config.openLight);
             SetState(HatchState.Opening);
+            Sound(config.openSound);
             return;
         }
 
         // Full at once, then fades, and it's dark before the other one goes
         float flashes = config.CountFlashes(stateTime);
         float left = 1f - flashes % 1f;
+        if ((int)flashes != lastFlash) Sound(config.warningSound);
+        lastFlash = (int)flashes;
+
         bool isFirst = (int)flashes % 2 == 0;
         ShowLights(isFirst ? left * left : 0f, isFirst ? 0f : left * left);
     }
@@ -92,11 +100,23 @@ public class ArenaHatch : MonoBehaviour
         const float fallShare = 0.65f; // Of the time
         const float bounce = 0.25f; // How far back
 
+        if (!hasDispensed && stateTime >= config.openingTime * config.releasePoint - config.dispenseLead)
+        {
+            hasDispensed = true;
+            Sound(config.dispenseSound);
+        }
+
         float progress = stateTime / config.openingTime;
         float fall = progress / fallShare;
         float back = (progress - fallShare) / (1f - fallShare);
         ShowDoors(progress < fallShare ? fall * fall : 1f - bounce * Mathf.Sin(Mathf.Clamp01(back) * Mathf.PI));
         if (progress >= 1f) SetState(HatchState.Open);
+    }
+
+    private void StartClosing()
+    {
+        SetState(HatchState.Closing);
+        Sound(config.closeSound);
     }
 
     private void SwingClosed()
@@ -108,6 +128,8 @@ public class ArenaHatch : MonoBehaviour
         ShowLights(0f, 0f);
         SetState(HatchState.Closed);
     }
+
+    private void Sound(SoundID id) { AudioManager.Instance.PlayAt(id, mouth.position, 1f); }
 
     private void ShowDoors(float share)
     {

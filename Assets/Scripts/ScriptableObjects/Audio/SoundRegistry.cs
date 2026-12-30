@@ -30,7 +30,11 @@ public enum SoundID
     Leg_Hit_Cloth,
     Leg_Hit_Flesh,
     Leg_Hit_Stone,
-    Leg_Hit_Metal
+    Leg_Hit_Metal,
+    Hatch_Warning,
+    Hatch_Open,
+    Hatch_Close,
+    Hatch_Dispense
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

@@ -44,9 +44,9 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] Music in fights
 
 ## Hatches and weapons on the floor
-Still to be made by the user. Silent until then.
-- [ ] A hatch opening, and maybe its lights blinking
-- [ ] A gun landing on stone and on metal
+Whatever is still open is silent until the user makes it.
+- [x] Hatches: a beep with every flash, opening, dispensing and closing. Special weapons use the same beep, because the red light already tells
+- [ ] A gun and a magazine landing on stone and on metal
 - [ ] Picking a weapon up, and picking a magazine up
 - [ ] A thrown gun hitting someone
 - Throwing uses the arm swing that's already there.

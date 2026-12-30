@@ -33,6 +33,13 @@ public class HatchConfig : ScriptableObject
 
     [Range(0f, 1f)] public float releasePoint = 0.6f; // How far the doors are when it comes out
 
+    [Header("Sound")]
+    public SoundID warningSound = SoundID.None; // One beep; it plays with every flash
+    public SoundID openSound = SoundID.None;
+    public SoundID closeSound = SoundID.None;
+    public SoundID dispenseSound = SoundID.None;
+    public float dispenseLead = 0.07f; // Seconds until it's loudest; it starts this much earlier
+
     [Header("Coming Out")]
     public FloatRange speed = new(8f, 13f); // Units per second
     public float spread = 14f; // Degrees to either side

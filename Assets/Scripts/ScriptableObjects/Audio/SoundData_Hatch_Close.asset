@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Hatch_Close
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 3df5f0897611c264c86953567630ee4f, type: 3}
+  - {fileID: 8300000, guid: 3b835e9712049ee428eec1971ef38ab9, type: 3}
+  - {fileID: 8300000, guid: b3d4e9ba6f6f1ef46b4ecd44dd8f87f9, type: 3}
+  - {fileID: 8300000, guid: 45fd3e3e12700094f96ba8d186ea44ca, type: 3}
+  category: 1
+  volume: 0.45
+  pitch:
+    Min: 0.97
+    Max: 1.03
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

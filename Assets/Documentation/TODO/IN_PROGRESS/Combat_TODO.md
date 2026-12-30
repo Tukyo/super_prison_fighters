@@ -88,7 +88,13 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [x] Checked: reloading takes one, does nothing without one, they stop at 5, and dying goes back to 2 and 2
 - [x] Checked through Relay: guns, magazines, belts, bodies and blood the same on both, also after joining again
 - [ ] Heavy magazines out of the hatches: their weight in `HatchConfig` is 0 until a gun takes them
-- [ ] One melee weapon
+- [x] Eight melee weapons drawn (`Tools/Art/Weapons/melee.py`): shiv, brass knuckles, pipe, baseball bat, machete, fire axe, katana, chainsaw
+- [ ] Shiv and pipe
+- [ ] Brass knuckles, baseball bat, machete, fire axe, katana
+- [ ] Chainsaw: held down, runs on fuel, a special weapon
+- [ ] Thrown blades stick into people, blunt ones bounce off
+- [ ] Each weapon has its own colors, and each single one remembers its camo, next to its bullets
+- [ ] Later: camos as part of customizing, gold being the hardest to get. Whoever picks a weapon up first gives it his camo, and it keeps that whoever has it next
 - [ ] An AK, for the heavy magazines
 - [ ] Grenades and molotovs
 - [ ] Special weapons

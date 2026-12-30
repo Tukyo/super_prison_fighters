@@ -34,8 +34,14 @@ MonoBehaviour:
   openLight: 0.35
   openingTime: 0.35
   openTime: 1.1
-  closingTime: 0.5
+  closingTime: 0.56
   releasePoint: 0.6
+  warningSound: 27
+  specialWarningSound: -1
+  openSound: 28
+  closeSound: 29
+  dispenseSound: 30
+  dispenseLead: 0.07
   speed:
     Min: 8
     Max: 13
