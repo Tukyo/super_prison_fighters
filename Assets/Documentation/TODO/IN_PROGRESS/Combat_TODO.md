@@ -62,8 +62,31 @@ Everyone starts with empty hands now, dummies too. The pistol is still there: se
 - [x] Dummies reload too
 - [x] Checked with two players: all matter, blood and bodies the same on both, also after joining again mid-fight
 - [x] Tested by the user: "works very well"
-- [ ] Later: 3 magazines for a gun you find, two of them on his waist; starting with fists; melee weapons, grenades, molotovs and other guns
-- [ ] Later: seeing your ammo
+- [ ] Real magazines instead of endless ones, and seeing your ammo: see below
+
+## Hatches, weapons and the belt
+Agreed with the user. Pistols, picking up, throwing and the hatches work; the rest is still to come.
+- **One weapon in his hands.** It has the bullets that are in it, new or used. One button picks up or swaps, and he can throw it any time. It drops when he dies, for anyone to take.
+- **Classes:** Melee, Light (pistol, SMG), Heavy (AK, shotgun, sniper) and Special (minigun, RPG). There are only two kinds of magazines, light and heavy. Special weapons never reload.
+- **A magazine is one full reload.** The gun decides how many bullets that is. Reloading early loses what was left, and the one that falls out is scrap.
+- **Magazines** come from the hatches, and nobody can take his. He picks them up by himself when he's in reach and has room for one; otherwise they stay on the floor. He starts with 2 of each and carries up to 5 of each, both set per kind. Dying puts him back to the starting 2, whether he had more or less.
+- **One kind of tool at a time,** grenades or molotovs. Each one he picks up is just one, up to that tool's `maxAmount` (starting at 2). Picking up the other kind drops all he had, one by one on the floor. They drop when he dies too.
+- **Six hatches:** two in the ceiling, two in the pillar bottoms, two in the side walls. A random one blinks its lights (yellow, or red when a special weapon is coming), opens and spits something out with some speed, on a timer with a random range. The timer only runs during a round.
+- The weapon he would get by pressing the button has a thin light line around it, only on his own screen. All others just glint, unless they're empty. Feedback like this is always local.
+- Only he sees his own inventory, on a sign in the top stone. Everyone sees what's on his belt.
+- [x] Sign and belt drawn first and approved: "love all of that" (`Tools/Art/Inventory`)
+- [x] Hatches and the gun on the floor drawn first and approved: "10x better"
+- [x] Picking up, swapping, dropping and throwing: E or Y picks up, Q or the right bumper throws. The settings are in `WeaponHandlingConfig`
+- [x] Hatches: `HatchManager` decides, `ArenaHatch` shows it, `HatchConfig` has the timing and what comes out. Its Inspector opens any of them right away
+- [x] Checked: a gun keeps its bullets, its missing magazine and its blood, whoever has it. A thrown one hurts, and never ends up in a wall
+- [x] Checked through Relay: both fight over the same guns and see the same, also after joining again. No gun ever disappears, also when someone leaves
+- [ ] Tested by the user
+- [ ] The timer stops between rounds, once there are rounds
+- [ ] Magazines, the sign and the belt
+- [ ] One melee weapon
+- [ ] An AK, for the heavy magazines
+- [ ] Grenades and molotovs
+- [ ] Special weapons
 
 ## Weapons
 - [x] Pistol: semi-automatic, fires 9mm

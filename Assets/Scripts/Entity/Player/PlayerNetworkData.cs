@@ -15,6 +15,8 @@ public struct PlayerInputState : INetworkSerializable
     public bool isTriggerHeld;
     public bool isReloadPressed;
     public bool isKickPressed;
+    public bool isPickUpPressed;
+    public bool isThrowPressed;
     public Vector2 aim;
     public float viewedTick; // The server tick this player was seeing everyone else at
 
@@ -31,6 +33,8 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isTriggerHeld);
         serializer.SerializeValue(ref isReloadPressed);
         serializer.SerializeValue(ref isKickPressed);
+        serializer.SerializeValue(ref isPickUpPressed);
+        serializer.SerializeValue(ref isThrowPressed);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref viewedTick);
     }
@@ -122,6 +126,8 @@ public struct PlayerMoveState : INetworkSerializable
 
 public struct WeaponState : INetworkSerializable
 {
+    public WeaponID id;
+    public byte changeCount; // Goes up each time he gets or loses one
     public float fireTimer;
     public float burstTimer;
     public int burstShotsLeft;
@@ -135,6 +141,19 @@ public struct WeaponState : INetworkSerializable
     public float reloadTimer; // Seconds left
     public byte emptyCount; // Goes up each time the trigger is pulled for nothing
 
+    public readonly bool HasBullets() { return !isLoaded || isChambered || (hasMagazine && bullets > 0); }
+
+    // Nothing in his hands, or something else. What everyone counts along with carries on
+    public readonly WeaponState ChangeTo(WeaponState next)
+    {
+        next.shotCount = shotCount;
+        next.emptyCount = emptyCount;
+        next.changeCount = (byte)(changeCount + 1);
+        return next;
+    }
+
+    public readonly bool IsSameWeapon(WeaponState other) { return id == other.id && changeCount == other.changeCount; }
+
     public readonly bool HasSameAmmo(WeaponState other)
     {
         return isChambered == other.isChambered && hasMagazine == other.hasMagazine && bullets == other.bullets && isReloading == other.isReloading;
@@ -142,6 +161,8 @@ public struct WeaponState : INetworkSerializable
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
+        serializer.SerializeValue(ref id);
+        serializer.SerializeValue(ref changeCount);
         serializer.SerializeValue(ref fireTimer);
         serializer.SerializeValue(ref burstTimer);
         serializer.SerializeValue(ref burstShotsLeft);
@@ -161,7 +182,8 @@ public enum MeleeMove : byte
 {
     None,
     Punch, // Or a swing with what he holds
-    Kick
+    Kick,
+    Throw
 }
 
 public struct MeleeState : INetworkSerializable
@@ -229,6 +251,7 @@ public struct HitData : INetworkSerializable
 public struct ShotData : INetworkSerializable
 {
     public int tick;
+    public WeaponID weapon;
     public Vector2 position; // The shoulder it was fired from
     public Vector2 aim;
     public int shotNumber;
@@ -236,6 +259,7 @@ public struct ShotData : INetworkSerializable
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
         serializer.SerializeValue(ref tick);
+        serializer.SerializeValue(ref weapon);
         serializer.SerializeValue(ref position);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref shotNumber);

@@ -19,6 +19,7 @@ Shader "Custom/Arena_Shader"
             Tags { "LightMode" = "Universal2D" }
             Cull Off
             ZWrite Off
+            Blend SrcAlpha OneMinusSrcAlpha
 
             HLSLPROGRAM
             #pragma vertex Vertex
@@ -35,7 +36,7 @@ Shader "Custom/Arena_Shader"
                 float _IsSolid;
             CBUFFER_END
 
-            TEXTURE2D(_Pixels); // Alpha is 0 for nothing, a half for glass, 1 for a color
+            TEXTURE2D(_Pixels); // Alpha is 0 for nothing, a quarter for shade, a half for glass, 1 for a color
 
             // Set by BloodManager and BloodStains
             float4 _BloodDark;
@@ -137,6 +138,7 @@ Shader "Custom/Arena_Shader"
                 float frame = _Size.z > 1 ? floor(fmod(_Time.y * _Size.w, _Size.z)) : 0;
                 float4 color = LOAD_TEXTURE2D(_Pixels, int2(drawn.x, drawn.y + frame * _Size.y));
                 clip(color.a - 0.1);
+                if (color.a < 0.4) return half4(0, 0, 0, LinearToSRGB(color.rgb).r);
                 if (color.a < 0.9) return half4(SRGBToLinear(GetSky(input.positionWS)), 1);
 
                 float2 place = floor((input.positionWS - input.moved) * 36);

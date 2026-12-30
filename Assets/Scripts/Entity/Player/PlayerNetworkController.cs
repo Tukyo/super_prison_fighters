@@ -25,6 +25,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerDummyController dummy; // Null for people
     private PrisonerLook look; // Random until the person playing sends theirs
     private bool hasLook;
+    private WeaponID weaponOnJoin = WeaponID.Fists; // What he holds when someone joins
 
     // Owning client
     private readonly PlayerInputState[] inputHistory = new PlayerInputState[HistorySize];
@@ -37,6 +38,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private int lastQueuedTick;
     private int lastSimulatedTick;
     private bool isBuffering;
+    private bool isLeaving;
     private readonly Snapshot[] pastStates = new Snapshot[HistorySize]; // By server tick, to rewind targets
     private readonly PixelPose[] pastPoses = new PixelPose[HistorySize];
 
@@ -69,6 +71,7 @@ public class PlayerNetworkController : NetworkBehaviour
         {
             weaponController = GetComponent<PlayerWeaponController>();
             weaponController.Initialize();
+            if (!IsServer) weaponController.ShowHeldShape(weaponOnJoin);
         }
 
         inputTick = 0;
@@ -76,6 +79,7 @@ public class PlayerNetworkController : NetworkBehaviour
         lastQueuedTick = 0;
         lastSimulatedTick = 0;
         isBuffering = true;
+        isLeaving = false;
         queuedInputs.Clear();
         snapshots.Clear();
         pendingShots.Clear();
@@ -88,6 +92,8 @@ public class PlayerNetworkController : NetworkBehaviour
     public override void OnNetworkDespawn()
     {
         All.Remove(this);
+        isLeaving = IsServer && !NetworkManager.ShutdownInProgress && gameObject.scene.isLoaded;
+        if (isLeaving && weaponController != null) weaponController.Drop(Vector2.zero); // His weapon stays in the game
         hasLook = false;
     }
 
@@ -95,6 +101,8 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         look.NetworkSerialize(serializer);
         if (serializer.IsReader) hasLook = true;
+        if (serializer.IsWriter && weaponController != null) weaponOnJoin = playerController.GetMoveState().weapon.id;
+        serializer.SerializeValue(ref weaponOnJoin);
     }
 
     private void TakeLook(PrisonerLook newLook)
@@ -170,6 +178,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private bool Simulate(PlayerInputState input)
     {
         bool isShot = false;
+        if (weaponController != null) weaponController.CountHands();
         playerController.Simulate(input);
         if (weaponController != null) weaponController.Simulate(input, out isShot);
         meleeController.Simulate(input);
@@ -180,7 +189,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private ShotData CreateShot(PlayerInputState input, int tick)
     {
         PlayerMoveState state = playerController.GetMoveState();
-        return new ShotData { tick = tick, position = state.position + playerController.GetShoulderOffset(), aim = input.aim, shotNumber = state.weapon.shotCount };
+        return new ShotData { tick = tick, weapon = state.weapon.id, position = state.position + playerController.GetShoulderOffset(), aim = input.aim, shotNumber = state.weapon.shotCount };
     }
 
     #region OWNER
@@ -212,7 +221,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerMoveState predicted = stateHistory[tick % HistorySize];
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
-        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.HasSameAmmo(serverState.weapon);
+        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon);
         bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.flinch.count == serverState.flinch.count;
         if (isPositionRight && isVelocityRight && isStateRight && isMeleeRight) return;
 
@@ -268,6 +277,7 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         bool isShot = Simulate(input);
         meleeController.Strike(input.aim, rewindTicks, true);
+        if (weaponController != null && input.isPickUpPressed) weaponController.PickUp();
         if (!isShot) return;
 
         ShotData shot = CreateShot(input, GetServerTick());
@@ -277,6 +287,12 @@ public class PlayerNetworkController : NetworkBehaviour
 
     // Server only
     public void ShareHit(SoundID sound, Vector2 place) { SendHitRpc(new HitData { tick = GetServerTick(), sound = sound, place = place }); }
+
+    // Server only. The blood on what he holds now. In the same order as all other blood, so everyone ends up with the same
+    public void ShareWeaponStains(WeaponID weapon, uint[] stains)
+    {
+        if (!isLeaving) SendWeaponStainsRpc(weapon, LevelPixels.Pack(stains));
+    }
 
     private int GetServerTick() { return Mathf.RoundToInt(Time.fixedTime / Time.fixedDeltaTime); }
 
@@ -344,6 +360,15 @@ public class PlayerNetworkController : NetworkBehaviour
     private void SendHitRpc(HitData hit)
     {
         if (!IsOwner) pendingHits.Enqueue(hit); // Whoever threw it already heard it
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SendWeaponStainsRpc(WeaponID weapon, byte[] packed)
+    {
+        weaponController.ShowHeldShape(weapon);
+        uint[] stains = new uint[PixelBody.TotalPixels];
+        LevelPixels.Unpack(packed, stains);
+        playerController.GetPixelBody().SetWeaponStains(stains);
     }
 
     private void ShowSnapshots()

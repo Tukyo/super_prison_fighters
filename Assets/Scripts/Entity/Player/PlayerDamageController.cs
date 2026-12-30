@@ -301,7 +301,6 @@ public class PlayerDamageController : NetworkBehaviour
     {
         wounds.Clear();
         pixelBody.ClearWounds();
-        if (IsServer && weaponController != null) weaponController.PickUpAgain();
     }
 
     // Everyone's body loses the same pixels; the pieces themselves come from the server

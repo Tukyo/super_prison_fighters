@@ -174,7 +174,7 @@ public class LightManager : MonoBehaviour
         int count = 0;
         foreach (ArenaLight lamp in ArenaLight.All)
         {
-            if (count < MostLights) AddLight(count++, lamp.transform.position, lamp.GetRadius(), lamp.GetColor() * SkyManager.Instance.LampStrength, true);
+            if (count < MostLights) AddLight(count++, lamp.transform.position, lamp.GetRadius(), lamp.GetColor() * SkyManager.Instance.LampStrength, !lamp.IsAllAround());
         }
 
         flashes.RemoveAll(flash => Time.time >= flash.endsAt);

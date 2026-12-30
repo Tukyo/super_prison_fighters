@@ -166,13 +166,12 @@ public class PlayerController : MonoBehaviour
 
     private void ResetMovement()
     {
-        int shotCount = move.weapon.shotCount;
         move = new PlayerMoveState
         {
             position = spawnPosition,
-            playerState = PlayerState.Falling
+            playerState = PlayerState.Falling,
+            weapon = move.weapon // Up to the weapon controller
         };
-        move.weapon.shotCount = shotCount; // Never repeats a spread
 
         Teleport(spawnPosition);
         wallSide = 0;

@@ -196,6 +196,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   weaponRegistry: {fileID: 11400000, guid: d1a36d75f37944543a8866c49be9d212, type: 2}
+  handling: {fileID: 11400000, guid: de8278afd5345034d808d723992c01af, type: 2}
   hitboxPrefab: {fileID: 1642414721464598913, guid: 5d73a59b2dd0813499413729b426b264, type: 3}
   droppedPrefab: {fileID: 8730340225463697450, guid: 7bdb6be24805913448397e444e5c9ccf, type: 3}
   flashRenderer: {fileID: 309246010106061970}
@@ -297,6 +298,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   kick: {fileID: 11400000, guid: 1819f31fc4c43d24abae5f322a9b567f, type: 2}
+  throwing: {fileID: 11400000, guid: fbfa5f12a3f391842b284394a48ed368, type: 2}
   poseConfig: {fileID: 11400000, guid: bd785d4c786bc0545b5ccb666b055ac1, type: 2}
 --- !u!1 &5010069913703500309
 GameObject:

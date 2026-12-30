@@ -34,4 +34,12 @@ public class WeaponLookData : ScriptableObject
     public IntRange flashLength = new(8, 12); // Pixels
     public IntRange flashHeight = new(5, 8); // Pixels
     public float flashDuration = 0.05f;
+
+    // The slide stays back when it's empty, and the grip is open without a magazine
+    public PixelBodyData GetBody(WeaponState state, bool isFiring)
+    {
+        bool isOpen = isFiring || (state.isLoaded && !state.isChambered);
+        if (state.hasMagazine || !state.isLoaded) return isOpen ? openBody : body;
+        return isOpen ? openBodyWithoutMagazine : bodyWithoutMagazine;
+    }
 }

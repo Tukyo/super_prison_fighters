@@ -12,6 +12,7 @@ public class PlayerMeleeController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private MeleeData kick; // Works with anything in his hands
+    [SerializeField] private MeleeData throwing; // Only the arm; what he throws does the hitting
     [SerializeField] private PlayerPoseConfig poseConfig;
 
     private const float LongestTime = 10f; // Seconds it keeps counting after a swing
@@ -74,6 +75,7 @@ public class PlayerMeleeController : MonoBehaviour
     private MeleeData GetData(MeleeMove move)
     {
         if (move == MeleeMove.Kick) return kick;
+        if (move == MeleeMove.Throw) return throwing;
         return move == MeleeMove.Punch ? weaponController.GetMelee() : null;
     }
 
@@ -124,7 +126,7 @@ public class PlayerMeleeController : MonoBehaviour
         Begin(ref state, move);
     }
 
-    private void Begin(ref PlayerMoveState state, MeleeMove move)
+    public void Begin(ref PlayerMoveState state, MeleeMove move)
     {
         MeleeData data = GetData(move);
         if (data == null) return;

@@ -6,6 +6,14 @@ public enum WeaponID
     Fists
 }
 
+public enum WeaponClass
+{
+    Melee,
+    Light,
+    Heavy,
+    Special
+}
+
 public enum FireMode
 {
     Automatic, // Hold to keep firing
@@ -16,11 +24,14 @@ public enum FireMode
 [CreateAssetMenu(fileName = "WeaponData", menuName = "Scriptable Objects/Combat/WeaponData")]
 public class WeaponData : ScriptableObject
 {
+    public WeaponClass weaponClass;
+
     [Header("Parts")]
     public MeleeData melee; // Hits with this instead of firing. The rest is only for guns then
     public AttackData attack;
     public WeaponLookData look;
     public MagazineData magazine;
+    public AttackData thrown; // What it does to someone it's thrown at
 
     [Header("Holding")]
     [Range(0, 2)] public int handsNeeded = 1; // Any hand it doesn't need can do something else

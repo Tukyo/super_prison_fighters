@@ -7,6 +7,8 @@ using UnityEngine;
 public class ArenaPieceData : ScriptableObject
 {
     public const byte Glass = 255; // The sky shows here
+    public const byte FirstShade = 250; // This and the next three only darken what's behind, less and less
+    private static readonly byte[] Shades = { 148, 76, 40, 18 };
 
     [Header("Drawing")]
     public Vector2Int size; // Pixels
@@ -53,6 +55,7 @@ public class ArenaPieceData : ScriptableObject
         for (int i = 0; i < pixels.Length; i++)
         {
             if (pixels[i] == Glass) texels[i] = new Color32(0, 0, 0, 128);
+            else if (pixels[i] >= FirstShade) texels[i] = new Color32(Shades[pixels[i] - FirstShade], 0, 0, 64);
             else if (pixels[i] != 0) texels[i] = colors[pixels[i] - 1];
         }
 

@@ -10,6 +10,7 @@ public class ArenaLight : MonoBehaviour
     [SerializeField] private float strength = 2f;
     [SerializeField] private int radius = 330; // Pixels
     [SerializeField] private bool isFlickering;
+    [SerializeField] private bool isAllAround; // Not only down
 
     public static readonly List<ArenaLight> All = new();
 
@@ -19,6 +20,7 @@ public class ArenaLight : MonoBehaviour
 
     public Color GetColor() { return color * (strength * level * share); }
     public int GetRadius() { return radius; }
+    public bool IsAllAround() { return isAllAround; }
 
     public void SetShare(float newShare) { share = newShare; }
 

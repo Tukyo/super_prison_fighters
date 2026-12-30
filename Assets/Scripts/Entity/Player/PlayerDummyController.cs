@@ -77,6 +77,7 @@ public class PlayerDummyController : NetworkBehaviour
         input.aim = Quaternion.Euler(0f, 0f, aimOff) * toTarget.normalized;
         if (!self.GetWeaponController().IsGun())
         {
+            input.isPickUpPressed = true; // Grabs whatever he runs over
             Brawl(toTarget, ref input);
             return;
         }

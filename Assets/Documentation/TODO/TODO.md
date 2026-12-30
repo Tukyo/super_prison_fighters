@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 6 · **Done** 16 · **Bluesky** 0 · **Omit** 0  
+> **Open** 7 · **Done** 16 · **Bluesky** 0 · **Omit** 0  
 > **Bugs** 0 open · 1 fixed
 
 ## Projects
@@ -51,6 +51,7 @@
 - [x] **20.** Start screen: title, your cell as the menu, joining with a code, and a lobby
 - [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc)
 - [x] **22.** Names above the players, gone while they are dead
+- [ ] **23.** grebling / detail pass like we did for the hatch
 
 ## Bugs
 

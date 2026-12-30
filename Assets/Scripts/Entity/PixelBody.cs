@@ -173,6 +173,8 @@ public class PixelBody : MonoBehaviour
     private static readonly int CanvasesID = Shader.PropertyToID("_Canvases");
     private static readonly int PaletteID = Shader.PropertyToID("_Palette");
     private static readonly int FacingID = Shader.PropertyToID("_Facing");
+    private static readonly int LineID = Shader.PropertyToID("_Line");
+    private static readonly int GlintID = Shader.PropertyToID("_Glint");
     private static readonly int PosesID = Shader.PropertyToID("_Poses");
     private static readonly int GhostID = Shader.PropertyToID("_Ghost");
     private static readonly int GhostCanvasesID = Shader.PropertyToID("_GhostCanvases");
@@ -362,7 +364,6 @@ public class PixelBody : MonoBehaviour
         weaponData = weapon;
         isWeaponShown = false;
         SetWeaponShown(true);
-        for (int i = 0; i < CanvasPixels; i++) weaponShape[i] = shown[(int)BodySegment.Weapon * CanvasPixels + i] != 0;
     }
 
     // The same weapon looking different, such as with its slide back. The blood on it stays
@@ -379,14 +380,13 @@ public class PixelBody : MonoBehaviour
         Upload();
     }
 
+    // The blood on it is separate, because it changes hands before everyone sees it
     public void SetWeaponShown(bool isShown)
     {
         if (isShown == isWeaponShown) return;
 
         isWeaponShown = isShown;
         ClearCanvas((int)BodySegment.Weapon);
-        System.Array.Clear(stains, (int)BodySegment.Weapon * CanvasPixels, CanvasPixels);
-        UploadStains();
         if (isShown) DrawPart(weaponData, false, ShownClothes.All);
         RefreshWeapon();
         Upload();
@@ -457,6 +457,13 @@ public class PixelBody : MonoBehaviour
         origin = middle / PixelScale.UnitsPerPixel;
         material.SetVector(OriginID, origin);
         return GetOutline(corners);
+    }
+
+    // A thin line around it, and a glint. Both from 0 to 1, and only on this screen
+    public void SetPickUpLook(float line, float glint)
+    {
+        material.SetFloat(LineID, line);
+        material.SetFloat(GlintID, glint);
     }
 
     public void SetFacing(float newFacing)
@@ -830,11 +837,11 @@ public class PixelBody : MonoBehaviour
         }
     }
 
-    // The slide of a gun moves at its own moment on every machine, so blood goes by how the gun looks at rest
+    // A gun is shown, and its slide moves, at its own moment on every machine. So blood goes by the one he really holds, at rest
     private bool IsSoaking(int number)
     {
         if (number / CanvasPixels != (int)BodySegment.Weapon) return shown[number] != 0;
-        return isWeaponShown && weaponShape[number % CanvasPixels];
+        return weaponShape[number % CanvasPixels];
     }
 
     public void UploadStains()
@@ -851,6 +858,29 @@ public class PixelBody : MonoBehaviour
     public void SetStains(uint[] newStains)
     {
         newStains.CopyTo(stains, 0);
+        UploadStains();
+    }
+
+    // Null for no weapon
+    public void SetWeaponShape(PixelBodyData weapon)
+    {
+        System.Array.Clear(weaponShape, 0, CanvasPixels);
+        if (weapon == null) return;
+
+        foreach (PixelBodyData.Piece piece in weapon.pieces)
+        {
+            for (int i = 0; i < piece.pixels.Length; i++)
+            {
+                Vector2Int cell = new(piece.area.x + i % piece.area.width, piece.area.y + i / piece.area.width);
+                if (piece.pixels[i] != 0) weaponShape[cell.y * CanvasWidth + cell.x] = true;
+            }
+        }
+    }
+
+    public void SetWeaponStains(uint[] from)
+    {
+        int first = (int)BodySegment.Weapon * CanvasPixels;
+        System.Array.Copy(from, first, stains, first, CanvasPixels);
         UploadStains();
     }
 

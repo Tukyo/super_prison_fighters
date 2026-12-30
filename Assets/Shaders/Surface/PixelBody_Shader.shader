@@ -11,6 +11,9 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] _Ghost ("Ghost", Float) = 0
         [HideInInspector] [NoScaleOffset] _StainCanvases ("Stain Canvases", 2DArray) = "" {}
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
+        [HideInInspector] _Line ("Line", Float) = 0
+        [HideInInspector] _Glint ("Glint", Float) = 0
+        [HideInInspector] _LineColor ("Line Color", Color) = (1, 0.89, 0.59, 1)
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
         _LampReach ("Lamp Reach", Float) = 0.85
         _Ambient ("Ambient", Float) = 2
@@ -47,6 +50,9 @@ Shader "Custom/PixelBody_Shader"
                 float _Tint;
                 float _IsShadowed;
                 float _Ghost; // How much you see of what he took off in the menu, 0 for nothing
+                float _Line; // Around something you can pick up
+                float _Glint;
+                float4 _LineColor;
             CBUFFER_END
 
             float _Order[SEGMENT_COUNT]; // Segments, closest to you first; below 0 for none
@@ -137,6 +143,28 @@ Shader "Custom/PixelBody_Shader"
                 return shade;
             }
 
+            // Up, down and to the sides on the screen, however it lies
+            bool IsNextToIt(float2 pixel)
+            {
+                float2 right = normalize(unity_ObjectToWorld._m00_m10);
+                float2 across = float2(right.x * _Facing, -right.y);
+                float2 up = float2(right.y * _Facing, right.x);
+
+                int segment;
+                return FindShade(pixel + across, false, segment) != 0 || FindShade(pixel - across, false, segment) != 0
+                    || FindShade(pixel + up, false, segment) != 0 || FindShade(pixel - up, false, segment) != 0;
+            }
+
+            // A small star in its middle, straight on the screen however it lies
+            float GetGlint(float2 positionWS)
+            {
+                if (_Glint <= 0) return 0;
+
+                float2 away = abs(floor(positionWS * PIXELS_PER_UNIT) - floor(unity_ObjectToWorld._m03_m13 * PIXELS_PER_UNIT));
+                if (min(away.x, away.y) > 0.5) return 0;
+                return saturate(1 - max(away.x, away.y) * 0.36) * _Glint;
+            }
+
             float3 GetColor(int shade, int segment)
             {
                 float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
@@ -149,6 +177,10 @@ Shader "Custom/PixelBody_Shader"
                 float2 pixel = float2(input.pixel.x * _Facing, input.pixel.y);
                 int segment;
                 int shade = FindShade(pixel, false, segment);
+
+                float glint = GetGlint(input.positionWS);
+                if (glint > 0) return half4(1, 1, 1, glint);
+                if (shade == 0 && _Line > 0 && IsNextToIt(pixel)) return half4(_LineColor.rgb, _Line);
 
                 int ghostSegment = 0;
                 int ghost = _Ghost > 0 ? FindShade(pixel, true, ghostSegment) : 0;
