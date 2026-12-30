@@ -1,0 +1,116 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+/// <summary>
+/// Something lying around that a player can have. The server moves it. Bullets treat it like a piece of the level that can be knocked
+/// around, so it never breaks.
+/// </summary>
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(PolygonCollider2D))]
+public abstract class DroppedObject : NetworkBehaviour
+{
+    [Header("References")]
+    [SerializeField] protected WeaponHandlingConfig handling;
+    [SerializeField] private PlayerLookConfig look;
+    [SerializeField] protected PixelBody pixelBody;
+
+    [Header("Settings")]
+    [SerializeField] private float gravity = 45f;
+    [SerializeField] private float hitPush = 7f; // Speed a bullet gives it
+    [SerializeField] private float hitLift = 9f; // And how much of a hop
+    [SerializeField] private float hitSpin = 500f; // Degrees per second, either way
+
+    protected static readonly List<DroppedObject> All = new(); // Oldest first
+
+    private const float BodyHalfHeight = 22f; // Pixels from someone's middle to his feet
+
+    protected Rigidbody2D body;
+    private float facing;
+    private byte[] stains; // The blood on it when it was dropped, or when someone joined
+    private bool isReady;
+    private float glintOffset;
+
+    protected abstract PixelBodyData GetLook();
+    protected abstract PixelBodyData GetShape(); // Where blood can go
+    protected abstract bool IsGlinting();
+    protected virtual bool HasLine() { return false; }
+
+    public uint[] ReadStains() { return pixelBody.ReadStains(); }
+
+    // Server only
+    protected void Launch(float newFacing, Vector2 velocity, float spin, uint[] newStains)
+    {
+        facing = newFacing;
+        stains = LevelPixels.Pack(newStains);
+        NetworkObject.Spawn(true);
+
+        body.linearVelocity = velocity;
+        body.angularVelocity = spin;
+    }
+
+    // Server only
+    public static void ClearAll()
+    {
+        while (All.Count > 0) All[0].NetworkObject.Despawn();
+    }
+
+    protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
+    {
+        if (serializer.IsWriter && isReady) stains = LevelPixels.Pack(ReadStains());
+        serializer.SerializeValue(ref facing);
+        serializer.SerializeValue(ref stains);
+    }
+
+    public override void OnNetworkSpawn()
+    {
+        body = GetComponent<Rigidbody2D>();
+        body.gravityScale = gravity / -Physics2D.gravity.y;
+
+        pixelBody.Initialize(look);
+        pixelBody.SetWeapon(GetLook());
+        pixelBody.SetWeaponShape(GetShape());
+        GetComponent<PolygonCollider2D>().SetPath(0, pixelBody.ShowWeaponAlone(facing));
+
+        uint[] amounts = new uint[PixelBody.TotalPixels];
+        LevelPixels.Unpack(stains, amounts);
+        pixelBody.SetStains(amounts);
+        glintOffset = Random.Range(0f, handling.glintInterval);
+        isReady = true;
+        All.Add(this);
+    }
+
+    public override void OnNetworkDespawn() { All.Remove(this); }
+
+    public override void OnDestroy()
+    {
+        All.Remove(this);
+        base.OnDestroy();
+    }
+
+    // Units from the line between someone's head and his feet
+    protected float GetDistance(Vector2 center)
+    {
+        float halfHeight = BodyHalfHeight * PixelScale.UnitsPerPixel;
+        Vector2 place = transform.position;
+        return Vector2.Distance(place, new Vector2(center.x, Mathf.Clamp(place.y, center.y - halfHeight, center.y + halfHeight)));
+    }
+
+    void Update()
+    {
+        if (!isReady || !IsSpawned) return;
+
+        float time = Mathf.Repeat(Time.time + glintOffset, handling.glintInterval) / handling.glintTime;
+        float glint = IsGlinting() && !HasLine() && time < 1f ? Mathf.Sin(time * Mathf.PI) : 0f;
+        pixelBody.SetPickUpLook(HasLine() ? 1f : 0f, glint);
+    }
+
+    public void Hit(Vector2 point, Vector2 direction)
+    {
+        if (!IsServer) return;
+
+        body.AddForceAtPosition(direction * (hitPush * body.mass), point, ForceMode2D.Impulse);
+        body.linearVelocity = new Vector2(body.linearVelocity.x, hitLift);
+        body.angularVelocity = Random.Range(-hitSpin, hitSpin);
+    }
+}

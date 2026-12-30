@@ -52,7 +52,7 @@ Everyone starts with empty hands now, dummies too. The pistol is still there: se
 
 ## Ammo and reloading
 - `MagazineData` is a magazine: how many bullets, and how it looks from empty to full. Weapons can share one. The pistol's standard one has 12.
-- The reload time is on `WeaponData`. R or X on a gamepad. Magazines are endless for now.
+- The reload time is on `WeaponData`. R or X on a gamepad. It takes a magazine off his belt, once it's in the gun.
 - The bullet in the chamber stays, so an early reload gives 12 + 1. The old magazine falls out at the start, with the bullets it still had.
 - Grabbing a ledge, dying or losing both hands stops it. Then there's no magazine until he starts again.
 - It's all in `WeaponState`: the server decides, and the player's own machine predicts it.
@@ -62,10 +62,10 @@ Everyone starts with empty hands now, dummies too. The pistol is still there: se
 - [x] Dummies reload too
 - [x] Checked with two players: all matter, blood and bodies the same on both, also after joining again mid-fight
 - [x] Tested by the user: "works very well"
-- [ ] Real magazines instead of endless ones, and seeing your ammo: see below
+- [x] Real magazines instead of endless ones, and seeing your ammo: see below
 
 ## Hatches, weapons and the belt
-Agreed with the user. Pistols, picking up, throwing and the hatches work; the rest is still to come.
+Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the belt and the sign work; the rest is still to come.
 - **One weapon in his hands.** It has the bullets that are in it, new or used. One button picks up or swaps, and he can throw it any time. It drops when he dies, for anyone to take.
 - **Classes:** Melee, Light (pistol, SMG), Heavy (AK, shotgun, sniper) and Special (minigun, RPG). There are only two kinds of magazines, light and heavy. Special weapons never reload.
 - **A magazine is one full reload.** The gun decides how many bullets that is. Reloading early loses what was left, and the one that falls out is scrap.
@@ -73,7 +73,8 @@ Agreed with the user. Pistols, picking up, throwing and the hatches work; the re
 - **One kind of tool at a time,** grenades or molotovs. Each one he picks up is just one, up to that tool's `maxAmount` (starting at 2). Picking up the other kind drops all he had, one by one on the floor. They drop when he dies too.
 - **Six hatches:** two in the ceiling, two in the pillar bottoms, two in the side walls. A random one blinks its lights (yellow, or red when a special weapon is coming), opens and spits something out with some speed, on a timer with a random range. The timer only runs during a round.
 - The weapon he would get by pressing the button has a thin light line around it, only on his own screen. All others just glint, unless they're empty. Feedback like this is always local.
-- Only he sees his own inventory, on a sign in the top stone. Everyone sees what's on his belt.
+- Only he sees his own inventory, on a sign in the top stone. Everyone sees what's on his belt: one magazine of each kind, or two from 3 on.
+- The sign also has his blood, in a tube that sloshes and leaks, and his breath, as a battery. A cigarette was drawn first, but those are the money.
 - [x] Sign and belt drawn first and approved: "love all of that" (`Tools/Art/Inventory`)
 - [x] Hatches and the gun on the floor drawn first and approved: "10x better"
 - [x] Picking up, swapping, dropping and throwing: E or Y picks up, Q or the right bumper throws. The settings are in `WeaponHandlingConfig`
@@ -82,7 +83,11 @@ Agreed with the user. Pistols, picking up, throwing and the hatches work; the re
 - [x] Checked through Relay: both fight over the same guns and see the same, also after joining again. No gun ever disappears, also when someone leaves
 - [ ] Tested by the user
 - [ ] The timer stops between rounds, once there are rounds
-- [ ] Magazines, the sign and the belt
+- [x] Magazines, the sign and the belt. `InventoryConfig` has how many he starts with and can carry, `PlayerSignConfig` how the sign looks
+- [x] Tools have a window on the sign, empty until there are any
+- [x] Checked: reloading takes one, does nothing without one, they stop at 5, and dying goes back to 2 and 2
+- [x] Checked through Relay: guns, magazines, belts, bodies and blood the same on both, also after joining again
+- [ ] Heavy magazines out of the hatches: their weight in `HatchConfig` is 0 until a gun takes them
 - [ ] One melee weapon
 - [ ] An AK, for the heavy magazines
 - [ ] Grenades and molotovs

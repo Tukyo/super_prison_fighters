@@ -34,7 +34,7 @@ public class ArenaHatch : MonoBehaviour
 
     public void Open(HatchConfig newConfig, bool isSpecial)
     {
-        if (usedLights != null) ShowLights(0f, 0f);
+        if (IsBusy()) ShowLights(0f, 0f); // Someone else's screen can still be closing it
 
         config = newConfig;
         usedLights = isSpecial ? specialLights : lights;

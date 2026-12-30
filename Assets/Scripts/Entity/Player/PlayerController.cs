@@ -220,12 +220,13 @@ public class PlayerController : MonoBehaviour
 
         float deltaTime = Time.fixedDeltaTime;
         Vector2 position = move.position;
+        PlayerState lastState = move.playerState;
         if (input.isJumpPressed) move.jumpBufferTimer = config.jumpBufferTime;
 
         if (move.IsOnLedge())
         {
             position = move.playerState == PlayerState.Hanging ? Hang(input, position, deltaTime) : Climb(input, deltaTime);
-            FinishTick(position, deltaTime);
+            FinishTick(position, lastState, deltaTime);
             return;
         }
 
@@ -248,12 +249,13 @@ public class PlayerController : MonoBehaviour
 
         UpdateState(input, isLanded);
         TryGrabLedge(input, position);
-        FinishTick(position, deltaTime);
+        FinishTick(position, lastState, deltaTime);
     }
 
-    private void FinishTick(Vector2 position, float deltaTime)
+    private void FinishTick(Vector2 position, PlayerState lastState, float deltaTime)
     {
         UpdateTimers(deltaTime);
+        vitalsController.Simulate(ref move, lastState, deltaTime);
         move.runPhase = Mathf.Repeat(move.runPhase + poseController.GetPhaseStep(move, move.velocity.x, deltaTime), Mathf.PI * 2f);
 
         move.position = position;
@@ -308,7 +310,7 @@ public class PlayerController : MonoBehaviour
         }
 
         bool isTooFast = input.move * move.velocity.x > 0f && Mathf.Abs(move.velocity.x) > config.sprintSpeed;
-        bool isSprinting = input.isSprintHeld && move.HasBothLegs() && !move.isCrouched;
+        bool isSprinting = CanSprint(input) && !move.isCrouched;
         if (isTooFast && (!move.IsGrounded() || isSprinting))
         {
             move.velocity.x = Mathf.MoveTowards(move.velocity.x, Mathf.Sign(move.velocity.x) * config.sprintSpeed, config.excessFade * deltaTime);
@@ -326,11 +328,13 @@ public class PlayerController : MonoBehaviour
         move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * GetTopSpeed(input), acceleration * deltaTime);
     }
 
+    private bool CanSprint(PlayerInputState input) { return input.isSprintHeld && !move.isSpent && move.HasBothLegs(); }
+
     private float GetTopSpeed(PlayerInputState input)
     {
         if (move.HasNoLegs()) return config.noLegsSpeed;
         if (move.isCrouched) return config.crouchSpeed;
-        if (input.isSprintHeld && move.HasBothLegs()) return config.sprintSpeed;
+        if (CanSprint(input)) return config.sprintSpeed;
 
         // Letting go of sprint in the air doesn't slow him down until he lands
         bool isKeepingSpeed = !move.IsGrounded() && input.move * move.velocity.x > 0f;
@@ -700,7 +704,7 @@ public class PlayerController : MonoBehaviour
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
         pixelBody.transform.localPosition = shownOffset;
-        vitalsController.UpdateVitals(move.playerState);
+        vitalsController.UpdateVitals(move);
         meleeController.UpdateLook(move, aim, poseController);
         poseController.UpdatePose(move, aim, wallSide, vitalsController);
         soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);

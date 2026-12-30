@@ -47,6 +47,6 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 Still to be made by the user. Silent until then.
 - [ ] A hatch opening, and maybe its lights blinking
 - [ ] A gun landing on stone and on metal
-- [ ] Picking a weapon up
+- [ ] Picking a weapon up, and picking a magazine up
 - [ ] A thrown gun hitting someone
 - Throwing uses the arm swing that's already there.

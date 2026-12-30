@@ -6,6 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "MagazineData", menuName = "Scriptable Objects/Combat/MagazineData")]
 public class MagazineData : ScriptableObject
 {
+    public MagazineKind kind; // Which one on his belt fits
     [Range(1, 255)] public int size = 12; // Bullets
     public LoosePieceData[] looks; // From empty to full
 

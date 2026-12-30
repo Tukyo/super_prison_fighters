@@ -13,8 +13,18 @@ MonoBehaviour:
   m_Name: HatchConfig
   m_EditorClassIdentifier: 
   entries:
-  - weapon: 0
-    weight: 1
+  - item: 0
+    weapon: 0
+    magazine: 0
+    weight: 3
+  - item: 1
+    weapon: 0
+    magazine: 0
+    weight: 2
+  - item: 1
+    weapon: 0
+    magazine: 1
+    weight: 0
   interval:
     Min: 10
     Max: 20

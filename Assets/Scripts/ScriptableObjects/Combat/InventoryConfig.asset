@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 131a9e68020974e4599409c9ef05d40a, type: 3}
+  m_Name: InventoryConfig
+  m_EditorClassIdentifier: 
+  magazines:
+  - kind: 0
+    start: 2
+    most: 5
+    floorBody: {fileID: 11400000, guid: 118cff344f7fbd14eac01dc1acba3a5c, type: 2}
+    beltPiece: {fileID: 11400000, guid: ba541b4aeb25ee14f961fe3f3ba3982d, type: 2}
+    icon: {fileID: 11400000, guid: 27b7de8fd05569b45b0caceb9b867bb9, type: 2}
+  - kind: 1
+    start: 2
+    most: 5
+    floorBody: {fileID: 11400000, guid: a3d097d60a35e25428dbf8de6bb47c99, type: 2}
+    beltPiece: {fileID: 11400000, guid: 7f0a69d29df13554aa51f6ee7109d774, type: 2}
+    icon: {fileID: 11400000, guid: 5d51348fee607544990beefb198218e0, type: 2}
+  secondOnBelt: 3

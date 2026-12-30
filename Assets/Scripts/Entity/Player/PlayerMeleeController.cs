@@ -198,7 +198,7 @@ public class PlayerMeleeController : MonoBehaviour
         Surface surface = null;
         if (wall.collider != null)
         {
-            if (!wall.collider.TryGetComponent(out DroppedWeapon dropped)) reach = wall.distance;
+            if (!wall.collider.TryGetComponent(out DroppedObject dropped)) reach = wall.distance;
             else if (isReal && struck.Add(dropped)) dropped.Hit(wall.point, direction);
             wall.collider.TryGetComponent(out surface);
         }

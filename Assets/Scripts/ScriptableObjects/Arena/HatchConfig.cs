@@ -1,10 +1,18 @@
 using UnityEngine;
 
+public enum HatchItem
+{
+    Weapon,
+    Magazine
+}
+
 // One thing that can come out of a hatch
 [System.Serializable]
 public struct HatchEntry
 {
-    public WeaponID weapon;
+    public HatchItem item;
+    public WeaponID weapon; // For a weapon
+    public MagazineKind magazine; // For a magazine
     public float weight; // How often, next to the others
 }
 
@@ -40,7 +48,7 @@ public class HatchConfig : ScriptableObject
         return slow * time + (fast - slow) * time * time / (2f * warningTime);
     }
 
-    public WeaponID PickWeapon()
+    public HatchEntry PickEntry()
     {
         float total = 0f;
         foreach (HatchEntry entry in entries) total += entry.weight;
@@ -49,9 +57,9 @@ public class HatchConfig : ScriptableObject
         foreach (HatchEntry entry in entries)
         {
             left -= entry.weight;
-            if (left <= 0f) return entry.weapon;
+            if (left <= 0f && entry.weight > 0f) return entry;
         }
 
-        return entries[^1].weapon;
+        return entries[0];
     }
 }

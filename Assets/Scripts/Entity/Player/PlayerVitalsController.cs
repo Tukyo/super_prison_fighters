@@ -1,16 +1,15 @@
 using UnityEngine;
 
 /// <summary>
-/// How hard the body is working. Only for show so far, so every machine works it out from the movement it sees.
+/// How hard the body is working. It's part of the tick, like moving, because someone who is spent can't sprint.
 /// </summary>
 public class PlayerVitalsController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerVitalsConfig config;
 
-    private float exertion; // 0 rested, 1 spent
+    private float exertion; // As it's shown
     private float breathPhase; // Counts breaths
-    private PlayerState lastState;
 
     public float GetExertion() { return exertion; }
     public float GetBreathPhase() { return breathPhase; }
@@ -19,40 +18,40 @@ public class PlayerVitalsController : MonoBehaviour
     {
         exertion = 0f;
         breathPhase = 0f;
-        lastState = PlayerState.Idle;
     }
 
-    public void UpdateVitals(PlayerState state)
+    /// <summary>
+    /// One tick, after he moved. It only depends on the state before and after.
+    /// </summary>
+    public void Simulate(ref PlayerMoveState move, PlayerState lastState, float deltaTime)
     {
-        if (state == PlayerState.Dead)
+        PlayerState state = move.playerState;
+        bool isResting = state == PlayerState.Idle || state == PlayerState.Crouching;
+        bool isJumping = state == PlayerState.Jumping && IsRunning(lastState);
+
+        // In the air, on walls and on ledges nothing changes
+        if (IsRunning(state)) move.exertion += deltaTime / config.exertionBuildTime;
+        if (isResting) move.exertion -= deltaTime / config.exertionRecoveryTime;
+        if (state == PlayerState.Jogging) move.exertion -= deltaTime / config.exertionRecoveryTime * config.jogRecovery;
+        if (isJumping) move.exertion += config.jumpExertion;
+
+        move.exertion = Mathf.Clamp01(move.exertion);
+        if (move.exertion >= 1f) move.isSpent = true;
+        if (move.exertion <= config.caughtBreath) move.isSpent = false;
+    }
+
+    private static bool IsRunning(PlayerState state) { return state == PlayerState.Sprinting || state == PlayerState.Sliding; }
+
+    public void UpdateVitals(PlayerMoveState move)
+    {
+        if (move.playerState == PlayerState.Dead)
         {
             Initialize();
             return;
         }
 
-        UpdateExertion(state);
-
+        exertion = move.exertion;
         float breathDuration = Mathf.Lerp(config.restedBreathDuration, config.spentBreathDuration, exertion);
         breathPhase += Time.deltaTime / breathDuration;
-    }
-
-    private void UpdateExertion(PlayerState state)
-    {
-        bool isExerting = state == PlayerState.Sprinting || state == PlayerState.Wall_Sliding || state == PlayerState.Sliding || state == PlayerState.Climbing;
-        bool isResting = state == PlayerState.Idle || state == PlayerState.Crouching;
-
-        if (isExerting) exertion += Time.deltaTime / config.exertionBuildTime;
-        if (isResting) exertion -= Time.deltaTime / config.exertionRecoveryTime;
-        if (state == PlayerState.Jogging) MoveToJogExertion();
-        if (state == PlayerState.Jumping && lastState != PlayerState.Jumping) exertion += config.jumpExertion;
-
-        exertion = Mathf.Clamp01(exertion);
-        lastState = state;
-    }
-
-    private void MoveToJogExertion()
-    {
-        float time = exertion > config.jogExertion ? config.exertionRecoveryTime : config.exertionBuildTime;
-        exertion = Mathf.MoveTowards(exertion, config.jogExertion, Time.deltaTime / time);
     }
 }

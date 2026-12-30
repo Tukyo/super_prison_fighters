@@ -8,6 +8,8 @@ public class PlayerWeaponController : MonoBehaviour
     [Header("References")]
     [SerializeField] private WeaponRegistry weaponRegistry;
     [SerializeField] private WeaponHandlingConfig handling;
+    [SerializeField] private InventoryConfig inventory;
+    [SerializeField] private PlayerBelt belt;
     [SerializeField] private AttackHitbox hitboxPrefab;
     [SerializeField] private DroppedWeapon droppedPrefab;
     [SerializeField] private MeshRenderer flashRenderer;
@@ -60,6 +62,7 @@ public class PlayerWeaponController : MonoBehaviour
         pickUpAction = InputManager.Get("Player/Interact");
         throwAction = InputManager.Get("Player/Throw");
         handMagazine.Create(magazineMesh);
+        belt.Initialize();
 
         aim = Vector2.right;
         isMouseAiming = Mouse.current != null;
@@ -87,6 +90,7 @@ public class PlayerWeaponController : MonoBehaviour
     {
         PlayerMoveState state = playerController.GetMoveState();
         state.weapon = state.weapon.ChangeTo(new WeaponState { id = startingWeapon });
+        state.inventory = inventory.GetStart();
         playerController.SetMoveState(state);
     }
 
@@ -125,6 +129,9 @@ public class PlayerWeaponController : MonoBehaviour
     }
 
     public bool IsGun() { return GetHeld().melee == null; }
+
+    // Only with a gun in his hands
+    public MagazineKind GetHeldKind() { return GetHeld().magazine.kind; }
 
     // What a press of the trigger swings. Null for a gun
     public MeleeData GetMelee() { return weapon == null ? null : GetHeld().melee; }
@@ -264,7 +271,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     /// <summary>
     /// The old magazine falls right away, with everything in it. The bullet that's ready stays. Grabbing a ledge stops it, and then there's
-    /// no magazine until he starts again.
+    /// no magazine until he starts again. The new one is only gone from his belt when it's in the gun.
     /// </summary>
     private void UpdateReload(ref PlayerMoveState state, PlayerInputState input, WeaponData held)
     {
@@ -278,12 +285,15 @@ public class PlayerWeaponController : MonoBehaviour
         {
             state.weapon.isTriggerPending = false;
             state.weapon.reloadTimer -= Time.fixedDeltaTime;
-            if (state.weapon.reloadTimer <= 0f) FinishReload(ref state.weapon, held);
+            if (state.weapon.reloadTimer > 0f) return;
+
+            FinishReload(ref state.weapon, held);
+            state.inventory.Add(held.magazine.kind, -1);
             return;
         }
 
         bool isFull = state.weapon.hasMagazine && state.weapon.bullets == held.magazine.size;
-        if (!input.isReloadPressed || isFull) return;
+        if (!input.isReloadPressed || isFull || state.inventory.Count(held.magazine.kind) == 0) return;
 
         if (state.weapon.hasMagazine && networkController.IsServer) DropMagazine(held.magazine.GetLook(state.weapon.bullets));
         state.weapon.hasMagazine = false;
@@ -365,6 +375,23 @@ public class PlayerWeaponController : MonoBehaviour
         Vector2 port = (Vector2)transform.position + playerController.GetShownOffset() + playerController.GetPoseController().GetDrawnShoulder();
         port += (aimed * look.shellDistance + up * 2f) * PixelScale.UnitsPerPixel;
         MatterManager.Instance.Eject(look.shell, port, playerController.GetMoveState().velocity * 0.5f + way * look.shellSpeed.GetRandom());
+    }
+    #endregion
+
+    #region MAGAZINES
+    // Server only
+    public bool CanTake(MagazineKind kind)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        return state.playerState != PlayerState.Dead && inventory.HasRoom(state.inventory, kind);
+    }
+
+    // Server only
+    public void AddMagazine(MagazineKind kind)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        state.inventory.Add(kind, 1);
+        playerController.SetMoveState(state);
     }
     #endregion
 
@@ -464,6 +491,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (networkController.IsPlayedHere()) DroppedWeapon.ShowLine(FindPickUp());
         else aim = playerController.GetAim();
 
+        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, playerController.IsDead());
         WeaponState state = playerController.GetMoveState().weapon;
         if (!state.IsSameWeapon(shownState)) Equip(state);
         if (weapon.melee != null) return;

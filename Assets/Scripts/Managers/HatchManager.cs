@@ -11,12 +11,13 @@ public class HatchManager : NetworkBehaviour
     [SerializeField] private HatchConfig config;
     [SerializeField] private WeaponRegistry weapons;
     [SerializeField] private DroppedWeapon weaponPrefab;
+    [SerializeField] private DroppedMagazine magazinePrefab;
     [SerializeField] private ArenaHatch[] hatches;
 
     private struct Delivery
     {
         public ArenaHatch hatch;
-        public WeaponID weapon;
+        public HatchEntry entry;
         public float time;
     }
 
@@ -76,9 +77,10 @@ public class HatchManager : NetworkBehaviour
     {
         if (hatches[index].IsBusy()) return;
 
-        WeaponID weapon = config.PickWeapon();
-        deliveries.Add(new Delivery { hatch = hatches[index], weapon = weapon, time = Time.time + config.GetReleaseTime() });
-        OpenRpc(index, weapons.Get(weapon).weaponClass == WeaponClass.Special);
+        HatchEntry entry = config.PickEntry();
+        bool isSpecial = entry.item == HatchItem.Weapon && weapons.Get(entry.weapon).weaponClass == WeaponClass.Special;
+        deliveries.Add(new Delivery { hatch = hatches[index], entry = entry, time = Time.time + config.GetReleaseTime() });
+        OpenRpc(index, isSpecial);
     }
 
     private void Deliver(int index)
@@ -89,8 +91,18 @@ public class HatchManager : NetworkBehaviour
         Vector2 way = Quaternion.Euler(0f, 0f, Random.Range(-config.spread, config.spread)) * delivery.hatch.GetDirection();
         float facing = Random.value < 0.5f ? -1f : 1f;
         float spin = Random.Range(-config.spin, config.spin);
-        WeaponState fresh = new() { id = delivery.weapon };
-        DroppedWeapon.Spawn(weaponPrefab, fresh, delivery.hatch.GetMouth(), Random.Range(0f, 360f), facing, way * config.speed.GetRandom(), spin, new uint[PixelBody.TotalPixels]);
+        float angle = Random.Range(0f, 360f);
+        Vector2 mouth = delivery.hatch.GetMouth();
+        Vector2 velocity = way * config.speed.GetRandom();
+
+        if (delivery.entry.item == HatchItem.Magazine)
+        {
+            DroppedMagazine.Spawn(magazinePrefab, delivery.entry.magazine, mouth, angle, facing, velocity, spin);
+            return;
+        }
+
+        WeaponState fresh = new() { id = delivery.entry.weapon };
+        DroppedWeapon.Spawn(weaponPrefab, fresh, mouth, angle, facing, velocity, spin, new uint[PixelBody.TotalPixels]);
     }
     #endregion
 

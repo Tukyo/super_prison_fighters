@@ -69,6 +69,9 @@ public struct PlayerMoveState : INetworkSerializable
     public WeaponState weapon;
     public MeleeState melee;
     public FlinchState flinch;
+    public InventoryState inventory;
+    public float exertion; // 0 rested, 1 spent
+    public bool isSpent; // Can't sprint until he has caught some of his breath
 
     public readonly bool HasLost(BodyLoss part) { return (losses & part) == part; }
     public readonly bool HasNoLegs() { return HasLost(BodyLoss.Front_Leg | BodyLoss.Back_Leg); }
@@ -121,6 +124,9 @@ public struct PlayerMoveState : INetworkSerializable
         weapon.NetworkSerialize(serializer);
         melee.NetworkSerialize(serializer);
         flinch.NetworkSerialize(serializer);
+        inventory.NetworkSerialize(serializer);
+        serializer.SerializeValue(ref exertion);
+        serializer.SerializeValue(ref isSpent);
     }
 }
 

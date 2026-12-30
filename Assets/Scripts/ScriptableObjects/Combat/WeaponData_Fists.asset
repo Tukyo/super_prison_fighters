@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1df342444c82cef4b9dcd5bdd6555fbf, type: 3}
   m_Name: WeaponData_Fists
   m_EditorClassIdentifier: 
+  weaponClass: 0
+  icon: {fileID: 11400000, guid: 9c7680639070a0d409b3a5f0478641d3, type: 2}
   melee: {fileID: 11400000, guid: 4298a6c643336044ab5f486e823b4463, type: 2}
   attack: {fileID: 0}
   look: {fileID: 0}
   magazine: {fileID: 0}
+  thrown: {fileID: 0}
   handsNeeded: 0
   fireMode: 1
   fireInterval: 0.15

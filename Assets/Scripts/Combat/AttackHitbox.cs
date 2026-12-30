@@ -153,7 +153,7 @@ public class AttackHitbox : MonoBehaviour
             hitPoint = wall.point;
             travelled += Mathf.Max(0f, Vector2.Dot(hitPoint - position, direction)); // Drawn all the way to it
             HitWall(wall.collider);
-            if (wall.collider.TryGetComponent(out DroppedWeapon dropped)) dropped.Hit(wall.point, direction);
+            if (wall.collider.TryGetComponent(out DroppedObject dropped)) dropped.Hit(wall.point, direction);
         }
 
         MatterManager.Instance.Knock(start, position, direction, isStopped);

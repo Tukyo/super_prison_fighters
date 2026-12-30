@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: WeaponData_Pistol
   m_EditorClassIdentifier: 
   weaponClass: 1
+  icon: {fileID: 11400000, guid: 40f53d9335fdb5a4e855e310427b8996, type: 2}
   melee: {fileID: 0}
   attack: {fileID: 11400000, guid: 9ac44efb9b034654c950aed1f1882d04, type: 2}
   look: {fileID: 11400000, guid: 2df5c8d08d4ec4448bdb8c1f61793dcf, type: 2}

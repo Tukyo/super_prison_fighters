@@ -189,7 +189,7 @@ public class PlayerDummyControllerEditor : Editor
     public static void ClearBodies()
     {
         while (SeveredPiece.All.Count > 0) SeveredPiece.All[0].NetworkObject.Despawn();
-        DroppedWeapon.ClearAll();
+        DroppedObject.ClearAll();
         BloodManager.Instance.Clear();
         MatterManager.Instance.Clear();
     }

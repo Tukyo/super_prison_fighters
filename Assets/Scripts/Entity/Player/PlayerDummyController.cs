@@ -85,7 +85,10 @@ public class PlayerDummyController : NetworkBehaviour
         WeaponState weapon = self.GetPlayerController().GetMoveState().weapon;
         if (weapon.isLoaded && !weapon.isChambered)
         {
-            input.isReloadPressed = !weapon.isReloading;
+            MagazineKind kind = self.GetWeaponController().GetHeldKind();
+            bool canReload = self.GetPlayerController().GetMoveState().inventory.Count(kind) > 0;
+            input.isReloadPressed = canReload && !weapon.isReloading;
+            input.isThrowPressed = !canReload; // At him
             return;
         }
 

@@ -25,6 +25,7 @@ public enum FireMode
 public class WeaponData : ScriptableObject
 {
     public WeaponClass weaponClass;
+    public ArenaPieceData icon; // On the sign
 
     [Header("Parts")]
     public MeleeData melee; // Hits with this instead of firing. The rest is only for guns then

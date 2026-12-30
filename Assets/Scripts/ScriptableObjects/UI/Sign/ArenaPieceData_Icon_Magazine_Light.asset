@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: ArenaPieceData_Icon_Magazine_Light
+  m_EditorClassIdentifier: 
+  size: {x: 6, y: 13}
+  colors:
+  - serializedVersion: 2
+    rgba: 4284270578
+  - serializedVersion: 2
+    rgba: 4281371328
+  - serializedVersion: 2
+    rgba: 4288252031
+  - serializedVersion: 2
+    rgba: 4281871914
+  pixels: 030303030303030404040404030404020404030404040404030404020404030404040404030404020404030404040404030404020404030404040404030404040404000202020200000101010200
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: 0
+  isSolid: 0
+  lampReach: 1
+  ambient: 1
+  sway: {x: 0, y: 0}

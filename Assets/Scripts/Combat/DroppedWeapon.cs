@@ -1,38 +1,15 @@
-using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// A weapon nobody is holding, with the bullets it has left. Bullets treat it like a piece of the level that can be knocked around, so it
-/// never breaks.
+/// A weapon nobody is holding, with the bullets it has left.
 /// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(PolygonCollider2D))]
-public class DroppedWeapon : NetworkBehaviour
+public class DroppedWeapon : DroppedObject
 {
-    [Header("References")]
     [SerializeField] private WeaponRegistry weapons;
-    [SerializeField] private WeaponHandlingConfig handling;
-    [SerializeField] private PlayerLookConfig look;
-    [SerializeField] private PixelBody pixelBody;
-
-    [Header("Settings")]
-    [SerializeField] private float gravity = 45f;
-    [SerializeField] private float hitPush = 7f; // Speed a bullet gives it
-    [SerializeField] private float hitLift = 9f; // And how much of a hop
-    [SerializeField] private float hitSpin = 500f; // Degrees per second, either way
-
-    private static readonly List<DroppedWeapon> All = new(); // Oldest first
-
-    private const float BodyHalfHeight = 22f; // Pixels from someone's middle to his feet
 
     private WeaponState state;
-    private Rigidbody2D body;
-    private float facing;
-    private byte[] stains; // The blood on it when it was dropped, or when someone joined
-    private bool isReady;
     private bool hasLine;
-    private float glintOffset;
 
     // Server only, while it flies through the air at someone
     private PlayerNetworkController thrower;
@@ -40,7 +17,11 @@ public class DroppedWeapon : NetworkBehaviour
     private Vector2 lastPosition;
 
     public WeaponState GetState() { return state; }
-    public uint[] ReadStains() { return pixelBody.ReadStains(); }
+
+    protected override PixelBodyData GetLook() { return weapons.Get(state.id).look.GetBody(state, false); }
+    protected override PixelBodyData GetShape() { return weapons.Get(state.id).look.body; }
+    protected override bool IsGlinting() { return state.HasBullets(); }
+    protected override bool HasLine() { return hasLine; }
 
     /// <summary>
     /// Server only.
@@ -49,55 +30,14 @@ public class DroppedWeapon : NetworkBehaviour
     {
         DroppedWeapon weapon = Instantiate(prefab, position, Quaternion.Euler(0f, 0f, angle));
         weapon.state = state;
-        weapon.facing = facing;
-        weapon.stains = LevelPixels.Pack(stains);
-        weapon.NetworkObject.Spawn(true);
-
-        weapon.body.linearVelocity = velocity;
-        weapon.body.angularVelocity = spin;
+        weapon.Launch(facing, velocity, spin, stains);
         return weapon;
-    }
-
-    // Server only
-    public static void ClearAll()
-    {
-        while (All.Count > 0) All[0].NetworkObject.Despawn();
     }
 
     protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
     {
-        if (serializer.IsWriter && isReady) stains = LevelPixels.Pack(ReadStains());
+        base.OnSynchronize(ref serializer);
         state.NetworkSerialize(serializer);
-        serializer.SerializeValue(ref facing);
-        serializer.SerializeValue(ref stains);
-    }
-
-    public override void OnNetworkSpawn()
-    {
-        body = GetComponent<Rigidbody2D>();
-        body.gravityScale = gravity / -Physics2D.gravity.y;
-
-        pixelBody.Initialize(look);
-        WeaponLookData weaponLook = weapons.Get(state.id).look;
-        pixelBody.SetWeapon(weaponLook.GetBody(state, false));
-        pixelBody.SetWeaponShape(weaponLook.body);
-        GetComponent<PolygonCollider2D>().SetPath(0, pixelBody.ShowWeaponAlone(facing));
-
-        uint[] amounts = new uint[PixelBody.TotalPixels];
-        LevelPixels.Unpack(stains, amounts);
-        pixelBody.SetStains(amounts);
-        hasLine = false;
-        glintOffset = Random.Range(0f, handling.glintInterval);
-        isReady = true;
-        All.Add(this);
-    }
-
-    public override void OnNetworkDespawn() { All.Remove(this); }
-
-    public override void OnDestroy()
-    {
-        All.Remove(this);
-        base.OnDestroy();
     }
 
     #region PICKING UP
@@ -109,8 +49,10 @@ public class DroppedWeapon : NetworkBehaviour
         DroppedWeapon nearest = null;
         float nearestDistance = 0f;
 
-        foreach (DroppedWeapon weapon in All)
+        foreach (DroppedObject dropped in All)
         {
+            if (dropped is not DroppedWeapon weapon) continue;
+
             float distance = weapon.GetDistance(center);
             if (distance > reach) continue;
 
@@ -125,27 +67,13 @@ public class DroppedWeapon : NetworkBehaviour
         return nearest;
     }
 
-    // Units from the line between his head and his feet
-    private float GetDistance(Vector2 center)
-    {
-        float halfHeight = BodyHalfHeight * PixelScale.UnitsPerPixel;
-        Vector2 place = transform.position;
-        return Vector2.Distance(place, new Vector2(center.x, Mathf.Clamp(place.y, center.y - halfHeight, center.y + halfHeight)));
-    }
-
     // Null for none. Only on the screen of whoever would pick it up
     public static void ShowLine(DroppedWeapon chosen)
     {
-        foreach (DroppedWeapon weapon in All) weapon.hasLine = weapon == chosen;
-    }
-
-    void Update()
-    {
-        if (!isReady || !IsSpawned) return;
-
-        float time = Mathf.Repeat(Time.time + glintOffset, handling.glintInterval) / handling.glintTime;
-        bool isGlinting = state.HasBullets() && !hasLine && time < 1f;
-        pixelBody.SetPickUpLook(hasLine ? 1f : 0f, isGlinting ? Mathf.Sin(time * Mathf.PI) : 0f);
+        foreach (DroppedObject dropped in All)
+        {
+            if (dropped is DroppedWeapon weapon) weapon.hasLine = weapon == chosen;
+        }
     }
     #endregion
 
@@ -199,13 +127,4 @@ public class DroppedWeapon : NetworkBehaviour
         struck.GetDamageController().HitBody(struckPose, struckSegment, struckCell, direction, attack);
     }
     #endregion
-
-    public void Hit(Vector2 point, Vector2 direction)
-    {
-        if (!IsServer) return;
-
-        body.AddForceAtPosition(direction * (hitPush * body.mass), point, ForceMode2D.Impulse);
-        body.linearVelocity = new Vector2(body.linearVelocity.x, hitLift);
-        body.angularVelocity = Random.Range(-hitSpin, hitSpin);
-    }
 }
