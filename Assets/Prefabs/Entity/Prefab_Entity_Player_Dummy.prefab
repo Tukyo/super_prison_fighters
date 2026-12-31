@@ -18,7 +18,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5690959708761008449, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 3317736717
+      value: 527308505
       objectReference: {fileID: 0}
     - target: {fileID: 5690959708761008449, guid: 0c51afe9a4b65fe40ab0ad73a02a17a2, type: 3}
       propertyPath: SceneMigrationSynchronization
@@ -96,7 +96,4 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   behaviour: 0
   isArmed: 1
-  aimError: 9
-  shotDelay:
-    Min: 0.25
-    Max: 0.8
+  bot: {fileID: 11400000, guid: f1df1240397aa9a4cb1b12b5536cfb9e, type: 2}

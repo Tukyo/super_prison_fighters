@@ -24,6 +24,7 @@ GameObject:
   - component: {fileID: 788686293813099813}
   - component: {fileID: 5257719159484617124}
   - component: {fileID: 4295126714264278829}
+  - component: {fileID: 3717562293497184967}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -146,6 +147,7 @@ MonoBehaviour:
   voiceController: {fileID: 4295126714264278829}
   nameController: {fileID: 1894104451786122254}
   meleeController: {fileID: 788686293813099813}
+  arrivalController: {fileID: 3717562293497184967}
 --- !u!114 &5690959708761008449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -335,6 +337,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: ad74d054755ce1343b8ca4c994b1835a, type: 2}
+--- !u!114 &3717562293497184967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c3e93588714a924b9cf727094649497, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 210ad619218d58e47a030bf5e1206687, type: 2}
+  pixelBody: {fileID: 539817339752212091}
 --- !u!1 &4247575463898237281
 GameObject:
   m_ObjectHideFlags: 0

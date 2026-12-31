@@ -16,6 +16,9 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] _Gleam ("Gleam", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Blade ("Blade", Vector) = (0, 0, 0, 0)
         [HideInInspector] _LineColor ("Line Color", Color) = (1, 0.89, 0.59, 1)
+        [HideInInspector] _Arrival ("Arrival", Float) = 1
+        [HideInInspector] _Flash ("Flash", Float) = 0
+        [HideInInspector] _ArrivalColor ("Arrival Color", Color) = (1, 1, 1, 1)
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
         _LampReach ("Lamp Reach", Float) = 0.85
         _Ambient ("Ambient", Float) = 2
@@ -57,6 +60,9 @@ Shader "Custom/PixelBody_Shader"
                 float _Glint;
                 float4 _LineColor;
                 float4 _Gleam; // How far down the blade, how many pixels to each side, how bright, and how far its star sticks out
+                float4 _ArrivalColor;
+                float _Arrival; // How much of him has appeared, from his feet up
+                float _Flash;
                 float4 _Blade; // Its first row on the canvas, the one after its last, and its middle column
             CBUFFER_END
 
@@ -202,9 +208,22 @@ Shader "Custom/PixelBody_Shader"
                 return saturate(color * (1 + 0.35 * glow) + 0.1 * glow);
             }
 
+            float GetNoise(float2 cell) { return frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453); }
+
+            // How long ago this pixel of his appeared, in rows. Below 0 when it hasn't yet. From his feet up, one pixel after the other
+            float GetArrival(float2 pixel)
+            {
+                const float tallest = 56; // Pixels from his feet, with the highest hair
+                const float loose = 5; // Rows in which only some of the pixels are there yet
+                float row = clamp(floor(pixel.y + FEET_TO_CENTER), 0, tallest);
+                return _Arrival * (tallest + loose + 12) - row - GetNoise(floor(pixel)) * loose;
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 pixel = float2(input.pixel.x * _Facing, input.pixel.y);
+                if (_Arrival < 1) clip(GetArrival(pixel));
+
                 int segment;
                 int shade = FindShade(pixel, false, segment);
 
@@ -212,6 +231,7 @@ Shader "Custom/PixelBody_Shader"
                 if (glint > 0) return half4(1, 1, 1, glint);
                 float star = GetStar(pixel);
                 if (star > 0) return half4(1, 1, 1, star);
+                if (shade == 0 && _Flash > 0 && IsNextToIt(pixel)) return half4(_ArrivalColor.rgb, _Flash);
                 if (shade == 0 && _Line > 0 && IsNextToIt(pixel)) return half4(_LineColor.rgb, _Line);
 
                 int ghostSegment = 0;
@@ -224,21 +244,23 @@ Shader "Custom/PixelBody_Shader"
                 float gleam = GetGleam(pixel, segment);
                 float3 color = GetColor(shade, segment);
                 if (ghost != 0 && ghost != shade) color = lerp(color, GetColor(ghost, ghostSegment), _Ghost);
+                float isNew = _Arrival < 1 ? saturate(1.4 - GetArrival(pixel) / 8) : 0; // Each pixel lights up first, then turns into its real color
                 float3 lit = SRGBToLinear(color);
                 if (shade == (int)_EmberShade) return half4(lit * (0.6 + 0.8 * abs(sin(_Time.y * 2.3))), 1);
 
                 float amount = LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r;
-                if (amount <= 0) return half4(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), 1);
+                if (amount <= 0) return half4(lerp(lerp(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), _ArrivalColor.rgb, isNew), _ArrivalColor.rgb, _Flash), 1);
 
                 // Keeps the shading of what's under it
                 float3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(dot(color, float3(0.3, 0.59, 0.11)) * 1.4));
                 lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
-                return half4(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), 1);
+                return half4(lerp(lerp(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), _ArrivalColor.rgb, isNew), _ArrivalColor.rgb, _Flash), 1);
             }
 
             half4 MaskFragment(Varyings input) : SV_Target
             {
                 int segment;
+                if (_Arrival < 1) clip(GetArrival(float2(input.pixel.x * _Facing, input.pixel.y)));
                 clip(FindShade(float2(input.pixel.x * _Facing, input.pixel.y), false, segment) - 1);
                 return 1;
             }

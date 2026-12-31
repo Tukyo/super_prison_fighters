@@ -10,7 +10,8 @@ public enum SurfaceID
     Bone,
     Organ,
     Shell,
-    Magazine
+    Magazine,
+    Slag
 }
 
 /// <summary>

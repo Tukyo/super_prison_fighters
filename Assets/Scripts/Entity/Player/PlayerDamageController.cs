@@ -106,6 +106,7 @@ public class PlayerDamageController : NetworkBehaviour
     [SerializeField] private GoreConfig config;
     [SerializeField] private PixelBody pixelBody;
 
+    private static readonly List<Vector2Int> meltedPlaces = new();
     private const float UselessShare = 0.4f; // With less than this left, a part doesn't work anymore
     private const int OpenWoundReach = 4; // Pixels around a blunt hit where an open wound counts
     private static readonly Vector2Int Mouth = new(19, 41); // On the body's canvas
@@ -222,6 +223,43 @@ public class PlayerDamageController : NetworkBehaviour
         UpdateLosses();
         if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
         UpdateHealth();
+    }
+
+    // Server only. He's in one of the rays: whatever is in there turns into slag, and burned edges don't bleed
+    public void Melt(RectInt area)
+    {
+        PixelPose pose = pixelBody.GetPose();
+        ushort[] melted = pixelBody.FindInside(pose, area, meltedPlaces);
+        if (melted.Length == 0) return;
+
+        MatterManager.Instance.AddSlag(meltedPlaces, MeltRayManager.Instance.GetConfig().bodyShare);
+        List<PiecePixel[]> loose = pixelBody.MeltAndSplit(melted, config, out TornPixels crumbs);
+        SendMeltRpc(melted);
+        voiceController.TakeBurn();
+        lastThrow = Vector2.zero;
+        MatterManager.Instance.Throw(crumbs.pixels, pose, pixelBody.transform.position, Vector2.zero, Vector2.up);
+        blood.MoveBleeds(pixelBody);
+
+        bool isCutInHalf = false;
+        int undivided = pixelBody.CountAllShown();
+        foreach (PiecePixel[] piece in loose) undivided += piece.Length;
+        foreach (PiecePixel[] piece in loose)
+        {
+            isCutInHalf |= CountTorsoBones(piece) >= CutInHalfBones;
+            BodyBlood share = blood.TakeShare(piece.Length, undivided);
+            undivided -= piece.Length;
+            SpawnPiece(piece, share, Vector2.zero, config.pieceSpin);
+        }
+
+        UpdateLosses();
+        if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void SendMeltRpc(ushort[] melted)
+    {
+        pixelBody.MeltAndSplit(melted, config, out _);
+        voiceController.TakeBurn();
     }
 
     // Nothing comes off but his hat and mask. He spits out blood, or loses it where he was already open

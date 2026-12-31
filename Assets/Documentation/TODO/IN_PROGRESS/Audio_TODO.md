@@ -51,6 +51,8 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 ## Hatches and weapons on the floor
 Whatever is still open is silent until the user makes it.
 - [x] Hatches: a beep with every flash, opening, dispensing and closing. Special weapons use the same beep, because the red light already tells
+- [x] Materializing: once for everyone who arrives together (6 takes), at its loudest when they're complete
+- [x] The rays that clean up between rounds: one sound of 2.5 seconds each, from the warning to the slag (3 takes). Its blast has to come at 0.7 seconds, like `warningTime` on `MeltRayConfig`
 - [x] Blades and blunt weapons dropping: every time one hits the level, louder the harder it hits (`dropSpeeds` on `WeaponHandlingConfig`). One set of takes for each kind, with a pitch for each (`dropSound` and `dropPitch` on `WeaponLookData`)
 - [ ] The drops tested by the user, with the stronger difference between soft and hard ones
 - [ ] The Glock and magazines dropping

@@ -25,6 +25,8 @@ public class HatchManager : NetworkBehaviour
     private readonly List<Delivery> deliveries = new();
     private readonly List<HatchEntry> pool = new(); // What's still to come, in order
     private HatchEntry[] entries; // What the pool is filled with
+    private readonly HashSet<MagazineKind> usedMagazines = new();
+    private readonly List<DroppedObject> lying = new();
     private HatchEntry lastEntry;
     private bool hasLastEntry;
     private float timeLeft;
@@ -65,7 +67,15 @@ public class HatchManager : NetworkBehaviour
         timeLeft = config.interval.GetRandom();
     }
 
-    public void StopTimer() { isRunning = false; }
+    // Also calls off whatever was about to come out
+    public void StopTimer()
+    {
+        isRunning = false;
+        if (deliveries.Count == 0) return;
+
+        deliveries.Clear();
+        CallOffRpc();
+    }
 
     void FixedUpdate()
     {
@@ -98,9 +108,8 @@ public class HatchManager : NetworkBehaviour
 
     public void Open(int index)
     {
-        if (hatches[index].IsBusy() || pool.Count == 0) return;
+        if (hatches[index].IsBusy() || !TryTakeFromPool(out HatchEntry entry)) return;
 
-        HatchEntry entry = TakeFromPool();
         bool isSpecial = entry.item == HatchItem.Weapon && weapons.Get(entry.weapon).weaponClass == WeaponClass.Special;
         deliveries.Add(new Delivery { hatch = hatches[index], entry = entry, time = Time.time + config.GetReleaseTime() });
         OpenRpc(index, isSpecial);
@@ -115,15 +124,44 @@ public class HatchManager : NetworkBehaviour
         }
     }
 
-    // The next one that isn't the same as the last, if there is any
-    private HatchEntry TakeFromPool()
+    // The next one that isn't the same as the last, if there is any. Magazines stay in the pool until there's a gun for them
+    private bool TryTakeFromPool(out HatchEntry taken)
     {
-        int index = hasLastEntry ? pool.FindIndex(entry => !entry.IsSame(lastEntry)) : 0;
-        index = Mathf.Max(0, index);
-        lastEntry = pool[index];
+        FindUsedMagazines();
+        int index = pool.FindIndex(entry => IsUseful(entry) && !(hasLastEntry && entry.IsSame(lastEntry)));
+        if (index < 0) index = pool.FindIndex(IsUseful);
+
+        taken = index < 0 ? default : pool[index];
+        if (index < 0) return false;
+
+        lastEntry = taken;
         hasLastEntry = true;
         pool.RemoveAt(index);
-        return lastEntry;
+        return true;
+    }
+
+    private bool IsUseful(HatchEntry entry) { return entry.item != HatchItem.Magazine || usedMagazines.Contains(entry.magazine); }
+
+    // Of every gun in the arena, in someone's hands or on the floor
+    private void FindUsedMagazines()
+    {
+        usedMagazines.Clear();
+        foreach (PlayerNetworkController player in PlayerNetworkController.All)
+        {
+            if (!player.GetHealthController().IsDead()) AddMagazineOf(player.GetPlayerController().GetMoveState().weapon.id);
+        }
+
+        DroppedObject.ListAll(lying);
+        foreach (DroppedObject item in lying)
+        {
+            if (item is DroppedWeapon weapon) AddMagazineOf(weapon.GetState().id);
+        }
+    }
+
+    private void AddMagazineOf(WeaponID id)
+    {
+        WeaponData weapon = weapons.Get(id);
+        if (weapon.melee == null && weapon.magazine != null) usedMagazines.Add(weapon.magazine.kind);
     }
 
     private void Deliver(int index)
@@ -148,6 +186,12 @@ public class HatchManager : NetworkBehaviour
         DroppedWeapon.Spawn(weaponPrefab, fresh, mouth, angle, facing, velocity, spin, new uint[PixelBody.TotalPixels]);
     }
     #endregion
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void CallOffRpc()
+    {
+        foreach (ArenaHatch hatch in hatches) hatch.CallOff();
+    }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void OpenRpc(int index, bool isSpecial) { hatches[index].Open(config, isSpecial); }

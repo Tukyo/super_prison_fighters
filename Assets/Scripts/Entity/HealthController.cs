@@ -25,6 +25,7 @@ public class HealthController : NetworkBehaviour
     public void SetCanDie(bool newCanDie) { canDie = newCanDie; }
     public void Refill() { health.Value = MaxHealth; }
     public bool IsDead() { return health.Value <= 0f; }
+    public bool IsRespawning() { return isRespawning; }
     public void SetRespawning(bool newIsRespawning) { isRespawning = newIsRespawning; }
 
     public override void OnNetworkSpawn()
@@ -63,6 +64,14 @@ public class HealthController : NetworkBehaviour
     {
         yield return new WaitForSeconds(config.respawnDelay);
         Revive();
+    }
+
+    // Server only. He's gone without dying, and doesn't come back by himself
+    public void SitOut()
+    {
+        StopAllCoroutines();
+        isRespawning = false;
+        health.Value = 0f;
     }
 
     // Server only. Good as new, whether he was dead or not

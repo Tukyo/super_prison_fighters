@@ -1,0 +1,259 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+// Where one ray strikes, in pixels from the middle of the world
+public struct MeltRayData : INetworkSerializable
+{
+    public short x;
+    public short floor; // The first open pixel above it
+    public short top;
+    public ushort seed;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref x);
+        serializer.SerializeValue(ref floor);
+        serializer.SerializeValue(ref top);
+        serializer.SerializeValue(ref seed);
+    }
+}
+
+/// <summary>
+/// Cleans up between rounds: one after the other, rays of light melt every weapon lying around, and whatever or whoever is next to it.
+/// The server decides what melts.
+/// </summary>
+public class MeltRayManager : NetworkBehaviour
+{
+    public static MeltRayManager Instance { get; private set; }
+
+    [Header("References")]
+    [SerializeField] private MeltRayConfig config;
+
+    private class Strike
+    {
+        public MeltRayData ray;
+        public float startsAt; // When it starts to burn
+        public bool hasStarted;
+    }
+
+    private LevelPixels level;
+    private BurnMarks marks;
+    private readonly List<MeltRayData> struck = new(); // For someone who joins late
+
+    // Server only
+    private readonly List<DroppedObject> items = new();
+    private readonly List<List<DroppedObject>> targets = new(); // Everything one ray takes care of
+    private readonly List<float> targetTimes = new();
+    private readonly List<Strike> strikes = new();
+
+    public BurnMarks GetMarks() { return marks; }
+    public MeltRayConfig GetConfig() { return config; }
+
+    void Awake()
+    {
+        Instance = this;
+        level = LevelManager.GetPixels();
+        marks = new BurnMarks(level, config);
+    }
+
+    public override void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        marks.Remove();
+        base.OnDestroy();
+    }
+
+    protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
+    {
+        MeltRayData[] rays = struck.ToArray();
+        serializer.SerializeValue(ref rays);
+        if (!serializer.IsReader) return;
+
+        ClearAll();
+        foreach (MeltRayData ray in rays)
+        {
+            struck.Add(ray);
+            marks.Scorch(ray, false);
+        }
+    }
+
+    void Update() { marks.Update(); }
+
+    #region SERVER
+    /// <summary>
+    /// Goes after everything that lies around now, one right after the other. Returns how many seconds it takes, 0 if there's nothing.
+    /// </summary>
+    public float Clean(float longest)
+    {
+        StopCleaning();
+        DroppedObject.ListAll(items);
+        while (items.Count > 0) targets.Add(TakeBiggestGroup());
+        for (int i = targets.Count - 1; i > 0; i--)
+        {
+            int other = Random.Range(0, i + 1);
+            (targets[i], targets[other]) = (targets[other], targets[i]);
+        }
+
+        if (targets.Count == 0) return 0f;
+
+        float oneRay = config.GetTotalTime() + config.fadeTime;
+        float gap = Mathf.Min(config.gap, (longest - oneRay) / targets.Count); // Closer together when there's a lot
+        for (int i = 0; i < targets.Count; i++) targetTimes.Add(Time.time + i * gap);
+        return (targets.Count - 1) * gap + oneRay;
+    }
+
+    // What the ray that melts the most of them would melt
+    private List<DroppedObject> TakeBiggestGroup()
+    {
+        List<DroppedObject> best = new();
+        foreach (DroppedObject middle in items)
+        {
+            RectInt area = GetArea(CreateRay(middle.transform.position));
+            List<DroppedObject> group = items.FindAll(item => item == middle || item.IsPartlyIn(area));
+            if (group.Count > best.Count) best = group;
+        }
+
+        items.RemoveAll(best.Contains);
+        return best;
+    }
+
+    public void StopCleaning()
+    {
+        targets.Clear();
+        targetTimes.Clear();
+        strikes.Clear();
+    }
+
+    void FixedUpdate()
+    {
+        if (!IsSpawned || !IsServer) return;
+
+        while (targets.Count > 0 && Time.time >= targetTimes[0])
+        {
+            List<DroppedObject> group = targets[0];
+            targets.RemoveAt(0);
+            targetTimes.RemoveAt(0);
+            group.RemoveAll(item => item == null || !item.IsSpawned); // The winner may have taken it
+            if (group.Count > 0) Aim(FindMiddle(group));
+        }
+
+        for (int i = strikes.Count - 1; i >= 0; i--)
+        {
+            if (Time.time >= strikes[i].startsAt) Burn(strikes[i]);
+            if (Time.time >= strikes[i].startsAt + config.burnTime) strikes.RemoveAt(i);
+        }
+    }
+
+    // Between the outermost ones
+    private static Vector2 FindMiddle(List<DroppedObject> group)
+    {
+        Vector2 place = group[0].transform.position;
+        float left = place.x;
+        float right = place.x;
+        foreach (DroppedObject item in group)
+        {
+            left = Mathf.Min(left, item.transform.position.x);
+            right = Mathf.Max(right, item.transform.position.x);
+        }
+
+        place.x = (left + right) * 0.5f;
+        return place;
+    }
+
+    private void Aim(Vector2 place)
+    {
+        MeltRayData ray = CreateRay(place);
+        strikes.Add(new Strike { ray = ray, startsAt = Time.time + config.warningTime });
+        ShowRayRpc(ray);
+    }
+
+    private MeltRayData CreateRay(Vector2 place)
+    {
+        Vector2Int pixel = Vector2Int.FloorToInt(place / PixelScale.UnitsPerPixel);
+        int floor = pixel.y;
+        while (IsOpen(pixel.x, floor - 1)) floor--;
+
+        int top = floor;
+        while (top - floor < config.height && (top <= pixel.y || IsOpen(pixel.x, top))) top++;
+
+        return new MeltRayData { x = (short)pixel.x, floor = (short)floor, top = (short)top, seed = (ushort)Random.Range(0, ushort.MaxValue) };
+    }
+
+    private bool IsOpen(int x, int y) { return level.TryGetCell(x, y, out int cell) && !level.solid[cell]; }
+
+    private RectInt GetArea(MeltRayData ray)
+    {
+        const int under = 4; // The floor isn't always level
+        return new RectInt(ray.x - config.radius, ray.floor - under, config.radius * 2 + 1, ray.top - ray.floor + under);
+    }
+
+    // For bots. Which way to run when a ray is about to hit someone there, or already does
+    public bool TryFindDanger(Vector2 place, out float away)
+    {
+        const int space = 14; // Pixels, because he's wide too
+
+        away = 0f;
+        Vector2 pixel = place / PixelScale.UnitsPerPixel;
+        foreach (Strike strike in strikes)
+        {
+            RectInt area = GetArea(strike.ray);
+            bool isInside = Mathf.Abs(pixel.x - strike.ray.x) < config.radius + space && pixel.y > area.yMin && pixel.y < area.yMax + space;
+            if (!isInside) continue;
+
+            away = pixel.x < strike.ray.x ? -1f : 1f;
+            return true;
+        }
+
+        return false;
+    }
+
+    // As long as it burns, for whoever walks into it. What lies there only melts once
+    private void Burn(Strike strike)
+    {
+        RectInt area = GetArea(strike.ray);
+        if (!strike.hasStarted)
+        {
+            strike.hasStarted = true;
+            MatterManager.Instance.Melt(area, strike.ray.seed);
+            ScorchRpc(strike.ray);
+        }
+
+        foreach (PlayerNetworkController player in PlayerNetworkController.All)
+        {
+            if (!player.GetPlayerController().IsDead()) player.GetDamageController().Melt(area);
+        }
+
+        for (int i = SeveredPiece.All.Count - 1; i >= 0; i--) SeveredPiece.All[i].Melt(area);
+        DroppedObject.MeltAll(area);
+    }
+
+    // F5 while testing
+    public void Clear()
+    {
+        StopCleaning();
+        ClearRpc();
+    }
+    #endregion
+
+    #region EVERY MACHINE
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ShowRayRpc(MeltRayData ray) { Instantiate(config.rayPrefab).Play(config, ray); }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ScorchRpc(MeltRayData ray)
+    {
+        struck.Add(ray);
+        marks.Scorch(ray, true);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void ClearRpc() { ClearAll(); }
+
+    private void ClearAll()
+    {
+        struck.Clear();
+        marks.Clear();
+    }
+    #endregion
+}

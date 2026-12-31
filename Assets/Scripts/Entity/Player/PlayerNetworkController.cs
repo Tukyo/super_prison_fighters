@@ -181,6 +181,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private bool Simulate(PlayerInputState input)
     {
         bool isShot = false;
+        if (playerController.IsArriving()) input = new PlayerInputState { tick = input.tick, viewedTick = input.viewedTick, aim = input.aim };
         if (weaponController != null) weaponController.CountHands();
         playerController.Simulate(input);
         if (weaponController != null) weaponController.Simulate(input, out isShot);
@@ -224,7 +225,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerMoveState predicted = stateHistory[tick % HistorySize];
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
-        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon) && predicted.inventory.IsSame(serverState.inventory);
+        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.arriveTimer > 0f == serverState.arriveTimer > 0f && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon) && predicted.inventory.IsSame(serverState.inventory);
         bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.melee.isCharging == serverState.melee.isCharging && predicted.melee.isLocked == serverState.melee.isLocked && predicted.flinch.count == serverState.flinch.count;
         if (isPositionRight && isVelocityRight && isStateRight && isMeleeRight) return;
 
@@ -280,7 +281,7 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         bool isShot = Simulate(input);
         meleeController.Strike(input.aim, rewindTicks, true);
-        if (weaponController != null && input.isPickUpPressed) weaponController.PickUp();
+        if (weaponController != null && input.isPickUpPressed && !playerController.IsArriving()) weaponController.PickUp();
         if (!isShot) return;
 
         ShotData shot = CreateShot(input, GetServerTick());

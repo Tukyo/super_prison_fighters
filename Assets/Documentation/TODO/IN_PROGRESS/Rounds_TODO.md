@@ -5,11 +5,21 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 ## Decided
 - No respawning during a match. Whoever dies waits for the next round.
 - First to 5 rounds wins (`roundsToWin` on `RoundConfig`).
-- Whoever dies last still wins the round. Only when the last two die within 0.25 seconds of each other is it a tie, and then nobody gets it (`tieTime`).
+- Whoever dies last still wins the round. Only when the last ones die within 0.25 seconds of each other is it a tie (`tieTime`).
+- **A tie is sudden death:** only those who tied come right back and fight on for the round, with whatever lies on the floor. No hatches open.
 - The last one has to stay alive for 2 seconds before the round is his, because people bleed out (`settleTime`).
-- Everyone starts a round fresh: full blood, all limbs, fists, 2 and 2 magazines, at a random spawn point nobody else has.
+- **The winner keeps his weapon and his belt** if he's still alive, because everyone else gets an upgrade for losing. If he died last, he gets nothing (`isWinnerKeeping`).
+- Everyone else starts a round fresh, and the winner heals too: full blood, all limbs, fists, 2 and 2 magazines, at a random spawn point nobody else has.
 - Bodies, blood and torn-off bits stay for the whole match. Weapons and magazines lying around disappear before each round.
-- Each round has its own hatch pool, from shivs to a katana (`rounds` on `HatchConfig`). Rounds after the last pool get the last one again.
+- Each round has its own hatch pool, from shivs to a katana (`rounds` on `HatchConfig`). Rounds after the last pool get the last one again. Hatches only open during a fight: one that's already blinking when it ends is called off.
+- Everyone materializes at the start of a round, pixel by pixel from his feet to his head with nothing around him: each pixel lights up first, then turns into its real color (`color` on `ArrivalConfig`), and gets control at the same moment. Your own player then flashes, only on your screen, so you know where you are (`ArrivalConfig`).
+- **Between rounds, about 10 seconds:** the winner has 2 to 3 to kit up, then cleaning up while the losers pick a card, for as long as the rays need (`gap` on `MeltRayConfig`, at most `breakTime`), then everyone materializes.
+- **Cleaning up:** one right after the other, a ray of light from above melts each weapon and everything around it into slag. The slag stays, and the surfaces get scorch marks. The user picked the wide pillar (`Tools/Art/Rounds/beams.py`).
+- Whatever lies close enough together gets one ray between them.
+- **Anyone in a ray melts too,** the winner included: only what's inside it, and what no longer holds on falls off. Red lines warn 0.7 seconds before.
+- A weapon leaves one pixel of slag for each of its own. A body leaves a third of that, or it would bury the floor (`bodyShare` on `MeltRayConfig`).
+- **Upgrades:** each loser sees 3 random cards and picks one, every round he loses. They stack and work together for the whole match.
+- Nobody shows in the arena until the first round materializes them. If the others never come, you can play around alone after 6 seconds (`aloneTime`).
 - Someone who joins during a match watches until the next round. Leaving counts as dying, and with one player left the match is over.
 - After the match everyone goes back to the lobby.
 - Alone there are no rounds, and you respawn.
@@ -21,11 +31,25 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - [x] The score in the `RoundManager` Inspector. **Dummies Count As Players** there plays rounds alone
 - [x] Checked with dummies: winning, both kinds of ties, dying last, a match to 5, leaving, and respawning alone after it
 - [x] Checked with two players through Relay: both see the same, joining again in the middle of a match, and back to the lobby
+- [x] The winner's weapon and belt, sudden death, and materializing (`PlayerArrivalController`)
+- [x] Checked with dummies: keeping them alive, losing them dead, and only the tied ones coming back
+- [x] Those three checked with two players through Relay
+- [x] The clean-up: `MeltRayManager` goes after everything that lies around, `BurnMarks` has the heat and the scorch marks
+- [x] Checked: weapons, half a body and half a player, and through Relay: slag, bodies and scorch marks the same on both
+- [ ] Three or more players, so someone can come back into a running match and get the same arena
 - [ ] Tested by the user
 - [ ] What's in each pool, and how long a match takes, set by playing
 
+## Bots
+- `BotBrain` presses the same buttons as a person: goes for better weapons, dodges swings and charges, charges sprint attacks, throws, reloads, and runs out of the rays. `BotMap` is where he can stand and how to get there.
+- `BotConfig_Hard` is how good he is: reactions, aim, and how often he does what. An easier one is another asset.
+- In the editor: F8 watches bots fight each other, F9 fights them yourself, F10 goes back to normal. F8 and F9 also work before pressing play, from any scene (`BotMatchLauncher`). How many, and how fast time goes, is in the `RoundManager` Inspector.
+- [x] Checked: two minutes of four bots. Rounds took 12 to 27 seconds, they were armed a quarter to a third of the time, and stood still 10%
+- [x] Hatches opened every 7 to 14 seconds, so only one or two things came out per round. The user made it 3 to 6
+- [x] The bots, the rays, materializing and the rounds played by the user
+
 ## Later
-- [ ] What happens between rounds, and showing who won and the score. For now it's a pause of 3 seconds
-- [ ] Someone cleans up the arena, maybe behind the upgrade screen, instead of the weapons just disappearing
-- [ ] Upgrades between rounds
-- [ ] Fight bots alone: a real player spawns dummies himself, or plays against them (PVE)
+- [ ] Upgrade cards
+- [ ] Showing who won and the score
+- [ ] Sounds: materializing, your own flash, the warning, the ray, slag, burning, winning a round, a tie, the match
+- [ ] Fighting bots in the real game, without the editor (PVE). The bots themselves are there

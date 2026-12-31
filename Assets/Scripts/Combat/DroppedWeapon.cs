@@ -43,6 +43,7 @@ public class DroppedWeapon : DroppedObject
     private float lastDropSound = float.NegativeInfinity;
 
     public WeaponState GetState() { return state; }
+    public bool IsStuck() { return stuck.Value.target != 0; }
 
     protected override ItemDrawing GetDrawing() { return GetFloorLook() != null ? GetShape() : weapons.Get(state.id).look.GetStateDrawing(state, false); }
     protected override ItemDrawing GetShape() { return GetLook().GetDrawing(false, true); }

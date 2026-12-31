@@ -29,6 +29,8 @@ Shader "Custom/Matter_Shader"
             float4 _BloodBright;
             float _BloodThin;
 
+            #include "../Include/Burn_Include.hlsl"
+
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -58,6 +60,8 @@ Shader "Custom/Matter_Shader"
             {
                 float3 lit = SRGBToLinear(input.color.rgb);
                 float amount = input.amount;
+                float heat = IsSlag(input.color.a) ? amount : 0; // Molten slag that flies, and nothing else, has heat there
+                if (heat > 0) return half4(SRGBToLinear(GetHeatColor(heat)), 1);
                 if (input.color.a == 0)
                 {
                     int2 cell = (int2)(floor(input.positionWS * PIXELS_PER_UNIT) - _MatterArea.xy);
@@ -66,8 +70,10 @@ Shader "Custom/Matter_Shader"
                     clip(lying.a - 0.001);
                     lit = lying.rgb;
                     amount = LOAD_TEXTURE2D(_Stains, cell).r;
+                    if (IsSlag(lying.a)) heat = GetBurn(input.positionWS).r;
                 }
 
+                if (heat > 0) return half4(lerp(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), SRGBToLinear(GetHeatColor(heat)), saturate(heat * 5)), 1);
                 if (amount <= 0) return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
 
                 // Keeps the shading of what's under it

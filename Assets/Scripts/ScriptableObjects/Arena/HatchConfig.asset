@@ -156,8 +156,8 @@ MonoBehaviour:
       magazine: 0
       count: 3
   interval:
-    Min: 7
-    Max: 14
+    Min: 3
+    Max: 6
   warningTime: 1.5
   slowFlash: 0.45
   fastFlash: 0.14

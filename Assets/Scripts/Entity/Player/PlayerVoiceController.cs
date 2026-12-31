@@ -35,6 +35,8 @@ public class PlayerVoiceController : MonoBehaviour
         AddHurt(wound.size >= config.heavyWound);
     }
 
+    public void TakeBurn() { AddHurt(true); }
+
     private void AddHurt(bool isHeavy)
     {
         if (hurt != Hurt.Heavy) hurt = isHeavy ? Hurt.Heavy : Hurt.Light;

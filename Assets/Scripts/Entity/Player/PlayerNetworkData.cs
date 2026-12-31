@@ -75,6 +75,7 @@ public struct PlayerMoveState : INetworkSerializable
     public float exertion; // 0 rested, 1 spent
     public float freezeTimer; // Stopped for a blink by a big hit
     public float launchTimer; // Flying from one, and barely steering
+    public float arriveTimer; // Appearing at the start of a round, and can't do anything yet
     public bool isSpent; // Can't sprint until he has caught some of his breath
 
     public readonly bool HasLost(BodyLoss part) { return (losses & part) == part; }
@@ -133,6 +134,7 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref isSpent);
         serializer.SerializeValue(ref freezeTimer);
         serializer.SerializeValue(ref launchTimer);
+        serializer.SerializeValue(ref arriveTimer);
     }
 }
 

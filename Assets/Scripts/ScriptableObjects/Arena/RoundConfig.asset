@@ -15,6 +15,9 @@ MonoBehaviour:
   roundsToWin: 5
   settleTime: 2
   tieTime: 0.25
+  isWinnerKeeping: 1
   startTime: 1.5
-  breakTime: 3
+  breakTime: 5
+  quietBreakTime: 2
+  suddenDeathTime: 1.5
   endTime: 5

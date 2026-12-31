@@ -53,5 +53,5 @@ Through Relay, a packet of the normal size (1296) sometimes ended up just too bi
 - [x] Host and join from the menu, see [Menu](Menu_TODO.md)
 - [x] The host leaving takes everyone else back to their own cell
 - [ ] If the connection to Relay drops for a moment, the match ends. Seen once; there's no way back into it yet
-- [ ] Checked with two players: weapons at walls, voices, handles bouncing off, and the sounds of throws and drops
+- [x] Checked with two players through Relay: a fight with every weapon, throws, drops and voices. Bodies, weapons, blood and matter the same on both, and nearly every sound heard on both
 - [ ] Players dropping out during a fight: only checked when they leave themselves

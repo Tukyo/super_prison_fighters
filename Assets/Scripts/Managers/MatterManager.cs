@@ -29,6 +29,23 @@ public struct KnockData : INetworkSerializable
     }
 }
 
+// Everything lying there turns into slag
+public struct MeltData : INetworkSerializable
+{
+    public RectInt area; // Pixels from the middle of the world
+    public ushort seed;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        Vector2Int corner = area.position;
+        Vector2Int size = area.size;
+        serializer.SerializeValue(ref corner);
+        serializer.SerializeValue(ref size);
+        area = new RectInt(corner, size);
+        serializer.SerializeValue(ref seed);
+    }
+}
+
 /// <summary>
 /// Every loose pixel that isn't blood. Like with stains, a clump is followed to where it ends up the moment it's known, so the result only
 /// depends on the order things came off in, which is the same for everyone. What you see flying then catches up.
@@ -51,6 +68,7 @@ public class MatterManager : NetworkBehaviour
         public float bornAt;
         public List<ClumpImpact> impacts; // Null when it makes no sound
         public int heard; // How many of those already sounded
+        public bool isHot; // Molten
     }
 
     private LevelPixels level;
@@ -62,6 +80,8 @@ public class MatterManager : NetworkBehaviour
 
     private readonly List<ClumpData> newClumps = new(); // Server only, until the end of the tick
     private readonly List<KnockData> newKnocks = new();
+    private readonly List<MeltData> newMelts = new();
+    private readonly List<Vector2Int> newSlag = new(); // Pixels that melted off a body or a weapon
     private readonly List<Flight> flights = new();
     private readonly PixelMesh flying = new();
     private readonly List<int> cells = new();
@@ -81,7 +101,7 @@ public class MatterManager : NetworkBehaviour
         grid = new MatterGrid(level);
         shown = new uint[level.Count];
 
-        SurfaceID[] looseMaterials = { SurfaceID.Metal, SurfaceID.Stone, SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Bone, SurfaceID.Organ, SurfaceID.Shell, SurfaceID.Magazine };
+        SurfaceID[] looseMaterials = { SurfaceID.Metal, SurfaceID.Stone, SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Bone, SurfaceID.Organ, SurfaceID.Shell, SurfaceID.Magazine, SurfaceID.Slag };
         motions = new MatterMotion[System.Enum.GetValues(typeof(SurfaceID)).Length];
         foreach (SurfaceID id in looseMaterials) motions[(int)id] = new MatterMotion(config.materials.Get(id));
 
@@ -186,6 +206,18 @@ public class MatterManager : NetworkBehaviour
 
         AddKnock(from, to, direction, config.pathRadius);
         if (isStopped) AddKnock(to, to, direction, config.hitRadius);
+    }
+
+    // Server only
+    public void Melt(RectInt area, ushort seed) { newMelts.Add(new MeltData { area = area, seed = seed }); }
+
+    // Server only. That part of them drips down from there as slag
+    public void AddSlag(List<Vector2Int> pixels, float share)
+    {
+        foreach (Vector2Int pixel in pixels)
+        {
+            if (UnityEngine.Random.value < share) newSlag.Add(pixel);
+        }
     }
 
     private void AddKnock(Vector2 from, Vector2 to, Vector2 direction, int radius)
@@ -312,23 +344,58 @@ public class MatterManager : NetworkBehaviour
     #region EVERY MACHINE
     void FixedUpdate()
     {
-        if (!IsSpawned || !IsServer || newClumps.Count + newKnocks.Count == 0) return;
+        if (!IsSpawned || !IsServer || newClumps.Count + newKnocks.Count + newMelts.Count + newSlag.Count == 0) return;
 
         ClumpData[] clumps = newClumps.ToArray();
         KnockData[] knocks = newKnocks.ToArray();
+        MeltData[] melts = newMelts.ToArray();
+        Vector2Int[] slag = newSlag.ToArray();
         newClumps.Clear();
         newKnocks.Clear();
-        SendMatterRpc(clumps, knocks);
-        Apply(clumps, knocks);
+        newMelts.Clear();
+        newSlag.Clear();
+        SendMatterRpc(clumps, knocks, melts, slag);
+        Apply(clumps, knocks, melts, slag);
     }
 
     [Rpc(SendTo.NotServer)]
-    private void SendMatterRpc(ClumpData[] clumps, KnockData[] knocks) { Apply(clumps, knocks); }
+    private void SendMatterRpc(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, Vector2Int[] slag) { Apply(clumps, knocks, melts, slag); }
 
-    private void Apply(ClumpData[] clumps, KnockData[] knocks)
+    private void Apply(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, Vector2Int[] slag)
     {
         foreach (ClumpData clump in clumps) Fly(clump, Time.time);
         foreach (KnockData knock in knocks) Scatter(knock);
+        foreach (MeltData melt in melts) MeltArea(melt);
+        foreach (Vector2Int pixel in slag) Drip(pixel, 0);
+    }
+
+    private void MeltArea(MeltData melt)
+    {
+        cells.Clear();
+        List<MatterPixel> pixels = grid.TakeArea(melt.area, SurfaceID.Slag, cells);
+        foreach (int cell in cells)
+        {
+            Show(cell);
+            BloodManager.Instance.GetStains().Refresh(cell);
+        }
+
+        foreach (MatterPixel pixel in pixels) Drip(pixel.cell, melt.seed);
+    }
+
+    // Its color, its way down and when it lets go come from its place, so they're the same for everyone
+    private void Drip(Vector2Int pixel, int seed)
+    {
+        const int mostAside = 200; // MatterGrid.Steps per tick
+
+        MeltRayConfig melting = MeltRayManager.Instance.GetConfig();
+        uint random = math.hash(new int3(pixel.x, pixel.y, seed));
+        Color32 color = melting.slagColors[random % (uint)melting.slagColors.Length];
+        short aside = (short)((int)(random >> 4 & 1023) * mostAside * 2 / 1023 - mostAside);
+        ClumpData clump = CreateClump(pixel, 1, aside, 0, random >> 16 & 255);
+        clump.SetOffset(0, 0, 0);
+        clump.colors[0] = MatterColors.Pack(color, SurfaceID.Slag);
+        Fly(clump, Time.time + (random >> 24) / 255f * melting.mostDelay);
+        flights[^1].isHot = true;
     }
 
     private void Fly(ClumpData clump, float bornAt)
@@ -378,6 +445,8 @@ public class MatterManager : NetworkBehaviour
     {
         newClumps.Clear();
         newKnocks.Clear();
+        newMelts.Clear();
+        newSlag.Clear();
         if (IsSpawned) ClearRpc();
         else ClearAll();
     }
@@ -414,7 +483,7 @@ public class MatterManager : NetworkBehaviour
                 continue;
             }
 
-            foreach (int cell in flight.cells) Show(cell);
+            foreach (int cell in flight.cells) Land(cell, flight.isHot);
             flights[i] = flights[^1];
             flights.RemoveAt(flights.Count - 1);
         }
@@ -447,8 +516,14 @@ public class MatterManager : NetworkBehaviour
 
         for (int i = 0; i < flight.clump.colors.Length; i++)
         {
-            flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, MatterColors.GetColor(flight.clump.colors[i]), BloodConfig.GetShare(flight.clump.blood[i], bloodConfig.matterCapacity) / 255f);
+            flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, MatterColors.GetColor(flight.clump.colors[i]), flight.isHot ? 1f : BloodConfig.GetShare(flight.clump.blood[i], bloodConfig.matterCapacity) / 255f);
         }
+    }
+
+    private void Land(int cell, bool isHot)
+    {
+        Show(cell);
+        if (isHot) MeltRayManager.Instance.GetMarks().Heat(cell, 1f);
     }
 
     private void Show(int cell)

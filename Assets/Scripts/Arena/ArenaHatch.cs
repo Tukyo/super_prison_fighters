@@ -29,6 +29,8 @@ public class ArenaHatch : MonoBehaviour
     private int shownDoors;
     private int lastFlash;
     private bool hasDispensed; // Only the sound; the server lets the real thing out
+    private float shownShare; // How far the doors are open
+    private float closesFrom;
 
     public bool IsBusy() { return state != HatchState.Closed; }
     public Vector2 GetMouth() { return mouth.position; }
@@ -44,6 +46,17 @@ public class ArenaHatch : MonoBehaviour
         usedLights = isSpecial ? specialLights : lights;
         SetState(HatchState.Warning);
         ShowDoors(0f);
+    }
+
+    // Nothing comes out after all. If something already did, it just closes when it's done
+    public void CallOff()
+    {
+        if (state == HatchState.Warning)
+        {
+            ShowLights(0f, 0f);
+            SetState(HatchState.Closed);
+        }
+        else if (state == HatchState.Opening && !hasDispensed) StartClosing();
     }
 
     private void SetState(HatchState newState)
@@ -115,6 +128,7 @@ public class ArenaHatch : MonoBehaviour
 
     private void StartClosing()
     {
+        closesFrom = shownShare;
         SetState(HatchState.Closing);
         Sound(config.closeSound);
     }
@@ -122,7 +136,7 @@ public class ArenaHatch : MonoBehaviour
     private void SwingClosed()
     {
         float progress = stateTime / config.closingTime;
-        ShowDoors(1f - Mathf.Clamp01(progress));
+        ShowDoors(closesFrom * (1f - Mathf.Clamp01(progress)));
         if (progress < 1f) return;
 
         ShowLights(0f, 0f);
@@ -133,6 +147,7 @@ public class ArenaHatch : MonoBehaviour
 
     private void ShowDoors(float share)
     {
+        shownShare = share;
         int look = Mathf.RoundToInt(share * (doorLooks.Length - 1));
         if (look == shownDoors) return;
 

@@ -56,6 +56,51 @@ public abstract class DroppedObject : NetworkBehaviour
         while (All.Count > 0) All[0].NetworkObject.Despawn();
     }
 
+    // Server only
+    public static void ListAll(List<DroppedObject> found)
+    {
+        found.Clear();
+        found.AddRange(All);
+    }
+
+    public bool IsPartlyIn(RectInt area)
+    {
+        List<Vector2Int> places = new();
+        ListPixels(places);
+        return places.Exists(area.Contains);
+    }
+
+    // Server only. Whatever is only partly in there melts all the way
+    public static void MeltAll(RectInt area)
+    {
+        List<Vector2Int> places = new();
+        for (int i = All.Count - 1; i >= 0; i--)
+        {
+            All[i].ListPixels(places);
+            if (!places.Exists(area.Contains)) continue;
+
+            MatterManager.Instance.AddSlag(places, 1f);
+            All[i].NetworkObject.Despawn();
+        }
+    }
+
+    // Where it's drawn, in pixels from the middle of the world
+    private void ListPixels(List<Vector2Int> places)
+    {
+        places.Clear();
+        ItemDrawing drawing = GetShape();
+        for (int i = 0; i < drawing.pixels.Length; i++)
+        {
+            if (drawing.pixels[i] == 0) continue;
+
+            Vector2 cell = new(i % PixelBody.CanvasWidth + 0.5f, i / PixelBody.CanvasWidth + 0.5f);
+            Vector2 away = cell - drawing.bounds.center;
+            away.x *= facing;
+            Vector2 place = transform.position + transform.rotation * (away * PixelScale.UnitsPerPixel);
+            places.Add(Vector2Int.FloorToInt(place / PixelScale.UnitsPerPixel));
+        }
+    }
+
     protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
     {
         if (serializer.IsWriter && isReady) stains = LevelPixels.Pack(ReadStains());

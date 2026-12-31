@@ -12,6 +12,7 @@ public readonly struct MatterMotion
     public readonly int slide;
     public readonly int turnTicks;
     public readonly bool isLyingDown;
+    public readonly int flowReach;
 
     public MatterMotion(MatterData data)
     {
@@ -22,6 +23,7 @@ public readonly struct MatterMotion
         slide = Mathf.RoundToInt(data.slide * 256f);
         turnTicks = data.turnTicks;
         isLyingDown = data.isLyingDown;
+        flowReach = Mathf.Max(1, data.flowReach);
     }
 }
 
@@ -115,7 +117,7 @@ public class MatterGrid
             path.Add(new ClumpStep { x = (short)x, y = (short)y, turn = (byte)turn });
         }
 
-        Slump(clump, turn, 1, ref x, ref y, path);
+        Slump(clump, turn, motion.flowReach, ref x, ref y, path);
         if (motion.isLyingDown)
         {
             FallOver(clump, ref x, ref y, ref turn, path);
@@ -321,6 +323,31 @@ public class MatterGrid
             held[cell] = 0;
             blood[cell] = 0;
             changed.Add(cell);
+        }
+
+        foreach (int cell in found) DropColumn(cell, changed);
+        return taken;
+    }
+
+    /// <summary>
+    /// Takes out everything in an area but one material. What lay on top of it drops down.
+    /// </summary>
+    public List<MatterPixel> TakeArea(RectInt area, SurfaceID kept, List<int> changed)
+    {
+        List<MatterPixel> taken = new();
+        List<int> found = new();
+        for (int y = area.yMin; y < area.yMax; y++)
+        {
+            for (int x = area.xMin; x < area.xMax; x++)
+            {
+                if (!level.TryGetCell(x, y, out int cell) || held[cell] == 0 || MatterColors.GetMaterial(held[cell]) == kept) continue;
+
+                taken.Add(new MatterPixel { cell = new Vector2Int(x, y), color = held[cell] });
+                held[cell] = 0;
+                blood[cell] = 0;
+                found.Add(cell);
+                changed.Add(cell);
+            }
         }
 
         foreach (int cell in found) DropColumn(cell, changed);

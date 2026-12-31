@@ -446,6 +446,15 @@ public class PlayerWeaponController : MonoBehaviour
         networkController.ShareWeaponStains(WeaponID.Fists, new uint[PixelBody.TotalPixels]);
     }
 
+    // Server only. The winner of a round goes on with what he had
+    public void GiveBack(PlayerMoveState before)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        state.weapon = before.weapon;
+        state.inventory = before.inventory;
+        playerController.SetMoveState(state);
+    }
+
     // Server only, when he loses a hand. Big weapons take both
     public void DropWithoutHands()
     {
@@ -524,7 +533,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (networkController.IsPlayedHere()) DroppedWeapon.ShowLine(FindPickUp());
         else aim = playerController.GetAim();
 
-        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, playerController.IsDead());
+        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, playerController.IsDead() || playerController.IsArriving());
         WeaponState state = playerController.GetMoveState().weapon;
         if (!state.IsSameWeapon(shownState)) Equip(state);
         playerController.GetPixelBody().SetWeaponShown(weapon.look != null && playerController.GetMoveState().CountHands() > 0);

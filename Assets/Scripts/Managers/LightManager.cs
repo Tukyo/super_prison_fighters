@@ -24,6 +24,13 @@ public class LightManager : MonoBehaviour
         public float endsAt;
     }
 
+    private struct Glow
+    {
+        public Vector2 position;
+        public int radius;
+        public Color color;
+    }
+
     private LevelPixels level;
     private Texture2D solidTexture;
     private byte[] solid; // What stops light: the level, and any LightWall
@@ -39,6 +46,7 @@ public class LightManager : MonoBehaviour
     private CommandBuffer commands;
     private readonly RenderTargetIdentifier[] targets = new RenderTargetIdentifier[2];
     private readonly List<Flash> flashes = new();
+    private readonly List<Glow> glows = new(); // Only for the next frame
     private readonly Vector4[] places = new Vector4[MostLights]; // Pixel in the arena, radius, 1 for a lamp
     private readonly Vector4[] colors = new Vector4[MostLights];
 
@@ -128,6 +136,9 @@ public class LightManager : MonoBehaviour
     // Only for show, so every machine lights its own
     public void AddFlash(Vector2 position) { flashes.Add(new Flash { position = position, endsAt = Time.time + config.flashDuration }); }
 
+    // The same, for something that shines every frame
+    public void AddGlow(Vector2 position, int radius, Color color) { glows.Add(new Glow { position = position, radius = radius, color = color }); }
+
     private void Draw(ScriptableRenderContext context, Camera drawn)
     {
         if (drawn != CameraManager.Instance.GetMainCamera()) return;
@@ -183,6 +194,13 @@ public class LightManager : MonoBehaviour
             float left = (flash.endsAt - Time.time) / config.flashDuration;
             if (count < MostLights) AddLight(count++, flash.position, config.flashRadius, config.flashColor * (config.flashStrength * left), false);
         }
+
+        foreach (Glow glow in glows)
+        {
+            if (count < MostLights) AddLight(count++, glow.position, glow.radius, glow.color, false);
+        }
+
+        glows.Clear();
 
         return count;
     }

@@ -45,6 +45,8 @@ Shader "Custom/Arena_Shader"
             float4 _StainArea; // The bottom left pixel, then the size; nothing outside of play
             TEXTURE2D(_Stains);
 
+            #include "../Include/Burn_Include.hlsl"
+
             // Set by TitleCollapse
             float _FallTime; // Seconds since the title started to break
             float4 _BrokenArea; // The bottom left pixel
@@ -153,8 +155,12 @@ Shader "Custom/Arena_Shader"
                     color.rgb = lerp(color.rgb, blood, lerp(_BloodThin, 1, amount));
                 }
 
+                float2 burn = _IsSolid > 0.5 ? GetBurn(input.positionWS) : 0;
+                color.rgb *= pow(1 - 0.88 * burn.g, 2.2);
+
                 float2 reach = input.isBroken > 0.5 ? float2(0.85, 1.8) : _Light.xy; // Like loose matter
-                return half4(ApplyLight(color.rgb, input.positionWS, reach.x, reach.y, _IsSolid < 0.5), 1);
+                float3 lit = ApplyLight(color.rgb, input.positionWS, reach.x, reach.y, _IsSolid < 0.5);
+                return half4(lerp(lit, SRGBToLinear(GetHeatColor(burn.r)), saturate(burn.r * 1.5) * 0.8), 1);
             }
             ENDHLSL
         }

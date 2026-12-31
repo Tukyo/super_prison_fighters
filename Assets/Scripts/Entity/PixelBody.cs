@@ -177,6 +177,9 @@ public class PixelBody : MonoBehaviour
     private static readonly int LineID = Shader.PropertyToID("_Line");
     private static readonly int GlintID = Shader.PropertyToID("_Glint");
     private static readonly int GleamID = Shader.PropertyToID("_Gleam");
+    private static readonly int ArrivalID = Shader.PropertyToID("_Arrival");
+    private static readonly int FlashID = Shader.PropertyToID("_Flash");
+    private static readonly int ArrivalColorID = Shader.PropertyToID("_ArrivalColor");
     private static readonly int BladeID = Shader.PropertyToID("_Blade");
     private static readonly int PosesID = Shader.PropertyToID("_Poses");
     private static readonly int GhostID = Shader.PropertyToID("_Ghost");
@@ -475,6 +478,14 @@ public class PixelBody : MonoBehaviour
 
     // Light on the blade: how far down it (0 to 1), how many pixels to each side, how bright (0 to 1), and how many pixels its star sticks out
     public void SetGleam(float place, float reach, float strength, float star) { material.SetVector(GleamID, new Vector4(place, reach, strength, star)); }
+
+    // How much of him is there (0 to 1) while he appears, and how bright he flashes
+    public void SetArrival(float share, float flash, Color color)
+    {
+        material.SetFloat(ArrivalID, share);
+        material.SetFloat(FlashID, flash);
+        material.SetColor(ArrivalColorID, color);
+    }
 
     public void SetFacing(float newFacing)
     {
@@ -943,6 +954,47 @@ public class PixelBody : MonoBehaviour
     public List<PiecePixel[]> WoundAndSplit(WoundData wound, GoreConfig config, out TornPixels torn)
     {
         torn = Wound(wound, config);
+        return Split(config, torn);
+    }
+
+    /// <summary>
+    /// Those are gone for good, with everything under them. Returns what no longer holds on.
+    /// </summary>
+    public List<PiecePixel[]> MeltAndSplit(ushort[] numbers, GoreConfig config, out TornPixels crumbs)
+    {
+        crumbs = new TornPixels();
+        foreach (ushort number in numbers)
+        {
+            stains[number] = 0;
+            SetDamage(number, byte.MaxValue, config);
+        }
+
+        return Split(config, crumbs);
+    }
+
+    // Which of its pixels are in an area right now, and where, in pixels from the middle of the world
+    public ushort[] FindInside(PixelPose from, RectInt area, List<Vector2Int> places)
+    {
+        List<ushort> found = new();
+        places.Clear();
+        foreach (int number in bodyPixels)
+        {
+            if (!IsShown(number)) continue;
+
+            int place = number % CanvasPixels;
+            Vector2 drawn = new(place % CanvasWidth + 0.5f, place / CanvasWidth + 0.5f);
+            Vector2Int pixel = Vector2Int.FloorToInt(((Vector2)transform.position + GetDrawnPoint(GetSegment(number), drawn, from)) / PixelScale.UnitsPerPixel);
+            if (!area.Contains(pixel)) continue;
+
+            found.Add((ushort)number);
+            places.Add(pixel);
+        }
+
+        return found.ToArray();
+    }
+
+    private List<PiecePixel[]> Split(GoreConfig config, TornPixels torn)
+    {
         List<PiecePixel[]> pieces = new();
 
         foreach (List<int> loose in splitter.FindLoosePieces(this))

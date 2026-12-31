@@ -31,10 +31,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerVoiceController voiceController;
     [SerializeField] private PlayerNameController nameController;
     [SerializeField] private PlayerMeleeController meleeController;
+    [SerializeField] private PlayerArrivalController arrivalController;
 
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
     private HealthController healthController;
+    private PlayerNetworkController networkController;
     private Vector2 bodySize;
     private Vector2 spawnPosition;
 
@@ -83,6 +85,7 @@ public class PlayerController : MonoBehaviour
         body = GetComponent<Rigidbody2D>();
         bodyCollider = GetComponent<BoxCollider2D>();
         healthController = GetComponent<HealthController>();
+        networkController = GetComponent<PlayerNetworkController>();
         bodySize = bodyCollider.size;
         spawnPosition = position;
         body.interpolation = isSimulated ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
@@ -163,8 +166,19 @@ public class PlayerController : MonoBehaviour
 
     #region LIFE
     private void HandleDied() { move.playerState = PlayerState.Dead; }
-    public void StayOut() { move.playerState = PlayerState.Dead; } // Not in this round
+
+    // Not in this round. He didn't die, so nobody hears or cheers
+    public void StayOut()
+    {
+        move.playerState = PlayerState.Dead;
+        wasDead = true;
+        voiceController.Initialize();
+        pixelBody.SetVisible(false);
+    }
+
     public void SetSpawnPosition(Vector2 position) { spawnPosition = position; }
+    public void Arrive() { move.arriveTimer = arrivalController.GetTotalTime(); } // Server only
+    public bool IsArriving() { return move.arriveTimer > 0f; }
 
     private void HandleRespawned() { ResetMovement(); }
 
@@ -263,6 +277,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
+        move.arriveTimer = Mathf.Max(0f, move.arriveTimer - deltaTime);
         if (move.melee.isLocked) input = Hold(input);
         Vector2 position = move.position;
         PlayerState lastState = move.playerState;
@@ -768,7 +783,8 @@ public class PlayerController : MonoBehaviour
         soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);
         voiceController.UpdateVoice(move, look, pixelBody);
         pixelBody.SetVisible(!IsDead());
-        nameController.UpdateName(pixelBody.transform.position, GetShapeSize(move.isCrouched).y / PixelScale.UnitsPerPixel, !IsDead());
+        arrivalController.UpdateLook(move, networkController.IsPlayedHere());
+        nameController.UpdateName(pixelBody.transform.position, GetShapeSize(move.isCrouched).y / PixelScale.UnitsPerPixel, !IsDead() && !arrivalController.IsAppearing(move));
         if (IsDead() && !wasDead) OnAnyoneDied?.Invoke();
         wasDead = IsDead();
         bodyCollider.enabled = !IsDead();

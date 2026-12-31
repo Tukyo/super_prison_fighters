@@ -51,6 +51,7 @@ public class SeveredPiece : NetworkBehaviour
     public static readonly List<SeveredPiece> All = new(); // Oldest first
 
     private const int TicksPerState = 2;
+    private static readonly List<Vector2Int> meltedPlaces = new();
 
     private PiecePixel[] pixels;
     private readonly PixelPose startPose = new(); // How it was bent when it came off
@@ -345,6 +346,47 @@ public class SeveredPiece : NetworkBehaviour
         ragdoll.UpdateShapes(pixelBody);
         Shove(segment, point, direction, attack);
     }
+
+    // Server only. What's in there turns into slag, and burned edges don't bleed
+    public void Melt(RectInt area)
+    {
+        ushort[] melted = pixelBody.FindInside(pose, area, meltedPlaces);
+        if (melted.Length == 0) return;
+
+        MatterManager.Instance.AddSlag(meltedPlaces, MeltRayManager.Instance.GetConfig().bodyShare);
+        List<PiecePixel[]> loose = pixelBody.MeltAndSplit(melted, config, out TornPixels crumbs);
+        SendMeltRpc(melted);
+        MatterManager.Instance.Throw(crumbs.pixels, pose, transform.position, Vector2.zero, Vector2.up);
+        blood.MoveBleeds(pixelBody);
+
+        int undivided = pixelBody.CountAllShown();
+        bool isGone = undivided == 0;
+        foreach (PiecePixel[] piece in loose) undivided += piece.Length;
+        foreach (PiecePixel[] piece in loose)
+        {
+            BodyBlood share = blood.TakeShare(piece.Length, undivided);
+            undivided -= piece.Length;
+            Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, Vector2.zero, config.pieceSpin);
+        }
+
+        if (isGone)
+        {
+            NetworkObject.Despawn();
+            return;
+        }
+
+        ragdoll.UpdateShapes(pixelBody);
+        if (!pixelBody.TryFindNearest(BodySegment.Torso, Vector2Int.zero, out BodySegment left, out _)) return;
+
+        const float jolt = 1.5f; // So it notices that something is missing
+        ragdoll.Push(left, transform.position, Vector2.up * jolt);
+        hasSentRest = false;
+        moveCount++;
+        SetResting(false);
+    }
+
+    [Rpc(SendTo.NotServer)]
+    private void SendMeltRpc(ushort[] melted) { pixelBody.MeltAndSplit(melted, config, out _); }
 
     private void Shove(BodySegment segment, Vector2 point, Vector2 direction, AttackData attack)
     {

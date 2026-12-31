@@ -64,6 +64,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - The server flies the drops and says what each one hit, because bodies move. Soaking in only uses whole numbers, so every machine ends up with the same stains. Someone who joins late gets all of them.
 
 ## How loose matter works
+- One exception: what melts between rounds. Part of a body goes up in smoke, see [Rounds](Rounds_TODO.md).
 - Matter is never destroyed. Every pixel a bullet tears off a body comes off as itself: up to six from one spot, because every layer is a pixel of its own.
 - Torn pixels of one material that touched stay together as a clump. How big, how fast and how bouncy is set per material: bone snaps off and flies, organs slump out, cloth slows down in the air.
 - Clumps land on the level and on each other, slide off anything steep, and stay. They don't cost anything while they lie there. Players walk through them.

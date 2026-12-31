@@ -6,6 +6,7 @@ public enum RoundPhase
 {
     Alone, // No rounds, and everyone respawns
     Break, // The next one is about to start
+    Arriving, // Everyone appears, and can't do anything yet
     Fighting,
     Settling, // One side is left. Waiting to see if it stays alive
     Over // Someone won the match
@@ -19,6 +20,8 @@ public class RoundManager : MonoBehaviour
     [Header("References")]
     [SerializeField] private RoundConfig config;
     [SerializeField] private HatchManager hatchManager;
+    [SerializeField] private ArrivalConfig arrival;
+    [SerializeField] private MeltRayManager meltRays;
 
     public static RoundManager Instance { get; private set; }
 
@@ -26,17 +29,51 @@ public class RoundManager : MonoBehaviour
     private readonly List<PlayerNetworkController> fighters = new();
     private readonly HashSet<ulong> sides = new();
     private readonly HashSet<ulong> aliveSides = new();
+    private readonly HashSet<ulong> lastAliveSides = new(); // One tick ago
+    private readonly Dictionary<ulong, float> diedAt = new(); // In this round
+    private readonly HashSet<ulong> tiedSides = new(); // Only they fight on. Nobody when it's a normal round
+    private ulong winner; // Of the last round
+    private bool hasWinner;
+    private float cleaningTime;
     private RoundPhase phase = RoundPhase.Alone;
     private int round;
     private float phaseTime; // Seconds since it began
     private ulong lastSide; // The one that's left
     private bool isCountingDummies; // To try it out alone
+    private bool isHostWatching; // Only bots fight
+    private readonly List<float> roundTimes = new(); // Seconds each one took
+    private float fightStart;
 
     public RoundPhase GetPhase() { return phase; }
     public int GetRound() { return round; }
     public IReadOnlyDictionary<ulong, int> GetWins() { return wins; }
     public bool IsCountingDummies() { return isCountingDummies; }
     public void SetCountingDummies(bool isCounting) { isCountingDummies = isCounting; }
+
+    public bool IsHostWatching() { return isHostWatching; }
+    public IReadOnlyList<float> GetRoundTimes() { return roundTimes; }
+
+    // Takes whoever hosts out of the match, or puts him back in
+    public void SetHostWatching(bool isWatching)
+    {
+        isHostWatching = isWatching;
+        foreach (PlayerNetworkController player in PlayerNetworkController.All)
+        {
+            if (!player.IsPlayedHere()) continue;
+
+            HealthController health = player.GetHealthController();
+            if (isWatching)
+            {
+                player.GetWeaponController().TakeAway();
+                health.SitOut();
+                player.GetPlayerController().StayOut();
+                continue;
+            }
+
+            health.SetRespawning(phase == RoundPhase.Alone);
+            if (phase == RoundPhase.Alone) health.Revive(); // Otherwise he joins the next round
+        }
+    }
 
     void Awake() { Instance = this; }
 
@@ -45,14 +82,41 @@ public class RoundManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    // The others never came
+    private void LetAlonePlay()
+    {
+        foreach (PlayerNetworkController fighter in fighters)
+        {
+            HealthController health = fighter.GetHealthController();
+            if (!health.IsDead() || health.IsRespawning()) continue;
+
+            health.SetRespawning(true);
+            health.Revive();
+        }
+    }
+
+    // Nobody shows until the first round starts
+    public void SitEveryoneOut()
+    {
+        CountSides();
+        foreach (PlayerNetworkController fighter in fighters)
+        {
+            if (fighter.GetWeaponController() != null) fighter.GetWeaponController().TakeAway();
+            fighter.GetHealthController().SitOut();
+            fighter.GetPlayerController().StayOut();
+        }
+    }
+
     // Everyone for himself. This is the only place that would know about teams
     private static ulong GetSide(PlayerNetworkController fighter) { return fighter.NetworkObjectId; }
 
-    // Someone who comes in the middle of a match watches until the next round
+    // The first round makes everyone appear. Someone who comes in the middle of a match watches until the next one
     public static bool HasToWait(Component player)
     {
-        bool isRunning = Instance != null && Instance.phase != RoundPhase.Alone;
-        return isRunning && !player.TryGetComponent(out PlayerDummyController _);
+        if (Instance == null) return false;
+
+        bool isMatchComing = LobbyPlayer.All.Count >= 2 || Instance.phase != RoundPhase.Alone;
+        return isMatchComing && !player.TryGetComponent(out PlayerDummyController _);
     }
 
     void FixedUpdate()
@@ -72,9 +136,13 @@ public class RoundManager : MonoBehaviour
         {
             case RoundPhase.Alone:
                 if (sides.Count >= 2) StartMatch();
+                else if (phaseTime >= config.aloneTime) LetAlonePlay();
                 break;
             case RoundPhase.Break:
-                if (phaseTime >= (round == 0 ? config.startTime : config.breakTime)) StartRound();
+                if (phaseTime >= GetBreakTime()) StartRound();
+                break;
+            case RoundPhase.Arriving:
+                if (phaseTime >= arrival.GetTotalTime()) StartFighting();
                 break;
             case RoundPhase.Fighting:
                 if (aliveSides.Count <= 1) Settle();
@@ -98,11 +166,27 @@ public class RoundManager : MonoBehaviour
         {
             bool isDummy = player.TryGetComponent(out PlayerDummyController _);
             if (isDummy && !isCountingDummies) continue;
+            if (isHostWatching && player.IsPlayedHere()) continue;
 
             fighters.Add(player);
             sides.Add(GetSide(player));
             if (!player.GetHealthController().IsDead()) aliveSides.Add(GetSide(player));
         }
+
+        foreach (ulong side in lastAliveSides)
+        {
+            if (!aliveSides.Contains(side)) diedAt[side] = Time.time;
+        }
+
+        lastAliveSides.Clear();
+        lastAliveSides.UnionWith(aliveSides);
+    }
+
+    private float GetBreakTime()
+    {
+        if (round == 0) return config.startTime;
+        if (tiedSides.Count > 0) return config.suddenDeathTime;
+        return cleaningTime > 0f ? cleaningTime + config.afterCleaningTime : config.quietBreakTime;
     }
 
     private void SetPhase(RoundPhase newPhase)
@@ -112,9 +196,24 @@ public class RoundManager : MonoBehaviour
     }
 
     #region MATCH
+    // Drops the match that's running. The next one starts when there are enough people
+    public void StartOver()
+    {
+        tiedSides.Clear();
+        wins.Clear();
+        roundTimes.Clear();
+        meltRays.StopCleaning();
+        round = 0;
+        SetPhase(RoundPhase.Alone);
+        hatchManager.StartAlone();
+    }
+
     private void StartMatch()
     {
         wins.Clear();
+        tiedSides.Clear();
+        hasWinner = false;
+        hatchManager.StopTimer();
         round = 0;
         SetPhase(RoundPhase.Break);
     }
@@ -150,31 +249,70 @@ public class RoundManager : MonoBehaviour
     #endregion
 
     #region ROUND
-    // Bodies and blood stay for the whole match. Only what someone could pick up goes
+    // Bodies and blood stay for the whole match
     private void StartRound()
     {
-        round++;
-        DroppedObject.ClearAll();
-        hatchManager.StartRound(round);
-
-        List<Vector2> places = LevelManager.ListSpawnPoints();
-        for (int i = 0; i < fighters.Count; i++)
+        bool isSuddenDeath = tiedSides.Count > 0;
+        tiedSides.IntersectWith(sides); // Someone may have left
+        if (isSuddenDeath && tiedSides.Count == 1)
         {
-            if (i % places.Count == 0) Shuffle(places);
-            Place(fighters[i], places[i % places.Count]);
+            foreach (ulong side in tiedSides) lastSide = side;
+            Win(lastSide);
+            return;
+        }
+
+        if (tiedSides.Count == 0)
+        {
+            round++;
+            meltRays.StopCleaning();
+            DroppedObject.ClearAll(); // Whatever got away
+        }
+
+        PlaceFighters();
+        diedAt.Clear();
+        SetPhase(RoundPhase.Arriving);
+        Debug.Log((tiedSides.Count > 0 ? "Sudden death in round " : "Round ") + round);
+    }
+
+    private void StartFighting()
+    {
+        if (tiedSides.Count == 0)
+        {
+            hatchManager.StartRound(round);
+            fightStart = Time.time;
         }
 
         SetPhase(RoundPhase.Fighting);
-        Debug.Log("Round " + round);
     }
 
-    private static void Place(PlayerNetworkController fighter, Vector2 place)
+    private void PlaceFighters()
+    {
+        List<Vector2> places = LevelManager.ListSpawnPoints();
+        int next = 0;
+        foreach (PlayerNetworkController fighter in fighters)
+        {
+            if (tiedSides.Count > 0 && !tiedSides.Contains(GetSide(fighter))) continue;
+
+            if (next % places.Count == 0) Shuffle(places);
+            Place(fighter, places[next % places.Count]);
+            next++;
+        }
+    }
+
+    private void Place(PlayerNetworkController fighter, Vector2 place)
     {
         HealthController health = fighter.GetHealthController();
+        PlayerController player = fighter.GetPlayerController();
+        PlayerWeaponController weapon = fighter.GetWeaponController();
+        PlayerMoveState before = player.GetMoveState();
+        bool isKeeping = config.isWinnerKeeping && hasWinner && winner == GetSide(fighter) && !health.IsDead();
+
         health.SetRespawning(false);
-        fighter.GetPlayerController().SetSpawnPosition(place);
-        if (fighter.GetWeaponController() != null) fighter.GetWeaponController().TakeAway();
+        player.SetSpawnPosition(place);
+        if (weapon != null && !isKeeping) weapon.TakeAway();
         health.Revive();
+        if (weapon != null && isKeeping) weapon.GiveBack(before);
+        player.Arrive();
     }
 
     private static void Shuffle(List<Vector2> places)
@@ -205,9 +343,20 @@ public class RoundManager : MonoBehaviour
         else if (!isAlive || phaseTime >= config.settleTime) Win(lastSide);
     }
 
+    // Whoever died with the last one, or almost
     private void EndInTie()
     {
-        Debug.Log("Round " + round + " is a tie");
+        float last = 0f;
+        foreach (float time in diedAt.Values) last = Mathf.Max(last, time);
+
+        tiedSides.Clear();
+        foreach (KeyValuePair<ulong, float> death in diedAt)
+        {
+            if (last - death.Value < config.tieTime && sides.Contains(death.Key)) tiedSides.Add(death.Key);
+        }
+
+        hasWinner = false;
+        Debug.Log("Round " + round + " is a tie between " + tiedSides.Count);
         StartBreak();
     }
 
@@ -215,7 +364,11 @@ public class RoundManager : MonoBehaviour
     {
         wins.TryGetValue(side, out int count);
         wins[side] = count + 1;
-        Debug.Log("Round " + round + " goes to " + side + ", who has " + wins[side]);
+        roundTimes.Add(Time.time - fightStart);
+        winner = side;
+        hasWinner = true;
+        tiedSides.Clear();
+        Debug.Log("Round " + round + " goes to " + side + ", who has " + wins[side] + ", after " + roundTimes[^1].ToString("0") + " seconds");
 
         if (wins[side] >= config.roundsToWin) EndMatch();
         else StartBreak();
@@ -224,6 +377,7 @@ public class RoundManager : MonoBehaviour
     private void StartBreak()
     {
         hatchManager.StopTimer();
+        cleaningTime = tiedSides.Count == 0 ? meltRays.Clean(config.breakTime) : 0f; // Sudden death needs what's lying there
         SetPhase(RoundPhase.Break);
     }
     #endregion
