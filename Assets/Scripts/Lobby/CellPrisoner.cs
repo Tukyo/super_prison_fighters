@@ -210,7 +210,7 @@ public class CellPrisoner : MonoBehaviour
 
         ShowSide(true);
         side.SetState(PlayerState.Idle, 0f);
-        yield return MoveOverFeet(-SeatDepth);
+        yield return MoveOverFeet(-SeatDepth, 0f, config.getUpLoudness);
         yield return Walk(to);
 
         yield return new WaitForSeconds(0.14f);
@@ -231,7 +231,7 @@ public class CellPrisoner : MonoBehaviour
         side.SetFacing(-1f);
         yield return new WaitForSeconds(0.1f);
         side.SetState(PlayerState.Crouching, 0f);
-        yield return MoveOverFeet(SeatDepth);
+        yield return MoveOverFeet(SeatDepth, config.sitDownDelay, config.sitDownLoudness);
 
         view.SetPose(sitting);
         ShowSide(false);
@@ -239,11 +239,18 @@ public class CellPrisoner : MonoBehaviour
     }
 
     // His feet stay where they are while the rest of him goes up or down
-    private IEnumerator MoveOverFeet(float distance)
+    private IEnumerator MoveOverFeet(float distance, float soundDelay, float loudness)
     {
+        bool hasSounded = false;
         Vector2 start = (Vector2)transform.position / PixelScale.UnitsPerPixel;
         for (float time = 0f; time < config.riseTime; time += Time.deltaTime)
         {
+            if (!hasSounded && time >= soundDelay)
+            {
+                hasSounded = true;
+                AudioManager.Instance.PlayAt(config.bodySound, transform.position, loudness);
+            }
+
             SetPlace(start + Vector2.right * Mathf.Round(distance * side.GetBlend(time)));
             yield return null;
         }
@@ -255,15 +262,22 @@ public class CellPrisoner : MonoBehaviour
     {
         Vector2 place = (Vector2)transform.position / PixelScale.UnitsPerPixel;
         side.SetState(PlayerState.Jogging, Mathf.Sign(to.x - place.x) * config.walkSpeed);
+        bool wasFrontUp = IsFrontUp();
         while (Mathf.Abs(place.x - to.x) > 0.01f)
         {
             place = Vector2.MoveTowards(place, to, config.walkSpeed * Time.deltaTime);
             SetPlace(new Vector2(to.x + Mathf.Round(place.x - to.x), place.y));
+            if (IsFrontUp() != wasFrontUp) Step(config.stepLoudness); // One foot lands when the other comes up
+            wasFrontUp = IsFrontUp();
             yield return null;
         }
 
         SetPlace(to);
         side.SetState(PlayerState.Idle, 0f);
+        Step(config.lastStepLoudness);
     }
+
+    private bool IsFrontUp() { return Mathf.Cos(side.GetRunPhase()) > 0f; } // As in a fight
+    private void Step(float loudness) { AudioManager.Instance.PlayAt(config.stepSound, transform.position, loudness); }
     #endregion
 }

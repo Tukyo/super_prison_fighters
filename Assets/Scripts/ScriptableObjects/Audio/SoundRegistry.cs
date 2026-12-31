@@ -55,7 +55,9 @@ public enum SoundID
     Ambience_Cell_Block,
     Crowd_Idle,
     Crowd_Chant,
-    Crowd_Riot
+    Crowd_Riot,
+    Gate_Close = 56,
+    Gate_Open
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

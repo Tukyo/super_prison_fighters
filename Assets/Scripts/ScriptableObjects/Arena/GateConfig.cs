@@ -11,7 +11,7 @@ public class GateConfig : ScriptableObject
     public float emptyTime = 0.25f; // Nobody is there
 
     [Header("Closing")]
-    public float closeTime = 0.3f;
+    public float closeTime = 0.62f; // The slam in its sound
     public float boardDelay = 0.3f;
     public float dropTime = 0.4f;
 
@@ -31,7 +31,7 @@ public class GateConfig : ScriptableObject
 
     [Header("Opening")]
     public float liftTime = 0.35f;
-    public float openTime = 0.45f;
+    public float openTime = 2.27f; // The last hit in its sound
 
     [Header("Feel")]
     public float swing = 2.4f; // Degrees, when the board stops
@@ -39,7 +39,7 @@ public class GateConfig : ScriptableObject
     public Vector2Int slamDust = new(9, 7); // Puffs along the seam, and how much in each
 
     [Header("Sounds")]
-    public SoundID slamSound = SoundID.None;
+    public SoundID closeSound = SoundID.None;
     public SoundID boardSound = SoundID.None;
     public SoundID markSound = SoundID.None;
     public SoundID wipeSound = SoundID.None;
@@ -48,5 +48,6 @@ public class GateConfig : ScriptableObject
     public SoundID openSound = SoundID.None;
 
     public float GetBoardTime() { return closeTime + boardDelay + dropTime; }
+    public float GetOpeningTime() { return liftTime + openTime; } // The board goes up first
     public float GetScoreTime(bool isFinal) { return GetBoardTime() + markDelay + markTime + (isFinal ? finalReadTime : readTime); }
 }

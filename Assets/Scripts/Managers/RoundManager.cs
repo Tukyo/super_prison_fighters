@@ -41,7 +41,7 @@ public class RoundManager : MonoBehaviour
     private bool hasShownScore;
     private bool hasDealt;
     private float lastPick; // When the last one chose his card
-    private float opensAt; // The gate, 0 until everyone has picked
+    private float nextRoundAt; // The next round, once the gate is open. 0 until everyone has picked
     private readonly List<PlayerCardController> pickers = new(); // Everyone who lost, in the order the board has them
     private readonly HashSet<PlayerCardController> donePickers = new();
     private RoundPhase phase = RoundPhase.Alone;
@@ -203,7 +203,7 @@ public class RoundManager : MonoBehaviour
     private float GetBreakTime() { return round == 0 ? config.startTime : config.suddenDeathTime; }
 
     private float GetCleaningTime() { return cleaningTime > 0f ? cleaningTime + config.afterCleaningTime : config.quietBreakTime; }
-    private float GetEndTime() { return isWon ? config.quietBreakTime + GetScoreEnd(true) + gate.GetConfig().liftTime : config.endTime; }
+    private float GetEndTime() { return isWon ? config.quietBreakTime + GetScoreEnd(true) + gate.GetConfig().GetOpeningTime() : config.endTime; }
 
     // From when whoever is left disappears until everyone has read the score
     private float GetScoreEnd(bool isFinal)
@@ -222,16 +222,16 @@ public class RoundManager : MonoBehaviour
             return;
         }
 
-        if (opensAt == 0f)
+        if (nextRoundAt == 0f)
         {
             if (IsAnyoneStillPicking()) lastPick = phaseTime;
             if (phaseTime < lastPick + gate.GetConfig().afterPickTime) return;
 
             gate.EndPicking();
-            opensAt = phaseTime + gate.GetConfig().putAwayTime + gate.GetConfig().liftTime;
+            nextRoundAt = phaseTime + gate.GetConfig().putAwayTime + gate.GetConfig().GetOpeningTime();
         }
 
-        if (phaseTime >= opensAt) StartRound();
+        if (phaseTime >= nextRoundAt) StartRound();
     }
 
     private void DealCards()
@@ -320,7 +320,7 @@ public class RoundManager : MonoBehaviour
         hasVanished = false;
         hasShownScore = false;
         hasDealt = false;
-        opensAt = 0f;
+        nextRoundAt = 0f;
     }
 
     #region MATCH

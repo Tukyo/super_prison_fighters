@@ -41,10 +41,22 @@ MonoBehaviour:
   breakForce: 1.6
   breakSpeed: 1500
   darkTime: 0.7
-  doorTime: 0.35
+  doorCloseTime: 0.44
+  doorOpenTime: 1.62
+  doorWalkDelay: 1
+  doorOpenSound: 57
+  doorCloseSound: 56
+  doorPitch: 1.4
   walkInTime: 0.9
   standUpTime: 0.4
   riseTime: 0.35
   walkSpeed: 30
   cigaretteTime: 14
   relightTime: 9
+  stepSound: 9
+  stepLoudness: 0.6
+  lastStepLoudness: 0.35
+  bodySound: 15
+  getUpLoudness: 0.25
+  sitDownLoudness: 0.45
+  sitDownDelay: 0.12

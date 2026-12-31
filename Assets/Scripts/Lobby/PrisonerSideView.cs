@@ -37,6 +37,7 @@ public class PrisonerSideView : MonoBehaviour
     public void SetLookPartly(PrisonerLook whole, PrisonerLook worn, ShownClothes clothes) { pixelBody.DressPartly(whole, worn, clothes); }
 
     public void SetGlow(BodySegment[] segments) { pixelBody.SetGlow(segments); }
+    public float GetRunPhase() { return poses.GetRunPhase(); }
     public void SetFacing(float facing) { move.aim = Vector2.right * facing; }
 
     // Pixels per second, negative is to the left

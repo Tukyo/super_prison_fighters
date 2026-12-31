@@ -31,7 +31,12 @@ public class MenuConfig : ScriptableObject
     public float darkTime = 0.7f; // Seconds of nothing, before your cell lights up
 
     [Header("Your Cell")]
-    public float doorTime = 0.35f; // Seconds the bars take to slide
+    public float doorCloseTime = 0.44f; // Seconds the bars take to slide shut. The slam in the sound, at its pitch
+    public float doorOpenTime = 1.62f; // Seconds they take to open. The last hit in the sound, at its pitch
+    public float doorWalkDelay = 1f; // Seconds after they start opening that the camera goes in
+    public SoundID doorOpenSound = SoundID.Gate_Open;
+    public SoundID doorCloseSound = SoundID.Gate_Close;
+    public float doorPitch = 1.4f; // Of both sounds. Also how much faster they play
     public float walkInTime = 0.9f; // Seconds the camera takes into the cell, and back out
     public float standUpTime = 0.4f; // Seconds he stays on his bed after you come in
     public float riseTime = 0.35f; // Seconds he takes to get up, and to sit down
@@ -40,4 +45,13 @@ public class MenuConfig : ScriptableObject
     public float customizeMoveTime = 0.45f; // Seconds the camera takes between views of him
     public float boardTime = 0.3f; // Seconds to pick up the board with his name
     public float relightTime = 9f; // Seconds back on his bed before he lights another
+
+    [Header("His Sounds")]
+    public SoundID stepSound = SoundID.Step_Stone_Walk;
+    [Range(0f, 1f)] public float stepLoudness = 0.6f;
+    [Range(0f, 1f)] public float lastStepLoudness = 0.35f; // His feet coming together when he stops
+    public SoundID bodySound = SoundID.Body_Fall_Stone; // Off his bed, and back onto it
+    [Range(0f, 1f)] public float getUpLoudness = 0.25f;
+    [Range(0f, 1f)] public float sitDownLoudness = 0.45f;
+    public float sitDownDelay = 0.12f; // Seconds from when he goes down until he touches it
 }

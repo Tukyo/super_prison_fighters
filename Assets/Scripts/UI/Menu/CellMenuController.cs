@@ -289,15 +289,32 @@ public class CellMenuController : MonoBehaviour
 #endif
     }
 
-    private IEnumerator SlideDoor(int from, int to)
+    // Faster and faster until it slams, like the gate in the arena
+    private IEnumerator CloseDoor()
     {
-        for (float time = 0f; time < config.doorTime; time += Time.deltaTime)
+        AudioManager.Instance.PlayPitched(config.doorCloseSound, menuDoor.position, 1f, config.doorPitch);
+        for (float time = 0f; time < config.doorCloseTime; time += Time.deltaTime)
         {
-            MoveDoor(Mathf.RoundToInt(Mathf.SmoothStep(from, to, time / config.doorTime)));
+            float share = time / config.doorCloseTime;
+            MoveDoor(Mathf.RoundToInt(DoorSlide * (1f - share * share * share)));
             yield return null;
         }
 
-        MoveDoor(to);
+        MoveDoor(0);
+    }
+
+    // Quick at first, then slower until it hits its stops, like the clanks in its sound
+    private IEnumerator OpenDoor()
+    {
+        AudioManager.Instance.PlayPitched(config.doorOpenSound, menuDoor.position, 1f, config.doorPitch);
+        for (float time = 0f; time < config.doorOpenTime; time += Time.deltaTime)
+        {
+            float left = 1f - time / config.doorOpenTime;
+            MoveDoor(Mathf.RoundToInt(DoorSlide * (1f - left * left)));
+            yield return null;
+        }
+
+        MoveDoor(DoorSlide);
     }
 
     private void MoveDoor(int slide) { menuDoor.localPosition = doorPlace + Vector3.left * (slide * PixelScale.UnitsPerPixel); }
@@ -307,11 +324,13 @@ public class CellMenuController : MonoBehaviour
         yield return new WaitForSeconds(0.12f); // The plate goes in first
         doorPage.enabled = false;
         roomPrisoner.Rest(0.2f); // He may have been lighting one
-        yield return SlideDoor(0, DoorSlide);
+        Coroutine opening = StartCoroutine(OpenDoor());
+        yield return new WaitForSeconds(config.doorWalkDelay); // Open far enough to go through
 
         doorPage.enabled = true;
         HidePages();
         yield return PassRoutine(0f, 1f);
+        yield return opening;
 
         block.SetActive(false);
         CameraManager.Instance.GetCameraController().SetView(RoomView, RoomZoom);
@@ -379,7 +398,7 @@ public class CellMenuController : MonoBehaviour
         roomLamp.enabled = false;
         PassBlock(0f);
         CameraManager.Instance.GetCameraController().SetView(DoorView, DoorZoom);
-        yield return SlideDoor(DoorSlide, 0);
+        yield return CloseDoor();
 
         doorPage.gameObject.SetActive(true);
         yield return new WaitForSeconds(config.relightTime);

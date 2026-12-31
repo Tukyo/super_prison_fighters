@@ -148,6 +148,9 @@ public class GateManager : NetworkBehaviour
         if (playing != null) StopCoroutine(playing);
         playing = null;
         Hide();
+        const float fadeTime = 0.1f;
+        AudioManager.Instance.Stop(config.closeSound, fadeTime);
+        AudioManager.Instance.Stop(config.openSound, fadeTime);
     }
 
     void Update() { dust.UpdateLook(); }
@@ -170,8 +173,10 @@ public class GateManager : NetworkBehaviour
         Hide();
     }
 
+    // Its sound has the bars coming in and the slam, so it starts with them
     private IEnumerator Close()
     {
+        AudioManager.Instance.Play(config.closeSound);
         for (float passed = 0f; passed < config.closeTime; passed += Time.deltaTime)
         {
             float share = passed / config.closeTime;
@@ -180,7 +185,6 @@ public class GateManager : NetworkBehaviour
         }
 
         SetOpen(0f);
-        AudioManager.Instance.Play(config.slamSound);
         for (int i = 0; i < config.slamDust.x; i++)
         {
             Vector2 place = ToWorld(new Vector2(Screen.x / 2, (i + 0.5f) * Screen.y / config.slamDust.x));
@@ -380,13 +384,14 @@ public class GateManager : NetworkBehaviour
         SetLamp(0f);
     }
 
+    // Quick at first, then slower until it hits its stops, like the clanks in its sound
     private IEnumerator Open()
     {
         AudioManager.Instance.Play(config.openSound);
         for (float passed = 0f; passed < config.openTime; passed += Time.deltaTime)
         {
             float share = passed / config.openTime;
-            SetOpen(share * share);
+            SetOpen(1f - (1f - share) * (1f - share));
             yield return null;
         }
     }
