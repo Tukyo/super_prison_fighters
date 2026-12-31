@@ -146,7 +146,7 @@ public class ScoreBoard
         const float step = 3f;
 
         Vector2 along = Quaternion.Euler(0f, 0f, -angle) * Vector2.right;
-        Vector2 half = BoardEraser.Size * 0.5f;
+        Vector2 half = BoardEraser.Size * 0.5f + Vector2.one * 18f; // Wipes a bit more than it looks like, or some chalk stays
         int reach = Mathf.CeilToInt(half.magnitude);
         int steps = Mathf.CeilToInt(Vector2.Distance(from, to) / step) + 1;
         for (int i = 1; i <= steps; i++)

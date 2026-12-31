@@ -58,3 +58,4 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - [ ] Bots that use every movement. They dash now: out of the way of swings, charges and shots, at someone, and out of the rays. Missing: slides, wall jumps, wall kicks and a second jump
 - [ ] Sounds: materializing, your own flash, the warning, the ray, slag, burning, winning a round, a tie, the match
 - [ ] Fighting bots in the real game, without the editor (PVE). The bots themselves are there
+- [ ] `BLUESKY` Saving a weapon from the rays: one that gets kicked or carried all the way out of a ray stays on the floor for the next round, for anyone to take. If part of it is still in the ray, that part melts. The rest keeps its shape, but it's broken: nobody can pick it up, it only gets kicked around
