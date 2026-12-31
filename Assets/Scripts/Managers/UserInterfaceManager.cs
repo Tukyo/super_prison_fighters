@@ -6,7 +6,8 @@ using UnityEngine;
 /// </summary>
 public enum UserInterfaceLayer
 {
-    Menu // Your cell, customizing and the lobby
+    Menu, // Your cell, customizing and the lobby
+    Cards // Choosing one after a lost round
 }
 
 /// <summary>

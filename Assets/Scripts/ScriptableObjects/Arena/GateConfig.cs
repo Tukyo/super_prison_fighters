@@ -21,6 +21,14 @@ public class GateConfig : ScriptableObject
     public float readTime = 1.1f;
     public float finalReadTime = 3.5f; // When someone won the match
 
+    [Header("Picking Cards")]
+    public float wipeSpeed = 1400f; // Pixels per second
+    public float wipeTime = 0.85f; // A lot to wipe just goes faster, so it never takes longer than this
+    public float eraserTime = 0.24f; // To get it out of the tray, and to put it back
+    public float writeTime = 0.5f;
+    public float afterPickTime = 1.3f; // Once the last one has picked
+    public float putAwayTime = 0.35f; // The cards, before the board goes up
+
     [Header("Opening")]
     public float liftTime = 0.35f;
     public float openTime = 0.45f;
@@ -34,9 +42,11 @@ public class GateConfig : ScriptableObject
     public SoundID slamSound = SoundID.None;
     public SoundID boardSound = SoundID.None;
     public SoundID markSound = SoundID.None;
+    public SoundID wipeSound = SoundID.None;
+    public SoundID writeSound = SoundID.None;
     public SoundID liftSound = SoundID.None;
     public SoundID openSound = SoundID.None;
 
     public float GetBoardTime() { return closeTime + boardDelay + dropTime; }
-    public float GetTimeUntilOpen(bool isFinal) { return GetBoardTime() + markDelay + markTime + (isFinal ? finalReadTime : readTime) + liftTime; }
+    public float GetScoreTime(bool isFinal) { return GetBoardTime() + markDelay + markTime + (isFinal ? finalReadTime : readTime); }
 }

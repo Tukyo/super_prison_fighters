@@ -1,0 +1,38 @@
+using UnityEngine;
+
+/// <summary>
+/// Dealing cards to whoever lost a round, and how they land on the board.
+/// </summary>
+[CreateAssetMenu(fileName = "CardConfig", menuName = "Scriptable Objects/Cards/CardConfig")]
+public class CardConfig : ScriptableObject
+{
+    [Header("Dealing")]
+    [Range(1, 3)] public int count = 3;
+    public float[] odds = { 40f, 25f, 17f, 10f, 6f, 2f }; // By CardRarity, compared to each other
+    public FloatRange botPickTime = new(3.5f, 6.5f); // Seconds after dealing
+
+    [Header("On The Board")]
+    public int spacing = 146; // Pixels from one card's middle to the next
+    public int height = 3; // Pixels above the middle of the screen
+    public float mostRoll = 1.6f; // Degrees they land crooked
+
+    [Header("Thrown")]
+    public float throwTime = 0.34f;
+    public float throwPause = 0.16f; // Until the next one
+    public float throwRoll = 220f; // Degrees it turns on its way
+    public float throwSize = 1.5f; // How much bigger it starts, because it comes from in front of the board
+    public int throwDust = 12;
+
+    [Header("Choosing")]
+    public float mostTilt = 1f; // Toward the mouse or the stick
+    public float tiltSpeed = 12f;
+    public int liftHeight = 6; // Pixels the one you point at comes up
+    public float chooseTime = 0.45f; // Until the chosen one lies in the middle and the others are gone
+
+    [Header("Sounds")]
+    public SoundID throwSound = SoundID.None;
+    public SoundID landSound = SoundID.None;
+    public SoundID pointSound = SoundID.None;
+    public SoundID chooseSound = SoundID.None;
+    public SoundID fallSound = SoundID.None;
+}

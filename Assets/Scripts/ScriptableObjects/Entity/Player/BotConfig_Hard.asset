@@ -24,6 +24,9 @@ MonoBehaviour:
     Min: 0.12
     Max: 0.4
   dodgeChance: 0.6
+  dashDodgeChance: 0.55
+  dashInChance: 0.9
+  mostTired: 0.6
   backOffChance: 0.45
   jumpAttackChance: 0.2
   kickChance: 0.2

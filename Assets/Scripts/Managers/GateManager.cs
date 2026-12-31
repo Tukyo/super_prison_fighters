@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -14,15 +15,17 @@ public class GateManager : NetworkBehaviour
     [SerializeField] private GateConfig config;
     [SerializeField] private HandFontData font;
     [SerializeField] private SwingTrail dust;
+    [SerializeField] private CardPicker picker;
 
     private const float HiddenDrop = -460f; // Pixels, above the screen
-    private const int SlateLeft = 283; // Pixels from the left of the screen
+    private const int SlateLeft = 259; // Pixels from the left of the screen
     private const int SlateBottom = 399; // Pixels from the top of it
     private static readonly Vector2Int Screen = new(960, 540);
     private static readonly int ChalkID = Shader.PropertyToID("_Chalk");
     private static readonly int OpenID = Shader.PropertyToID("_Open");
     private static readonly int DropID = Shader.PropertyToID("_Drop");
     private static readonly int SwingID = Shader.PropertyToID("_Swing");
+    private static readonly int EraserID = Shader.PropertyToID("_Eraser");
     private static readonly int LampID = Shader.PropertyToID("_Lamp");
 
     private MeshRenderer meshRenderer;
@@ -30,6 +33,16 @@ public class GateManager : NetworkBehaviour
     private Mesh mesh;
     private ScoreBoard board;
     private Coroutine playing;
+    private bool isPicking; // The cards are dealt
+    private bool isOver; // Everyone has picked
+    private ScoreData[] pickers;
+    private readonly List<int> picked = new(); // Which of them are done
+    private int struck; // How many of those the board shows
+
+    private readonly BoardEraser eraser = new();
+    private float eraserAngle; // Degrees
+
+    private static readonly Vector2 Tray = new(574f, 398f); // The eraser's middle when it lies there, from the top left of the screen
 
     public GateConfig GetConfig() { return config; }
     public bool IsClosed() { return playing != null; }
@@ -73,6 +86,8 @@ public class GateManager : NetworkBehaviour
         SetOpen(1f);
         SetBoard(HiddenDrop, 0f);
         SetLamp(0f);
+        PlaceEraser(Tray, 0f, 0f);
+        picker.Clear();
     }
 
     private void SetOpen(float share) { material.SetFloat(OpenID, share); }
@@ -88,6 +103,11 @@ public class GateManager : NetworkBehaviour
     // The best first
     public void ShowScore(ScoreData[] scores, int round, bool isFinal) { ShowScoreRpc(scores, round, isFinal); }
 
+    // Everyone wipes the board. Whoever got cards picks one, and the others see who is still picking
+    public void StartPicking(ScoreData[] names) { StartPickingRpc(names); }
+    public void MarkPicked(int place) { MarkPickedRpc((byte)place); }
+    public void EndPicking() { EndPickingRpc(); }
+
     // Out of the way at once, for a match that starts over
     public void Cancel()
     {
@@ -101,9 +121,26 @@ public class GateManager : NetworkBehaviour
     {
         if (playing != null) StopCoroutine(playing);
 
+        isPicking = false;
+        isOver = false;
+        picked.Clear();
+        struck = 0;
         board.Write(scores, isFinal ? scores[0].name + "  WINS!" : "ROUND " + round);
         playing = StartCoroutine(Play(isFinal));
     }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void StartPickingRpc(ScoreData[] names)
+    {
+        pickers = names;
+        isPicking = true;
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void MarkPickedRpc(byte place) { picked.Add(place); }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void EndPickingRpc() { isOver = true; }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void CancelRpc()
@@ -125,6 +162,7 @@ public class GateManager : NetworkBehaviour
         yield return Hang(0f, config.markDelay, 0f);
         yield return Hang(config.markDelay, config.markTime, 1f);
         yield return Hang(config.markDelay + config.markTime, isFinal ? config.finalReadTime : config.readTime, 0f);
+        if (!isFinal) yield return Pick();
         yield return Lift();
         yield return Open();
 
@@ -206,6 +244,126 @@ public class GateManager : NetworkBehaviour
         Vector2 point = board.GetMarkPoint(share);
         dust.Puff(ToWorld(new Vector2(SlateLeft + point.x, SlateBottom - point.y)), 2, 28f);
     }
+
+    #region PICKING
+    private IEnumerator Pick()
+    {
+        while (!isPicking && !isOver) yield return null;
+
+        PlayerCardController mine = FindMine();
+        yield return Wipe(ScoreBoard.GetArea());
+        if (mine != null && mine.HasToPick())
+        {
+            yield return WriteTitle("PICK A CARD");
+            yield return picker.Throw(mine);
+            yield return picker.Choose(mine);
+            if (!isOver) yield return Wipe(ScoreBoard.GetTitleArea());
+            if (!isOver) yield return WriteTitle("WAITING ON OPPONENTS");
+        }
+        else
+        {
+            yield return WriteTitle("WAITING ON OPPONENTS");
+            board.WriteNames(pickers);
+            while (!isOver)
+            {
+                for (; struck < picked.Count; struck++) board.StrikeName(picked[struck]);
+                yield return null;
+            }
+
+            for (; struck < picked.Count; struck++) board.StrikeName(picked[struck]);
+        }
+
+        while (!isOver) yield return null;
+        yield return picker.PutAway(config.putAwayTime);
+    }
+
+    private static PlayerCardController FindMine()
+    {
+        foreach (PlayerNetworkController player in PlayerNetworkController.All)
+        {
+            if (player.IsPlayedHere()) return player.GetCardController();
+        }
+
+        return null;
+    }
+
+    // Takes the eraser out of the tray, wipes whatever is written there, and puts it back
+    private IEnumerator Wipe(Rect area)
+    {
+        if (!board.TryFindWriting(area, out Rect writing)) yield break;
+
+        eraser.Plan(writing, board);
+        yield return CarryEraser(Tray, ToScreen(eraser.GetStart()), eraser.GetAngle(0f), true);
+        AudioManager.Instance.Play(config.wipeSound);
+        yield return FollowEraser(Mathf.Min(config.wipeTime, eraser.GetLength() / config.wipeSpeed));
+        yield return CarryEraser(ToScreen(eraser.GetEnd()), Tray, 0f, false);
+        PlaceEraser(Tray, 0f, 0f);
+    }
+
+    private IEnumerator FollowEraser(float time)
+    {
+        Vector2 last = eraser.GetStart();
+        for (float passed = 0f; passed < time; passed += Time.deltaTime)
+        {
+            RubBoard(last, eraser.GetPlace(passed / time), eraser.GetAngle(passed / time));
+            last = eraser.GetPlace(passed / time);
+            yield return null;
+        }
+
+        RubBoard(last, eraser.GetEnd(), eraser.GetAngle(1f));
+    }
+
+    private void RubBoard(Vector2 from, Vector2 to, float angle)
+    {
+        board.Wipe(from, to, angle);
+        PlaceEraser(ToScreen(to), angle, 1f);
+        Vector2 felt = to + new Vector2(Random.Range(-20f, 20f), -8f);
+        if (Random.value < Time.deltaTime * 40f) dust.Puff(ToWorld(ToScreen(felt)), 1, 22f);
+    }
+
+    // In a bow, the way an arm moves, and to the right, where no card is in the way
+    private IEnumerator CarryEraser(Vector2 from, Vector2 to, float angle, bool isWiping)
+    {
+        const float fullWay = 260f; // Pixels. A shorter way takes less time
+
+        float startAngle = eraserAngle;
+        Vector2 way = to - from;
+        float time = config.eraserTime * Mathf.Clamp(way.magnitude / fullWay, 0.35f, 1.3f);
+        float startRoll = material.GetVector(EraserID).w;
+        Vector2 bow = new Vector2(-way.y, way.x) * (Random.Range(0.06f, 0.18f) * (way.y > 0f ? -1f : 1f));
+        for (float passed = 0f; passed < time; passed += Time.deltaTime)
+        {
+            float share = passed / time;
+            float moved = isWiping ? share * share * (3f - 2f * share) : 1f - (1f - share) * (1f - share); // Lets go softly
+            PlaceEraser(Vector2.Lerp(from, to, moved) + bow * Mathf.Sin(moved * Mathf.PI), Mathf.LerpAngle(startAngle, angle, moved), Mathf.Lerp(startRoll, isWiping ? 1f : 0f, moved));
+            yield return null;
+        }
+
+        PlaceEraser(to, angle, isWiping ? 1f : 0f);
+    }
+
+    // On the screen, from its top left. Roll 0 lies in the tray, 1 has its felt on the board
+    private void PlaceEraser(Vector2 place, float angle, float roll)
+    {
+        eraserAngle = angle;
+        material.SetVector(EraserID, new Vector4(Mathf.Round(place.x), Mathf.Round(place.y), angle * Mathf.Deg2Rad, roll));
+    }
+
+    private static Vector2 ToScreen(Vector2 onSlate) { return new Vector2(SlateLeft + onSlate.x, SlateBottom - onSlate.y); }
+
+    private IEnumerator WriteTitle(string title)
+    {
+        AudioManager.Instance.Play(config.writeSound);
+        board.PlanTitle(title);
+        for (float passed = 0f; passed < config.writeTime; passed += Time.deltaTime)
+        {
+            board.WriteTitle(passed / config.writeTime);
+            yield return null;
+        }
+
+        board.WriteTitle(1f);
+    }
+    #endregion
 
     private IEnumerator Lift()
     {

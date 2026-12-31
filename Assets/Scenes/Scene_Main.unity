@@ -8400,10 +8400,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.08020834
-    y: 0.66018516
-    width: 0.5
-    height: 0.5
+    x: 0
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 34
@@ -9283,6 +9283,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1033474786}
+  - {fileID: 1802759608}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &552053600
@@ -9301,6 +9302,7 @@ MonoBehaviour:
   config: {fileID: 11400000, guid: 58529f31523632749b12ef35aa1e3947, type: 2}
   font: {fileID: 11400000, guid: 466afacd21b92bb49b02c3239f676c6b, type: 2}
   dust: {fileID: 1033474783}
+  picker: {fileID: 1802759607}
 --- !u!23 &552053601
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -27400,6 +27402,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5675904446060674087, guid: 1052604226f7da54b819153329aaf748, type: 3}
   m_PrefabInstance: {fileID: 1781339618}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1802759606
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1802759608}
+  - component: {fileID: 1802759607}
+  m_Layer: 0
+  m_Name: Cards
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1802759607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802759606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96dab24e28d465048b4563977f55df44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: 186b3b83c9f4dac40b946cc73a1cba27, type: 2}
+  cardPrefab: {fileID: 1428100522456954134, guid: df3ad5ff315c210458762d35fd80b44e, type: 3}
+  dust: {fileID: 1033474783}
+--- !u!4 &1802759608
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802759606}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 552053599}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1826063431
 GameObject:
   m_ObjectHideFlags: 0

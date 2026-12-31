@@ -15,6 +15,9 @@ public class BotConfig : ScriptableObject
     public FloatRange attackPause = new(0.02f, 0.22f); // Seconds between two swings, on top of what the weapon needs
     public FloatRange shotPause = new(0.12f, 0.4f);
     [Range(0f, 1f)] public float dodgeChance = 0.6f; // Of getting out of the way of a swing
+    [Range(0f, 1f)] public float dashDodgeChance = 0.55f; // Dashes out of the way instead of jumping
+    [Range(0f, 1f)] public float dashInChance = 0.9f; // Each second he could dash at someone
+    [Range(0f, 1f)] public float mostTired = 0.6f; // How tired he can be and still dash, or he has nothing left to run with
     [Range(0f, 1f)] public float backOffChance = 0.45f; // After his own swing
     [Range(0f, 1f)] public float jumpAttackChance = 0.2f;
     [Range(0f, 1f)] public float kickChance = 0.2f;

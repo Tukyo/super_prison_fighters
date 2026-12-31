@@ -25,10 +25,10 @@ public struct ScoreData : INetworkSerializable
 /// </summary>
 public class ScoreBoard
 {
-    public static readonly Vector2Int Size = new(394, 274); // Pixels of slate, as in the gate's shader
+    public static readonly Vector2Int Size = new(442, 274); // Pixels of slate, as in the gate's shader
 
-    private const int NameRight = 172; // Where names end
-    private const int MarksLeft = 206;
+    private const int NameRight = 196; // Where names end
+    private const int MarksLeft = 230;
     private const int RowsTop = 224;
     private const int RowsHeight = 212;
     private const int MostSpacing = 52;
@@ -40,6 +40,10 @@ public class ScoreBoard
     private readonly PixelCanvas canvas = new(Size);
     private readonly BoardChalk chalk = new();
     private readonly HandLettering lettering = new();
+
+    private Vector2 titleStart;
+    private float titleLength;
+    private readonly List<Vector4> nameLines = new(); // Where to strike through each name, from and to
 
     // The mark that is still missing
     private Vector2 markFrom;
@@ -131,6 +135,90 @@ public class ScoreBoard
         Show(BoardChalk.White);
         canvas.Upload();
     }
+
+    #region PICKING
+    /// <summary>
+    /// The eraser goes over it, from one place to another. A trace always stays, like on a real board. The angle is in degrees.
+    /// </summary>
+    public void Wipe(Vector2 from, Vector2 to, float angle)
+    {
+        const float mostTrace = 34f; // Out of 255
+        const float step = 3f;
+
+        Vector2 along = Quaternion.Euler(0f, 0f, -angle) * Vector2.right;
+        Vector2 half = BoardEraser.Size * 0.5f;
+        int reach = Mathf.CeilToInt(half.magnitude);
+        int steps = Mathf.CeilToInt(Vector2.Distance(from, to) / step) + 1;
+        for (int i = 1; i <= steps; i++)
+        {
+            Vector2Int middle = Vector2Int.RoundToInt(Vector2.Lerp(from, to, i / (float)steps));
+            for (int y = -reach; y <= reach; y++)
+            {
+                for (int x = -reach; x <= reach; x++)
+                {
+                    bool isUnder = Mathf.Abs(x * along.x + y * along.y) <= half.x && Mathf.Abs(y * along.x - x * along.y) <= half.y;
+                    if (!isUnder) continue;
+
+                    Vector2Int place = middle + new Vector2Int(x, y);
+                    float streak = GetRandom(place.x / 2, place.y / 24);
+                    canvas.Fade(place.x, place.y, (byte)(streak * streak * mostTrace));
+                }
+            }
+        }
+
+        canvas.Upload();
+    }
+
+    public static Rect GetArea() { return new Rect(Vector2.zero, Size); }
+    public static Rect GetTitleArea() { return new Rect(0f, Size.y - 42f, Size.x, 42f); }
+
+    // What can still be read in an area. False when nothing can
+    public bool TryFindWriting(Rect within, out Rect writing) { return canvas.TryFindVisible(70, within, out writing); }
+
+    public void PlanTitle(string title)
+    {
+        lettering.Plan(font, title, TitleSize, 1f, Mathf.RoundToInt(2.2f * TitleSize));
+        titleStart = new Vector2((Size.x - lettering.Width) / 2, Size.y - 30);
+        titleLength = lettering.TotalLength;
+    }
+
+    // From 0 to 1
+    public void WriteTitle(float share)
+    {
+        chalk.Clear();
+        lettering.Draw(titleLength * share, (from, to) => chalk.DrawLine(titleStart + from, titleStart + to, TitleSize * 0.52f));
+        Show(BoardChalk.White);
+        canvas.Upload();
+    }
+
+    // Everyone who still has to pick
+    public void WriteNames(ScoreData[] names)
+    {
+        const float most = 34f;
+
+        nameLines.Clear();
+        float spacing = Mathf.Min(most, RowsHeight / (float)Mathf.Max(1, names.Length));
+        float letterSize = Mathf.Min(1.7f, spacing * 0.066f);
+        for (int i = 0; i < names.Length; i++)
+        {
+            int bottom = Mathf.RoundToInt(RowsTop - (RowsHeight - spacing * names.Length) * 0.4f - spacing * (i + 1));
+            float half = WriteText(names[i].name.ToString(), Size.x / 2, bottom, letterSize, BoardChalk.GetColor(names[i].color), 0.5f) * 0.5f + 5f;
+            float middle = bottom + HandFontData.Height * letterSize * 0.5f;
+            nameLines.Add(new Vector4(Size.x / 2 - half, middle - 1f, Size.x / 2 + half, middle + 2f));
+        }
+
+        canvas.Upload();
+    }
+
+    public void StrikeName(int place)
+    {
+        Vector4 line = nameLines[place];
+        chalk.Clear();
+        chalk.DrawLine(new Vector2(line.x, line.y), new Vector2(line.z, line.w), 1f);
+        Show(BoardChalk.White);
+        canvas.Upload();
+    }
+    #endregion
 
     private void Show(Color32 color)
     {

@@ -102,9 +102,10 @@ All picked by the user.
 - **The same card twice:** as often as you see it, and it gets stronger. A card that can't get stronger isn't shown again once you have it.
 - **No timer** by default, so nobody is rushed. The host can turn one on. The board shows who is still picking.
 - **Cards combine because they change the same few things:** blood, bones, throws, bullets and speed. A new card should touch at least one of them.
-- **Rarity**, from common to best: White, Green, Red, Orange, Purple, Holofoil. It's the card's border. Holofoil glimmers when it turns, like a rare collectible card.
-- **They look like real cards,** never drawn in chalk. For now they float in front of the board between rounds.
-- **A card has** its title on top, the rarity around the edges, a picture and a description. The description can be lore and doesn't have to say exactly what the card does.
+- **Rarity**, from common to best: White, Green, Red, Orange, Purple, Holofoil. It's the color of the tape. Holofoil is a crinkled foil wrapper that glimmers when the card turns.
+- **Inmates made them:** a page from a notebook, tape around the edges, a pen and a few colored pencils. The title and the text are in the same handwriting as the chalkboard. For now they float in front of the board between rounds.
+- **The picture is a doodle:** pen lines with pencil scribbled in, no shading, and usually a stick man it happens to. The user turned down everything that looked painted, because it looked like clipart.
+- **A card has** its title on top, the rarity around the edges, a picture and up to two short lines of text. The description can be lore and doesn't have to say exactly what the card does.
 - **Companions** are always Holofoil. The Rat is the first animal, to try out how they work. Other ideas: a guard dog, a crow and a leech.
 - **Hovering** a card turns it slightly toward the mouse. On a gamepad the right stick turns it, just for fun.
 - **Art:** every card gets its own picture, worked out together with the user, one step at a time.
@@ -114,6 +115,27 @@ All picked by the user.
 - **Too fast into a wall:** whoever gets launched into one at 30 units a second or more bursts (`crashSpeed`, and `crash...` on `GoreConfig`). It works for every launch, but only a kick with Steel Toes is that fast now.
 - **Modular:** adding a card is adding an asset to a registry. A card that only changes numbers needs no code, a card that does something new needs one small piece of its own.
 - **Materials:** everything that has a material gets it from one clear definition: how tough it is, how it falls and sounds, what it turns into, and tags like metal or eaten by acid. The idea is from SaltPeter, without its simulation. Reactions only run where something lands.
+
+## Picking
+
+1. The eraser is picked up out of the tray and rolls over, so its felt is on the board. It wipes the way the user drew it: held at a slant, long diagonal strokes down to the right with short pulls back, five or so, only where there is chalk. A lazy prisoner does it, so a bit of the score stays, but never of the title (`BoardEraser`).
+2. Whoever lost reads "PICK A CARD" instead of the round. The winner reads "WAITING ON OPPONENTS", with the names of everyone still picking. They get struck through one by one.
+3. Three cards are thrown onto the board from off screen, one after the other. They land a little crooked.
+4. Pointing at one turns it slightly, picking one keeps it, and the other two fall off. Mouse, keyboard or gamepad.
+5. Once everyone has picked, the board goes up and the next round starts.
+
+The board gets wider, about 470 pixels, so all three lie on it. The cards stay as big as they are, or the handwriting can't be read.
+
+- `RoundManager` deals and waits, `PlayerCardController` has what each one can choose from (only the server and his own machine know), `GateManager` plays it, `CardPicker` throws the cards and lets him choose, `CardView` is one card. Every time is on `CardConfig` and `GateConfig`.
+- Bots get cards too, and pick one at random after a few seconds.
+- No hints about what a card does. Finding out is part of the fun.
+- **A new drawing:** `Tools/Art/Cards/export_cards.py` writes it out, and it goes into the `CardData`.
+- [x] Checked: losing and winning a round against bots, and through Relay with the client picking on a gamepad
+- [ ] Tested by the user
+- [ ] The foil of a Holofoil in the shader, with the first card that needs it
+- [ ] A timer the host can turn on
+
+**How a card is drawn:** like everything else, by a shader. Its doodle is stored as a few colors for each pixel, and the shader adds paper, tape, foil and turning.
 
 ## How the odds could work
 
@@ -147,9 +169,11 @@ So about 1 pick in 17 shows a Holofoil.
 
 - [x] Every player gets their own stats, sent by the server
 - [x] `CardData`, `CardID` and `CardRegistry`
-- [ ] Dealing three cards to everyone who lost
-- [ ] The look of a card, drawn first and picked by the user
-- [ ] Picking on the chalkboard between rounds, with the easy cards
+- [x] Dealing three cards to everyone who lost: a rarity by the odds first, then a card of it. Only cards in `CardRegistry`, so only those that work
+- [x] The look of a card, picked by the user: "about 100 times better in every possible way" (`Tools/Art/Cards/handmade.py`)
+- [x] One card for each rarity: "they all look good to me"
+- [x] All 47 cards drawn (`Tools/Art/Cards/cards.py`), approved by the user
+- [x] Picking on the chalkboard between rounds, with the easy cards
 - [x] One definition for each material
 - [ ] Adamantium, Acid Blood and the rest that need materials
 - [ ] The medium and big cards

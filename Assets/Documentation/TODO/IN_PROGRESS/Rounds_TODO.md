@@ -54,6 +54,7 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - [x] The bots, the rays, materializing and the rounds played by the user
 
 ## Later
-- [ ] Upgrade cards
+- [x] Upgrade cards, see [Cards](Cards_TODO.md). The break waits until everyone has picked
+- [ ] Bots that use every movement. They dash now: out of the way of swings, charges and shots, at someone, and out of the rays. Missing: slides, wall jumps, wall kicks and a second jump
 - [ ] Sounds: materializing, your own flash, the warning, the ray, slag, burning, winning a round, a tie, the match
 - [ ] Fighting bots in the real game, without the editor (PVE). The bots themselves are there

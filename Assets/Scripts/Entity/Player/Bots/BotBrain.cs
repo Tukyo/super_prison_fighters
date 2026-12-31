@@ -37,6 +37,8 @@ public class BotBrain
     private float dodgeUntil;
     private float dodgeWay;
     private int seenSwing; // The last one he made up his mind about
+    private int seenShot;
+    private bool isDashingAway; // Dodges with a dash this time
 
     private float jumpUntil;
     private float jumpWay;
@@ -180,10 +182,19 @@ public class BotBrain
 
         input.move = away;
         input.isSprintHeld = true;
+        input.isDashPressed = CanDash(state);
         return true;
     }
 
-    // Sees a swing or a charge coming, and after a moment he jumps over it, or back
+    // Whenever a person could, as long as he isn't too tired to run afterwards
+    private bool CanDash(PlayerMoveState state)
+    {
+        bool isReady = state.dashCooldownTimer <= 0f || state.dashCount < self.GetCardController().GetStat(StatID.Dashes, 1f);
+        bool isBusy = state.IsDashing() || state.IsOnLedge() || state.launchTimer > 0f || state.melee.isLocked;
+        return isReady && !isBusy && !state.isSpent && !state.HasNoLegs() && state.exertion < config.mostTired;
+    }
+
+    // Sees a swing, a charge or a shot coming, and after a moment he jumps over it, or back, or dashes through it
     private bool TryDodge(PlayerMoveState state, Vector2 toTarget, ref PlayerInputState input)
     {
         MeleeState theirs = target.GetPlayerController().GetMoveState().melee;
@@ -192,8 +203,18 @@ public class BotBrain
         if (isComing && theirs.count != seenSwing)
         {
             seenSwing = theirs.count;
+            isDashingAway = Random.value < config.dashDodgeChance;
             if (Random.value < config.dodgeChance) dodgeAt = Time.time + config.reactionTime.GetRandom();
         }
+
+        int shots = target.GetPlayerController().GetMoveState().weapon.shotCount;
+        if (shots != seenShot && Mathf.Abs(toTarget.y) < 2f) // The next one won't hit him
+        {
+            isDashingAway = true;
+            if (Random.value < config.dodgeChance * config.dashDodgeChance) dodgeAt = Time.time + config.reactionTime.GetRandom();
+        }
+
+        seenShot = shots;
 
         if (Time.time >= dodgeAt)
         {
@@ -201,7 +222,9 @@ public class BotBrain
             dodgeUntil = Time.time + Random.Range(0.18f, 0.35f);
             dodgeWay = theirs.isSprintAttack ? Mathf.Sign(toTarget.x) : -Mathf.Sign(toTarget.x); // Over a charge, away from a swing
             isCharging = false;
-            input.isJumpPressed = theirs.isSprintAttack || Random.value < 0.5f;
+            input.isDashPressed = isDashingAway && CanDash(state);
+            if (input.isDashPressed) dodgeWay = weapon.IsGun() ? -Mathf.Sign(toTarget.x) : Mathf.Sign(toTarget.x); // Nothing can hit him, so he goes right past
+            else input.isJumpPressed = theirs.isSprintAttack || Random.value < 0.5f;
         }
 
         if (Time.time >= dodgeUntil) return false;
@@ -244,6 +267,8 @@ public class BotBrain
         bool isInReach = distance < reach * 0.92f;
         input.move = isInReach ? GetDance(way) : way;
         input.isSprintHeld = !isInReach && state.exertion < 0.85f;
+        bool isDashRange = distance > 2.5f && distance < 7f;
+        if (isDashRange && CanDash(state) && Random.value < config.dashInChance * Time.fixedDeltaTime) input.isDashPressed = true;
         if (!isInReach) return;
 
         if (!Swing(state, ref input)) return;
@@ -333,6 +358,7 @@ public class BotBrain
         input.move = distance > tooFar ? way : distance < tooClose ? -way : GetDance(way);
         input.isSprintHeld = distance < tooClose || distance > tooFar;
         if (state.IsGrounded() && Random.value < 0.6f * Time.fixedDeltaTime) input.isJumpPressed = true;
+        if (distance < tooClose && CanDash(state) && Random.value < config.dashInChance * 3f * Time.fixedDeltaTime) input.isDashPressed = true;
         if (Time.time < nextAttack || !CanSee(state.position, toTarget)) return;
 
         nextAttack = Time.time + config.shotPause.GetRandom();

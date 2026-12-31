@@ -79,4 +79,7 @@ public class CardData : ScriptableObject
     public CardRarity rarity;
     public bool isUnique; // Doesn't get stronger, so nobody gets it twice
     public List<StatChange> changes = new();
+
+    [HideInInspector] public Color32[] colors; // The drawing, from Tools/Art/Cards. A pixel is 0 when empty, otherwise 1 + its color
+    [HideInInspector] public byte[] pixels; // Row by row from the bottom, as big as CardView.Size
 }

@@ -61,7 +61,10 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
   - [ ] Opening: 1 or 2 takes
   - [ ] The board dropping on its chains, and getting pulled up again
   - [ ] Chalk strokes: about 6 short takes
-  - [ ] Wiping the board, for the upgrades later
+  - [ ] Wiping the board: one long wipe back and forth (0.85 s), and a short one (0.3 s)
+  - [ ] Writing a few words in chalk (0.5 s)
+  - [ ] A card thrown through the air, and slapping onto the board: a few takes each
+  - [ ] Pointing at a card, picking one, and the others dropping off
   - [ ] The survivor un-materializing
 - [ ] Music in fights
 

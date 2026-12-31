@@ -387,6 +387,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   registry: {fileID: 11400000, guid: 333933aa403ecdd4888a461a02a566ad, type: 2}
+  config: {fileID: 11400000, guid: 186b3b83c9f4dac40b946cc73a1cba27, type: 2}
 --- !u!1 &4247575463898237281
 GameObject:
   m_ObjectHideFlags: 0

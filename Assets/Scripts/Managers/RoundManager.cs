@@ -39,6 +39,11 @@ public class RoundManager : MonoBehaviour
     private bool isWon; // The match, and not just over because everyone else left
     private bool hasVanished;
     private bool hasShownScore;
+    private bool hasDealt;
+    private float lastPick; // When the last one chose his card
+    private float opensAt; // The gate, 0 until everyone has picked
+    private readonly List<PlayerCardController> pickers = new(); // Everyone who lost, in the order the board has them
+    private readonly HashSet<PlayerCardController> donePickers = new();
     private RoundPhase phase = RoundPhase.Alone;
     private int round;
     private float phaseTime; // Seconds since it began
@@ -138,6 +143,7 @@ public class RoundManager : MonoBehaviour
         phaseTime += Time.fixedDeltaTime;
         if (phase != RoundPhase.Alone && phase != RoundPhase.Over && sides.Count < 2)
         {
+            gate.Cancel(); // Nobody is left to pick
             EndMatch();
             return;
         }
@@ -149,8 +155,8 @@ public class RoundManager : MonoBehaviour
                 else if (phaseTime >= config.aloneTime) LetAlonePlay();
                 break;
             case RoundPhase.Break:
-                if (IsBetweenRounds()) RunGate(GetCleaningTime());
-                if (phaseTime >= GetBreakTime()) StartRound();
+                if (IsBetweenRounds()) RunPicking();
+                else if (phaseTime >= GetBreakTime()) StartRound();
                 break;
             case RoundPhase.Arriving:
                 if (phaseTime >= arrival.GetTotalTime()) StartFighting();
@@ -194,21 +200,73 @@ public class RoundManager : MonoBehaviour
         lastAliveSides.UnionWith(aliveSides);
     }
 
-    private float GetBreakTime()
-    {
-        if (round == 0) return config.startTime;
-        if (tiedSides.Count > 0) return config.suddenDeathTime;
-        return GetCleaningTime() + GetGateTime(false);
-    }
+    private float GetBreakTime() { return round == 0 ? config.startTime : config.suddenDeathTime; }
 
     private float GetCleaningTime() { return cleaningTime > 0f ? cleaningTime + config.afterCleaningTime : config.quietBreakTime; }
-    private float GetEndTime() { return isWon ? config.quietBreakTime + GetGateTime(true) : config.endTime; }
+    private float GetEndTime() { return isWon ? config.quietBreakTime + GetScoreEnd(true) + gate.GetConfig().liftTime : config.endTime; }
 
-    // From when whoever is left disappears until the gate opens again
-    private float GetGateTime(bool isFinal)
+    // From when whoever is left disappears until everyone has read the score
+    private float GetScoreEnd(bool isFinal)
     {
         GateConfig times = gate.GetConfig();
-        return times.vanishTime + times.emptyTime + times.GetTimeUntilOpen(isFinal);
+        return times.vanishTime + times.emptyTime + times.GetScoreTime(isFinal);
+    }
+
+    // The score, then a card for everyone who lost. It takes as long as they need
+    private void RunPicking()
+    {
+        RunGate(GetCleaningTime());
+        if (!hasDealt)
+        {
+            if (phaseTime >= GetCleaningTime() + GetScoreEnd(false)) DealCards();
+            return;
+        }
+
+        if (opensAt == 0f)
+        {
+            if (IsAnyoneStillPicking()) lastPick = phaseTime;
+            if (phaseTime < lastPick + gate.GetConfig().afterPickTime) return;
+
+            gate.EndPicking();
+            opensAt = phaseTime + gate.GetConfig().putAwayTime + gate.GetConfig().liftTime;
+        }
+
+        if (phaseTime >= opensAt) StartRound();
+    }
+
+    private void DealCards()
+    {
+        hasDealt = true;
+        lastPick = phaseTime;
+        pickers.Clear();
+        donePickers.Clear();
+        List<ScoreData> names = new();
+        List<ScoreData> scores = ListFighters();
+        for (int i = 0; i < fighters.Count; i++)
+        {
+            if (hasWinner && winner == GetSide(fighters[i])) continue;
+
+            PlayerCardController cards = fighters[i].GetCardController();
+            cards.Deal();
+            pickers.Add(cards);
+            names.Add(scores[i]);
+        }
+
+        gate.StartPicking(names.ToArray());
+    }
+
+    // Also tells the board who is done. Whoever left doesn't hold anyone up
+    private bool IsAnyoneStillPicking()
+    {
+        bool isAnyone = false;
+        for (int i = 0; i < pickers.Count; i++)
+        {
+            bool isPicking = pickers[i] != null && pickers[i].IsSpawned && pickers[i].HasToPick();
+            isAnyone |= isPicking;
+            if (!isPicking && donePickers.Add(pickers[i])) gate.MarkPicked(i);
+        }
+
+        return isAnyone;
     }
 
     // Whoever is left disappears, and then everyone sees the score
@@ -232,6 +290,14 @@ public class RoundManager : MonoBehaviour
 
     private ScoreData[] ListScores()
     {
+        List<ScoreData> scores = ListFighters();
+        scores.Sort((a, b) => a.wins != b.wins ? b.wins.CompareTo(a.wins) : b.isWinner.CompareTo(a.isWinner));
+        return scores.ToArray();
+    }
+
+    // In the same order as they are in the list
+    private List<ScoreData> ListFighters()
+    {
         List<ScoreData> scores = new();
         int bots = 0;
         foreach (PlayerNetworkController fighter in fighters)
@@ -244,8 +310,7 @@ public class RoundManager : MonoBehaviour
             scores.Add(new ScoreData { name = shownName, color = color, wins = (byte)count, isWinner = hasWinner && winner == GetSide(fighter) });
         }
 
-        scores.Sort((a, b) => a.wins != b.wins ? b.wins.CompareTo(a.wins) : b.isWinner.CompareTo(a.isWinner));
-        return scores.ToArray();
+        return scores;
     }
 
     private void SetPhase(RoundPhase newPhase)
@@ -254,6 +319,8 @@ public class RoundManager : MonoBehaviour
         phaseTime = 0f;
         hasVanished = false;
         hasShownScore = false;
+        hasDealt = false;
+        opensAt = 0f;
     }
 
     #region MATCH

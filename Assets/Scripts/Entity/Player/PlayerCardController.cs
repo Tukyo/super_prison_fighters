@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ public class PlayerCardController : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private CardRegistry registry;
+    [SerializeField] private CardConfig config;
 
     private static readonly int StatCount = System.Enum.GetValues(typeof(StatID)).Length;
 
@@ -16,7 +18,12 @@ public class PlayerCardController : NetworkBehaviour
     private readonly float[] added = new float[StatCount];
     private readonly float[] multiplied = new float[StatCount];
 
+    private int[] offered = System.Array.Empty<int>(); // CardIDs he can choose from now. Only the server and his own machine know them
+    private float botPickAt;
+
     public CardRegistry GetRegistry() { return registry; }
+    public IReadOnlyList<int> GetOffered() { return offered; }
+    public bool HasToPick() { return offered.Length > 0; }
 
     public override void OnNetworkSpawn()
     {
@@ -56,7 +63,90 @@ public class PlayerCardController : NetworkBehaviour
     }
 
     // Server only
-    public void TakeAll() { cards.Clear(); }
+    public void TakeAll()
+    {
+        cards.Clear();
+        offered = System.Array.Empty<int>();
+    }
+
+    #region CHOOSING
+    // Server only
+    public void Deal()
+    {
+        offered = Draw();
+        if (TryGetComponent(out PlayerDummyController _)) botPickAt = Time.time + config.botPickTime.GetRandom();
+        else OfferRpc(offered);
+    }
+
+    [Rpc(SendTo.Owner)]
+    private void OfferRpc(int[] ids) { offered = ids; }
+
+    // By the person at this machine
+    public void Choose(int place)
+    {
+        ChooseRpc(place);
+        if (!IsServer) offered = System.Array.Empty<int>();
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    private void ChooseRpc(int place)
+    {
+        if (place < 0 || place >= offered.Length) return;
+
+        Give((CardID)offered[place]);
+        offered = System.Array.Empty<int>();
+    }
+
+    void FixedUpdate()
+    {
+        bool isBotReady = IsSpawned && IsServer && HasToPick() && botPickAt > 0f && Time.time >= botPickAt;
+        if (isBotReady) ChooseRpc(Random.Range(0, offered.Length));
+    }
+
+    // All different, and none he can't use anymore
+    private int[] Draw()
+    {
+        List<CardRegistry.Entry> left = new();
+        foreach (CardRegistry.Entry entry in registry.entries)
+        {
+            if (!entry.data.isUnique || Count(entry.id) == 0) left.Add(entry);
+        }
+
+        int[] drawn = new int[Mathf.Min(config.count, left.Count)];
+        for (int i = 0; i < drawn.Length; i++)
+        {
+            CardRarity rarity = PickRarity(left);
+            List<CardRegistry.Entry> matching = left.FindAll(entry => entry.data.rarity == rarity);
+            CardRegistry.Entry picked = matching[Random.Range(0, matching.Count)];
+            left.Remove(picked);
+            drawn[i] = (int)picked.id;
+        }
+
+        return drawn;
+    }
+
+    // Only one that still has cards
+    private CardRarity PickRarity(List<CardRegistry.Entry> left)
+    {
+        float total = 0f;
+        HashSet<CardRarity> rarities = new();
+        foreach (CardRegistry.Entry entry in left)
+        {
+            if (rarities.Add(entry.data.rarity)) total += config.odds[(int)entry.data.rarity];
+        }
+
+        float place = Random.value * total;
+        CardRarity picked = left[0].data.rarity;
+        foreach (CardRarity rarity in rarities)
+        {
+            picked = rarity;
+            place -= config.odds[(int)rarity];
+            if (place < 0f) break;
+        }
+
+        return picked;
+    }
+    #endregion
 
     private void CountUp()
     {

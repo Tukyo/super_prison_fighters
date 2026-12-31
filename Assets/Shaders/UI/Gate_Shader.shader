@@ -8,6 +8,7 @@ Shader "Custom/Gate_Shader"
         [HideInInspector] _Drop ("Drop", Float) = -500
         [HideInInspector] _Swing ("Swing", Float) = 0
         [HideInInspector] _Lamp ("Lamp", Float) = 0
+        [HideInInspector] _Eraser ("Eraser", Vector) = (0, 0, 0, 0)
     }
 
     SubShader
@@ -30,7 +31,7 @@ Shader "Custom/Gate_Shader"
             // Everything in pixels from the top left of the screen
             #define SCREEN float2(960, 540)
             #define MIDDLE 480
-            #define BOARD float4(270, 112, 420, 300) // Its top left, then its size
+            #define BOARD float4(246, 112, 468, 300) // Its top left, then its size
             #define FRAME 13
             #define CHAIN_FROM_SIDE 34
 
@@ -40,6 +41,7 @@ Shader "Custom/Gate_Shader"
                 float _Drop; // Pixels the board is lower than where it hangs
                 float _Swing; // Degrees
                 float _Lamp; // 0 off, 1 on
+                float4 _Eraser; // Its middle on the screen, how far it is turned (radians), and how far it is rolled over: 0 lies in the tray, 1 has its felt against the board
             CBUFFER_END
 
             TEXTURE2D(_Chalk); // What's written on it. Alpha is how much of it covers the slate
@@ -171,6 +173,34 @@ Shader "Custom/Gate_Shader"
                 return true;
             }
 
+            // In the tray its side shows, wood with felt under it. In a hand it rolls over until only its wooden back shows
+            bool FindEraser(float2 pixel, out float3 color)
+            {
+                float2 turn;
+                sincos(_Eraser.z, turn.x, turn.y);
+                float2 away = pixel + 0.5 - _Eraser.xy;
+                float2 roll;
+                sincos(_Eraser.w * HALF_PI, roll.x, roll.y);
+                float back = round(30 * roll.x);
+                float side = round(14 * roll.y);
+                float2 at = floor(float2(away.x * turn.y + away.y * turn.x, away.y * turn.y - away.x * turn.x) + float2(38, (back + side) * 0.5)); // From its top left corner
+                color = 0;
+                if (any(at < 0) || at.x >= 76 || at.y >= back + side) return false;
+
+                if (at.y < back)
+                {
+                    bool isDark = at.y >= back - 1 || at.x >= 75;
+                    bool isGroove = at.x >= 10 && at.x < 66 && abs(at.y - floor(back * 0.5)) < 1; // Where fingers hold it
+                    color = at.y < 1 || at.x < 1 ? float3(205, 150, 98) : isDark ? float3(96, 60, 34) : isGroove ? float3(122, 78, 45) : float3(160, 106, 62);
+                    return true;
+                }
+
+                at.y = (at.y - back) * 14 / side;
+                if (at.y >= 9) color = at.y >= 13 ? float3(52, 52, 58) : float3(74, 74, 80);
+                else color = at.y < 1 || at.x < 1 ? float3(185, 129, 80) : at.y >= 8 || at.x >= 75 ? float3(96, 60, 34) : float3(138, 90, 52);
+                return true;
+            }
+
             // The board and its chains, where they hang when nothing moves
             bool FindBoard(float2 pixel, out float3 color)
             {
@@ -215,8 +245,9 @@ Shader "Custom/Gate_Shader"
                     if (chalkStick.r > 0) color = chalkStick * (stick < 2 ? 1 : 0.7);
                 }
 
-                float eraser = at.y - (BOARD.w - 16);
-                if (at.x >= 300 && at.x < 334 && eraser >= 0 && eraser < 9) color = eraser < 1 ? float3(185, 129, 80) : eraser < 5 ? float3(138, 90, 52) : float3(74, 74, 80);
+                float3 eraser;
+                if (FindEraser(pixel, eraser)) color = eraser;
+                else if (_Eraser.w > 0 && FindEraser(pixel - float2(3, 5) * _Eraser.w, eraser)) color *= 0.55;
 
                 float3 bolt;
                 float2 fromCorner = float2(fromEdge.x, min(at.y, BOARD.w - 1 - at.y)) - 7;

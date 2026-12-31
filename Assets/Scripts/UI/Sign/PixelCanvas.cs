@@ -27,6 +27,33 @@ public class PixelCanvas
         if (x >= 0 && x < width && y >= 0 && y < height) pixels[y * width + x] = color;
     }
 
+    // Never more of it than this
+    public void Fade(int x, int y, byte most)
+    {
+        if (x < 0 || x >= width || y < 0 || y >= height) return;
+
+        int place = y * width + x;
+        if (pixels[place].a > most) pixels[place].a = most;
+    }
+
+    // Around everything within an area that covers at least that much
+    public bool TryFindVisible(byte least, Rect within, out Rect area)
+    {
+        Vector2Int min = new(width, height);
+        Vector2Int max = new(-1, -1);
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            Vector2Int place = new(i % width, i / width);
+            if (pixels[i].a < least || !within.Contains((Vector2)place)) continue;
+
+            min = Vector2Int.Min(min, place);
+            max = Vector2Int.Max(max, place);
+        }
+
+        area = Rect.MinMaxRect(min.x, min.y, max.x + 1, max.y + 1);
+        return max.x >= 0;
+    }
+
     public void Clear() { System.Array.Clear(pixels, 0, pixels.Length); }
 
     public void Fill(int x, int y, int fillWidth, int fillHeight, Color32 color)
