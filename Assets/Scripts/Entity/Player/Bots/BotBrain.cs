@@ -68,6 +68,8 @@ public class BotBrain
 
         Vector2 toTarget = target != null ? (Vector2)target.transform.position - state.position : new Vector2(player.GetAim().x, 0f);
         input.aim = Aim(toTarget);
+        input.aimDistance = toTarget.magnitude;
+        input.isAbilityPressed = target != null && Random.value < 0.004f; // Now and then, if he has a card for it
         if (TryEscapeRay(state, ref input)) return;
 
         bool isBusyDodging = target != null && TryDodge(state, toTarget, ref input);
@@ -165,8 +167,9 @@ public class BotBrain
         if (isAimingHigh) toTarget.y += HeadHeight;
         if (weapon.IsGun() && target != null)
         {
-            const float bulletSpeed = 45f; // About
-            toTarget += target.GetPlayerController().GetMoveState().velocity * (toTarget.magnitude / bulletSpeed);
+            float flying = toTarget.magnitude / weapon.GetBulletSpeed();
+            toTarget += target.GetPlayerController().GetMoveState().velocity * flying;
+            toTarget += Vector2.up * (weapon.GetBulletFall() * flying * flying * 0.5f); // It drops on the way
         }
 
         return (Quaternion.Euler(0f, 0f, aimOff) * toTarget).normalized;

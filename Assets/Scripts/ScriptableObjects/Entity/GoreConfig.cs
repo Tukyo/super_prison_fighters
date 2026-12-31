@@ -4,6 +4,7 @@ using UnityEngine;
 public class GoreConfig : ScriptableObject
 {
     [Header("References")]
+    public MatterConfig matter; // How everything flies
     public MaterialRegistry materials; // How tough flesh, bone and organs are
 
     [Header("Hitting A Wall")]
@@ -18,7 +19,6 @@ public class GoreConfig : ScriptableObject
     [Header("Severed Pieces")]
     public SeveredPiece piecePrefab;
     public int smallestPiece = 4; // Pixels; anything smaller falls off as loose matter
-    public float pieceGravity = 45f;
     [Range(0f, 1f)] public float pieceBounciness = 0.25f;
     [Range(0f, 1f)] public float pieceFriction = 0.45f;
     public FloatRange pieceSpin = new(-500f, 500f); // Degrees per second

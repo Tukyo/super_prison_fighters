@@ -34,6 +34,7 @@ public class PlayerMeleeController : MonoBehaviour
 
     // On the server, and on the machine of whoever is playing him
     private readonly HashSet<Object> struck = new(); // By this swing, so it hits everything once
+    private readonly HashSet<PlayerNetworkController> cutByDash = new();
     private int struckCount;
     private bool hasHitSomething;
 
@@ -111,6 +112,9 @@ public class PlayerMeleeController : MonoBehaviour
         HitForce force = HitForce.Normal;
         if (data.isPunch) force.power = cards.GetStat(StatID.Punch_Power, 1f);
         if (data == kick) force.push = cards.GetStat(StatID.Kick_Push, 1f);
+        force.power *= playerController.GetMomentum();
+        force.isEndless = cards.Count(CardID.Blood_Moon) > 0;
+        force.attacker = networkController;
         return force;
     }
 
@@ -255,6 +259,7 @@ public class PlayerMeleeController : MonoBehaviour
         AttackData attack = data.attack;
         Vector2 start = GetStart(state, data);
         Vector2 direction = data.GetStrikeWay(aim, state.melee.time);
+        if (isReal && data == kick) KickWeapon(state, aim);
         float reach = data.reach * PixelScale.UnitsPerPixel;
 
         RaycastHit2D wall = Physics2D.Raycast(start, direction, reach, attack.solidLayers);
@@ -280,6 +285,19 @@ public class PlayerMeleeController : MonoBehaviour
         SoundHit(attack, surface.GetID(), wall.point, isReal);
     }
 
+    // Off the floor and toward where he aims, with the Field Goal card
+    private void KickWeapon(PlayerMoveState state, Vector2 aim)
+    {
+        float speed = cards.GetStat(StatID.Kick_Launch, 0f) * weaponController.GetHandling().throwSpeed;
+        if (speed <= 0f) return;
+
+        DroppedWeapon found = DroppedWeapon.FindNearest(state.position, weaponController.GetHandling().pickUpReach * PixelScale.UnitsPerPixel);
+        if (found == null || found.IsStuck() || !struck.Add(found)) return;
+
+        Vector2 way = new Vector2(aim.x, Mathf.Max(aim.y, 0.05f)).normalized;
+        found.KickAway(networkController, way * speed + Vector2.up * weaponController.GetHandling().throwLift, playerController.GetMomentum());
+    }
+
     public void SoundHit(AttackData attack, MaterialID surface, Vector2 place, bool isReal)
     {
         if (attack.hitSounds == null) return; // Has none yet
@@ -302,7 +320,41 @@ public class PlayerMeleeController : MonoBehaviour
             struck.Add(target);
             hasHitSomething = true;
             SoundHit(attack, body.GetOutside(segment, cell), start + direction * distance, isReal);
-            if (isReal) target.GetDamageController().HitBody(pose, segment, cell, direction, attack, force);
+            if (!isReal || !target.GetDamageController().HitBody(pose, segment, cell, direction, attack, force)) continue;
+
+            bool isStuck = playerController.GetMoveState().melee.move == MeleeMove.Punch && target.GetCardController().Count(CardID.Thick_Skin) > 0;
+            if (isStuck) weaponController.LoseIn(target, segment, cell, direction);
+        }
+    }
+
+    /// <summary>
+    /// Server only, after each tick. The Razor Dash card cuts everyone he dashes through, once.
+    /// </summary>
+    public void StrikeDash(float rewindTicks)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        int copies = cards.Count(CardID.Razor_Dash);
+        if (!state.IsDashing() || copies == 0)
+        {
+            cutByDash.Clear();
+            return;
+        }
+
+        CardConfig config = cards.GetConfig();
+        Vector2 way = state.dashExitSpeed > 0f ? Vector2.right : Vector2.left;
+        float reach = config.razorDash.reach * PixelScale.UnitsPerPixel;
+        HitForce force = new() { power = copies, depth = 1f, push = 1f, isEndless = cards.Count(CardID.Blood_Moon) > 0, attacker = networkController };
+        foreach (PlayerNetworkController target in PlayerNetworkController.All)
+        {
+            if (target == networkController || cutByDash.Contains(target) || !target.TryGetPastBody(rewindTicks, out Vector2 center, out PixelPose pose)) continue;
+
+            PixelBody body = target.GetPlayerController().GetPixelBody();
+            Vector2 start = state.position + Vector2.up * (4f * PixelScale.UnitsPerPixel) - way * reach;
+            if (!body.TryHitPixel(pose, start - center, way, reach * 2f, config.razorDash.attack.size.y, out float distance, out BodySegment segment, out Vector2Int cell)) continue;
+
+            cutByDash.Add(target);
+            SoundHit(config.razorDash.attack, body.GetOutside(segment, cell), start + way * distance, true);
+            target.GetDamageController().HitBody(pose, segment, cell, way, config.razorDash.attack, force);
         }
     }
 
@@ -439,7 +491,7 @@ public class PlayerMeleeController : MonoBehaviour
         MeleeState melee = playerController.GetMoveState().melee;
         MeleeData data = GetData(melee.move);
         bool isTooEarly = touch.isPushed && !melee.isSprintAttack && shownExtended < 0.5f; // He may still swing clear of it
-        if (data == null || isTooEarly) return;
+        if (data == null || data == throwing || isTooEarly) return; // A throw is only the arm, whatever he holds by now
 
         hasTouchedWall = true;
         stoppedAt = Mathf.Lerp(lastExtended, shownExtended, touch.isPushed ? 1f : touch.share);

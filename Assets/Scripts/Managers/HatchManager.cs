@@ -31,6 +31,7 @@ public class HatchManager : NetworkBehaviour
     private bool hasLastEntry;
     private float timeLeft;
     private bool isRunning;
+    private int nextHatch; // Known ahead, for the Inside Man card
 
     public int GetHatchCount() { return hatches.Length; }
     public int GetPoolCount() { return pool.Count; }
@@ -65,12 +66,14 @@ public class HatchManager : NetworkBehaviour
         hasLastEntry = false;
         FillPool();
         timeLeft = config.interval.GetRandom();
+        PickNext();
     }
 
     // Also calls off whatever was about to come out
     public void StopTimer()
     {
         isRunning = false;
+        TellNext(false);
         if (deliveries.Count == 0) return;
 
         deliveries.Clear();
@@ -92,7 +95,24 @@ public class HatchManager : NetworkBehaviour
         if (timeLeft > 0f) return;
 
         timeLeft = config.interval.GetRandom();
-        OpenRandom();
+        if (hatches[nextHatch].IsBusy()) OpenRandom();
+        else Open(nextHatch);
+        PickNext();
+    }
+
+    private void PickNext()
+    {
+        nextHatch = Random.Range(0, hatches.Length);
+        TellNext(true);
+    }
+
+    private void TellNext(bool isShown)
+    {
+        foreach (PlayerNetworkController player in PlayerNetworkController.All)
+        {
+            PlayerCardController cards = player.GetCardController();
+            if (cards.Count(CardID.Inside_Man) > 0) cards.MarkHatchRpc(isShown, hatches[nextHatch].GetMouth(), hatches[nextHatch].GetDirection());
+        }
     }
 
     public void OpenRandom()

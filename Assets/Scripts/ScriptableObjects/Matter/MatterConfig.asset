@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   materials: {fileID: 11400000, guid: 4ad43e88ad775044f905f206a38a7199, type: 2}
   gravity: 45
+  bloodDensity: 800
+  bodyEnergy: 24000
   bloodWeight: 2.5
   lift:
     Min: 0

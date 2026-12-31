@@ -23,6 +23,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private HealthController healthController;
     private PlayerDamageController damageController;
     private PlayerCardController cardController;
+    private PlayerGroundCards groundCards; // Server only
     private PlayerDummyController dummy; // Null for people
     private PrisonerLook look; // Random until the person playing sends theirs
     private bool hasLook;
@@ -64,6 +65,7 @@ public class PlayerNetworkController : NetworkBehaviour
         damageController = GetComponent<PlayerDamageController>();
         cardController = GetComponent<PlayerCardController>();
         dummy = GetComponent<PlayerDummyController>();
+        groundCards = new PlayerGroundCards(this);
         if (IsPlayedHere()) TakeLook(playerController.GetLookConfig().GetMyLook());
         else if (!hasLook) TakeLook(PrisonerLook.CreateRandom(playerController.GetLookConfig()));
         playerController.Initialize(transform.position, look, IsServer || IsOwner);
@@ -196,7 +198,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private ShotData CreateShot(PlayerInputState input, int tick)
     {
         PlayerMoveState state = playerController.GetMoveState();
-        return new ShotData { tick = tick, weapon = state.weapon.id, position = state.position + playerController.GetShoulderOffset(), aim = input.aim, shotNumber = state.weapon.shotCount };
+        return new ShotData { tick = tick, weapon = state.weapon.id, position = state.position + playerController.GetShoulderOffset(), aim = input.aim, shotNumber = state.weapon.shotCount, isBlood = state.weapon.isBloodShot };
     }
 
     #region OWNER
@@ -250,6 +252,8 @@ public class PlayerNetworkController : NetworkBehaviour
     private void SimulateOnServer()
     {
         int serverTick = GetServerTick();
+        playerController.SetAdrenaline(healthController.GetHealth());
+        groundCards.Run();
 
         if (IsOwner) SimulateInput(TakeInput(0), 0f);
         else SimulateQueuedInputs();
@@ -283,12 +287,14 @@ public class PlayerNetworkController : NetworkBehaviour
     private void SimulateInput(PlayerInputState input, float rewindTicks)
     {
         bool isShot = Simulate(input);
+        ShotData shot = isShot ? CreateShot(input, GetServerTick()) : default; // Before he can have another weapon in his hands
         if (playerController.TryTakeCrash(out float side)) damageController.Burst(Vector2.right * side);
         meleeController.Strike(input.aim, rewindTicks, true);
+        meleeController.StrikeDash(rewindTicks);
         if (weaponController != null && input.isPickUpPressed && !playerController.IsHeld()) weaponController.PickUp();
+        if (input.isAbilityPressed && !playerController.IsHeld() && !playerController.IsDead()) cardController.CallRay(playerController.GetAimPoint());
         if (!isShot) return;
 
-        ShotData shot = CreateShot(input, GetServerTick());
         weaponController.LaunchShot(shot, rewindTicks);
         SendShotRpc(shot);
     }

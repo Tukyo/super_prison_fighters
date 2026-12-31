@@ -69,13 +69,13 @@ public class DroppedMagazine : DroppedObject
     {
         BloodConfig config = BloodManager.Instance.GetConfig();
         long volume = 0;
-        foreach (uint amount in ReadStains()) volume += amount;
+        foreach (uint amount in ReadStains()) volume += BloodAmount.GetVolume(amount);
 
         int drops = (int)(volume / config.dropVolume);
         while (drops > 0)
         {
             int length = Mathf.Min(drops, config.strandLength);
-            BloodManager.Instance.AddSpurt(transform.position, body.linearVelocity + Random.insideUnitCircle, length, null);
+            BloodManager.Instance.AddSpurt(transform.position, body.linearVelocity + Random.insideUnitCircle, length, default);
             drops -= length;
         }
     }

@@ -57,7 +57,7 @@
 - [x] **26.** Dashing, also in the air, with i-frames and afterimages
 - [x] **27.** Ambience of the arena, and a crowd that follows the fight
 - [x] **28.** The gate between rounds, with the score on a chalkboard
-- [ ] **29.** Upgrade cards on that chalkboard (picking works, 13 of 47 do something), see [Cards](IN_PROGRESS/Cards_TODO.md)
+- [ ] **29.** Upgrade cards on that chalkboard (picking works, 45 of 47 do something), see [Cards](IN_PROGRESS/Cards_TODO.md)
 - [ ] **30.** Need arena reverb sends per arena
 
 ## Bugs

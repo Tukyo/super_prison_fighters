@@ -70,7 +70,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Poses aren't sent online; each machine works them out from the movement it sees
 - [x] Aiming steeply up puts the arms behind the head, so they don't cover the face
 - [x] Landing bends the knees, wall sliding works the legs, and the gun's recoil pushes the arms (visual only)
-- [x] `PlayerVitalsController`: exertion from running, jumping and wall sliding makes him breathe faster and deeper. Only sprinting, sliding, jumping out of either, and sprint attacks cost him. Resting gives 14% a second back, jogging half of that, and in the air or on a wall nothing changes. Once fully spent, he can't sprint until a quarter is back; jumping, punching and shooting always work
+- [x] `PlayerVitalsController`: exertion from running, jumping and wall sliding makes him breathe faster and deeper. Only sprinting, sliding, jumping out of either, and sprint attacks cost him. Standing or crouching gives 20% a second back, jogging a quarter of that (both set by the user, so stopping pays off), and in the air or on a wall nothing changes. Once fully spent, he can't sprint until a quarter is back; jumping, punching and shooting always work
 - [x] Arms bend at the elbow; on a wall slide, any hand the weapon doesn't need braces against the wall
 - [x] With no weapon, arms hang at his sides and swing while running
 - [x] A hand that was cut off can't brace

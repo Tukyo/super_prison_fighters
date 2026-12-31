@@ -14,26 +14,43 @@ public class BodyBlood
         public float volume; // In total
         public float age;
         public float owed; // Not enough for a drop yet
+        public bool isEndless; // Goes on as a trickle
     }
 
     private readonly BloodConfig config;
+    private readonly BloodMoonSettings bloodMoon; // For wounds that never stop
     private readonly List<Bleed> bleeds = new();
     private int blood;
     private int capacity; // What a whole body of this size holds
     private readonly float bleedDuration; // Seconds until his wounds stop by themselves
     private float heartPhase;
+    private readonly PlayerNetworkController bleeder; // Also once it's in a piece of him
     private PixelBody source; // Its own blood has to get off this first
 
     public int GetBlood() { return blood; }
     public bool IsBleeding() { return bleeds.Count > 0; }
     public void Refill() { blood = capacity; }
 
-    public BodyBlood(BloodConfig newConfig, int volume, int newCapacity, float newBleedDuration)
+    public BodyBlood(BloodConfig newConfig, int volume, int newCapacity, float newBleedDuration, PlayerNetworkController newBleeder, BloodMoonSettings newBloodMoon)
     {
+        bloodMoon = newBloodMoon;
+        bleeder = newBleeder;
         config = newConfig;
         blood = volume;
         capacity = newCapacity;
         bleedDuration = newBleedDuration;
+    }
+
+    public void Gain(int volume) { blood = Mathf.Max(blood, Mathf.Min(capacity, blood + volume)); }
+
+    // Of what he can live without
+    public void LoseShare(float share) { Lose(Mathf.RoundToInt(capacity * config.lethalLoss * share)); }
+
+    // For something he does himself. It never kills him
+    public void Lose(int volume)
+    {
+        int least = Mathf.CeilToInt(capacity * (1f - config.lethalLoss * 0.99f));
+        blood = Mathf.Max(Mathf.Min(blood, least), blood - volume);
     }
 
     // 100 when full, 0 once he lost more than he can live without
@@ -54,7 +71,7 @@ public class BodyBlood
         int takenCapacity = capacity * pixels / totalPixels;
         blood -= takenBlood;
         capacity -= takenCapacity;
-        return new BodyBlood(config, takenBlood, takenCapacity, bleedDuration);
+        return new BodyBlood(config, takenBlood, takenCapacity, bleedDuration, bleeder, bloodMoon);
     }
 
     #region BLEEDING
@@ -64,23 +81,28 @@ public class BodyBlood
     }
 
     /// <summary>
-    /// Clothes torn out of a wound are soaked with its blood. Returns how much the wound has left to bleed.
+    /// Clothes torn out of a wound are soaked with its blood. They fly off with the first spray, so that's where it comes from, and the spurts
+    /// stay as they are. Returns how much they took.
     /// </summary>
     public float SoakClothes(TornPixels torn, float volume)
     {
+        float left = volume * config.burstShare;
+        float soaked = 0f;
+        bool isAcid = BloodManager.IsAcid(bleeder);
         for (int i = 0; i < torn.pixels.Count; i++)
         {
             MatterPixel pixel = torn.pixels[i];
-            if (volume < config.clothSoak || blood < config.clothSoak) return volume;
+            if (left < config.clothSoak || blood < config.clothSoak) return soaked;
             if (MatterColors.GetMaterial(pixel.color) != MaterialID.Cloth) continue;
 
-            pixel.blood = (ushort)Mathf.Min(ushort.MaxValue, pixel.blood + config.clothSoak);
+            pixel.blood = (ushort)BloodAmount.Add(pixel.blood, config.clothSoak, isAcid);
             torn.pixels[i] = pixel;
             blood -= config.clothSoak;
-            volume -= config.clothSoak;
+            left -= config.clothSoak;
+            soaked += config.clothSoak;
         }
 
-        return volume;
+        return soaked;
     }
 
     // Both sides of a cut bleed for the smaller one
@@ -89,7 +111,7 @@ public class BodyBlood
     /// <summary>
     /// Sprays the first part along with the bullet, and bleeds the rest back out where it came in.
     /// </summary>
-    public void Open(PixelBody body, PixelPose pose, WoundData wound, Vector2 direction, float volume, Vector2 center, Vector2 velocity)
+    public void Open(PixelBody body, PixelPose pose, WoundData wound, Vector2 direction, float volume, float soaked, Vector2 center, Vector2 velocity, bool isEndless)
     {
         source = body;
         Vector2Int cell = new(wound.x, wound.y);
@@ -97,14 +119,15 @@ public class BodyBlood
 
         float burst = volume * config.burstShare;
         Vector2 point = center + PixelBody.GetDrawnPoint(segment, nearest + new Vector2(0.5f, 0.5f), pose);
-        Spray(point, velocity, direction * config.burstSpeed.GetRandom(), config.burstSpread, Mathf.RoundToInt(burst / config.dropVolume));
+        Spray(point, velocity, direction * config.burstSpeed.GetRandom(), config.burstSpread, Mathf.RoundToInt(Mathf.Max(0f, burst - soaked) / config.dropVolume));
 
         bleeds.Add(new Bleed
         {
             segment = segment,
             cell = nearest,
             direction = PixelBody.TurnIntoDrawing(pose, segment, -direction),
-            volume = volume - burst
+            volume = volume - burst,
+            isEndless = isEndless
         });
     }
 
@@ -140,13 +163,16 @@ public class BodyBlood
         float pressure = capacity == 0 ? 0f : blood / (float)capacity;
         float speed = isAlive ? Mathf.Lerp(config.spurtSpeed.Min, config.spurtSpeed.Max, pressure) : config.spurtSpeed.Min;
 
+        int trickles = 0;
         for (int i = bleeds.Count - 1; i >= 0; i--)
         {
             Bleed bleed = bleeds[i];
             bleed.age += deltaTime;
-            bool isOver = bleed.age >= bleedDuration;
+            bool isTrickling = isAlive && bleed.isEndless && bleed.age >= bleedDuration;
+            bool isOver = !isTrickling && bleed.age >= bleedDuration;
             float left = Mathf.Max(0f, 1f - bleed.age / bleedDuration); // Stopping sooner also saves blood, because it doesn't run any faster
             bleed.owed += 2f * bleed.volume / config.bleedDuration * left * pressure * deltaTime;
+            if (isTrickling && trickles++ < bloodMoon.mostWounds) bleed.owed += bloodMoon.bleeding * deltaTime;
 
             int drops = Mathf.FloorToInt(bleed.owed / config.dropVolume);
             bool isRunning = !isAlive && drops >= config.runLength;
@@ -188,7 +214,7 @@ public class BodyBlood
             int length = Mathf.Min(drops, Random.Range(config.strandLength / 2, config.strandLength + 1));
             drops -= length;
             Vector2 strand = sprayed * Random.Range(0.6f, 1f) + across * Random.Range(-spread, spread);
-            BloodManager.Instance.AddSpurt(point, bodyVelocity + strand, length, source);
+            BloodManager.Instance.AddSpurt(point, bodyVelocity + strand, length, new BloodOrigin { body = source, bleeder = bleeder });
         }
     }
     #endregion

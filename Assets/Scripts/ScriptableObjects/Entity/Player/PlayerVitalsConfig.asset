@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: PlayerVitalsConfig
   m_EditorClassIdentifier: 
   exertionBuildTime: 6
-  jogExertion: 0.25
-  exertionRecoveryTime: 7
+  exertionRecoveryTime: 5
+  jogRecovery: 0.25
   jumpExertion: 0.08
-  restedBreathDuration: 2
-  spentBreathDuration: 0.65
+  dashExertion: 0.2
+  caughtBreath: 0.75
+  restedBreathDuration: 1
+  spentBreathDuration: 0.5

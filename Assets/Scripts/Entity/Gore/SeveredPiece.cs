@@ -44,6 +44,7 @@ public class SeveredPiece : NetworkBehaviour
 {
     [Header("References")]
     [SerializeField] private GoreConfig config;
+    [SerializeField] private CardConfig cardConfig;
     [SerializeField] private PlayerLookConfig look;
     [SerializeField] private PixelBody pixelBody;
     [SerializeField] private BodyFallSound fallSound;
@@ -60,6 +61,7 @@ public class SeveredPiece : NetworkBehaviour
     private PrisonerLook prisoner;
     private bool hasLostHeadgear;
     private bool isReady;
+    private bool hasMetalBones;
     private bool isBody; // Has the torso, so it falls like a body
 
     private BodyBlood blood; // Server only
@@ -79,10 +81,11 @@ public class SeveredPiece : NetworkBehaviour
     /// <summary>
     /// Server only. The pose is in the body's own space, around the middle of the body it came off.
     /// </summary>
-    public static SeveredPiece Spawn(SeveredPiece prefab, PiecePixel[] pixels, BodyBlood blood, PixelPose pose, PrisonerLook prisoner, bool hasLostHeadgear, Vector2 bodyCenter, Vector2 velocity, FloatRange spin)
+    public static SeveredPiece Spawn(SeveredPiece prefab, PiecePixel[] pixels, BodyBlood blood, PixelPose pose, PrisonerLook prisoner, bool hasLostHeadgear, Vector2 bodyCenter, Vector2 velocity, FloatRange spin, bool isMetal)
     {
         SeveredPiece piece = Instantiate(prefab, bodyCenter, Quaternion.identity);
         piece.pixels = pixels;
+        piece.hasMetalBones = isMetal;
         piece.blood = blood;
         piece.startPose.CopyFrom(pose);
         piece.prisoner = prisoner;
@@ -125,6 +128,7 @@ public class SeveredPiece : NetworkBehaviour
         serializer.SerializeValue(ref startPose.facing);
         prisoner.NetworkSerialize(serializer);
         serializer.SerializeValue(ref hasLostHeadgear);
+        serializer.SerializeValue(ref hasMetalBones);
         serializer.SerializeValue(ref isResting);
         serializer.SerializeValue(ref moveCount);
         state.NetworkSerialize(serializer);
@@ -134,6 +138,7 @@ public class SeveredPiece : NetworkBehaviour
     {
         pixelBody.Initialize(look);
         pixelBody.Dress(prisoner);
+        pixelBody.SetMetalBones(hasMetalBones, cardConfig.adamantium.bones);
         pixelBody.KeepOnly(pixels, hasLostHeadgear, config);
 
         shown = new RagdollState { center = state.center, bones = (BoneState[])state.bones.Clone() };
@@ -316,7 +321,8 @@ public class SeveredPiece : NetworkBehaviour
         SendWoundRpc(wound);
 
         Vector2 moving = ragdoll.GetVelocity(segment);
-        float bleeding = blood.SoakClothes(torn, blood.GetVolume(torn));
+        float bleeding = blood.GetVolume(torn);
+        float soaked = blood.SoakClothes(torn, bleeding);
         MatterManager.Instance.Throw(torn.pixels, pose, transform.position, moving, direction);
         int rest = pixelBody.CountAllShown();
         blood.MoveBleeds(pixelBody);
@@ -332,7 +338,7 @@ public class SeveredPiece : NetworkBehaviour
             BodyBlood share = blood.TakeShare(piece.Length, undivided);
             undivided -= piece.Length;
             Vector2 thrown = moving + direction * attack.pieceThrow.GetRandom();
-            Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, thrown, config.pieceSpin).OpenCut(wound, direction, cutVolume);
+            Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, thrown, config.pieceSpin, hasMetalBones).OpenCut(wound, direction, cutVolume);
         }
 
         if (rest == 0)
@@ -342,7 +348,7 @@ public class SeveredPiece : NetworkBehaviour
             return;
         }
 
-        blood.Open(pixelBody, pose, wound, direction, bleeding, transform.position, moving);
+        blood.Open(pixelBody, pose, wound, direction, bleeding, soaked, transform.position, moving, false);
         ragdoll.UpdateShapes(pixelBody);
         Shove(segment, point, direction, attack);
     }
@@ -366,7 +372,7 @@ public class SeveredPiece : NetworkBehaviour
         {
             BodyBlood share = blood.TakeShare(piece.Length, undivided);
             undivided -= piece.Length;
-            Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, Vector2.zero, config.pieceSpin);
+            Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, Vector2.zero, config.pieceSpin, hasMetalBones);
         }
 
         if (isGone)
@@ -399,7 +405,7 @@ public class SeveredPiece : NetworkBehaviour
     // Server only. Its own side of the cut that took it off; the first spray goes back toward the body
     public void OpenCut(WoundData wound, Vector2 direction, float volume)
     {
-        blood.Open(pixelBody, pose, wound, -direction, volume, transform.position, Vector2.zero);
+        blood.Open(pixelBody, pose, wound, -direction, volume, 0f, transform.position, Vector2.zero, false);
     }
 
     [Rpc(SendTo.NotServer)]

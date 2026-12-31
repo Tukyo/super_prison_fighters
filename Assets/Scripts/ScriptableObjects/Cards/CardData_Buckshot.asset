@@ -25,19 +25,9 @@ MonoBehaviour:
     multiply: 1
     falloff: 1
     isOnlyOnce: 1
-  - stat: 20
-    add: 0
-    multiply: 15
-    falloff: 1
-    isOnlyOnce: 1
   - stat: 21
     add: 0
-    multiply: 0.9
-    falloff: 1
-    isOnlyOnce: 1
-  - stat: 24
-    add: 0
-    multiply: 1.4
+    multiply: 0.6
     falloff: 1
     isOnlyOnce: 1
   colors:

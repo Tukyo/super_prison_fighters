@@ -79,10 +79,7 @@ Shader "Custom/PixelBody_Shader"
             TEXTURE2D_ARRAY(_GhostCanvases); // The same with everything on
             TEXTURE2D_ARRAY(_StainCanvases); // How full of blood each pixel is
 
-            // Set by BloodManager
-            float4 _BloodDark;
-            float4 _BloodBright;
-            float _BloodThin;
+            #include "../Include/Blood_Include.hlsl"
 
             struct Attributes
             {
@@ -256,11 +253,12 @@ Shader "Custom/PixelBody_Shader"
                 float3 lit = SRGBToLinear(color);
                 if (shade == (int)_EmberShade) return half4(lit * (0.6 + 0.8 * abs(sin(_Time.y * 2.3))), 1);
 
-                float amount = LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r;
+                bool isAcid;
+                float amount = ReadStain(LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r, isAcid);
                 if (amount <= 0) return half4(lerp(lerp(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), _ArrivalColor.rgb, isNew), _ArrivalColor.rgb, _Flash), 1);
 
                 // Keeps the shading of what's under it
-                float3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(dot(color, float3(0.3, 0.59, 0.11)) * 1.4));
+                float3 blood = GetBloodColor(dot(color, float3(0.3, 0.59, 0.11)) * 1.4, isAcid);
                 lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
                 return half4(lerp(lerp(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), _ArrivalColor.rgb, isNew), _ArrivalColor.rgb, _Flash), 1);
             }

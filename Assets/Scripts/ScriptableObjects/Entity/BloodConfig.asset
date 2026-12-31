@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 299ed2516e905c842bc18b0357a4f846, type: 3}
   m_Name: BloodConfig
   m_EditorClassIdentifier: 
+  matter: {fileID: 11400000, guid: 303c67d311460e9478069543dcce5fac, type: 2}
   bodyVolume: 5000
-  lethalLoss: 0.4
+  lethalLoss: 0.5
   fleshBleeding: 22
   organBleeding: 150
   heartBleeding: 300
@@ -37,7 +38,6 @@ MonoBehaviour:
   spurtSpread: 0.15
   runLength: 4
   dropVolume: 10
-  dropGravity: 45
   strandLength: 14
   strandStretch: 7
   strandBend: 4
@@ -52,4 +52,9 @@ MonoBehaviour:
     Max: 2.5
   darkColor: {r: 0.36, g: 0.03, b: 0.06, a: 1}
   brightColor: {r: 0.62, g: 0.06, b: 0.09, a: 1}
+  acidColors:
+  - {r: 0.14901961, g: 0.7019608, b: 0.101960786, a: 1}
+  - {r: 0.2, g: 0.78039217, b: 0.14901961, a: 1}
+  - {r: 0.2509804, g: 0.8509804, b: 0.2, a: 1}
+  - {r: 0.3019608, g: 0.9019608, b: 0.2509804, a: 1}
   thinStain: 0.5

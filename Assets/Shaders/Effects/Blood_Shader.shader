@@ -16,9 +16,7 @@ Shader "Custom/Blood_Shader"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "../Include/Light_Include.hlsl"
 
-            // Set by BloodManager for everything bloody
-            float4 _BloodDark;
-            float4 _BloodBright;
+            #include "../Include/Blood_Include.hlsl"
 
             struct Attributes
             {
@@ -44,7 +42,8 @@ Shader "Custom/Blood_Shader"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                return half4(ApplyLight(lerp(_BloodDark.rgb, _BloodBright.rgb, input.shade), input.positionWS, 0.9, 2, false), 1);
+                bool isAcid = input.shade > 1.5; // See BloodManager.GetShade
+                return half4(ApplyLight(GetBloodColor(isAcid ? input.shade - 2 : input.shade, isAcid), input.positionWS, 0.9, 2, false), 1);
             }
             ENDHLSL
         }

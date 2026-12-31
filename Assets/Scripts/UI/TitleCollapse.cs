@@ -442,7 +442,7 @@ public class TitleCollapse : MonoBehaviour
                 Vector2Int pixel = level.origin + new Vector2Int(cell % level.width, cell / level.width) + moved;
                 if (pixel.y < Lowest) break;
 
-                float blood = BloodConfig.GetShare((int)matterBlood[cell], capacity) / 255f;
+                float blood = BloodAmount.GetShare(matterBlood[cell], capacity) / 255f;
                 matter.AddBlock(pixel, Vector2Int.one, MatterColors.GetColor(matterColors[cell]), blood);
             }
         }

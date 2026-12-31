@@ -73,7 +73,7 @@ public class ImpactEffect : MonoBehaviour
     {
         if (age >= lifetimes[index]) return;
 
-        velocities[index] += Vector2.down * (impact.gravity * deltaTime);
+        velocities[index] = Flight.Fall(velocities[index], BloodManager.Instance.GetConfig().matter, 1f, deltaTime);
 
         Vector2 step = velocities[index] * deltaTime;
         RaycastHit2D hit = Physics2D.CircleCast(positions[index], radii[index], step, step.magnitude, impact.bounceLayers);
@@ -85,7 +85,7 @@ public class ImpactEffect : MonoBehaviour
         }
 
         positions[index] = hit.centroid + hit.normal * 0.01f;
-        velocities[index] = Vector2.Reflect(velocities[index], hit.normal) * impact.bounciness.GetRandom();
+        velocities[index] = Flight.Bounce(velocities[index], hit.normal, impact.bounciness.GetRandom(), impact.friction);
     }
 
     // The quad only covers the pieces still alive, so an impact never costs more than the space it fills

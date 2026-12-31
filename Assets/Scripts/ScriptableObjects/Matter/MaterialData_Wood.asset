@@ -16,6 +16,7 @@ MonoBehaviour:
   weight: 0.6
   airResistance: 0.08
   bounciness: 0.25
+  friction: 0.25
   slide: 0.5
   toughness: 2
   clumpSize:

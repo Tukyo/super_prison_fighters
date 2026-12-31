@@ -16,7 +16,6 @@ public abstract class DroppedObject : NetworkBehaviour
     [SerializeField] protected PixelBody pixelBody;
 
     [Header("Settings")]
-    [SerializeField] private float gravity = 45f;
     [SerializeField] private float hitPush = 7f; // Speed a bullet gives it
     [SerializeField] private float hitLift = 9f; // And how much of a hop
     [SerializeField] private float hitSpin = 500f; // Degrees per second, either way
@@ -37,6 +36,7 @@ public abstract class DroppedObject : NetworkBehaviour
     protected abstract bool IsGlinting();
     protected virtual bool HasLine() { return false; }
 
+    public float GetGravity() { return handling.matter.gravity; }
     public uint[] ReadStains() { return pixelBody.ReadStains(); }
 
     // Server only
@@ -85,7 +85,7 @@ public abstract class DroppedObject : NetworkBehaviour
     }
 
     // Where it's drawn, in pixels from the middle of the world
-    private void ListPixels(List<Vector2Int> places)
+    protected void ListPixels(List<Vector2Int> places)
     {
         places.Clear();
         ItemDrawing drawing = GetShape();
@@ -111,7 +111,7 @@ public abstract class DroppedObject : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         body = GetComponent<Rigidbody2D>();
-        body.gravityScale = gravity / -Physics2D.gravity.y;
+        body.gravityScale = GetGravity() / -Physics2D.gravity.y;
 
         pixelBody.Initialize(look);
         pixelBody.SetWeapon(GetLook(), GetDrawing());
@@ -140,6 +140,13 @@ public abstract class DroppedObject : NetworkBehaviour
         float halfHeight = BodyHalfHeight * PixelScale.UnitsPerPixel;
         Vector2 place = transform.position;
         return Vector2.Distance(place, new Vector2(center.x, Mathf.Clamp(place.y, center.y - halfHeight, center.y + halfHeight)));
+    }
+
+    // Server only, each tick, in something thicker than air
+    protected void SlowDown(float density)
+    {
+        MaterialData metal = handling.matter.materials.Get(MaterialID.Metal);
+        body.linearVelocity *= Flight.GetSpeedLeft(metal, density, body.linearVelocity.magnitude * Time.fixedDeltaTime);
     }
 
     void Update()

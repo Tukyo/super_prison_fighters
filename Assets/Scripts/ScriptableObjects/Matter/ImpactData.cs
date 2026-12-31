@@ -19,7 +19,7 @@ public class ImpactData : ScriptableObject
     [Range(0f, 1f)] public float throughShare = 0f; // Part that keeps going the way the bullet went; the rest comes back out
 
     [Header("Falling")]
-    public float gravity = 25f;
+    [Range(0f, 1f)] public float friction = 0.2f; // How much they rub along what they bounce off
     public FloatRange bounciness = new(0.2f, 0.4f); // Part of its speed kept after each bounce
     public LayerMask bounceLayers;
 }

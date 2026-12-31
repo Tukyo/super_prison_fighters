@@ -11,7 +11,7 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] ROUNDS is the gameplay inspiration; how much of it we use is still open
 
 ## Tasks
-- [x] `AttackData`: what it hits with (size, wounds, speed, lifetime, what stops it)
+- [x] `AttackData`: what it hits with (size, wounds, material, speed, what stops it)
 - [x] `AttackHitbox`: the shared hitbox; sweeps every tick so fast bullets can't skip through anything, and starts at the shoulder so a gun poking through a wall still hits the wall
 - [x] `WeaponData`: how it fires (fire mode, interval, bullets per shot, spread, kick, burst, hands needed), plus its attack and its look
 - [x] `WeaponLookData`: how the weapon looks and sounds (pixels, slide, muzzle, flash, shells, shots and reloading)
@@ -141,8 +141,9 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [ ] Shotgun, as data only
 
 ## How hard something hits
-- Damage comes from speed. Air slows a bullet down on its way (`airResistance` on `AttackData`), light ones more than heavy ones. The hole gets smaller as it slows down, and it goes in less deep.
-- `speed` on `AttackData` is the speed at which it hits as hard as its numbers say. Buckshot leaves the gun 40% faster than that and is down to it after about 3 units.
+- Damage comes from speed. How a bullet flies is the same as for everything else (`Flight`, see [Cards](Cards_TODO.md)), and its material decides what air takes from it. The hole gets smaller as it slows down, and it goes in less deep.
+- `speed` on `AttackData` is the speed at which it hits as hard as its numbers say. Buckshot has more and smaller pellets (60% of the wound), and its spread is what makes it weak from far away.
 - A thrown weapon hits harder or softer by its speed too (`throwPower` on `WeaponHandlingConfig`).
-- [x] Measured: a pistol takes 5 to 6 body shots up to half the screen away, and more than 8 across all of it. Buckshot to the body takes 1 right in front of someone, 2 at 3 units, 5 at 7, and more than 9 from half the screen
+- [x] Measured on December 31, when 40% blood loss was lethal: a pistol takes 5 to 6 body shots from 1 and from 8 units. Buckshot takes 3 from 1 unit and 8 from 8. The user has made it 50% since, so it's a bit more now
+- [x] Throwing: it starts in front of the shoulder, on the line he aims along. It used to start at the hip and hit the floor early. Speed 26, lift 6 and reach 14 are set by the user
 - [ ] Tested by the user

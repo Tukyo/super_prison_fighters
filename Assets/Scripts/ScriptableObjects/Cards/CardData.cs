@@ -16,7 +16,39 @@ public enum CardID
     Impatient,
     Buckshot,
     Hollow_Points,
-    Switch
+    Switch,
+    Rubber_Bullets,
+    Piercing_Bullets,
+    Momentum,
+    Adrenaline,
+    Leaky,
+    Blood_Moon,
+    Contraband,
+    Spatial_Targeting,
+    Laser_Sight,
+    Boomerang,
+    Field_Goal,
+    Kinetic_Brain,
+    Shrapnel,
+    Vampire,
+    Second_Wind,
+    Acid_Blood,
+    Blood_Bullets,
+    Blood_Skates,
+    Cannibal,
+    Adamantium,
+    Thick_Skin,
+    Bone_Bomb,
+    Contagious,
+    Splinters,
+    Razor_Dash,
+    Not_Guilty,
+    Loaded_Deck,
+    Warden,
+    Death_Row,
+    Inside_Man,
+    Crowd_Favorite,
+    Snitch
 }
 
 // From common to best
@@ -53,11 +85,22 @@ public enum StatID
     Charge_Cost,
     Bullets, // For each shot
     Bullet_Spread,
-    Bullet_Air_Resistance,
+    Bullet_Air_Resistance, // Not used anymore. Only the material decides
     Bullet_Wound,
     Ammo_Per_Shot,
     Fire_Interval,
-    Bullet_Speed // When it leaves the gun
+    Bullet_Speed, // When it leaves the gun
+    Bullet_Bounces,
+    Bullet_Pierces, // Bodies it goes through
+    Momentum, // How much harder he hits at a full sprint
+    Adrenaline, // How much faster he is when he's nearly dead
+    Homing, // Degrees per second his bullets and throws turn toward where he points
+    Kick_Launch, // Speed a weapon on the floor gets from his kick, compared to a throw
+    Pick_Up_Range, // Units, for what he points at
+    Shards, // Out of whatever hits something
+    Blood_Drinking, // Part of someone else's blood on him that heals him
+    Blood_Shot_Cost, // Milliliters for each one
+    Skating // How much faster he is on soaked ground
 }
 
 [System.Serializable]
@@ -80,6 +123,6 @@ public class CardData : ScriptableObject
     public bool isUnique; // Doesn't get stronger, so nobody gets it twice
     public List<StatChange> changes = new();
 
-    [HideInInspector] public Color32[] colors; // The drawing, from Tools/Art/Cards. A pixel is 0 when empty, otherwise 1 + its color
+    [HideInInspector] public Color32[] colors; // The drawing, from Tools/Art/Cards. Half see-through means foil, see Card_Shader. A pixel is 0 when empty, otherwise 1 + its color
     [HideInInspector] public byte[] pixels; // Row by row from the bottom, as big as CardView.Size
 }

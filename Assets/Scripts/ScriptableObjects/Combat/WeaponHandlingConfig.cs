@@ -6,10 +6,17 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponHandlingConfig", menuName = "Scriptable Objects/Combat/WeaponHandlingConfig")]
 public class WeaponHandlingConfig : ScriptableObject
 {
+    [Header("References")]
+    public MatterConfig matter; // How everything flies
+
     [Header("Picking Up")]
     public int pickUpReach = 16; // Pixels around his body
 
+    [Header("Aiming")]
+    public float stickAimDistance = 8f; // Units a gamepad points ahead of him
+
     [Header("Throwing")]
+    public int throwReach = 12; // Pixels in front of his shoulder where it leaves his hand
     public float throwSpeed = 24f; // Units per second
     public float throwLift = 2f; // Speed upward on top of that
     [Range(0f, 1f)] public float throwCarry = 0.5f; // How much of his own speed it takes along

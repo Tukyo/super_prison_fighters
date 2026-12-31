@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AttackData_9mm
   m_EditorClassIdentifier: 
   look: {fileID: 11400000, guid: 03c59c7990ee63e4c8e6f1739da1bfc4, type: 2}
-  hitSounds: {fileID: 0}
+  hitSounds: {fileID: 11400000, guid: eb6b000e213f1ba4db4280480135dd17, type: 2}
   size: {x: 9, y: 2}
   isBlunt: 0
   pieceThrow:
@@ -30,9 +30,9 @@ MonoBehaviour:
     Max: 2
   sliceWidth: 0
   sliceTilt: 18
-  speed: 45
-  airResistance: 0.006
-  lifetime: 1.5
+  material: 10
+  fallShare: 0.15
+  speed: 70
   solidLayers:
     serializedVersion: 2
     m_Bits: 2880

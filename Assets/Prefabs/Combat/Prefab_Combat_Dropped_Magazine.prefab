@@ -153,7 +153,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  GlobalObjectIdHash: 3343106919
+  GlobalObjectIdHash: 3542628908
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -339,7 +339,6 @@ MonoBehaviour:
   handling: {fileID: 11400000, guid: de8278afd5345034d808d723992c01af, type: 2}
   look: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   pixelBody: {fileID: 1990989559758668678}
-  gravity: 45
   hitPush: 7
   hitLift: 9
   hitSpin: 500

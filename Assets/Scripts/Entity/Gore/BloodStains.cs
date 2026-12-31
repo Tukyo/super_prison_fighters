@@ -11,7 +11,7 @@ public class BloodStains
 
     private readonly BloodConfig config;
     private readonly LevelPixels level;
-    private readonly byte[] shares; // How full each pixel is, 255 is all the way; the texture is a copy
+    private readonly byte[] shares; // How full each pixel is, see BloodAmount; the texture is a copy
     private readonly Texture2D texture;
     private bool isChanged;
 
@@ -71,16 +71,16 @@ public class BloodStains
     /// Fills the pixel it hit, then pushes on the way it was flying through those already full. The same on every machine. Returns the
     /// last pixel that took some, the only one that can end up with more than it soaks up.
     /// </summary>
-    public int Soak(int cell, int velocityX, int velocityY, uint seed, int volume)
+    public int Soak(int cell, int velocityX, int velocityY, uint seed, int volume, bool isAcid)
     {
         int last = cell;
         bool isOnBackdrop = IsBackdrop(cell);
         for (uint step = 0; volume > 0; step++)
         {
-            int taken = config.GetTaken((int)level.blood[cell], volume, step, GetCapacity(cell));
+            int taken = config.GetTaken(BloodAmount.GetVolume(level.blood[cell]), volume, step, GetCapacity(cell));
             if (taken > 0)
             {
-                level.blood[cell] += (uint)taken;
+                level.blood[cell] = BloodAmount.Add(level.blood[cell], taken, isAcid);
                 volume -= taken;
                 last = cell;
                 Refresh(cell);
@@ -104,12 +104,20 @@ public class BloodStains
     {
         int below = cell - level.width;
         bool isUnderside = below >= 0 && level.solid[cell] && !level.solid[below];
-        return isUnderside && level.blood[cell] >= config.pixelCapacity + config.dropVolume;
+        return isUnderside && BloodAmount.GetVolume(level.blood[cell]) >= config.pixelCapacity + config.dropVolume;
     }
 
     public void TakeDrop(int cell)
     {
-        level.blood[cell] -= (uint)config.dropVolume;
+        level.blood[cell] = BloodAmount.Add(level.blood[cell], -config.dropVolume, IsAcid(cell));
+        Refresh(cell);
+    }
+
+    public bool IsAcid(int cell) { return BloodAmount.IsAcid(level.blood[cell]); }
+
+    public void TakeAll(int cell)
+    {
+        level.blood[cell] = 0;
         Refresh(cell);
     }
 
@@ -135,7 +143,7 @@ public class BloodStains
     #region SHOWING
     public void Refresh(int cell)
     {
-        shares[cell] = BloodConfig.GetShare((int)level.blood[cell], GetCapacity(cell));
+        shares[cell] = BloodAmount.GetShare(level.blood[cell], GetCapacity(cell));
         isChanged = true;
     }
 

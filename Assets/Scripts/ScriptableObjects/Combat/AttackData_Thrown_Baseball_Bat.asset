@@ -30,8 +30,8 @@ MonoBehaviour:
     Max: 0
   sliceWidth: 0
   sliceTilt: 18
+  material: 10
   speed: 0
-  lifetime: 0
   solidLayers:
     serializedVersion: 2
     m_Bits: 2880

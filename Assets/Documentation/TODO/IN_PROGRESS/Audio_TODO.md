@@ -43,7 +43,10 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] Punches and kicks, made by the user: swings, and hits on cloth, flesh, stone and metal, 6 takes each
 - [x] Checked through Relay: in a brawl one player heard 28 hits and the other 27
 - [ ] Volumes of punches and kicks set by ear
-- [ ] Bullets hitting things. The user has 167 sounds in another project (`websocket_test`)
+- [x] Bullets hitting things, made by the user: body (6, for cloth too, because bullets always go through it), metal (5), stone (5) and a ricochet (4), in `Combat/Projectile_...`
+  - One set for all guns with normal and medium ammo (`HitSoundData_Projectile`). A flamethrower or a bazooka gets its own
+  - The body hits fade in over 70 ms on purpose, so they pierce into him
+  - [ ] Tested by the user, with their volumes.
 - [x] A male voice: hurt light (4), hurt heavy (5) and dying (6)
 - [x] The voice tested by the user: "seems good"
 - [ ] A dash
@@ -57,8 +60,7 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] Distant one-shots: pitched, not decided
 - [ ] Rounds: start, won, sudden death, match won
 - [ ] The gate between rounds, all stereo. The places for them are on `GateConfig`. In this order:
-  - [ ] Slamming shut: 3 takes, as heavy as possible, because it hits in silence
-  - [ ] Opening: 1 or 2 takes
+  - [x] Slamming shut and opening, made by the user, one take each. The gate moves in time with their hits (`closeTime` and `openTime` on `GateConfig`)
   - [ ] The board dropping on its chains, and getting pulled up again
   - [ ] Chalk strokes: about 6 short takes
   - [ ] Wiping the board: one long wipe back and forth (0.85 s), and a short one (0.3 s)
@@ -67,6 +69,13 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
   - [ ] Pointing at a card, picking one, and the others dropping off
   - [ ] The survivor un-materializing
 - [ ] Music in fights
+- [ ] Cards. All of them are silent until the user makes the sounds:
+  - [ ] Leaky: the trail falling all at once, a heavy splash (3), and a bullet getting stuck in it (4)
+  - [ ] Bones tearing out, for Bone Bomb and Contagious (3)
+  - [ ] Acid sizzling (3)
+  - [ ] Eating flesh, for Cannibal (4)
+  - [ ] Shrapnel breaking apart (3)
+  - [ ] The second jump in the air (2 to 3), and bursting against a wall (3)
 
 ## Hatches and weapons on the floor
 Whatever is still open is silent until the user makes it.

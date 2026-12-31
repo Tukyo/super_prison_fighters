@@ -234,14 +234,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
-  weapons: {fileID: 11400000, guid: d1a36d75f37944543a8866c49be9d212, type: 2}
   handling: {fileID: 11400000, guid: de8278afd5345034d808d723992c01af, type: 2}
   look: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   pixelBody: {fileID: 4845319053573305094}
-  gravity: 45
   hitPush: 7
   hitLift: 9
   hitSpin: 500
+  weapons: {fileID: 11400000, guid: d1a36d75f37944543a8866c49be9d212, type: 2}
+  hitboxPrefab: {fileID: 1642414721464598913, guid: 5d73a59b2dd0813499413729b426b264, type: 3}
 --- !u!1 &4432318217204509191
 GameObject:
   m_ObjectHideFlags: 0

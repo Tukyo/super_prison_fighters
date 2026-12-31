@@ -56,7 +56,11 @@ public enum SoundID
     Crowd_Idle,
     Crowd_Chant,
     Crowd_Riot,
-    Gate_Close = 56,
+    Projectile_Hit_Body,
+    Projectile_Hit_Metal,
+    Projectile_Hit_Stone,
+    Projectile_Ricochet,
+    Gate_Close,
     Gate_Open
 }
 

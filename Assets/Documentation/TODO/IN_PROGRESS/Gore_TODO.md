@@ -55,9 +55,9 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Picking up a dropped weapon, see [Combat](Combat_TODO.md)
 
 ## How blood works
-- A body holds 5,000 ml and dies at 40% lost. A piece takes its share with it, which doesn't bring him closer to death: he is that much smaller now. Only bleeding does.
+- A body holds 5,000 ml and dies at 50% lost (`lethalLoss` on `BloodConfig`, set by the user; it was 40%). What's left stays in the body and comes out when it's shot. A piece takes its share with it, which doesn't bring him closer to death: he is that much smaller now. Only bleeding does.
 - Every pixel a bullet tears bleeds by the deepest thing it opened: flesh a little, organs a lot, the heart most. A cut also bleeds for every pixel that came off, on both sides.
-- About a third sprays out along with the bullet. The rest gathers behind the wound and leaves with every heartbeat, which speeds up as he runs low, and stops after 3 seconds. The dead and loose pieces have no heartbeat, so it just runs out.
+- About a third sprays out along with the bullet. What the torn clothes soak up comes out of that third, never out of the spurts. The rest gathers behind the wound and leaves with every heartbeat, which speeds up as he runs low, and stops after 3 seconds. The dead and loose pieces have no heartbeat, so it just runs out.
 - Blood leaves as strands. The front is faster, so a strand stretches and snaps into drops of one to four pixels. A pixel in the air is always 10 ml.
 - Blood lands on whatever is in its way: the level, loose matter, bodies and guns. It belongs to the pixel it soaked into and goes wherever that pixel goes. A full pixel pushes it on, mostly the way it was flying: 5 ml in the level, 12 ml in loose matter and on bodies and guns.
 - A pixel on the underside of the level that holds a whole drop more than it soaks up lets go of one now and then (`dripDelay` on `BloodConfig`), until it has nothing left to spare. The server picks when. The drop is real blood and stains what is below.
@@ -65,7 +65,8 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 
 ## Materials
 - **One asset for everything a material is:** `MaterialData`, listed in `MaterialRegistry`. Tags (metal, organic, eaten by acid), weight, air resistance, bounce, slide, toughness in a body, how it comes off, how it lands, its sound, and what splinters off when the level is made of it (`ImpactData`).
-- **One rule for everything that flies:** gravity is the same for all of it, and air slows it down. Twice as fast is slowed down four times as much, in every direction, and heavy things less than light ones.
+- **One rule for everything that flies:** gravity is the same for all of it, and air slows it down. Bullets and shards use the same numbers through `Flight`. Along what it bounces off, it loses speed by how hard it hits (`friction` on `MaterialData`). Twice as fast is slowed down four times as much, in every direction, and heavy things less than light ones.
+- **Big piles are fast:** a bit that starts buried remembers how deep, so its neighbors don't search for the open again (`MatterGrid`). A body is only searched where it still has pixels (`PixelBody`). An explosion in a pile of 13,000 pixels went from 190 ms to 26. Both give exactly the same result as without the shortcut.
 - Blood adds weight (`bloodWeight` on `MatterConfig`). A dry scrap of clothes flutters, a soaked one falls almost like flesh.
 - What acid or fire turns a material into comes with the first card that needs it.
 - [x] Checked: every material's flight, and through Relay the same blood and matter on both, to the pixel

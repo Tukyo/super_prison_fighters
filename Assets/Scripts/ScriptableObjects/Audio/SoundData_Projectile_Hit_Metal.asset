@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Projectile_Hit_Metal
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: fbb0d82566bf3d246842660a57762648, type: 3}
+  - {fileID: 8300000, guid: fa8e7a2bb3d319a4dbabf61a91ae1f07, type: 3}
+  - {fileID: 8300000, guid: 30cb9789a0c0f724fbe0f0d29091ffd9, type: 3}
+  - {fileID: 8300000, guid: e9bfa8b7db95a9248a5d5178779481b9, type: 3}
+  - {fileID: 8300000, guid: 9977266d4f1ff2b4ca8990aef0053ca7, type: 3}
+  category: 1
+  volume: 0.8
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc024199b2d29904e8438930ebb99318, type: 3}
   m_Name: WeaponHandlingConfig
   m_EditorClassIdentifier: 
+  matter: {fileID: 11400000, guid: 303c67d311460e9478069543dcce5fac, type: 2}
   pickUpReach: 16
-  throwSpeed: 24
-  throwLift: 2
+  stickAimDistance: 8
+  throwReach: 14
+  throwSpeed: 26
+  throwLift: 6
   throwCarry: 0.5
   throwSpin: 1100
   dangerousSpeed: 8

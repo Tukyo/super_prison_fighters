@@ -421,6 +421,7 @@ public class RoundManager : MonoBehaviour
             fightStart = Time.time;
         }
 
+        MarkWinner(hasWinner ? winner : 0);
         SetPhase(RoundPhase.Fighting);
     }
 
@@ -451,6 +452,7 @@ public class RoundManager : MonoBehaviour
         if (weapon != null && !isKeeping) weapon.TakeAway();
         health.Revive();
         if (weapon != null && isKeeping) weapon.GiveBack(before);
+        if (weapon != null && !weapon.HasWeapon() && fighter.GetCardController().TryGetContraband(out WeaponID smuggled)) weapon.Give(smuggled);
         player.Arrive();
     }
 
@@ -514,8 +516,19 @@ public class RoundManager : MonoBehaviour
         else StartBreak();
     }
 
+    // For everyone with the Snitch card
+    private void MarkWinner(ulong marked)
+    {
+        foreach (PlayerNetworkController fighter in fighters)
+        {
+            PlayerCardController cards = fighter.GetCardController();
+            if (cards.Count(CardID.Snitch) > 0) cards.MarkPlayerRpc(marked == GetSide(fighter) ? 0 : marked);
+        }
+    }
+
     private void StartBreak()
     {
+        MarkWinner(0);
         hatchManager.StopTimer();
         cleaningTime = tiedSides.Count == 0 ? meltRays.Clean(config.breakTime) : 0f; // Sudden death needs what's lying there
         SetPhase(RoundPhase.Break);

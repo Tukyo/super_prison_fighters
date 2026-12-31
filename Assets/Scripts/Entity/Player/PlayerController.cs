@@ -61,6 +61,13 @@ public class PlayerController : MonoBehaviour
     private int handsNeeded; // By the weapon
     private PrisonerLook look;
     private bool wasDead;
+    private bool wasGlowing;
+    private Color pulseColor;
+    private float pulseTime;
+    private float pulseStrength;
+    private float pulseEnds;
+    private bool hasMetalBones;
+    private PixelColors metalBones;
     private float crashSide; // Server only. The way he flew into a wall in this tick, 0 if he didn't
 
     public static event System.Action OnAnyoneDied; // On every machine, when it's seen
@@ -77,6 +84,15 @@ public class PlayerController : MonoBehaviour
     private bool CanHang() { return move.CountHands() > handsNeeded; }
     public Vector2 GetShownOffset() { return shownOffset; }
     public PixelBody GetPixelBody() { return pixelBody; }
+
+    // The cards can be known before the body is ready
+    public void SetMetalBones(bool isMetal, PixelColors metal)
+    {
+        hasMetalBones = isMetal;
+        metalBones = metal;
+        if (body != null) pixelBody.SetMetalBones(isMetal, metal);
+    }
+
     public PlayerPoseController GetPoseController() { return poseController; }
     public Vector2 GetShoulderOffset()
     {
@@ -116,6 +132,7 @@ public class PlayerController : MonoBehaviour
         isDashPressed = false;
         ResetMovement();
         pixelBody.Initialize(lookConfig);
+        pixelBody.SetMetalBones(hasMetalBones, metalBones);
         SetLook(newLook);
         poseController.Initialize(lookConfig.shoulderHeight);
         vitalsController.Initialize();
@@ -292,6 +309,7 @@ public class PlayerController : MonoBehaviour
     public void Simulate(PlayerInputState input)
     {
         move.aim = GetFacingAim(input.aim);
+        move.aimDistance = input.aimDistance;
         if (IsDead()) return;
 
         float deltaTime = Time.fixedDeltaTime;
@@ -317,6 +335,7 @@ public class PlayerController : MonoBehaviour
         }
 
         UpdateWallSide(position);
+        UpdateSkating(position);
         if (move.dashBufferTimer > 0f) TryDash(input);
         UpdateCrouch(input, position);
         UpdateRun(input, deltaTime);
@@ -360,8 +379,41 @@ public class PlayerController : MonoBehaviour
         if (shown.playerState == PlayerState.Wall_Sliding) UpdateWallSide(shown.position); // Isn't sent, but the pose needs it
     }
 
-    private float GetSprintSpeed() { return cards.GetStat(StatID.Run_Speed, config.sprintSpeed); }
-    private float GetJogSpeed() { return cards.GetStat(StatID.Run_Speed, config.jogSpeed); }
+    private float GetSprintSpeed() { return cards.GetStat(StatID.Run_Speed, config.sprintSpeed) * GetRush(); }
+    private float GetJogSpeed() { return cards.GetStat(StatID.Run_Speed, config.jogSpeed) * GetRush(); }
+    private float GetRush()
+    {
+        float rush = 1f + cards.GetStat(StatID.Adrenaline, 0f) * move.adrenaline / PlayerMoveState.AdrenalineSteps;
+        return rush * (1f + cards.GetStat(StatID.Skating, 0f) * move.skating / PlayerMoveState.SkatingSteps);
+    }
+
+    // By the floor under him, which is the same on every machine. In the air he keeps what he had
+    private void UpdateSkating(Vector2 position)
+    {
+        const float reach = 7f; // Pixels to either side
+
+        if (!move.IsGrounded()) return;
+
+        move.skating = 0;
+        if (cards.Count(CardID.Blood_Skates) == 0) return;
+
+        Vector2 feet = position + Vector2.down * (bodySize.y * 0.5f);
+        float soaked = MatterManager.Instance.GetGroundBlood(feet, reach);
+        move.skating = (byte)Mathf.CeilToInt(Mathf.Clamp01(soaked) * PlayerMoveState.SkatingSteps); // Any blood at all already helps
+    }
+
+    // What he points at
+    public Vector2 GetAimPoint() { return move.position + GetShoulderOffset() + move.aim * move.aimDistance; }
+
+    // How much harder he hits for how fast he is. 1 without the card
+    public float GetMomentum() { return 1f + cards.GetStat(StatID.Momentum, 0f) * move.velocity.magnitude / config.sprintSpeed; }
+
+    // Server only. In steps, so a client isn't corrected with every drop he loses
+    public void SetAdrenaline(float health)
+    {
+        float lost = Mathf.InverseLerp(100f, cards.GetConfig().adrenaline.fullAtHealth, health);
+        move.adrenaline = (byte)Mathf.FloorToInt(lost * PlayerMoveState.AdrenalineSteps);
+    }
     private float GetDashTime() { return cards.GetStat(StatID.Dash_Time, config.dashTime); }
 
     private void UpdateWallSide(Vector2 position)
@@ -404,6 +456,7 @@ public class PlayerController : MonoBehaviour
         move.dashTimer = GetDashTime();
         move.dashCooldownTimer = cards.GetStat(StatID.Dash_Cooldown, config.dashCooldown);
         move.dashCount++;
+        if (networkController.IsServer && cards.Count(CardID.Leaky) > 0) networkController.GetDamageController().Spend(cards.GetConfig().leaky.cost);
         move.dashBufferTimer = 0f;
         vitalsController.TireFromDash(ref move, cards.GetStat(StatID.Dash_Cost, 1f) * cards.GetStat(StatID.Stamina_Cost, 1f));
         move.dashExitSpeed = side * Mathf.Max(GetSprintSpeed(), move.velocity.x * side); // Never slower than he was
@@ -875,6 +928,29 @@ public class PlayerController : MonoBehaviour
     #endregion
 
     #region LOOK
+    // His whole body lights up for a moment, twice
+    public void Pulse(Color color, float time, float strength)
+    {
+        pulseStrength = strength;
+        pulseColor = color;
+        pulseTime = time;
+        pulseEnds = Time.time + time;
+    }
+
+    private void ShowPulse()
+    {
+        bool isOnRow = networkController.GetDamageController().IsOnDeathRow() && !IsDead(); // Glows red as long as it lasts
+        bool isPulsing = Time.time < pulseEnds && !IsDead();
+        if (!isOnRow && !isPulsing && !wasGlowing) return;
+
+        wasGlowing = isOnRow || isPulsing;
+        Color color = isPulsing ? pulseColor : cards.GetConfig().deathRow.color;
+        float flash = isOnRow ? 0.35f + 0.2f * Mathf.Sin(Time.time * 14f) : 0f;
+        if (isPulsing) flash = pulseStrength * Mathf.Abs(Mathf.Sin((pulseEnds - Time.time) / pulseTime * Mathf.PI * 2f));
+        pixelBody.SetArrival(1f, flash, color);
+        if (wasGlowing) LightManager.Instance.AddGlow(pixelBody.transform.position, 70, color * flash * 2f);
+    }
+
     public void UpdateLook(float correctionSmoothing)
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
@@ -889,6 +965,7 @@ public class PlayerController : MonoBehaviour
         voiceController.UpdateVoice(move, look, pixelBody);
         pixelBody.SetVisible(!IsDead());
         arrivalController.UpdateLook(move, networkController.IsPlayedHere());
+        ShowPulse();
         nameController.UpdateName(pixelBody.transform.position, GetShapeSize(move.isCrouched).y / PixelScale.UnitsPerPixel, !IsDead() && !arrivalController.IsAppearing(move) && !move.IsLeaving());
         if (IsDead() && !wasDead) OnAnyoneDied?.Invoke();
         wasDead = IsDead();

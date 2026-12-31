@@ -23,11 +23,10 @@ Shader "Custom/Matter_Shader"
             float4 _MatterArea; // The bottom left pixel, then the size
             TEXTURE2D(_Matter); // The color lying in each pixel of the level
 
-            // Set by BloodManager and BloodStains, for the same pixels
+            #include "../Include/Blood_Include.hlsl"
+
+            // Set by BloodStains, for the same pixels
             TEXTURE2D(_Stains);
-            float4 _BloodDark;
-            float4 _BloodBright;
-            float _BloodThin;
 
             #include "../Include/Burn_Include.hlsl"
 
@@ -77,7 +76,9 @@ Shader "Custom/Matter_Shader"
                 if (amount <= 0) return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
 
                 // Keeps the shading of what's under it
-                float3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(dot(LinearToSRGB(lit), float3(0.3, 0.59, 0.11)) * 1.4));
+                bool isAcid;
+                amount = ReadStain(amount, isAcid);
+                float3 blood = GetBloodColor(dot(LinearToSRGB(lit), float3(0.3, 0.59, 0.11)) * 1.4, isAcid);
                 lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
                 return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
             }

@@ -3,6 +3,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "BloodConfig", menuName = "Scriptable Objects/Entity/BloodConfig")]
 public class BloodConfig : ScriptableObject
 {
+    [Header("References")]
+    public MatterConfig matter; // How everything flies
+
     [Header("Body")]
     public int bodyVolume = 5000; // Milliliters, like every volume here
     [Range(0.05f, 1f)] public float lethalLoss = 0.4f; // Part of his blood he can't live without
@@ -35,7 +38,6 @@ public class BloodConfig : ScriptableObject
 
     [Header("Drops")]
     public int dropVolume = 10; // One flying pixel
-    public float dropGravity = 45f;
 
     [Header("Strands")]
     // Blood leaves as one strand, which stretches until it snaps into drops of one to four pixels
@@ -59,15 +61,13 @@ public class BloodConfig : ScriptableObject
     [Header("Look")]
     public Color darkColor = new(0.36f, 0.03f, 0.06f);
     public Color brightColor = new(0.62f, 0.06f, 0.09f);
+    public Color[] acidColors = { new Color32(38, 179, 26, 255), new Color32(51, 199, 38, 255), new Color32(64, 217, 51, 255), new Color32(77, 230, 64, 255) }; // The four of SaltPeter's acid, from dark to bright
     [Range(0f, 1f)] public float thinStain = 0.5f; // How strong the color is in a pixel that holds almost nothing
 
     // What a pixel takes of the blood pushing into it. After the last step it takes everything
     public int GetTaken(int held, int volume, uint step, int capacity)
     {
-        if (step >= soakSteps) return Mathf.Min(volume, ushort.MaxValue - held);
+        if (step >= soakSteps) return Mathf.Min(volume, BloodAmount.Most - held);
         return Mathf.Clamp(capacity - held, 0, volume);
     }
-
-    // How full a pixel looks, 255 is all the way
-    public static byte GetShare(int held, int capacity) { return (byte)Mathf.Min(byte.MaxValue, held * byte.MaxValue / capacity); }
 }

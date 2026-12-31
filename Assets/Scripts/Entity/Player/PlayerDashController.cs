@@ -20,6 +20,8 @@ public class PlayerDashController : MonoBehaviour
     private const float FeetHeight = -22f; // Pixels from the body's centre
 
     private PixelAfterimages images;
+    private PlayerCardController cards;
+    private float bloodFallsAt; // The trail of this dash, all of it together
     private float lastImage; // Where, in pixels
     private float amount;
     private bool wasDashing;
@@ -28,6 +30,7 @@ public class PlayerDashController : MonoBehaviour
 
     public void Initialize()
     {
+        cards = GetComponentInParent<PlayerCardController>();
         images ??= new PixelAfterimages(pixelBody, imageLife);
         amount = 0f;
         wasDashing = false;
@@ -64,12 +67,14 @@ public class PlayerDashController : MonoBehaviour
     {
         side = Mathf.Sign(state.dashExitSpeed);
         lastImage = GetPlace();
+        bloodFallsAt = Time.time + cards.GetConfig().leaky.hangTime * cards.Count(CardID.Leaky);
+        if (IsLeaky()) LeaveBlood();
         trail.Kick(GetFeet(), -side, state.IsGrounded() ? burstDust : burstDust / 2, dustSpeed);
     }
 
     private void LeaveBehind(PlayerMoveState state)
     {
-        bool hasLeft = TryLeaveImage();
+        bool hasLeft = IsLeaky() ? TryLeaveBlood() : TryLeaveImage();
         if (hasLeft && state.IsGrounded()) trail.Kick(GetFeet(), -side, 3, dustSpeed * 0.5f);
     }
 
@@ -79,6 +84,18 @@ public class PlayerDashController : MonoBehaviour
 
         lastImage = GetPlace();
         images.Add();
+        return true;
+    }
+
+    private bool IsLeaky() { return cards.Count(CardID.Leaky) > 0; }
+    private void LeaveBlood() { BloodManager.Instance.GetHanging().Add(pixelBody, cards.GetComponent<PlayerNetworkController>(), bloodFallsAt); }
+
+    private bool TryLeaveBlood()
+    {
+        if (Mathf.Abs(GetPlace() - lastImage) < imageSpacing) return false;
+
+        lastImage = GetPlace();
+        LeaveBlood();
         return true;
     }
 

@@ -91,7 +91,7 @@ public class RagdollBones
             bone.transform.position = bodyCenter + middles[i];
 
             bones[i] = bone.AddComponent<Rigidbody2D>();
-            bones[i].gravityScale = config.pieceGravity / -Physics2D.gravity.y;
+            bones[i].gravityScale = config.matter.gravity / -Physics2D.gravity.y;
             bones[i].angularDamping = config.limpDamping;
             bones[i].collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             shapes[i] = bone.AddComponent<PolygonCollider2D>();

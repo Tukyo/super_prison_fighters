@@ -211,8 +211,7 @@ public class PlayerSprintAttack : MonoBehaviour
         Vector2 launch = new Vector2(way.x * Mathf.Cos(angle), Mathf.Sin(angle)) * (SprintAttackData.Pick(data.launchSpeed, charge) * force.push);
         force.power *= SprintAttackData.Pick(data.power, charge);
         force.launch = launch;
-        target.GetDamageController().HitBody(pose, segment, cell, way, data.attack, force);
-        target.GetPlayerController().TakeLaunch(launch, data.launchTime, freeze);
+        if (target.GetDamageController().HitBody(pose, segment, cell, way, data.attack, force)) target.GetPlayerController().TakeLaunch(launch, data.launchTime, freeze);
     }
     #endregion
 

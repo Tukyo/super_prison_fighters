@@ -19,7 +19,9 @@ public struct PlayerInputState : INetworkSerializable
     public bool isKickHeld;
     public bool isPickUpPressed;
     public bool isThrowPressed;
+    public bool isAbilityPressed; // What a card lets him do
     public Vector2 aim;
+    public float aimDistance; // Units from his shoulder to what he points at
     public float viewedTick; // The server tick this player was seeing everyone else at
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -39,7 +41,9 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isKickHeld);
         serializer.SerializeValue(ref isPickUpPressed);
         serializer.SerializeValue(ref isThrowPressed);
+        serializer.SerializeValue(ref isAbilityPressed);
         serializer.SerializeValue(ref aim);
+        serializer.SerializeValue(ref aimDistance);
         serializer.SerializeValue(ref viewedTick);
     }
 }
@@ -50,6 +54,7 @@ public struct PlayerMoveState : INetworkSerializable
     public Vector2 position;
     public Vector2 velocity;
     public Vector2 aim;
+    public float aimDistance;
     public PlayerState playerState;
     public bool isCrouched; // The small body, for crouching and sliding
     public BodyLoss losses;
@@ -85,7 +90,12 @@ public struct PlayerMoveState : INetworkSerializable
     public byte airJumpCount; // Since he last stood on something
     public float leaveTimer; // Disappearing after a round, counting up. He stays gone until he arrives again
     public float arriveTimer; // Appearing at the start of a round, and can't do anything yet
+    public byte skating; // 0 to SkatingSteps, by how soaked the ground was
+    public byte adrenaline; // 0 to AdrenalineSteps, by how much blood he has lost. The server's, so a client runs just as fast
     public bool isSpent; // Can't sprint until he has caught some of his breath
+
+    public const int AdrenalineSteps = 10;
+    public const int SkatingSteps = 4;
 
     public readonly bool HasLost(BodyLoss part) { return (losses & part) == part; }
     public readonly bool HasNoLegs() { return HasLost(BodyLoss.Front_Leg | BodyLoss.Back_Leg); }
@@ -115,6 +125,7 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref position);
         serializer.SerializeValue(ref velocity);
         serializer.SerializeValue(ref aim);
+        serializer.SerializeValue(ref aimDistance);
         serializer.SerializeValue(ref playerState);
         serializer.SerializeValue(ref isCrouched);
         serializer.SerializeValue(ref losses);
@@ -143,6 +154,8 @@ public struct PlayerMoveState : INetworkSerializable
         inventory.NetworkSerialize(serializer);
         serializer.SerializeValue(ref exertion);
         serializer.SerializeValue(ref isSpent);
+        serializer.SerializeValue(ref adrenaline);
+        serializer.SerializeValue(ref skating);
         serializer.SerializeValue(ref freezeTimer);
         serializer.SerializeValue(ref launchTimer);
         serializer.SerializeValue(ref arriveTimer);
@@ -172,6 +185,7 @@ public struct WeaponState : INetworkSerializable
     public byte bullets; // In the magazine
     public bool isReloading;
     public float reloadTimer; // Seconds left
+    public bool isBloodShot; // The last one was his own blood
     public byte emptyCount; // Goes up each time the trigger is pulled for nothing
 
     public readonly bool HasBullets() { return !isLoaded || isChambered || (hasMagazine && bullets > 0); }
@@ -209,6 +223,7 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref isReloading);
         serializer.SerializeValue(ref reloadTimer);
         serializer.SerializeValue(ref emptyCount);
+        serializer.SerializeValue(ref isBloodShot);
     }
 }
 
@@ -313,6 +328,7 @@ public struct ShotData : INetworkSerializable
     public Vector2 position; // The shoulder it was fired from
     public Vector2 aim;
     public int shotNumber;
+    public bool isBlood;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -321,5 +337,6 @@ public struct ShotData : INetworkSerializable
         serializer.SerializeValue(ref position);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref shotNumber);
+        serializer.SerializeValue(ref isBlood);
     }
 }

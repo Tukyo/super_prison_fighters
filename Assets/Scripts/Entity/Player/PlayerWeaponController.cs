@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -13,6 +14,7 @@ public class PlayerWeaponController : MonoBehaviour
     [SerializeField] private AttackHitbox hitboxPrefab;
     [SerializeField] private DroppedWeapon droppedPrefab;
     [SerializeField] private MeshRenderer flashRenderer;
+    [SerializeField] private PlayerLaserSight laserSight;
     [SerializeField] private MeshFilter magazineMesh; // The new one in his hand
 
     [Header("Weapon")]
@@ -32,13 +34,16 @@ public class PlayerWeaponController : MonoBehaviour
     private InputAction reloadAction;
     private InputAction pickUpAction;
     private InputAction throwAction;
+    private InputAction abilityAction;
     private Vector2 aim;
+    private float aimDistance;
     private bool isMouseAiming;
     private bool isTriggerHeld;
     private bool isTriggerPressed; // Kept until the next tick takes it
     private bool isReloadPressed; // These too
     private bool isPickUpPressed;
     private bool isThrowPressed;
+    private bool isAbilityPressed;
 
     private float flashTimer;
     private float slideTimer;
@@ -63,8 +68,10 @@ public class PlayerWeaponController : MonoBehaviour
         reloadAction = InputManager.Get("Player/Reload");
         pickUpAction = InputManager.Get("Player/Interact");
         throwAction = InputManager.Get("Player/Throw");
+        abilityAction = InputManager.Get("Player/Ability");
         handMagazine.Create(magazineMesh);
         belt.Initialize();
+        laserSight.Initialize();
 
         aim = Vector2.right;
         isMouseAiming = Mouse.current != null;
@@ -73,6 +80,7 @@ public class PlayerWeaponController : MonoBehaviour
         isReloadPressed = false;
         isPickUpPressed = false;
         isThrowPressed = false;
+        isAbilityPressed = false;
         healthController.OnRespawned += StartOver;
         StartOver();
         ShowHeldShape(startingWeapon);
@@ -142,6 +150,9 @@ public class PlayerWeaponController : MonoBehaviour
         DrawHandMagazine();
     }
 
+    public float GetBulletFall() { return GetHeld().attack.fallShare * handling.matter.gravity; }
+    public float GetBulletSpeed() { return GetHeld().attack.speed; } // Only with a gun in his hands
+    public WeaponHandlingConfig GetHandling() { return handling; }
     public bool IsGun() { return GetHeld().melee == null; }
     public bool HasWeapon() { return GetHeld().look != null; } // Anything but his fists
     public float GetGuardAngle() { return HasWeapon() ? GetHeld().look.guardAngle : 0f; }
@@ -162,6 +173,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (reloadAction.WasPressedThisFrame()) isReloadPressed = true;
         if (pickUpAction.WasPressedThisFrame()) isPickUpPressed = true;
         if (throwAction.WasPressedThisFrame()) isThrowPressed = true;
+        if (abilityAction.WasPressedThisFrame()) isAbilityPressed = true;
     }
 
     public void AddInput(ref PlayerInputState input)
@@ -171,6 +183,9 @@ public class PlayerWeaponController : MonoBehaviour
         input.isReloadPressed = isReloadPressed;
         input.isPickUpPressed = isPickUpPressed;
         input.isThrowPressed = isThrowPressed;
+        input.aimDistance = aimDistance;
+        input.isAbilityPressed = isAbilityPressed;
+        isAbilityPressed = false;
         isTriggerPressed = false;
         isReloadPressed = false;
         isPickUpPressed = false;
@@ -186,6 +201,7 @@ public class PlayerWeaponController : MonoBehaviour
 
         if (isMouseAiming) look = GetMouseWorldPosition() - (Vector2)transform.position - playerController.GetShoulderOffset();
         if (look.sqrMagnitude > 0.1f) aim = look.normalized;
+        aimDistance = isMouseAiming ? look.magnitude : handling.stickAimDistance;
 
         playerController.SetAim(aim);
     }
@@ -232,6 +248,8 @@ public class PlayerWeaponController : MonoBehaviour
 
         if (isShot)
         {
+            state.weapon.isBloodShot = !state.weapon.isChambered;
+            if (state.weapon.isBloodShot && networkController.IsServer) networkController.GetDamageController().Spend(Mathf.RoundToInt(cards.GetStat(StatID.Blood_Shot_Cost, cards.GetConfig().bloodBullets.cost)));
             state.weapon.shotCount++;
             int extraBullets = Mathf.RoundToInt(cards.GetStat(StatID.Ammo_Per_Shot, 1f)) - 1;
             state.weapon.bullets = (byte)Mathf.Max(0, state.weapon.bullets - extraBullets);
@@ -242,13 +260,16 @@ public class PlayerWeaponController : MonoBehaviour
         playerController.SetMoveState(state);
     }
 
+    // Not with the last of it. By what the server says he has left, so a client knows it too
+    private bool CanShootBlood() { return cards.Count(CardID.Blood_Bullets) > 0 && playerController.GetMoveState().adrenaline < PlayerMoveState.AdrenalineSteps; }
+
     private bool UpdateTrigger(ref WeaponState state, PlayerInputState input, WeaponData held, bool canFire)
     {
         state.fireTimer -= Time.fixedDeltaTime;
         if (input.isTriggerPressed) state.isTriggerPending = true;
         if (!canFire) return false; // Comes right after the dash
 
-        if (!state.isChambered)
+        if (!state.isChambered && !CanShootBlood())
         {
             if (state.isTriggerPending) state.emptyCount++;
             state.isTriggerPending = false;
@@ -373,12 +394,13 @@ public class PlayerWeaponController : MonoBehaviour
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
             hitbox.Launch(fired.attack, networkController, shot.position, direction, muzzleDistance, drawnMuzzle, rewindTicks);
+            if (shot.isBlood) hitbox.ShowAsBlood();
         }
 
         playerController.GetPoseController().Recoil(fired.look);
         flashTimer = fired.look.flashDuration;
         slideTimer = fired.look.slideTime;
-        if (networkController.IsServer) ThrowShell(fired.look);
+        if (networkController.IsServer && !shot.isBlood) ThrowShell(fired.look);
         LightManager.Instance.AddFlash((Vector2)transform.position + GetDrawnMuzzle(fired.look));
         AudioManager.Instance.PlayAt(fired.look.shotSound, transform.position, 1f);
         Vector2 flashSize = new(fired.look.flashLength.GetRandom(), fired.look.flashHeight.GetRandom());
@@ -425,7 +447,8 @@ public class PlayerWeaponController : MonoBehaviour
     {
         float facing = aimed.x < 0f ? -1f : 1f;
         Vector2 velocity = aimed * handling.throwSpeed + state.velocity * handling.throwCarry + Vector2.up * handling.throwLift;
-        if (networkController.IsServer) Release(state.weapon, velocity, -facing * handling.throwSpin).BeDangerous(networkController);
+        Vector2 start = (Vector2)transform.position + playerController.GetShownOffset() + playerController.GetShoulderOffset() + aimed * (handling.throwReach * PixelScale.UnitsPerPixel);
+        if (networkController.IsServer) ReleaseAt(start, state.weapon, velocity, -facing * handling.throwSpin).BeDangerous(networkController, playerController.GetMomentum());
 
         state.weapon = state.weapon.ChangeTo(new WeaponState { id = WeaponID.Fists });
         meleeController.Begin(ref state, MeleeMove.Throw);
@@ -444,6 +467,18 @@ public class PlayerWeaponController : MonoBehaviour
         playerController.SetMoveState(state);
     }
 
+    // Server only. A blade in skin that's too thick to get it out again
+    public void LoseIn(PlayerNetworkController struck, BodySegment segment, Vector2Int cell, Vector2 direction)
+    {
+        bool isBlade = HasWeapon() && GetHeld().isSticking;
+        if (!isBlade || struck.GetPlayerController().IsDead()) return;
+
+        PlayerMoveState state = playerController.GetMoveState();
+        Release(state.weapon, Vector2.zero, 0f).StickIn(struck, segment, cell, direction);
+        state.weapon = state.weapon.ChangeTo(new WeaponState { id = WeaponID.Fists });
+        playerController.SetMoveState(state);
+    }
+
     // Server only. It's gone, for a new round
     public void TakeAway()
     {
@@ -453,6 +488,49 @@ public class PlayerWeaponController : MonoBehaviour
         state.weapon = state.weapon.ChangeTo(new WeaponState { id = WeaponID.Fists });
         playerController.SetMoveState(state);
         networkController.ShareWeaponStains(WeaponID.Fists, new uint[PixelBody.TotalPixels]);
+    }
+
+    // Server only. A prisoner throws him something, out of a cell from where nothing is in the way
+    public void ReceiveGift(CardConfig config)
+    {
+        Vector2 to = transform.position;
+        List<CrowdMember> close = CrowdMember.All.FindAll(member => IsThrowClear(member.transform.position, to, config.crowdFavorite.flightTime));
+        close.Sort((a, b) => Vector2.Distance(a.transform.position, to).CompareTo(Vector2.Distance(b.transform.position, to)));
+        Vector2 start = close.Count > 0 ? close[Random.Range(0, Mathf.Min(close.Count, 3))].transform.position : to + Vector2.up; // Otherwise it just drops on him
+
+        WeaponState gift = new() { id = config.crowdFavorite.weapons[Random.Range(0, config.crowdFavorite.weapons.Length)] };
+        DroppedWeapon.Spawn(droppedPrefab, gift, start, Random.Range(0f, 360f), 1f, GetThrow(start, to, config.crowdFavorite.flightTime), handling.dropSpin, new uint[PixelBody.TotalPixels]);
+    }
+
+    private Vector2 GetThrow(Vector2 start, Vector2 to, float time) { return (to - start) / time + Vector2.up * (droppedPrefab.GetGravity() * time * 0.5f); }
+
+    private bool IsThrowClear(Vector2 start, Vector2 to, float time)
+    {
+        const int steps = 8;
+        const float space = 0.25f; // Units around it
+
+        Vector2 velocity = GetThrow(start, to, time);
+        Vector2 last = start;
+        for (int i = 1; i <= steps; i++)
+        {
+            float passed = time * i / steps;
+            Vector2 next = start + velocity * passed + Vector2.down * (droppedPrefab.GetGravity() * passed * passed * 0.5f);
+            Vector2 way = next - last;
+            if (Physics2D.CircleCast(last, space, way, way.magnitude, handling.solidLayers).collider != null) return false;
+
+            last = next;
+        }
+
+        return true;
+    }
+
+    // Server only. New, out of nowhere
+    public void Give(WeaponID id)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        state.weapon = state.weapon.ChangeTo(new WeaponState { id = id });
+        playerController.SetMoveState(state);
+        networkController.ShareWeaponStains(id, new uint[PixelBody.TotalPixels]);
     }
 
     // Server only. The winner of a round goes on with what he had
@@ -476,10 +554,16 @@ public class PlayerWeaponController : MonoBehaviour
     // Server only. Puts it into the world where it's drawn, but never inside a wall
     private DroppedWeapon Release(WeaponState released, Vector2 velocity, float spin)
     {
-        PlayerPoseController pose = playerController.GetPoseController();
         Vector2 center = (Vector2)transform.position + playerController.GetShownOffset();
-        Vector2 shoulder = center + pose.GetDrawnShoulder();
-        Vector2 place = center + pose.GetWeaponPoint(weaponRegistry.Get(released.id).look.GetShape().GetMiddle());
+        Vector2 place = center + playerController.GetPoseController().GetWeaponPoint(weaponRegistry.Get(released.id).look.GetShape().GetMiddle());
+        return ReleaseAt(place, released, velocity, spin);
+    }
+
+    // A throw starts in front of his shoulder, on the line he aims along, and not where his arm hangs
+    private DroppedWeapon ReleaseAt(Vector2 place, WeaponState released, Vector2 velocity, float spin)
+    {
+        PlayerPoseController pose = playerController.GetPoseController();
+        Vector2 shoulder = (Vector2)transform.position + playerController.GetShownOffset() + pose.GetDrawnShoulder();
         float facing = pose.GetShownFacing();
 
         Vector2 way = place - shoulder;
@@ -500,11 +584,24 @@ public class PlayerWeaponController : MonoBehaviour
         PlayerMoveState state = playerController.GetMoveState();
         if (state.playerState == PlayerState.Dead || state.melee.isSprintAttack) return null;
 
-        DroppedWeapon found = DroppedWeapon.FindNearest(state.position, handling.pickUpReach * PixelScale.UnitsPerPixel);
-        if (found == null) return null;
+        float reach = handling.pickUpReach * PixelScale.UnitsPerPixel;
+        float range = cards.GetStat(StatID.Pick_Up_Range, 0f);
+        DroppedWeapon found = null;
+        if (range > 0f) found = DroppedWeapon.FindPointedAt(state.position + playerController.GetShoulderOffset(), playerController.GetAimPoint(), range, reach);
+        if (found == null) found = DroppedWeapon.FindNearest(state.position, reach);
+        return found != null && CanHold(found) ? found : null;
+    }
 
-        bool canHold = state.CountHands() >= Mathf.Max(1, weaponRegistry.Get(found.GetState().id).handsNeeded);
-        return canHold ? found : null;
+    private bool CanHold(DroppedWeapon found) { return playerController.GetMoveState().CountHands() >= Mathf.Max(1, weaponRegistry.Get(found.GetState().id).handsNeeded); }
+
+    // Server only. It came back to him. False if he can't take it
+    public bool TryCatch(DroppedWeapon thrown)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        if (state.playerState == PlayerState.Dead || state.melee.isSprintAttack || HasWeapon() || !CanHold(thrown)) return false;
+
+        Take(thrown);
+        return true;
     }
 
     /// <summary>
@@ -513,8 +610,11 @@ public class PlayerWeaponController : MonoBehaviour
     public void PickUp()
     {
         DroppedWeapon found = FindPickUp();
-        if (found == null) return;
+        if (found != null) Take(found);
+    }
 
+    private void Take(DroppedWeapon found)
+    {
         PlayerMoveState state = playerController.GetMoveState();
         WeaponState taken = found.GetState();
         taken.isClaimed = true;
@@ -546,6 +646,7 @@ public class PlayerWeaponController : MonoBehaviour
         WeaponState state = playerController.GetMoveState().weapon;
         if (!state.IsSameWeapon(shownState)) Equip(state);
         playerController.GetPixelBody().SetWeaponShown(weapon.look != null && playerController.GetMoveState().CountHands() > 0);
+        ShowLaser(state);
         if (weapon.melee != null) return;
 
         flashTimer -= Time.deltaTime;
@@ -558,6 +659,18 @@ public class PlayerWeaponController : MonoBehaviour
         ShowParts(state);
         Sound(state);
         shownState = state;
+    }
+
+    private void ShowLaser(WeaponState state)
+    {
+        bool isShown = weapon.melee == null && cards.Count(CardID.Laser_Sight) > 0 && !state.isReloading && !playerController.IsDead() && !playerController.IsHeld() && !playerController.GetMoveState().IsOnLedge();
+        if (!isShown)
+        {
+            laserSight.Hide();
+            return;
+        }
+
+        laserSight.Show(cards.GetConfig().laserSight, networkController, (Vector2)transform.position + GetDrawnMuzzle(weapon.look), playerController.GetPoseController().GetShownAim(), handling.solidLayers);
     }
 
     private void ShowParts(WeaponState state)

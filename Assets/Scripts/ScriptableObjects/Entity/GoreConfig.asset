@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7115bf07c98ff94e87bfda5bb9be567, type: 3}
   m_Name: GoreConfig
   m_EditorClassIdentifier: 
+  matter: {fileID: 11400000, guid: 303c67d311460e9478069543dcce5fac, type: 2}
   materials: {fileID: 11400000, guid: 4ad43e88ad775044f905f206a38a7199, type: 2}
   crashWounds:
     Min: 7
@@ -29,7 +30,6 @@ MonoBehaviour:
     Max: 10
   piecePrefab: {fileID: 2214825832504867645, guid: 8d78b8d18d163964eb670eb775f5e54f, type: 3}
   smallestPiece: 4
-  pieceGravity: 45
   pieceBounciness: 0.25
   pieceFriction: 0.45
   pieceSpin:

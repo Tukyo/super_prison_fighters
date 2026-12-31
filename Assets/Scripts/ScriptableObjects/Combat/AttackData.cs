@@ -4,7 +4,7 @@ using UnityEngine;
 public class AttackData : ScriptableObject
 {
     public AttackLookData look;
-    public HitSoundData hitSounds; // For punches, kicks, swings and throws
+    public HitSoundData hitSounds; // What it sounds like on each surface. The same one for all normal bullets
     public Vector2Int size = new(9, 4); // Pixels: length, thickness of what hits
     public bool isBlunt; // Never cuts. Getting hit costs him blood instead
     public FloatRange pieceThrow = new(3f, 7f); // Speed it gives to what it cuts off
@@ -13,13 +13,13 @@ public class AttackData : ScriptableObject
     public IntRange woundDepth = new(1, 2); // Layers torn at its middle; one less around the edge
     public int sliceWidth; // For blades: a cut this thin and as long as the wound size, instead of a hole. 0 for a hole
     public float sliceTilt = 18f; // Degrees it can go off to either side
-    public float speed = 45f; // Units per second, when it leaves the gun. It hits harder when it's faster than this, and softer once air has slowed it down
-    public float airResistance = 0.006f; // Part of its speed lost with each unit it flies. More for something light
-    public float lifetime = 1.5f;
+    public MaterialID material = MaterialID.Lead; // What flies. It decides how air slows it down and how it bounces
+    [Range(0f, 1f)] public float fallShare = 1f; // Bullets fly in slow motion, or nobody could dodge them, so they fall in slow motion too. 0.15 curves like one at 180 units per second
+    public float speed = 70f; // Units per second, when it leaves the gun. It hits harder when it's faster than this, and softer once it's slower
     public LayerMask solidLayers; // What stops it; players are always checked
 
     [Header("Blunt Only")]
-    public int bluntBleeding = 140; // Milliliters he spits out; he dies after losing 2,000
+    public int bluntBleeding = 140; // Milliliters he spits out. How much he can lose is lethalLoss on BloodConfig
     public float headBleeding = 1.5f; // Times that for a hit to the head
     public float woundBleeding = 1.5f; // And for a hit on an open wound, which is where it comes out then
     public float push = 3.5f; // Speed it shoves him away with

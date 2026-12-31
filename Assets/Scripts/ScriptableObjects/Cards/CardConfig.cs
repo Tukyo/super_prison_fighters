@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Dealing cards to whoever lost a round, and how they land on the board.
+/// Dealing cards to whoever lost a round, what each special card can be tuned with, and how they land on the board.
 /// </summary>
 [CreateAssetMenu(fileName = "CardConfig", menuName = "Scriptable Objects/Cards/CardConfig")]
 public class CardConfig : ScriptableObject
@@ -10,6 +10,33 @@ public class CardConfig : ScriptableObject
     [Range(1, 3)] public int count = 3;
     public float[] odds = { 40f, 25f, 17f, 10f, 6f, 2f }; // By CardRarity, compared to each other
     public FloatRange botPickTime = new(3.5f, 6.5f); // Seconds after dealing
+
+    [Header("Cards")]
+    // Only those that need more than what is on their CardData
+    public AcidBloodSettings acidBlood = new();
+    public AdamantiumSettings adamantium = new();
+    public AdrenalineSettings adrenaline = new();
+    public BloodBulletsSettings bloodBullets = new();
+    public BloodMoonSettings bloodMoon = new();
+    public BoneBombSettings boneBomb = new();
+    public BoomerangSettings boomerang = new();
+    public CannibalSettings cannibal = new();
+    public ContrabandSettings contraband = new();
+    public CrowdFavoriteSettings crowdFavorite = new();
+    public DeathRowSettings deathRow = new();
+    public InsideManSettings insideMan = new();
+    public LaserSightSettings laserSight = new();
+    public LeakySettings leaky = new();
+    public NotGuiltySettings notGuilty = new();
+    public RazorDashSettings razorDash = new();
+    public SecondWindSettings secondWind = new();
+    public ShrapnelSettings shrapnel = new();
+    public SnitchSettings snitch = new();
+    public SplintersSettings splinters = new();
+    public VampireSettings vampire = new();
+
+    [Header("Shared By Cards")]
+    public BoneShardSettings boneShards = new(); // For Bone Bomb, Contagious and Splinters
 
     [Header("On The Board")]
     public int spacing = 146; // Pixels from one card's middle to the next

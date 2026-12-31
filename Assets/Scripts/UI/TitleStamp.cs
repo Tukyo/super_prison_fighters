@@ -151,7 +151,7 @@ public class TitleStamp : MonoBehaviour
 
         int volume = size * BloodManager.Instance.GetConfig().dropVolume;
         Vector2Int steps = Vector2Int.RoundToInt(velocity * BloodStains.Steps);
-        BloodManager.Instance.GetStains().Soak(cell, steps.x, steps.y, (uint)Random.Range(0, int.MaxValue), volume);
+        BloodManager.Instance.GetStains().Soak(cell, steps.x, steps.y, (uint)Random.Range(0, int.MaxValue), volume, false);
     }
 
     // Real strands that fly off and land in the rubble
@@ -161,7 +161,7 @@ public class TitleStamp : MonoBehaviour
         for (int i = 0; i < config.strandsPerSpot; i++)
         {
             Vector2 way = Random.insideUnitCircle.normalized * config.spraySpeed.GetRandom();
-            BloodManager.Instance.AddSpurt((Vector2)spot.place * PixelScale.UnitsPerPixel, way, blood.strandLength, null);
+            BloodManager.Instance.AddSpurt((Vector2)spot.place * PixelScale.UnitsPerPixel, way, blood.strandLength, default);
             yield return new WaitForSeconds(config.sprayTime.GetRandom());
         }
     }
@@ -184,7 +184,7 @@ public class TitleStamp : MonoBehaviour
 
         while (true)
         {
-            BloodManager.Instance.AddSpurt((Vector2)(place + Vector2Int.down) * PixelScale.UnitsPerPixel, Vector2.zero, config.dripSize, null);
+            BloodManager.Instance.AddSpurt((Vector2)(place + Vector2Int.down) * PixelScale.UnitsPerPixel, Vector2.zero, config.dripSize, default);
             yield return new WaitForSeconds(config.dripTime.GetRandom());
         }
     }

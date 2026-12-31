@@ -123,16 +123,58 @@ public class CardPicker : MonoBehaviour
         pointed = -1;
         lastMouse = pointAction.ReadValue<Vector2>();
         wasSteering = true; // Whatever he still holds from the fight doesn't count
-        while (!TryPick())
+        while (true)
         {
-            for (int i = 0; i < cards.Count; i++) Turn(i);
+            while (!TryPick())
+            {
+                for (int i = 0; i < cards.Count; i++) Turn(i);
+                yield return null;
+            }
+
+            int picked = pointed;
+            player.Choose(picked);
+            if (player.HasToPick()) // Another one, out of a loaded deck
+            {
+                yield return Pocket(picked);
+                continue;
+            }
+
+            SetLayer(false);
+            yield return Keep(picked);
+            yield break;
+        }
+    }
+
+    // His already, and the others move together
+    private IEnumerator Pocket(int picked)
+    {
+        AudioManager.Instance.Play(config.chooseSound);
+        CardView taken = cards[picked];
+        taken.SetOrder(Order + cards.Count);
+        cards.RemoveAt(picked);
+        rolls.RemoveAt(picked);
+        pointed = -1;
+
+        List<Vector2> starts = new();
+        foreach (CardView card in cards) starts.Add(card.Place);
+        Vector2 from = taken.Place;
+        for (float passed = 0f; passed < config.chooseTime; passed += Time.deltaTime)
+        {
+            float share = passed / config.chooseTime;
+            for (int i = 0; i < cards.Count; i++)
+            {
+                cards[i].Place = Vector2.Lerp(starts[i], GetSpot(i), Mathf.SmoothStep(0f, 1f, share));
+                cards[i].Show();
+            }
+
+            taken.Place = from + Vector2.down * (share * share * OffScreen);
+            taken.Scale = 1f + share * 0.35f;
+            taken.Lift = config.liftHeight + share * 40f;
+            taken.Show();
             yield return null;
         }
 
-        int picked = pointed;
-        player.Choose(picked);
-        SetLayer(false);
-        yield return Keep(picked);
+        Destroy(taken.gameObject);
     }
 
     // True once he picks the one he points at

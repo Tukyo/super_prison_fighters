@@ -31,7 +31,7 @@ MonoBehaviour:
     Max: 0.8
   spread: 75
   throughShare: 0
-  gravity: 28
+  friction: 0.2
   bounciness:
     Min: 0.15
     Max: 0.35

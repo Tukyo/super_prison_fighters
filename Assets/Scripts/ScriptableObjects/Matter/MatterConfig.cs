@@ -8,6 +8,8 @@ public class MatterConfig : ScriptableObject
 
     [Header("Flying")]
     public float gravity = 45f; // For everything
+    public float bloodDensity = 800f; // Compared to air, for whatever flies through a wall of it
+    public float bodyEnergy = 24000f; // What it takes to get all the way through someone: speed times speed times weight
     public float bloodWeight = 2.5f; // What it adds to the weight of something soaked with it
 
     [Header("Torn Off")]

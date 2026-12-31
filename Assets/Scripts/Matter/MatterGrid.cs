@@ -9,6 +9,7 @@ public readonly struct MatterMotion
 
     public readonly int gravity; // Per tick, in MatterGrid.Steps
     public readonly int bounciness; // Parts of 256
+    public readonly int rubbing; // The same. Of the speed it hits something with, what it loses along it. See Flight.Bounce
     public readonly int slide;
     public readonly int turnTicks;
     public readonly bool isLyingDown;
@@ -22,6 +23,7 @@ public readonly struct MatterMotion
     {
         gravity = Mathf.Max(1, Mathf.RoundToInt(MatterGrid.ToSteps(config.gravity) * Time.fixedDeltaTime));
         bounciness = Mathf.RoundToInt(data.bounciness * 256f);
+        rubbing = Mathf.RoundToInt(data.friction * (1f + data.bounciness) * 256f);
         slide = Mathf.RoundToInt(data.slide * 256f);
         turnTicks = data.turnTicks;
         isLyingDown = data.isLyingDown;
@@ -38,7 +40,7 @@ public readonly struct MatterMotion
     public int GetAirLimit(ClumpData clump)
     {
         long held = 0;
-        foreach (ushort amount in clump.blood) held += math.min(amount, bloodCapacity);
+        foreach (ushort amount in clump.blood) held += math.min(BloodAmount.GetVolume(amount), bloodCapacity);
 
         long total = weight + bloodWeight * held / (bloodCapacity * clump.blood.Length);
         int stepsPerUnit = Mathf.RoundToInt(MatterGrid.Steps / PixelScale.UnitsPerPixel);
@@ -75,11 +77,32 @@ public class MatterGrid
     private readonly uint[] held; // The level's
     private readonly uint[] blood;
 
+    // How deep some pixels are buried: nothing is free closer than that. It only saves time, the result is the same without it
+    private struct Buried
+    {
+        public int x;
+        public int y;
+        public int depth;
+    }
+
+    private const int MostBuried = 32;
+    private readonly List<Buried> buried = new();
+    private int nextBuried;
+
     public static float ToSteps(float unitsPerSecond) { return unitsPerSecond * Time.fixedDeltaTime / PixelScale.UnitsPerPixel * Steps; }
     public uint Get(int cell) { return held[cell]; }
     public byte[] Pack() { return LevelPixels.Pack(held); }
-    public void Unpack(byte[] packed) { LevelPixels.Unpack(packed, held); }
-    public void Clear() { System.Array.Clear(held, 0, held.Length); }
+    public void Unpack(byte[] packed)
+    {
+        buried.Clear();
+        LevelPixels.Unpack(packed, held);
+    }
+
+    public void Clear()
+    {
+        buried.Clear();
+        System.Array.Clear(held, 0, held.Length);
+    }
 
     public MatterGrid(LevelPixels newLevel)
     {
@@ -183,12 +206,21 @@ public class MatterGrid
             }
         }
 
+        int hitX = isBlockedX ? velocityX : 0;
+        int hitY = isBlockedY ? velocityY : 0;
         if (isBlockedX) velocityX = -velocityX * motion.bounciness / 256;
+        if (isBlockedY) velocityY = -velocityY * motion.bounciness / 256;
+        if (isBlockedX && !isBlockedY) velocityY = Rub(velocityY, hitX, motion);
+        if (isBlockedY && !isBlockedX) velocityX = Rub(velocityX, hitY, motion);
         if (!isBlockedY) return;
 
-        if (velocityY < 0) velocityX = velocityX * motion.slide / 256;
-        velocityY = -velocityY * motion.bounciness / 256;
         if (math.abs(velocityY) < motion.gravity * 3) velocityY = 0;
+    }
+
+    private static int Rub(int along, int into, MatterMotion motion)
+    {
+        int lost = math.min(math.abs(along), math.abs(into) * motion.rubbing / 256);
+        return along > 0 ? along - lost : along + lost;
     }
 
     private ClumpImpact DescribeImpact(ClumpData clump, int x, int y, int turn, int tick, int speedX, int speedY)
@@ -298,13 +330,20 @@ public class MatterGrid
     private void MoveToFree(ClumpData clump, ref int x, ref int y)
     {
         int farthest = math.max(level.width, level.height) * 2;
-        for (int radius = 0; radius <= farthest; radius++)
+        int startX = x;
+        int startY = y;
+        bool isAnyOpen = false;
+        for (int radius = GetLeastDepth(x, y); radius <= farthest; radius++)
         {
             for (int up = radius; up >= -radius; up--)
             {
                 int step = math.abs(up) == radius ? 1 : radius * 2;
                 for (int across = -radius; across <= radius; across += step)
                 {
+                    if (!IsOpen(startX + across, startY + up)) continue; // Its first pixel has to fit anyway
+                    if (!isAnyOpen) RememberDepth(startX, startY, radius);
+
+                    isAnyOpen = true;
                     if (!Fits(clump, x + across, y + up, 0)) continue;
 
                     x += across;
@@ -313,6 +352,28 @@ public class MatterGrid
                 }
             }
         }
+    }
+
+    private bool IsOpen(int x, int y) { return level.TryGetCell(x, y, out int cell) && !level.solid[cell] && held[cell] == 0; }
+
+    // A neighbor can only be as much closer to the open as it is away. More matter only buries everything deeper, but as soon as some is
+    // taken out all of this is forgotten
+    private int GetLeastDepth(int x, int y)
+    {
+        int least = 0;
+        foreach (Buried other in buried) least = math.max(least, other.depth - math.max(math.abs(x - other.x), math.abs(y - other.y)));
+        return least;
+    }
+
+    private void RememberDepth(int x, int y, int depth)
+    {
+        const int worthIt = 3;
+        if (depth < worthIt) return;
+
+        Buried found = new() { x = x, y = y, depth = depth };
+        if (buried.Count < MostBuried) buried.Add(found);
+        else buried[nextBuried] = found;
+        nextBuried = (nextBuried + 1) % MostBuried;
     }
 
     private bool Fits(ClumpData clump, int x, int y, int turn)
@@ -358,6 +419,7 @@ public class MatterGrid
     /// </summary>
     public List<MatterPixel> TakeOut(Vector2Int from, Vector2Int to, int radius, List<int> changed)
     {
+        buried.Clear();
         List<int> found = new();
         Find(from, to, radius, found, false);
 
@@ -380,6 +442,7 @@ public class MatterGrid
     /// </summary>
     public List<MatterPixel> TakeArea(RectInt area, MaterialID kept, List<int> changed)
     {
+        buried.Clear();
         List<MatterPixel> taken = new();
         List<int> found = new();
         for (int y = area.yMin; y < area.yMax; y++)

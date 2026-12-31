@@ -23,6 +23,95 @@ MonoBehaviour:
   botPickTime:
     Min: 3.5
     Max: 6.5
+  acidBlood:
+    drops: 8
+    holeSize: 3
+    holeDepth: 2
+  adamantium:
+    bones:
+      dark: {r: 0.24313726, g: 0.2901961, b: 0.36078432, a: 1}
+      mid: {r: 0.4627451, g: 0.5254902, b: 0.6117647, a: 1}
+      light: {r: 0.69803923, g: 0.7607843, b: 0.8392157, a: 1}
+      bright: {r: 0.9254902, g: 0.95686275, b: 1, a: 1}
+  adrenaline:
+    fullAtHealth: 10
+  bloodBullets:
+    cost: 115
+  bloodMoon:
+    bleeding: 20
+    mostWounds: 5
+  boneBomb:
+    bones: 20
+    holes: 7
+  boomerang:
+    delay: 0.3
+    pull: 110
+    time: 2.5
+    catchReach: 0.8
+    power: 0.75
+  cannibal:
+    bite: {fileID: 11400000, guid: 59f37d30eb48be143b916758fcb299fc, type: 2}
+    biteTicks: 20
+    eatTicks: 5
+    fleshVolume: 4
+  contraband:
+    weapons: 020000000600000008000000
+  crowdFavorite:
+    health: 25
+    flightTime: 0.45
+    weapons: 0200000003000000050000000600000000000000
+  deathRow:
+    time: 5
+    health: 0.3
+    color: {r: 1, g: 0.1, b: 0.1, a: 1}
+  insideMan:
+    color:
+      serializedVersion: 2
+      rgba: 4282434815
+    distance: 16
+  laserSight:
+    lineColor:
+      serializedVersion: 2
+      rgba: 4280556759
+    dotColor:
+      serializedVersion: 2
+      rgba: 4282137855
+    gap: 3
+    flowSpeed: 24
+    reach: 40
+  leaky:
+    hangTime: 1.5
+    cost: 40
+    drops: 12
+    dropSize: 4
+  notGuilty:
+    volume: 600
+    color: {r: 0.75, g: 0.9, b: 1, a: 1}
+    time: 0.45
+    flash:
+      Min: 0.3
+      Max: 0.85
+  razorDash:
+    attack: {fileID: 11400000, guid: e7e8e7bdf21e805488921a5c07f9af36, type: 2}
+    reach: 16
+  secondWind:
+    safeTime: 0.6
+  shrapnel:
+    attack: {fileID: 11400000, guid: dd4e8302b5a69fc4baa98fb01aa228a5, type: 2}
+  snitch:
+    color:
+      serializedVersion: 2
+      rgba: 4281084134
+    height: 44
+  splinters:
+    most: 4
+  vampire:
+    drinkTicks: 4
+    floorShare: 0.4
+    leakyShare: 0.1
+  boneShards:
+    prefab: {fileID: 1642414721464598913, guid: 5d73a59b2dd0813499413729b426b264, type: 3}
+    attack: {fileID: 11400000, guid: 001c7d3a6f03d454ab1b6f0f264ada22, type: 2}
   spacing: 146
   height: 3
   mostRoll: 1.6

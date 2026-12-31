@@ -35,6 +35,7 @@ public class MeltRayManager : NetworkBehaviour
         public MeltRayData ray;
         public float startsAt; // When it starts to burn
         public bool hasStarted;
+        public PlayerNetworkController caller; // Null when it's only cleaning up
     }
 
     private LevelPixels level;
@@ -135,7 +136,7 @@ public class MeltRayManager : NetworkBehaviour
             targets.RemoveAt(0);
             targetTimes.RemoveAt(0);
             group.RemoveAll(item => item == null || !item.IsSpawned); // The winner may have taken it
-            if (group.Count > 0) Aim(FindMiddle(group));
+            if (group.Count > 0) Aim(FindMiddle(group), null);
         }
 
         for (int i = strikes.Count - 1; i >= 0; i--)
@@ -161,10 +162,18 @@ public class MeltRayManager : NetworkBehaviour
         return place;
     }
 
-    private void Aim(Vector2 place)
+    // The Warden's. In a wall there's no place for one
+    public void CallDown(Vector2 place, PlayerNetworkController caller)
+    {
+        Vector2Int pixel = Vector2Int.FloorToInt(place / PixelScale.UnitsPerPixel);
+        while (!IsOpen(pixel.x, pixel.y) && level.TryGetCell(pixel.x, pixel.y, out _)) pixel.y++;
+        Aim((pixel + Vector2.one * 0.5f) * PixelScale.UnitsPerPixel, caller);
+    }
+
+    private void Aim(Vector2 place, PlayerNetworkController caller)
     {
         MeltRayData ray = CreateRay(place);
-        strikes.Add(new Strike { ray = ray, startsAt = Time.time + config.warningTime });
+        strikes.Add(new Strike { ray = ray, startsAt = Time.time + config.warningTime, caller = caller });
         ShowRayRpc(ray);
     }
 
@@ -222,7 +231,7 @@ public class MeltRayManager : NetworkBehaviour
         foreach (PlayerNetworkController player in PlayerNetworkController.All)
         {
             PlayerMoveState state = player.GetPlayerController().GetMoveState();
-            if (state.playerState != PlayerState.Dead && !state.IsDashing()) player.GetDamageController().Melt(area);
+            if (state.playerState != PlayerState.Dead && !state.IsDashing()) player.GetDamageController().Melt(area, strike.caller);
         }
 
         for (int i = SeveredPiece.All.Count - 1; i >= 0; i--) SeveredPiece.All[i].Melt(area);

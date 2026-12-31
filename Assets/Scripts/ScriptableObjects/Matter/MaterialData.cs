@@ -12,7 +12,9 @@ public enum MaterialID
     Organ,
     Shell,
     Magazine,
-    Slag
+    Slag,
+    Lead, // Bullets
+    Rubber
 }
 
 [System.Flags]
@@ -36,6 +38,7 @@ public class MaterialData : ScriptableObject
     public float weight = 1f; // Compared to water. Gravity is the same for all of them
     public float airResistance = 0.06f; // Slows it down in every direction, the more the faster it is and the less it weighs
     [Range(0f, 1f)] public float bounciness = 0f;
+    [Range(0f, 1f)] public float friction = 0.3f; // How much it rubs along what it bounces off
     [Range(0f, 1f)] public float slide = 0.4f; // Part of its sideways speed kept each tick on the ground
     public int toughness = 1; // Wound depth it takes to get through it in a body
 

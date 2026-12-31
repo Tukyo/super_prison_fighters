@@ -2,7 +2,7 @@
 
 The upgrade cards between rounds. Everyone who lost the round picks one, and they stack for the whole match. How the picking works is in [Rounds](Rounds_TODO.md).
 
-**47 cards are a yes, 13 of them work,** but there is no way to pick them in the game yet. To pick, put an `x` in the box under Yes or No: `[x]`. All numbers are first guesses, and so are all rarities. They get tuned by playing.
+**47 cards are a yes, 45 of them work.** Rat and Cellmate are left, the two companions. To pick, put an `x` in the box under Yes or No: `[x]`. All numbers are first guesses, and so are all rarities. They get tuned by playing.
 
 - ⭐ is Claude's pick for the first 15
 - **Work:** easy is mostly numbers, medium needs some new code, big is real work
@@ -27,7 +27,7 @@ The upgrade cards between rounds. Everyone who lost the round picks one, and the
 | [x] | [ ] | 9. **Vampire** ⭐ | Orange | Blood that lands on you soaks in and heals you, and so does blood on the floor | You start with less | More from each drop | Medium | Their blood should have to actually land on your body, you suck that blood up |
 | [x] | [ ] | 10. **Thick Skin** | Orange | Hits go one layer less deep, and blades get stuck in you. Sprint attacks still cut through | Lower jumps | Doesn't come again | Medium | Slashing / Stabbing weapons can get disarmed from other players and stick into your body so they have to pick it back up from you (your skin is so thick that it gets stuck in it) |
 | [x] | [ ] | 11. **Adamantium** ⭐ | Purple | Your bones are metal and never break, so nothing can be cut off. You can still bleed out | None | Doesn't come again | Easy | Rename: "adamantium" - your bones are now adamantium and they look like it, when we add bone hit sounds (i have some just not in project yet) - they are replaced by metal hit sounds and your bones never break, you can still bleed and die no more severing tho |
-| [x] | [ ] | 12. **Adrenaline** ⭐ | Red | The less blood you have, the faster you are | None | Faster | Medium |  |
+| [x] | [ ] | 12. **Adrenaline** ⭐ | Red | The less blood you have, the faster you are: up to 40%, all of it at 10% health | None | Faster | Medium |  |
 | [x] | [ ] | 13. **Second Wind** | Orange | Once per round, the hit that would kill you leaves you one drop of blood instead and closes your wounds | Less blood from the start | Once more per round | Medium | I'm unsure what your "what it does" means. My thought is that, if a hit would kill you, you retain 1HP instead once per round |
 | [x] | [ ] | 14. **Acid Blood** | Purple | Your blood burns whoever it lands on | You bleed longer | Burns deeper | Big | This makes me think we should start considering more robust material properties. Please see: C:\Users\eksmi\Desktop\SaltPeter\src\engine\materials |
 | [x] | [ ] | 15. **Bone Bomb** | Red | When you die, your bones tear out and fly like daggers. They can kill | None | Bones hit harder | Medium | The bones are ripped out of the skin, and fly like shrapnel basically like a bunch of daggers and can hurt/kill people |
@@ -74,7 +74,7 @@ The user's own ideas, and cards made to combine with others.
 | [x] | [ ] | 34. **Blood Bullets** | Orange | An empty gun shoots your own blood | It's your blood | Costs less blood | Medium |  |
 | [x] | [ ] | 35. **Momentum** | Red | The faster you move, the harder you hit | None | Harder | Medium |  |
 | [x] | [ ] | 36. **Field Goal** | Green | Kicks launch weapons off the floor | None | Faster | Medium |  |
-| [x] | [ ] | 37. **Leaky** | Green | Dashing sprays your blood behind you | It's your blood | More blood | Easy |  |
+| [x] | [ ] | 37. **Leaky** | Green | Your dash leaves a trail of yourself made of blood. It hangs in the air for about 1.5 seconds, then falls all at once and stains the floor. Bullets and throws that go into it lose nearly all their speed and drop, your own too. People run right through and come out bloody | About 2% of your health per dash. The rest of the blood is made up for the look | Hangs longer | Medium | The user's idea: "like they are in molasses" |
 | [x] | [ ] | 38. **Splinters** | Red | Bone you shoot out of someone flies on and cuts others | None | Cuts deeper | Medium |  |
 | [x] | [ ] | 39. **Blood Skates** | Green | You're faster on bloody floors | None | Faster | Medium |  |
 | [x] | [ ] | 40. **Shrapnel** | Orange | Bullets and thrown weapons break into shrapnel when they hit something, people too | A melee weapon you throw is gone | More pieces | Medium |  |
@@ -92,8 +92,8 @@ All picked by the user.
 | [x] | [ ] | 44. **Cellmate** | Holofoil | A prisoner who looks like you fights on your side. We have bots already | None | Doesn't come again | Big |  |
 | [x] | [ ] | 45. **Warden** | Holofoil | Once per round, call a melting ray down where you aim | The red lines warn everyone | One more ray | Medium |  |
 | [x] | [ ] | 46. **Death Row** | Holofoil | When you die, you fight on for 5 seconds. Kill someone in that time and you live | None | Longer | Big |  |
-| [x] | [ ] | 47. **Not Guilty** | Purple | The first hit each round goes right through you | None | One more hit | Medium |  |
-| [x] | [ ] | 48. **Blood Moon** | Purple | Wounds you make never stop bleeding by themselves | None | Doesn't come again | Easy | oh my god that is so op lmao  |
+| [x] | [ ] | 47. **Not Guilty** | Purple | The first 600 ml of damage each round go right through you, about two pistol hits. You pulse, weaker the less is left | None | 600 ml more | Medium |  |
+| [x] | [ ] | 48. **Blood Moon** | Purple | Wounds you make bleed as always, then keep trickling instead of stopping. One takes about 100 seconds to kill, and only five count, so never faster than about 20 | None | Doesn't come again | Easy | oh my god that is so op lmao  |
 | [x] | [ ] | 49. **Contagious** | Purple | Whoever you kill bursts, and their bones fly like in Bone Bomb. Those kills count too | None | Doesn't come again | Medium |  |
 | [x] | [ ] | 50. **Rat** | Holofoil | A pet rat that runs around and brings you magazines and weapons. It bleeds and dies, and comes back next round | None | One more rat | Big |  |
 
@@ -132,8 +132,8 @@ The board gets wider, about 470 pixels, so all three lie on it. The cards stay a
 - **A new drawing:** `Tools/Art/Cards/export_cards.py` writes it out, and it goes into the `CardData`.
 - [x] Checked: losing and winning a round against bots, and through Relay with the client picking on a gamepad
 - [x] Picking and the bots with cards played by the user: "i am LOSING against these bots now", and it's fun
-- [ ] The last version of the eraser seen by the user
-- [ ] The foil of a Holofoil in the shader, with the first card that needs it
+- [x] The last version of the eraser seen by the user: "feels good"
+- [x] The foil of a Holofoil in the shader
 - [ ] A timer the host can turn on
 
 **How a card is drawn:** like everything else, by a shader. Its doodle is stored as a few colors for each pixel, and the shader adds paper, tape, foil and turning.
@@ -154,11 +154,37 @@ So about 1 pick in 17 shows a Holofoil.
 - Whatever uses a number asks `GetStat` for it at that moment, with the normal number from its config. Without cards it gets the same one back.
 - `CardData` has a rarity, whether you can only get it once, and its changes: which number (`StatID`), add, multiply, and whether another copy does it again.
 - **A new card that only changes numbers:** a value in `CardID`, an asset in `ScriptableObjects/Cards`, and a line in `CardRegistry`.
+- **Everything that flies follows the same rules,** in `Flight`: the same gravity all the time (`MatterConfig`), air by speed and weight, and bounces by the angle, how bouncy the material is and how much it rubs (`MaterialData`). That's bullets, shards, bones, thrown weapons, sparks and loose bits. A card or a gun can only change what flies: how many, how fast, and of which material. **Never give one thing its own flying rule.**
+  - Bullets are Lead, and Rubber with the Rubber Bullets card. They leave the gun at 70 units a second. They fly in slow motion so people can dodge them, so they fall in slow motion too (`fallShare` on `AttackData`, 0.15): about 18 px across the whole arena. It's the same at any speed
+  - Blood, dead bodies and thrown weapons have the same gravity, but no air resistance
+  - A throw starts in front of the shoulder, on the line he aims along (`throwReach` on `WeaponHandlingConfig`)
+  - Nothing is deleted after a time. A bullet ends when it hits something with no bounces left, or far outside the arena
+- **Where a card is tuned:** simple changes on its `CardData`. Anything special is in `CardConfig`, with one section for each card (`CardSettings.cs`). What shards, bones, the razor and a bite do to someone is an `AttackData`, linked from there. **No card has numbers anywhere else.**
+- **Leaky:** `HangingBlood` has the trail. Only a few drops of what's drawn really land, so a dash doesn't drown the place.
+- **Once a round:** Warden (F, or pressing the right stick), Second Wind, Not Guilty and Crowd Favorite count up in the round and start over in `PlayerDamageController.Heal`.
+- **Second Wind and Death Row** make him whole again with one drop of blood. On death row nothing hurts him, and a kill in time gives him 30% back.
+- **Who killed him:** `HitForce.attacker`. Contagious and Death Row go by the last one who hit him.
+- **Metal bones** are a flag on `PixelBody`, set on every machine before any wound is torn. Only a melting ray takes them.
+- **Acid** is a mark on the amount of blood a pixel holds (`BloodAmount`), so it goes wherever the pixel goes. Whatever soaked in last decides the color. `Blood_Include` has the colors for every shader.
+- **The foil** is drawn by `Card_Shader`. A pixel of the drawing that's half see-through is foil, and its alpha says how dark it is there.
 - **To try cards:** select a player in play mode and press the buttons on `PlayerCardController`. Extra Pint and Fast Clotting count from the next heal or round.
 
 ## Working
 
 - [x] Double Dash, Ghost, Double Jump, Greased, Cardio, Extra Pint, Fast Clotting, Steel Toes, Heavy Hands, Impatient, Buckshot, Hollow Points, Switch
+- [x] Rubber Bullets, Piercing Bullets, Momentum, Adrenaline, Leaky, Blood Moon, Contraband. Measured with none, one and two copies
+- [x] Spatial Targeting, Laser Sight, Boomerang, Field Goal, Kinetic Brain, Shrapnel
+- [x] Vampire, Second Wind, Acid Blood, Blood Bullets, Blood Skates, Cannibal
+- [x] Adamantium, Thick Skin, Bone Bomb, Contagious, Splinters, Razor Dash, Not Guilty
+- [x] Inside Man, Crowd Favorite, Snitch, Loaded Deck, Warden, Death Row
+- [x] All 45 checked through Relay: the same bodies, blood, matter and weapons on both, and no corrections once Blood Skates was predicted
+- [ ] The 32 new ones played by the user. They tried many of them while tuning, but not one by one
+- [ ] Picking two cards on the board with Loaded Deck seen in a real match
+- [ ] Snitch and Inside Man seen in a real match
+- [x] Whoever is Not Guilty pulses when something goes through him
+- [x] Acid blood is green, in the four colors of SaltPeter's acid: flying, on the floor, on bodies and on loose bits
+- [ ] Snitch: maybe the marked one should pulse instead of having an arrow. The user looks at it first
+- [ ] Razor Dash takes 400 to 470 ml, 300 was the plan (`woundSize` on `AttackData_Razor`)
 - [x] Checked with none, one and two copies: every number changes as it should, and without cards everything is as before
 - [x] Checked with two players through Relay, with all 13 at once: the same cards on both, and no corrections
 - [ ] Tested by the user
@@ -176,8 +202,9 @@ So about 1 pick in 17 shows a Holofoil.
 - [x] All 47 cards drawn (`Tools/Art/Cards/cards.py`), approved by the user
 - [x] Picking on the chalkboard between rounds, with the easy cards
 - [x] One definition for each material
-- [ ] Adamantium, Acid Blood and the rest that need materials
-- [ ] The medium and big cards
+- [x] Adamantium, Acid Blood and the rest that need materials
+- [x] The medium and big cards
+- [ ] The companions: Rat and Cellmate
 
 ## Still to decide
 

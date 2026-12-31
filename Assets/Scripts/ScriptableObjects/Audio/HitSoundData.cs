@@ -14,6 +14,7 @@ public class HitSoundData : ScriptableObject
     }
 
     public Entry[] entries;
+    public SoundID ricochet = SoundID.None; // When it bounces off instead
 
     public SoundID Get(MaterialID surface)
     {

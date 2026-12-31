@@ -76,6 +76,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ShowTopMostFoldoutHeaderGroup: 1
   config: {fileID: 11400000, guid: 50a335c2bff55274c9d04970bf8d2b56, type: 2}
+  cardConfig: {fileID: 11400000, guid: 186b3b83c9f4dac40b946cc73a1cba27, type: 2}
   look: {fileID: 11400000, guid: d55b1920151293442b151f3ee7e36305, type: 2}
   pixelBody: {fileID: 8674840483455330070}
   fallSound: {fileID: 6802268010736014778}
