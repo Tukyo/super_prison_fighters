@@ -163,6 +163,8 @@ public class PlayerController : MonoBehaviour
 
     #region LIFE
     private void HandleDied() { move.playerState = PlayerState.Dead; }
+    public void StayOut() { move.playerState = PlayerState.Dead; } // Not in this round
+    public void SetSpawnPosition(Vector2 position) { spawnPosition = position; }
 
     private void HandleRespawned() { ResetMovement(); }
 

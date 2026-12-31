@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -24,6 +25,13 @@ public class LevelManager : MonoBehaviour
     {
         Transform[] points = FindAnyObjectByType<LevelManager>().spawnPoints;
         return points[index % points.Length].position;
+    }
+
+    public static List<Vector2> ListSpawnPoints()
+    {
+        List<Vector2> places = new();
+        foreach (Transform point in FindAnyObjectByType<LevelManager>().spawnPoints) places.Add(point.position);
+        return places;
     }
 
     public static Vector2 GetRandomSpawnPoint() { return GetSpawnPoint(Random.Range(0, 1000)); }

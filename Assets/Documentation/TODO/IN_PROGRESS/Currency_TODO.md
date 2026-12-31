@@ -26,7 +26,7 @@ Cigarettes are the money of the prison. You win them in fights and spend them on
 - Where cigarettes are saved. On the player's own PC they can be edited, which matters less while they only buy looks.
 
 ## To build
-- [ ] Rounds, scoring and a winner, which the pot needs first (task 12)
+- [x] Rounds, scoring and a winner, which the pot needs first, see [Rounds](Rounds_TODO.md)
 - [ ] Cigarettes saved for each player
 - [ ] The pot: everyone puts in, the winner is paid. The server decides
 - [ ] Prices, and buying in Customize

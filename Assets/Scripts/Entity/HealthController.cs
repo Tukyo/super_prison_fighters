@@ -18,16 +18,22 @@ public class HealthController : NetworkBehaviour
     public event Action OnRespawned;
 
     private readonly NetworkVariable<float> health = new();
+    private bool isRespawning; // By himself, a moment after he dies
 
     public float GetHealth() { return health.Value; }
     public bool CanDie() { return canDie; }
     public void SetCanDie(bool newCanDie) { canDie = newCanDie; }
     public void Refill() { health.Value = MaxHealth; }
     public bool IsDead() { return health.Value <= 0f; }
+    public void SetRespawning(bool newIsRespawning) { isRespawning = newIsRespawning; }
 
     public override void OnNetworkSpawn()
     {
-        if (IsServer) Refill();
+        if (!IsServer) return;
+
+        bool isWaiting = RoundManager.HasToWait(this);
+        health.Value = isWaiting ? 0f : MaxHealth;
+        isRespawning = !isWaiting;
     }
 
     public void SetHealth(float newHealth)
@@ -50,13 +56,19 @@ public class HealthController : NetworkBehaviour
     private void Die()
     {
         OnDied?.Invoke();
-        StartCoroutine(RespawnAfterDelay());
+        if (isRespawning) StartCoroutine(RespawnAfterDelay());
     }
 
     private IEnumerator RespawnAfterDelay()
     {
         yield return new WaitForSeconds(config.respawnDelay);
+        Revive();
+    }
 
+    // Server only. Good as new, whether he was dead or not
+    public void Revive()
+    {
+        StopAllCoroutines();
         Refill();
         OnRespawned?.Invoke();
     }

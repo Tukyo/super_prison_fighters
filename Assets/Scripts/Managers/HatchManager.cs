@@ -24,6 +24,7 @@ public class HatchManager : NetworkBehaviour
     // Server only
     private readonly List<Delivery> deliveries = new();
     private readonly List<HatchEntry> pool = new(); // What's still to come, in order
+    private HatchEntry[] entries; // What the pool is filled with
     private HatchEntry lastEntry;
     private bool hasLastEntry;
     private float timeLeft;
@@ -36,11 +37,26 @@ public class HatchManager : NetworkBehaviour
     public override void OnNetworkSpawn()
     {
         deliveries.Clear();
+        entries = config.entries;
         if (IsServer) StartTimer();
     }
 
     #region SERVER
-    // Every round gets a new pool
+    // Every round gets a new pool, and nothing that was still on its way
+    public void StartRound(int round)
+    {
+        deliveries.Clear();
+        entries = config.GetRound(round);
+        StartTimer();
+    }
+
+    // Without rounds
+    public void StartAlone()
+    {
+        entries = config.entries;
+        StartTimer();
+    }
+
     public void StartTimer()
     {
         isRunning = true;
@@ -93,7 +109,7 @@ public class HatchManager : NetworkBehaviour
     private void FillPool()
     {
         pool.Clear();
-        foreach (HatchEntry entry in config.entries)
+        foreach (HatchEntry entry in entries)
         {
             for (int i = 0; i < entry.count; i++) pool.Insert(Random.Range(0, pool.Count + 1), entry);
         }

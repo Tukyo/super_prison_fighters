@@ -74,6 +74,9 @@ public class PlayerNetworkController : NetworkBehaviour
             if (!IsServer) weaponController.ShowHeldShape(weaponOnJoin);
         }
 
+        bool isOut = IsServer ? RoundManager.HasToWait(this) : healthController.IsDead();
+        if (isOut) playerController.StayOut();
+
         inputTick = 0;
         confirmedTick = 0;
         lastQueuedTick = 0;

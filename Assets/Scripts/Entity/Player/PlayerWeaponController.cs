@@ -435,6 +435,17 @@ public class PlayerWeaponController : MonoBehaviour
         playerController.SetMoveState(state);
     }
 
+    // Server only. It's gone, for a new round
+    public void TakeAway()
+    {
+        if (!HasWeapon()) return;
+
+        PlayerMoveState state = playerController.GetMoveState();
+        state.weapon = state.weapon.ChangeTo(new WeaponState { id = WeaponID.Fists });
+        playerController.SetMoveState(state);
+        networkController.ShareWeaponStains(WeaponID.Fists, new uint[PixelBody.TotalPixels]);
+    }
+
     // Server only, when he loses a hand. Big weapons take both
     public void DropWithoutHands()
     {

@@ -53,6 +53,108 @@ MonoBehaviour:
     weapon: 0
     magazine: 1
     count: 0
+  rounds:
+  - entries:
+    - item: 0
+      weapon: 2
+      magazine: 0
+      count: 3
+    - item: 0
+      weapon: 4
+      magazine: 0
+      count: 3
+    - item: 0
+      weapon: 3
+      magazine: 0
+      count: 2
+  - entries:
+    - item: 0
+      weapon: 2
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 4
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 3
+      magazine: 0
+      count: 3
+    - item: 0
+      weapon: 5
+      magazine: 0
+      count: 2
+  - entries:
+    - item: 0
+      weapon: 2
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 3
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 5
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 6
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 0
+      magazine: 0
+      count: 1
+    - item: 1
+      weapon: 0
+      magazine: 0
+      count: 1
+  - entries:
+    - item: 0
+      weapon: 5
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 6
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 7
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 0
+      magazine: 0
+      count: 2
+    - item: 1
+      weapon: 0
+      magazine: 0
+      count: 2
+  - entries:
+    - item: 0
+      weapon: 5
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 6
+      magazine: 0
+      count: 2
+    - item: 0
+      weapon: 7
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 8
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 0
+      magazine: 0
+      count: 2
+    - item: 1
+      weapon: 0
+      magazine: 0
+      count: 3
   interval:
     Min: 7
     Max: 14

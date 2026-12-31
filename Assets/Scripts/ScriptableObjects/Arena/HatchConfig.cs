@@ -18,10 +18,19 @@ public struct HatchEntry
     public readonly bool IsSame(HatchEntry other) { return item == other.item && (item == HatchItem.Weapon ? weapon == other.weapon : magazine == other.magazine); }
 }
 
+// What comes out in one round
+[System.Serializable]
+public struct HatchPool
+{
+    public HatchEntry[] entries;
+}
+
 [CreateAssetMenu(fileName = "HatchConfig", menuName = "Scriptable Objects/Arena/HatchConfig")]
 public class HatchConfig : ScriptableObject
 {
-    public HatchEntry[] entries; // One round's pool. It's shuffled and comes out one by one, and when it's empty nothing more comes
+    // A pool is shuffled and comes out one by one, and when it's empty nothing more comes
+    public HatchEntry[] entries; // When there are no rounds
+    public HatchPool[] rounds; // One for each round. Any after that get the last one
 
     [Header("Timing")]
     public FloatRange interval = new(10f, 20f); // Seconds between two
@@ -47,6 +56,7 @@ public class HatchConfig : ScriptableObject
     public float spread = 14f; // Degrees to either side
     public float spin = 700f; // Degrees per second at most, either way
 
+    public HatchEntry[] GetRound(int round) { return rounds[Mathf.Min(round, rounds.Length) - 1].entries; }
     public float GetReleaseTime() { return warningTime + openingTime * releasePoint; }
 
     // How many flashes there were by then. The part after the dot is how far it is into the next one

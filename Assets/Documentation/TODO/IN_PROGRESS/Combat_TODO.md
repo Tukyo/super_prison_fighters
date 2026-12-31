@@ -83,7 +83,8 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [x] Checked through Relay: both fight over the same guns and see the same, also after joining again. No gun ever disappears, also when someone leaves
 - [ ] Tested by the user
 - [x] What comes out is a shuffled pool with a set number of everything, not dice. When it's empty, the drops stop: there are always other ways to kill
-- [ ] The timer stops between rounds, once there are rounds, and each round has its own pool: from shivs and pipes to AKs and a special weapon in the last one
+- [x] The timer stops between rounds, and each round has its own pool, see [Rounds](Rounds_TODO.md)
+- [ ] AKs and a special weapon in the last pools, once they exist
 - [x] Magazines, the sign and the belt. `InventoryConfig` has how many he starts with and can carry, `PlayerSignConfig` how the sign looks
 - [x] Tools have a window on the sign, empty until there are any
 - [x] Checked: reloading takes one, does nothing without one, they stop at 5, and dying goes back to 2 and 2
