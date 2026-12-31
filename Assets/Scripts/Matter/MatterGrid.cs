@@ -117,11 +117,11 @@ public class MatterGrid
             path.Add(new ClumpStep { x = (short)x, y = (short)y, turn = (byte)turn });
         }
 
-        Slump(clump, turn, motion.flowReach, ref x, ref y, path);
+        Slump(clump, motion, turn, motion.flowReach, ref x, ref y, path);
         if (motion.isLyingDown)
         {
             FallOver(clump, ref x, ref y, ref turn, path);
-            Slump(clump, turn, GetWidth(clump, turn), ref x, ref y, path);
+            Slump(clump, motion, turn, GetWidth(clump, turn), ref x, ref y, path);
         }
 
         Lay(clump, x, y, turn, cells);
@@ -178,16 +178,28 @@ public class MatterGrid
     }
 
     // Slides off anything steep, so matter makes heaps and not towers. Something wide has to slide farther to get off
-    private void Slump(ClumpData clump, int turn, int reach, ref int x, ref int y, List<ClumpStep> path)
+    private void Slump(ClumpData clump, MatterMotion motion, int turn, int reach, ref int x, ref int y, List<ClumpStep> path)
     {
         int side = (clump.seed & 2) == 0 ? 1 : -1;
+        int speed = Steps; // At least one pixel per tick, and faster the longer it falls
+        int part = 0;
 
         while (true)
         {
-            if (Fits(clump, x, y - 1, turn)) y--;
-            else if (FindWayDown(clump, x, y, turn, side, reach, out int steps)) x += side * steps;
-            else if (FindWayDown(clump, x, y, turn, -side, reach, out steps)) x -= side * steps;
-            else return;
+            if (Fits(clump, x, y - 1, turn))
+            {
+                speed = math.max(Steps, math.min(speed + motion.gravity, motion.fallSpeed));
+                for (part += speed; part >= Steps && Fits(clump, x, y - 1, turn); part -= Steps) y--;
+            }
+            else
+            {
+                if (FindWayDown(clump, x, y, turn, side, reach, out int steps)) x += side * steps;
+                else if (FindWayDown(clump, x, y, turn, -side, reach, out steps)) x -= side * steps;
+                else return;
+
+                speed = Steps;
+                part = 0;
+            }
 
             path.Add(new ClumpStep { x = (short)x, y = (short)y, turn = (byte)turn });
         }

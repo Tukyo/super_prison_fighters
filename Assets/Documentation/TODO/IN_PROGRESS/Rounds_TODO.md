@@ -13,8 +13,10 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - Bodies, blood and torn-off bits stay for the whole match. Weapons and magazines lying around disappear before each round.
 - Each round has its own hatch pool, from shivs to a katana (`rounds` on `HatchConfig`). Rounds after the last pool get the last one again. Hatches only open during a fight: one that's already blinking when it ends is called off.
 - Everyone materializes at the start of a round, pixel by pixel from his feet to his head with nothing around him: each pixel lights up first, then turns into its real color (`color` on `ArrivalConfig`), and gets control at the same moment. Your own player then flashes, only on your screen, so you know where you are (`ArrivalConfig`).
-- **Between rounds, about 10 seconds:** the winner has 2 to 3 to kit up, then cleaning up while the losers pick a card, for as long as the rays need (`gap` on `MeltRayConfig`, at most `breakTime`), then everyone materializes.
+- **Between rounds, about 10 seconds:** the winner has 2 to 3 to kit up, then cleaning up for as long as the rays need (`gap` on `MeltRayConfig`, at most `breakTime`), then the gate, then everyone materializes. The cards will make it longer.
 - **Cleaning up:** one right after the other, a ray of light from above melts each weapon and everything around it into slag. The slag stays, and the surfaces get scorch marks. The user picked the wide pillar (`Tools/Art/Rounds/beams.py`).
+- **The gate:** after the clean-up, whoever is left un-materializes, two halves of a barred gate slam shut in front of the screen, and a chalkboard drops on chains with the score. The winner's new mark is chalked on, the fifth one goes across the other four. Then the board is pulled up, the bars open, and everyone materializes. Sudden death skips it. The user picked the look (`Tools/Art/Rounds/gate.py`).
+- **Upgrades go there:** once the score was shown, it gets wiped off like chalk and the cards are chalked on. The losers pick, the winner waits. The server deals the cards, and nobody sees anyone else's.
 - Whatever lies close enough together gets one ray between them.
 - **Anyone in a ray melts too,** the winner included: only what's inside it, and what no longer holds on falls off. Red lines warn 0.7 seconds before.
 - A weapon leaves one pixel of slag for each of its own. A body leaves a third of that, or it would bury the floor (`bodyShare` on `MeltRayConfig`).
@@ -36,6 +38,9 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - [x] Those three checked with two players through Relay
 - [x] The clean-up: `MeltRayManager` goes after everything that lies around, `BurnMarks` has the heat and the scorch marks
 - [x] Checked: weapons, half a body and half a player, and through Relay: slag, bodies and scorch marks the same on both
+- [x] `GateManager` plays the gate on every machine when the server says so, `Gate_Shader` draws all of it, `ScoreBoard` writes on it, and `GateConfig` has every time and sound. Up to 8 names. In all it takes about 5 seconds after the clean-up
+- [x] Checked: 4 and 8 players, a round and a match won, and through Relay: the same board on both, to the pixel
+- [x] The gate tested by the user, over a whole match of bots: "everything was perfect"
 - [ ] Three or more players, so someone can come back into a running match and get the same arena
 - [ ] Tested by the user
 - [ ] What's in each pool, and how long a match takes, set by playing
@@ -50,6 +55,5 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 
 ## Later
 - [ ] Upgrade cards
-- [ ] Showing who won and the score
 - [ ] Sounds: materializing, your own flash, the warning, the ray, slag, burning, winning a round, a tie, the match
 - [ ] Fighting bots in the real game, without the editor (PVE). The bots themselves are there

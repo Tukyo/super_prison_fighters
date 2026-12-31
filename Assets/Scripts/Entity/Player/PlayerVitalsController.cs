@@ -40,6 +40,9 @@ public class PlayerVitalsController : MonoBehaviour
         if (move.exertion <= config.caughtBreath) move.isSpent = false;
     }
 
+    // The tick that follows notices if that was too much
+    public void TireFromDash(ref PlayerMoveState move) { move.exertion += config.dashExertion; }
+
     private static bool IsRunning(PlayerState state) { return state == PlayerState.Sprinting || state == PlayerState.Sliding; }
 
     public void UpdateVitals(PlayerMoveState move)

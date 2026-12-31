@@ -23,6 +23,10 @@ MonoBehaviour:
   noLegsSpeed: 2
   slideStartShare: 0.9
   slideFriction: 9
+  dashSpeed: 28
+  dashTime: 0.15
+  dashCooldown: 0.8
+  dashBufferTime: 0.15
   jumpHeight: 3.5
   timeToApex: 0.32
   fallGravityMultiplier: 1.35
@@ -50,6 +54,7 @@ MonoBehaviour:
   solidLayers:
     serializedVersion: 2
     m_Bits: 832
+  launchSteering: 0.2
   wallLayers:
     serializedVersion: 2
     m_Bits: 256

@@ -17,6 +17,22 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 - [x] Wall slide and wall jump, with steering ignored briefly after the kick-off
 - [x] Tested by the user: feels right
 
+## Dash
+Asked for by the user on December 30: a key, also in the air, a few i-frames, and no attacking meanwhile.
+- [x] Left Ctrl, the back button of the mouse, or the left shoulder button. Straight to the side: the way he's going, or looking when he stands still. A burst that eases into running speed: about 133 pixels in 0.15 seconds, and again after 0.8. Pressed up to 0.15 too early, it still counts (`dashSpeed`, `dashTime`, `dashCooldown` on `PlayerMovementConfig`)
+- [x] Costs 20% of his stamina (`dashExertion` on `PlayerVitalsConfig`), and he can't while he's spent
+- [x] In the air he doesn't fall meanwhile. It takes him into a ledge, but not out of hanging on one, and not while a big hit sends him flying
+- [x] Nothing can hit him during it, the rays between rounds included. All attacks ask `TryGetPastBody`, so what counts is what the attacker saw
+- [x] It ends any swing or charge, but not the attack of a sprint attack once he let go. An attack or jump pressed during it comes right after; a throw doesn't
+- [x] He leaves it at sprint speed, or as fast as he was if that was faster. A wall kick doesn't get the speed of the dash
+- [x] He always faces where he dashes, wherever the cursor is, and turns back to it afterward
+- [x] `PlayerDashController`: the pose (on `PlayerPoseConfig`), dust, and afterimages that crumble away (`PixelAfterimages`). Sprint attacks leave them too, once he lets go and while he's fast. The backward pose only shows for a moment after it, when he turns back to his aim
+- [x] Checked: 20,000 random ticks never ended in a wall, and two players through Relay with no corrections
+- [x] Tested by the user: "10x cooler" with the afterimages
+- [x] The version with the burst and the stamina checked through Relay
+- [ ] A sound
+- [ ] Bots don't dash yet
+
 ## Ledges
 No layer needed: a ledge is anything solid beside him with open space on top.
 - [x] Coming within reach of a ledge in the air grabs it, also when falling past from above; pushing away or down doesn't
@@ -56,7 +72,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Arms bend at the elbow; on a wall slide, any hand the weapon doesn't need braces against the wall
 - [x] With no weapon, arms hang at his sides and swing while running
 - [x] A hand that was cut off can't brace
-- [x] Hold to crouch (Ctrl, S, C or B): hitbox goes from 45 to 33 pixels, slower walking, no standing up without room
+- [x] Hold to crouch (S, C or B): hitbox goes from 45 to 33 pixels, slower walking, no standing up without room
 - [x] Crouching at 90% of sprint speed or more starts a slide, about 168 pixels long; it ends in a crouch, and jumping out keeps the speed
 - [x] Checked: 20,000 random ticks never escaped the level, and crouching adds no wall overlaps
 - [x] Crouch and slide tested by the user

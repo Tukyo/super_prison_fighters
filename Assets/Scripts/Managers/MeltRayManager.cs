@@ -221,7 +221,8 @@ public class MeltRayManager : NetworkBehaviour
 
         foreach (PlayerNetworkController player in PlayerNetworkController.All)
         {
-            if (!player.GetPlayerController().IsDead()) player.GetDamageController().Melt(area);
+            PlayerMoveState state = player.GetPlayerController().GetMoveState();
+            if (state.playerState != PlayerState.Dead && !state.IsDashing()) player.GetDamageController().Melt(area);
         }
 
         for (int i = SeveredPiece.All.Count - 1; i >= 0; i--) SeveredPiece.All[i].Melt(area);

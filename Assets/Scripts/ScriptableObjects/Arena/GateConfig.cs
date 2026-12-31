@@ -1,0 +1,42 @@
+using UnityEngine;
+
+/// <summary>
+/// The gate between two rounds: how long each part of it takes, and what it sounds like.
+/// </summary>
+[CreateAssetMenu(fileName = "GateConfig", menuName = "Scriptable Objects/Arena/GateConfig")]
+public class GateConfig : ScriptableObject
+{
+    [Header("Before It")]
+    public float vanishTime = 0.7f; // Seconds until whoever is left is gone
+    public float emptyTime = 0.25f; // Nobody is there
+
+    [Header("Closing")]
+    public float closeTime = 0.3f;
+    public float boardDelay = 0.3f;
+    public float dropTime = 0.4f;
+
+    [Header("The Score")]
+    public float markDelay = 0.75f; // Once the board hangs
+    public float markTime = 0.22f;
+    public float readTime = 1.1f;
+    public float finalReadTime = 3.5f; // When someone won the match
+
+    [Header("Opening")]
+    public float liftTime = 0.35f;
+    public float openTime = 0.45f;
+
+    [Header("Feel")]
+    public float swing = 2.4f; // Degrees, when the board stops
+    public float bounce = 8f; // Pixels
+    public Vector2Int slamDust = new(9, 7); // Puffs along the seam, and how much in each
+
+    [Header("Sounds")]
+    public SoundID slamSound = SoundID.None;
+    public SoundID boardSound = SoundID.None;
+    public SoundID markSound = SoundID.None;
+    public SoundID liftSound = SoundID.None;
+    public SoundID openSound = SoundID.None;
+
+    public float GetBoardTime() { return closeTime + boardDelay + dropTime; }
+    public float GetTimeUntilOpen(bool isFinal) { return GetBoardTime() + markDelay + markTime + (isFinal ? finalReadTime : readTime) + liftTime; }
+}

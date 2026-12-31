@@ -11,6 +11,7 @@ public class PlayerArrivalController : MonoBehaviour
 
     private bool isShowing;
     private bool hasFlashed;
+    private bool wasLeaving;
 
     public float GetTotalTime() { return config.GetTotalTime(); }
 
@@ -19,6 +20,16 @@ public class PlayerArrivalController : MonoBehaviour
 
     public void UpdateLook(PlayerMoveState move, bool isMine)
     {
+        if (move.IsLeaving())
+        {
+            wasLeaving = true;
+            pixelBody.SetArrival(Mathf.Clamp01(1f - move.leaveTimer / config.vanishTime), 0f, config.color);
+            return;
+        }
+
+        if (wasLeaving) pixelBody.SetArrival(1f, 0f, config.color);
+        wasLeaving = false;
+
         bool isArriving = move.arriveTimer > 0f && move.playerState != PlayerState.Dead;
         if (!isArriving && !isShowing) return;
 

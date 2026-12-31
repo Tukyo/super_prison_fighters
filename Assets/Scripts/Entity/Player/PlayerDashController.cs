@@ -1,0 +1,87 @@
+using UnityEngine;
+
+/// <summary>
+/// How a dash looks, and the afterimages of sprint attacks. The dash itself is part of the movement, see PlayerController.
+/// </summary>
+public class PlayerDashController : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private PlayerPoseConfig config;
+    [SerializeField] private PixelBody pixelBody;
+    [SerializeField] private SwingTrail trail; // The sprint attacks use it too, and update it
+
+    [Header("Settings")]
+    [SerializeField] private int imageSpacing = 17; // Pixels from one afterimage to the next
+    [SerializeField] private float imageLife = 0.26f; // Seconds
+    [SerializeField] private int burstDust = 22;
+    [SerializeField] private float dustSpeed = 150f; // Pixels per second
+
+    private const float LungeSpeed = 7f; // Sprint attacks leave afterimages while they're faster than this
+    private const float FeetHeight = -22f; // Pixels from the body's centre
+
+    private PixelAfterimages images;
+    private float lastImage; // Where, in pixels
+    private float amount;
+    private bool wasDashing;
+    private bool wasLunging;
+    private float side = 1f; // Where the last one went
+
+    public void Initialize()
+    {
+        images ??= new PixelAfterimages(pixelBody, imageLife);
+        amount = 0f;
+        wasDashing = false;
+        wasLunging = false;
+    }
+
+    void OnDestroy() { images?.Remove(); }
+
+    // Before he's posed
+    public void UpdateLook(PlayerMoveState state, Vector2 aim, PlayerPoseController poseController)
+    {
+        images.Update();
+        bool isDashing = state.IsDashing() && state.playerState != PlayerState.Dead;
+        if (isDashing && !wasDashing) Begin(state);
+        else if (isDashing) LeaveBehind(state);
+        wasDashing = isDashing;
+
+        bool isLunging = state.melee.isSprintAttack && !state.melee.isCharging && Mathf.Abs(state.velocity.x) > LungeSpeed && state.playerState != PlayerState.Dead;
+        if (isLunging && !wasLunging) lastImage = GetPlace();
+        else if (isLunging) TryLeaveImage();
+        wasLunging = isLunging;
+
+        float blendTime = isDashing ? config.dashBlendIn : config.dashBlendOut;
+        amount = Mathf.MoveTowards(amount, isDashing ? 1f : 0f, Time.deltaTime / blendTime);
+        if (amount <= 0f) return;
+
+        bool isForward = side * aim.x >= 0f; // Always, until it's over and he turns back to his aim
+        BodyPose pose = isForward ? config.dashForward : config.dashBackward;
+        float shown = Mathf.SmoothStep(0f, 1f, amount);
+        poseController.AddLayer(new PoseLayer { pose = pose, body = shown, arms = shown, frontLeg = shown, backLeg = shown });
+    }
+
+    private void Begin(PlayerMoveState state)
+    {
+        side = Mathf.Sign(state.dashExitSpeed);
+        lastImage = GetPlace();
+        trail.Kick(GetFeet(), -side, state.IsGrounded() ? burstDust : burstDust / 2, dustSpeed);
+    }
+
+    private void LeaveBehind(PlayerMoveState state)
+    {
+        bool hasLeft = TryLeaveImage();
+        if (hasLeft && state.IsGrounded()) trail.Kick(GetFeet(), -side, 3, dustSpeed * 0.5f);
+    }
+
+    private bool TryLeaveImage()
+    {
+        if (Mathf.Abs(GetPlace() - lastImage) < imageSpacing) return false;
+
+        lastImage = GetPlace();
+        images.Add();
+        return true;
+    }
+
+    private float GetPlace() { return pixelBody.transform.position.x / PixelScale.UnitsPerPixel; }
+    private Vector2 GetFeet() { return (Vector2)pixelBody.transform.position + Vector2.up * (FeetHeight * PixelScale.UnitsPerPixel); }
+}

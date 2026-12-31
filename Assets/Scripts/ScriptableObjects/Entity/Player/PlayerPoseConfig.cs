@@ -197,6 +197,28 @@ public class PlayerPoseConfig : ScriptableObject
         backArm = new ArmPose { upperArm = 48f, elbow = 92f }
     };
 
+    [Header("Dashing")]
+    public float dashBlendIn = 0.035f; // Seconds
+    public float dashBlendOut = 0.14f;
+    public BodyPose dashForward = new()
+    {
+        lean = 34f,
+        frontLeg = new LegPose { thigh = 82f, knee = 62f }, // A long lunge
+        backLeg = new LegPose { thigh = -48f, knee = 22f },
+        frontArm = new ArmPose { upperArm = -62f, elbow = 26f }, // Left behind
+        backArm = new ArmPose { upperArm = -34f, elbow = 44f },
+        headShift = 2
+    };
+    public BodyPose dashBackward = new()
+    {
+        lean = 16f, // Hips first, his chest follows
+        frontLeg = new LegPose { thigh = 62f, knee = 12f },
+        backLeg = new LegPose { thigh = -22f, knee = 58f },
+        frontArm = new ArmPose { upperArm = 66f, elbow = 30f },
+        backArm = new ArmPose { upperArm = 44f, elbow = 46f },
+        headShift = 1
+    };
+
     [Header("Sent Flying")]
     public float flyingTurn = 30f; // Degrees he tips over, away from the hit
     public float flyingSpin = 60f; // Degrees per second on top

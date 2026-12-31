@@ -107,6 +107,7 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - [x] Checked: no weapon in the wall in any frame, standing, walking and swinging, and where swings touch stone
   - [x] Tested by the user: "looks great"
 - [x] He sprints like a ninja with the katana (`isTrailing` on `WeaponLookData`), the user's idea
+- [x] Sprint attacks leave afterimages from when he lets go until he slows down, like a dash. The user on the katana: "insane"
 - [x] Sprint attacks, one for each melee weapon, the fists and the kick (`SprintAttackData`, drawn as poses in `Tools/Art/Weapons/sprint_assets.cs`)
   - Letting go too soon (`minTime`, 0.15 to 0.35 seconds per weapon) is just a normal attack, and he can't sprint until that's over
   - Hold attack or kick while sprinting to charge, let go to do it. The slower the weapon, the longer it takes. Any hit breaks the charge

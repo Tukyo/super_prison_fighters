@@ -205,7 +205,8 @@ public class PlayerWeaponController : MonoBehaviour
         PlayerMoveState state = playerController.GetMoveState();
         if (state.melee.isSprintAttack || state.freezeTimer > 0f) return; // Busy with something bigger
 
-        if (input.isThrowPressed && held.look != null && state.playerState != PlayerState.Dead)
+        bool canThrow = held.look != null && state.playerState != PlayerState.Dead && !state.IsDashing();
+        if (input.isThrowPressed && canThrow)
         {
             ThrowAway(ref state, input.aim);
             playerController.SetMoveState(state);
@@ -224,7 +225,7 @@ public class PlayerWeaponController : MonoBehaviour
         else
         {
             UpdateReload(ref state, input, held);
-            if (!state.weapon.isReloading) isShot = UpdateTrigger(ref state.weapon, input, held);
+            if (!state.weapon.isReloading) isShot = UpdateTrigger(ref state.weapon, input, held, !state.IsDashing());
         }
 
         if (isShot)
@@ -237,10 +238,11 @@ public class PlayerWeaponController : MonoBehaviour
         playerController.SetMoveState(state);
     }
 
-    private static bool UpdateTrigger(ref WeaponState state, PlayerInputState input, WeaponData held)
+    private static bool UpdateTrigger(ref WeaponState state, PlayerInputState input, WeaponData held, bool canFire)
     {
         state.fireTimer -= Time.fixedDeltaTime;
         if (input.isTriggerPressed) state.isTriggerPending = true;
+        if (!canFire) return false; // Comes right after the dash
 
         if (!state.isChambered)
         {
@@ -533,7 +535,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (networkController.IsPlayedHere()) DroppedWeapon.ShowLine(FindPickUp());
         else aim = playerController.GetAim();
 
-        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, playerController.IsDead() || playerController.IsArriving());
+        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, playerController.IsDead() || playerController.IsHeld());
         WeaponState state = playerController.GetMoveState().weapon;
         if (!state.IsSameWeapon(shownState)) Equip(state);
         playerController.GetPixelBody().SetWeaponShown(weapon.look != null && playerController.GetMoveState().CountHands() > 0);

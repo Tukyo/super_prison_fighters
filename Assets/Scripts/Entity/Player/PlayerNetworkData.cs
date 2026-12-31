@@ -11,6 +11,7 @@ public struct PlayerInputState : INetworkSerializable
     public bool isJumpHeld;
     public bool isCrouchHeld;
     public bool isSprintHeld;
+    public bool isDashPressed;
     public bool isTriggerPressed;
     public bool isTriggerHeld;
     public bool isReloadPressed;
@@ -30,6 +31,7 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isJumpHeld);
         serializer.SerializeValue(ref isCrouchHeld);
         serializer.SerializeValue(ref isSprintHeld);
+        serializer.SerializeValue(ref isDashPressed);
         serializer.SerializeValue(ref isTriggerPressed);
         serializer.SerializeValue(ref isTriggerHeld);
         serializer.SerializeValue(ref isReloadPressed);
@@ -75,6 +77,11 @@ public struct PlayerMoveState : INetworkSerializable
     public float exertion; // 0 rested, 1 spent
     public float freezeTimer; // Stopped for a blink by a big hit
     public float launchTimer; // Flying from one, and barely steering
+    public float dashTimer; // Seconds left of a dash. Nothing can hit him, and he can't attack
+    public float dashCooldownTimer;
+    public float dashBufferTimer;
+    public float dashExitSpeed; // What he has left after it. Its sign is the way he dashes
+    public float leaveTimer; // Disappearing after a round, counting up. He stays gone until he arrives again
     public float arriveTimer; // Appearing at the start of a round, and can't do anything yet
     public bool isSpent; // Can't sprint until he has caught some of his breath
 
@@ -91,6 +98,8 @@ public struct PlayerMoveState : INetworkSerializable
 
     public readonly int CountLimbs(MeleeLimb limb) { return (HasLimb(limb, true) ? 1 : 0) + (HasLimb(limb, false) ? 1 : 0); }
 
+    public readonly bool IsLeaving() { return leaveTimer > 0f; }
+    public readonly bool IsDashing() { return dashTimer > 0f; }
     public readonly bool IsOnLedge() { return playerState == PlayerState.Hanging || playerState == PlayerState.Climbing; }
 
     public readonly bool IsGrounded()
@@ -135,6 +144,11 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref freezeTimer);
         serializer.SerializeValue(ref launchTimer);
         serializer.SerializeValue(ref arriveTimer);
+        serializer.SerializeValue(ref leaveTimer);
+        serializer.SerializeValue(ref dashTimer);
+        serializer.SerializeValue(ref dashCooldownTimer);
+        serializer.SerializeValue(ref dashBufferTimer);
+        if (IsDashing()) serializer.SerializeValue(ref dashExitSpeed);
     }
 }
 

@@ -7,8 +7,8 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 7 · **Done** 16 · **Bluesky** 0 · **Omit** 1  
-> **Bugs** 0 open · 1 fixed
+> **Open** 8 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
+> **Bugs** 1 open · 3 fixed
 
 ## Projects
 
@@ -40,7 +40,7 @@
   - [x] **10.2** Dismemberment
   - [x] **10.3** Blood, stains and loose matter
 - [x] `OMIT` ~~**11.** Screen shake and hit-stop~~ → a juice pass later, once we know more about the game
-- [ ] **12.** Deathmatch loop: rounds, scoring, respawns
+- [x] **12.** Deathmatch loop: rounds, scoring, respawns
 - [ ] **13.** 3-4 weapons and a few arenas
 - [ ] **14.** Playtest with friends and tune
 - [x] **15.** Dummies for testing alone, from the Inspector or with F1 to F5 (standing, moving, fighting, you can't die, clear)
@@ -53,7 +53,15 @@
 - [x] **22.** Names above the players, gone while they are dead
 - [ ] **23.** grebling / detail pass like we did for the hatch
 - [ ] **24.** need a "customize weapons" section on steam, with a gif grid of every weapon cycling through its customization
+- [ ] **25.** weapons should be able to hit each other in the air and have some juice and maybe push both players back
+- [x] **26.** Dashing, also in the air, with i-frames and afterimages
+- [x] **27.** Ambience of the arena, and a crowd that follows the fight
+- [x] **28.** The gate between rounds, with the score on a chalkboard
+- [ ] **29.** Upgrade cards on that chalkboard, see [Rounds](IN_PROGRESS/Rounds_TODO.md)
 
 ## Bugs
 
+- [ ] On a gamepad, B crouches and also leaves the match: twice within 2.5 seconds throws you out, and everyone else too if you host
+- [x] What slid off an edge fell in slow motion, like slag after a ray
+- [x] Ground hit by two rays went dark and lit up again
 - [x] Playing online, someone could stop getting bodies, blood and healing until they left. See [Networking](IN_PROGRESS/Networking_TODO.md)

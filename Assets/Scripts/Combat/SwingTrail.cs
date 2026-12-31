@@ -89,6 +89,17 @@ public class SwingTrail : MonoBehaviour
         }
     }
 
+    // Dust that flies off to one side
+    public void Kick(Vector2 feet, float side, int count, float speed)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 way = new(side * Random.Range(0.15f, 1f), Random.Range(0.02f, 0.45f));
+            Color32 color = PixelCanvas.Shade(dustColor, Random.Range(0.6f, 1.15f));
+            specks.Add(new Speck { place = feet / PixelScale.UnitsPerPixel, velocity = way * speed, color = color, bornAt = Time.time, life = dustTime * Random.Range(0.4f, 1f) });
+        }
+    }
+
     // A small star, to show that it's full
     public void Flash(Vector2 place)
     {

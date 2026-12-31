@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 443ad32b7f9737745aa41ed61e9f01bc, type: 3}
+  m_Name: GateConfig
+  m_EditorClassIdentifier: 
+  vanishTime: 0.7
+  emptyTime: 0.25
+  closeTime: 0.3
+  boardDelay: 0.3
+  dropTime: 0.4
+  markDelay: 0.75
+  markTime: 0.22
+  readTime: 1.1
+  finalReadTime: 3.5
+  liftTime: 0.35
+  openTime: 0.45
+  swing: 2.4
+  bounce: 8
+  slamDust: {x: 9, y: 7}
+  slamSound: -1
+  boardSound: -1
+  markSound: -1
+  liftSound: -1
+  openSound: -1

@@ -45,6 +45,7 @@ You only go online when you press Host or Join.
 - [x] Handwritten font and the new layout, approved as a picture: Host and Join over the radio, Customize over the bed
 - [x] The writing tested by the user in the game
 - [x] Customize redesigned: pick a part of him, photos and paint up close, turning, dice, and his name on a board
+- [x] The name board redone like the one between rounds: steel, slate, and his name in white chalk that writes itself while you type (`NameBoard`). Names have up to 6 letters or numbers (`LongestName` on `PlayerProfile`), because that's what fits on the placard in the lobby
 - [x] New Customize tested by the user: "incredible". Their notes are in: a card for more photos, asking before a random look, a small name board, a blurred room
 - [x] Those changes tested by the user
 - [x] The theme plays from the title until a fight starts, and starts and stops like a record
@@ -57,6 +58,7 @@ You only go online when you press Host or Join.
 - `CellMenuController` shows the views and goes between them. Everything is in `World_Cells`. `Room` is your cell, and `Block` is every cell with its bars. From the outside you already see `Room` through the bars, so going in needs no cut: `Block` grows past the camera. The lobby shows only `Block`, with simpler furniture in your cell.
 - `CameraController.SetView` cuts to a place with a zoom, and `MoveView` goes there. Pixels stay square at a zoom of 2, 4, 6, 7.5 or 10.
 - `MenuPage` moves to the closest option in the direction you press, wherever the options are. `MenuPlate` is a steel plate with its own lamp, `HandWriting` is words someone writes on the wall, stroke by stroke. A new button is one of these two, added to a page.
+- `HandLettering` knows where the chalk goes for handwriting. `HandWriting` uses it for the words on the wall, `NameBoard` and the score between rounds for theirs. `BoardChalk` is chalk on slate, `ChalkMesh` chalk on a wall.
 - `CustomizePage` runs Customize: all of him, close to one part, or typing his name. `CustomizePart` is the close-up. Pointing tries something on, pressing keeps it.
 - Every part of the body is a `CustomizeZoneData`: what lights up, where the camera goes, and its tabs. A new tab is a line in the asset, with up to 5 for each part.
 - `PrisonerPortrait` paints the photos from the same drawings as his body, so a new piece of clothing shows up by itself.

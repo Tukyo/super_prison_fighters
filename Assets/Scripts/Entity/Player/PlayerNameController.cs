@@ -16,6 +16,7 @@ public class PlayerNameController : MonoBehaviour
 
     private ulong ownerId;
     private bool hasName;
+    private string shownName;
     private float shownHeight; // Pixels from his feet to the top of his head
 
     public void Initialize()
@@ -28,12 +29,14 @@ public class PlayerNameController : MonoBehaviour
         ShowName();
     }
 
+    public string GetName() { return shownName; }
+
     void OnDestroy() { LobbyPlayer.OnChanged -= ShowName; }
 
     // An arena started directly has no lobby, so nobody has picked a name
     private void ShowName()
     {
-        string shownName = "P" + (ownerId + 1);
+        shownName = "P" + (ownerId + 1);
         foreach (LobbyPlayer player in LobbyPlayer.All)
         {
             if (player.OwnerClientId == ownerId) shownName = player.GetShownName();

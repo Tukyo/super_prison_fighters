@@ -284,7 +284,7 @@ public class PlayerDamageController : NetworkBehaviour
 
     void FixedUpdate()
     {
-        if (!IsSpawned || !IsServer || healthController.IsDead() || !blood.IsBleeding()) return;
+        if (!IsSpawned || !IsServer || healthController.IsDead() || playerController.GetMoveState().IsLeaving() || !blood.IsBleeding()) return;
 
         lastThrow = Vector2.zero; // Bleeding out just drops him
         blood.Run(pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, true, Time.fixedDeltaTime);

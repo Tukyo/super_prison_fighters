@@ -182,6 +182,7 @@ public class PixelBody : MonoBehaviour
     private static readonly int ArrivalColorID = Shader.PropertyToID("_ArrivalColor");
     private static readonly int BladeID = Shader.PropertyToID("_Blade");
     private static readonly int PosesID = Shader.PropertyToID("_Poses");
+    private static readonly int FadeID = Shader.PropertyToID("_Fade");
     private static readonly int GhostID = Shader.PropertyToID("_Ghost");
     private static readonly int GhostCanvasesID = Shader.PropertyToID("_GhostCanvases");
     private static readonly int GlowsID = Shader.PropertyToID("_Glows");
@@ -523,6 +524,20 @@ public class PixelBody : MonoBehaviour
         properties.SetFloatArray(OrderID, closeOrder);
         closeRenderer.SetPropertyBlock(properties);
     }
+
+    // How he looks right now, for something that stays behind
+    public void CopyLook(Material copy, MaterialPropertyBlock copiedPose)
+    {
+        copy.CopyPropertiesFromMaterial(material);
+        copy.SetFloat(FlashID, 0f);
+        copy.SetFloat(LineID, 0f);
+        copy.SetVector(GleamID, Vector4.zero);
+        copiedPose.SetVectorArray(PosesID, pose.segments);
+        copiedPose.SetVector(SmokeID, Vector4.zero);
+        copiedPose.SetFloatArray(OrderID, order);
+    }
+
+    public static void SetFade(Material copy, float left) { copy.SetFloat(FadeID, left); }
 
     /// <summary>
     /// Which segments show, closest to you first, and which of them once more in front of what he stands behind.

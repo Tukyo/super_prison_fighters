@@ -106,6 +106,24 @@ public class AudioManager : MonoBehaviour
         return StartVoice(id, GetSide(place), 0f, 1f);
     }
 
+    // The same everywhere, and it doesn't start all at once. Null when there's no sound
+    public AudioSource FadeInLoop(SoundID id, float fadeTime)
+    {
+        AudioSource loop = StartVoice(id, 0f, 1f, 1f);
+        if (loop != null) StartCoroutine(FadeIn(voices.Find(other => other.source == loop), fadeTime));
+        return loop;
+    }
+
+    // Silent until SetLoudness. Null when there's no sound
+    public AudioSource StartSilentLoop(SoundID id) { return StartVoice(id, 0f, 0f, 1f); }
+
+    public void SetLoudness(AudioSource loop, float loudness)
+    {
+        Voice voice = voices.Find(other => other.source == loop);
+        SoundData data = sounds.Get(voice.id);
+        loop.volume = data.volume * loudness * config.GetVolume(data.category);
+    }
+
     public void SetLoop(AudioSource loop, Vector2 place, float loudness, float pitch)
     {
         Voice voice = voices.Find(other => other.source == loop);
@@ -202,6 +220,22 @@ public class AudioManager : MonoBehaviour
 
     // Loading a scene takes one very long frame, which would skip all of it
     private static float GetStep() { return Mathf.Min(Time.unscaledDeltaTime, 0.05f); }
+
+    private IEnumerator FadeIn(Voice voice, float fadeTime)
+    {
+        float fullVolume = voice.source.volume;
+        voice.source.volume = 0f;
+
+        float time = 0f;
+        while (time < fadeTime)
+        {
+            yield return null;
+            if (voice.isFading) yield break;
+
+            time += GetStep();
+            voice.source.volume = fullVolume * Mathf.Clamp01(time / fadeTime);
+        }
+    }
 
     // A record only slows down, and goes quiet at the very end
     private IEnumerator FadeOut(Voice voice, float fadeTime)

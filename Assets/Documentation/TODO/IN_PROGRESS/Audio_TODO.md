@@ -6,6 +6,8 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - `SoundData` is one sound: its clips, category, volume, pitch, and whether it loops. With `isRecord` it gets up to speed and slows down like a record. With more than one clip, a random one plays each time, never the same twice in a row. `SoundRegistry` links each `SoundID` to its data.
 - `AudioConfig` has the volumes: master, music and effects.
 - `AudioManager.Play(id)` plays it, `PlayAt(id, place)` plays it from its side of the screen, `Stop(id, fadeTime)` fades it out. The same sound can play several times at once.
+- `ArenaAmbience` sits in each arena's scene and has that arena's own loop. It fades in when the arena loads and out when you leave (`ambienceFadeTime` on `AudioConfig`).
+- `CrowdManager` is the crowd: three loops that always play (idle, chant, riot), and one number for how excited they are, from 0 to 1. The server works it out from the round, and everyone who dies makes them surge. `CrowdConfig` has what makes them excited and which layer is heard when.
 - `MusicController` picks the music for what is showing. The theme starts with the title, goes on in your cell and the lobby, and slows to a stop when a fight starts.
 - A gun's shot, empty click and reload are on its `WeaponLookData`. `None` means it has no sound, and then it's silent.
 - `PlayerSoundController` makes steps, jumps, landings and vaults from the movement each machine shows, so nothing is sent. A step sounds when a foot really comes down.
@@ -20,6 +22,7 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 ## A new sound
 1. Put the file in its folder in `Assets/Audio`. Everything is WAV, with the silence at the start and end trimmed off.
    - Short sounds: Decompress On Load and PCM, so they play at once.
+   - Loops like the ambience and the crowd: the same, in stereo. Cut exactly at the loop point, with no tail.
    - Music: Streaming and Vorbis.
 2. Make a `SoundData` for it, and add a `SoundID`.
 3. Link the two in `SoundRegistry`.
@@ -43,9 +46,23 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] Bullets hitting things. The user has 167 sounds in another project (`websocket_test`)
 - [x] A male voice: hurt light (4), hurt heavy (5) and dying (6)
 - [x] The voice tested by the user: "seems good"
+- [ ] A dash
 - [ ] A female voice
 - [ ] The menu: title hit, rubble, chalk, lighter, dice
 - [ ] Gore: limbs coming off, pieces landing, blood dripping
+- [x] Ambience of the cell block: a loop of 14 seconds, made by the user, in `Assets/Audio/Arena/Ambience`. One file for each arena
+- [x] Its volume set by ear: 0.25
+- [x] The crowd, made by the user: idle, chant (clapping, "fight fight fight") and riot. It builds with every death, goes crazy for the last two and sudden death, and hushes when the rays come. With only two players it builds over 40 seconds. The layers aren't in time with each other, on purpose: real crowds aren't
+- [x] The crowd tested by the user: "this sounds so good". Idle 0.5, chant 0.25, riot 0.3. The riot nearly dies out at its loop point; a more even take would fix that if it ever stands out
+- [ ] Distant one-shots: pitched, not decided
+- [ ] Rounds: start, won, sudden death, match won
+- [ ] The gate between rounds, all stereo. The places for them are on `GateConfig`. In this order:
+  - [ ] Slamming shut: 3 takes, as heavy as possible, because it hits in silence
+  - [ ] Opening: 1 or 2 takes
+  - [ ] The board dropping on its chains, and getting pulled up again
+  - [ ] Chalk strokes: about 6 short takes
+  - [ ] Wiping the board, for the upgrades later
+  - [ ] The survivor un-materializing
 - [ ] Music in fights
 
 ## Hatches and weapons on the floor

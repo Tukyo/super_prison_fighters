@@ -7,9 +7,8 @@ using UnityEngine;
 /// </summary>
 public class BurnMarks
 {
-    private struct HotCell
+    private struct HeatStart
     {
-        public int cell;
         public float since;
         public float start; // How hot it was then, from 0 to 1
     }
@@ -19,7 +18,8 @@ public class BurnMarks
     private readonly LevelPixels level;
     private readonly MeltRayConfig config;
     private readonly byte[] marks; // Two for each pixel: heat, then scorch
-    private readonly List<HotCell> hotCells = new();
+    private readonly HeatStart[] heats; // One for each pixel, so a second ray replaces the first one's heat
+    private readonly List<int> hotCells = new();
     private readonly Texture2D texture;
     private float nextRefresh;
     private bool isChanged;
@@ -32,6 +32,7 @@ public class BurnMarks
         level = newLevel;
         config = newConfig;
         marks = new byte[level.Count * 2];
+        heats = new HeatStart[level.Count];
         texture = new Texture2D(level.width, level.height, TextureFormat.RG16, false, true) { filterMode = FilterMode.Point };
         isChanged = true;
         Upload();
@@ -54,8 +55,12 @@ public class BurnMarks
 
     public void Heat(int cell, float amount)
     {
-        hotCells.Add(new HotCell { cell = cell, since = Time.time, start = amount });
-        marks[cell * 2] = (byte)Mathf.RoundToInt(amount * 255f);
+        byte heat = (byte)Mathf.RoundToInt(amount * 255f);
+        if (heat <= marks[cell * 2]) return; // Already hotter
+
+        if (marks[cell * 2] == 0) hotCells.Add(cell);
+        heats[cell] = new HeatStart { since = Time.time, start = amount };
+        marks[cell * 2] = heat;
         isChanged = true;
     }
 
@@ -179,10 +184,11 @@ public class BurnMarks
         isChanged = true;
         for (int i = hotCells.Count - 1; i >= 0; i--)
         {
-            float speed = 0.75f + GetGrain(hotCells[i].cell, 0) * 0.5f; // Not all of it at once
-            float left = Mathf.Clamp01(hotCells[i].start - (Time.time - hotCells[i].since) * speed / config.coolTime);
-            marks[hotCells[i].cell * 2] = (byte)Mathf.RoundToInt(left * 255f);
-            if (left > 0f) continue;
+            int cell = hotCells[i];
+            float speed = 0.75f + GetGrain(cell, 0) * 0.5f; // Not all of it at once
+            float left = Mathf.Clamp01(heats[cell].start - (Time.time - heats[cell].since) * speed / config.coolTime);
+            marks[cell * 2] = (byte)Mathf.RoundToInt(left * 255f);
+            if (marks[cell * 2] > 0) continue;
 
             hotCells[i] = hotCells[^1];
             hotCells.RemoveAt(hotCells.Count - 1);

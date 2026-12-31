@@ -16,6 +16,8 @@ Shapes are defined in world units. The low-res render turns them into pixels, so
 - [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`: placeholder flash, bullets and impact pieces
 - [x] `Blood_Shader`: flying blood. Stains are part of `Arena_Shader`, `Matter_Shader` and `PixelBody_Shader`
 - [x] `Matter_Shader`: loose matter, flying and lying
+- [x] `Gate_Shader`: the whole gate between rounds in one go: bars, chains, board and lamp. What's written on the board is a texture `ScoreBoard` draws
+- [x] Afterimages: copies of a body with `PixelBody_Shader`, which crumble away with `_Fade` (`PixelAfterimages`)
 - [x] `Wall_Writing_Shader`: chalk on a wall, and photos and paint in Customize. `Sign_Shader`: plates with their own lamp. `Room_Blur_Shader`: the cell out of focus
 - [x] Background
 - [x] Player look: prisoner in a jumpsuit, approved by the user

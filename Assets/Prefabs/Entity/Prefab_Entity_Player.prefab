@@ -25,6 +25,7 @@ GameObject:
   - component: {fileID: 5257719159484617124}
   - component: {fileID: 4295126714264278829}
   - component: {fileID: 3717562293497184967}
+  - component: {fileID: 2612479670853903592}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -148,6 +149,7 @@ MonoBehaviour:
   nameController: {fileID: 1894104451786122254}
   meleeController: {fileID: 788686293813099813}
   arrivalController: {fileID: 3717562293497184967}
+  dashController: {fileID: 2612479670853903592}
 --- !u!114 &5690959708761008449
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -351,6 +353,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   config: {fileID: 11400000, guid: 210ad619218d58e47a030bf5e1206687, type: 2}
   pixelBody: {fileID: 539817339752212091}
+--- !u!114 &2612479670853903592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab75aea527af7e741965f865af86df90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  config: {fileID: 11400000, guid: bd785d4c786bc0545b5ccb666b055ac1, type: 2}
+  pixelBody: {fileID: 539817339752212091}
+  trail: {fileID: 1665873628012422893}
+  imageSpacing: 17
+  imageLife: 0.26
+  burstDust: 22
+  dustSpeed: 150
 --- !u!1 &4247575463898237281
 GameObject:
   m_ObjectHideFlags: 0

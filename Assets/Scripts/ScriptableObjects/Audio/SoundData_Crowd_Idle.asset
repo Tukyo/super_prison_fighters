@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Crowd_Idle
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: a823d64635c84f64b92bc21755f4ee1a, type: 3}
+  category: 1
+  volume: 0.5
+  pitch:
+    Min: 1
+    Max: 1
+  mostAtOnce: 0
+  isLooping: 1
+  isRecord: 0

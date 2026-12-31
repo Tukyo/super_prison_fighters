@@ -22,6 +22,7 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private HatchManager hatchManager;
     [SerializeField] private ArrivalConfig arrival;
     [SerializeField] private MeltRayManager meltRays;
+    [SerializeField] private GateManager gate;
 
     public static RoundManager Instance { get; private set; }
 
@@ -35,6 +36,9 @@ public class RoundManager : MonoBehaviour
     private ulong winner; // Of the last round
     private bool hasWinner;
     private float cleaningTime;
+    private bool isWon; // The match, and not just over because everyone else left
+    private bool hasVanished;
+    private bool hasShownScore;
     private RoundPhase phase = RoundPhase.Alone;
     private int round;
     private float phaseTime; // Seconds since it began
@@ -46,6 +50,12 @@ public class RoundManager : MonoBehaviour
 
     public RoundPhase GetPhase() { return phase; }
     public int GetRound() { return round; }
+    public int CountSidesLeft() { return aliveSides.Count; }
+    public int CountAllSides() { return sides.Count; }
+    public bool IsSuddenDeath() { return tiedSides.Count > 0; }
+    public bool IsBetweenRounds() { return phase == RoundPhase.Break && round > 0 && !IsSuddenDeath(); }
+    public bool IsMatchWon() { return phase == RoundPhase.Over && isWon; }
+    public float GetFightTime() { return Time.time - fightStart; }
     public IReadOnlyDictionary<ulong, int> GetWins() { return wins; }
     public bool IsCountingDummies() { return isCountingDummies; }
     public void SetCountingDummies(bool isCounting) { isCountingDummies = isCounting; }
@@ -139,6 +149,7 @@ public class RoundManager : MonoBehaviour
                 else if (phaseTime >= config.aloneTime) LetAlonePlay();
                 break;
             case RoundPhase.Break:
+                if (IsBetweenRounds()) RunGate(GetCleaningTime());
                 if (phaseTime >= GetBreakTime()) StartRound();
                 break;
             case RoundPhase.Arriving:
@@ -151,7 +162,8 @@ public class RoundManager : MonoBehaviour
                 WatchLastSide();
                 break;
             case RoundPhase.Over:
-                if (phaseTime >= config.endTime) Leave();
+                if (isWon) RunGate(config.quietBreakTime);
+                if (phaseTime >= GetEndTime()) Leave();
                 break;
         }
     }
@@ -186,13 +198,62 @@ public class RoundManager : MonoBehaviour
     {
         if (round == 0) return config.startTime;
         if (tiedSides.Count > 0) return config.suddenDeathTime;
-        return cleaningTime > 0f ? cleaningTime + config.afterCleaningTime : config.quietBreakTime;
+        return GetCleaningTime() + GetGateTime(false);
+    }
+
+    private float GetCleaningTime() { return cleaningTime > 0f ? cleaningTime + config.afterCleaningTime : config.quietBreakTime; }
+    private float GetEndTime() { return isWon ? config.quietBreakTime + GetGateTime(true) : config.endTime; }
+
+    // From when whoever is left disappears until the gate opens again
+    private float GetGateTime(bool isFinal)
+    {
+        GateConfig times = gate.GetConfig();
+        return times.vanishTime + times.emptyTime + times.GetTimeUntilOpen(isFinal);
+    }
+
+    // Whoever is left disappears, and then everyone sees the score
+    private void RunGate(float startsAt)
+    {
+        if (phaseTime >= startsAt && !hasVanished)
+        {
+            hasVanished = true;
+            foreach (PlayerNetworkController fighter in fighters)
+            {
+                if (!fighter.GetHealthController().IsDead()) fighter.GetPlayerController().Vanish();
+            }
+        }
+
+        GateConfig times = gate.GetConfig();
+        if (hasShownScore || phaseTime < startsAt + times.vanishTime + times.emptyTime) return;
+
+        hasShownScore = true;
+        gate.ShowScore(ListScores(), round, phase == RoundPhase.Over);
+    }
+
+    private ScoreData[] ListScores()
+    {
+        List<ScoreData> scores = new();
+        int bots = 0;
+        foreach (PlayerNetworkController fighter in fighters)
+        {
+            bool isBot = fighter.TryGetComponent(out PlayerDummyController _);
+            if (isBot) bots++;
+            wins.TryGetValue(GetSide(fighter), out int count);
+            string shownName = isBot ? "BOT " + bots : fighter.GetComponent<PlayerNameController>().GetName();
+            Color32 color = fighter.GetPlayerController().GetLook().colors[(int)LookColor.Jumpsuit];
+            scores.Add(new ScoreData { name = shownName, color = color, wins = (byte)count, isWinner = hasWinner && winner == GetSide(fighter) });
+        }
+
+        scores.Sort((a, b) => a.wins != b.wins ? b.wins.CompareTo(a.wins) : b.isWinner.CompareTo(a.isWinner));
+        return scores.ToArray();
     }
 
     private void SetPhase(RoundPhase newPhase)
     {
         phase = newPhase;
         phaseTime = 0f;
+        hasVanished = false;
+        hasShownScore = false;
     }
 
     #region MATCH
@@ -203,6 +264,8 @@ public class RoundManager : MonoBehaviour
         wins.Clear();
         roundTimes.Clear();
         meltRays.StopCleaning();
+        gate.Cancel();
+        isWon = false;
         round = 0;
         SetPhase(RoundPhase.Alone);
         hatchManager.StartAlone();
@@ -213,6 +276,7 @@ public class RoundManager : MonoBehaviour
         wins.Clear();
         tiedSides.Clear();
         hasWinner = false;
+        isWon = false;
         hatchManager.StopTimer();
         round = 0;
         SetPhase(RoundPhase.Break);
@@ -241,7 +305,7 @@ public class RoundManager : MonoBehaviour
         {
             HealthController health = fighter.GetHealthController();
             health.SetRespawning(true);
-            if (health.IsDead()) health.Revive();
+            health.Revive(); // Also whoever disappeared
         }
 
         hatchManager.StartAlone();
@@ -370,7 +434,8 @@ public class RoundManager : MonoBehaviour
         tiedSides.Clear();
         Debug.Log("Round " + round + " goes to " + side + ", who has " + wins[side] + ", after " + roundTimes[^1].ToString("0") + " seconds");
 
-        if (wins[side] >= config.roundsToWin) EndMatch();
+        isWon = wins[side] >= config.roundsToWin;
+        if (isWon) EndMatch();
         else StartBreak();
     }
 

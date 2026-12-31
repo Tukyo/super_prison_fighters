@@ -452,6 +452,7 @@ MonoBehaviour:
   strength: 2.2
   radius: 185
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &37937938
 GameObject:
   m_ObjectHideFlags: 0
@@ -1119,6 +1120,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &114952385
 GameObject:
   m_ObjectHideFlags: 0
@@ -3420,6 +3422,7 @@ MonoBehaviour:
   strength: 1.6
   radius: 40
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &284595285
 GameObject:
   m_ObjectHideFlags: 0
@@ -3694,6 +3697,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1001 &296067684
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11410,6 +11414,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &776854540
 GameObject:
   m_ObjectHideFlags: 0
@@ -12792,6 +12797,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &900905167
 GameObject:
   m_ObjectHideFlags: 0
@@ -14154,6 +14160,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &966965250
 GameObject:
   m_ObjectHideFlags: 0
@@ -15861,6 +15868,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1071987575
 GameObject:
   m_ObjectHideFlags: 0
@@ -17331,6 +17339,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1167229317
 GameObject:
   m_ObjectHideFlags: 0
@@ -18965,6 +18974,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1279110663
 GameObject:
   m_ObjectHideFlags: 0
@@ -19729,6 +19739,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1342293188
 GameObject:
   m_ObjectHideFlags: 0
@@ -20008,6 +20019,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1359308378
 GameObject:
   m_ObjectHideFlags: 0
@@ -21013,6 +21025,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1447836660
 GameObject:
   m_ObjectHideFlags: 0
@@ -22371,6 +22384,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1545710456
 GameObject:
   m_ObjectHideFlags: 0
@@ -24000,6 +24014,7 @@ MonoBehaviour:
   strength: 3.4
   radius: 150
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1636582705
 GameObject:
   m_ObjectHideFlags: 0
@@ -26083,6 +26098,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &1808806844
 GameObject:
   m_ObjectHideFlags: 0
@@ -28898,9 +28914,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 647715f0b13519744b79294e5aa0f4bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  font: {fileID: 11400000, guid: db263419289c47c4cab128bbb7533959, type: 2}
+  font: {fileID: 11400000, guid: 466afacd21b92bb49b02c3239f676c6b, type: 2}
   floorPlace: {x: -136, y: 26}
-  heldPlace: {x: -173, y: 44}
+  heldPlace: {x: -173, y: 43}
 --- !u!23 &2055531111
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -29002,6 +29018,7 @@ MonoBehaviour:
   strength: 1.1
   radius: 44
   isFlickering: 0
+  isAllAround: 0
 --- !u!1 &2062154362
 GameObject:
   m_ObjectHideFlags: 0

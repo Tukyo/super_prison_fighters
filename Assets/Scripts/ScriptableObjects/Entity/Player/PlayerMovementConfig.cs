@@ -20,6 +20,12 @@ public class PlayerMovementConfig : ScriptableObject
     [Range(0f, 1f)] public float slideStartShare = 0.9f; // Part of sprint speed needed for a crouch to become a slide
     public float slideFriction = 9f; // Speed lost per second, until it is down to crouch speed
 
+    [Header("Dash")]
+    public float dashSpeed = 28f; // At the start. It eases into what he leaves with
+    public float dashTime = 0.15f; // Seconds. Nothing can hit him meanwhile
+    public float dashCooldown = 0.8f; // Seconds from the start of one dash to the next
+    public float dashBufferTime = 0.15f; // Seconds a dash pressed too early is remembered
+
     [Header("Jump")]
     public float jumpHeight = 3.5f;
     public float timeToApex = 0.32f;

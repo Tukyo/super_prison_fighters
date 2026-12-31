@@ -32,6 +32,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerNameController nameController;
     [SerializeField] private PlayerMeleeController meleeController;
     [SerializeField] private PlayerArrivalController arrivalController;
+    [SerializeField] private PlayerDashController dashController;
 
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
@@ -44,12 +45,14 @@ public class PlayerController : MonoBehaviour
     private InputAction jumpAction;
     private InputAction crouchAction;
     private InputAction sprintAction;
+    private InputAction dashAction;
     private float moveInput;
     private float climbInput;
     private bool isJumpHeld;
     private bool isCrouchHeld;
     private bool isSprintHeld;
     private bool isJumpPressed; // Kept until the next tick takes it
+    private bool isDashPressed;
 
     private PlayerMoveState move;
     private Vector2 aim;
@@ -97,6 +100,7 @@ public class PlayerController : MonoBehaviour
         jumpAction = InputManager.Get("Player/Jump");
         crouchAction = InputManager.Get("Player/Crouch");
         sprintAction = InputManager.Get("Player/Sprint");
+        dashAction = InputManager.Get("Player/Dash");
         shownOffset = Vector2.zero;
 
         aim = Vector2.right;
@@ -106,6 +110,7 @@ public class PlayerController : MonoBehaviour
         isCrouchHeld = false;
         isSprintHeld = false;
         isJumpPressed = false;
+        isDashPressed = false;
         ResetMovement();
         pixelBody.Initialize(lookConfig);
         SetLook(newLook);
@@ -115,6 +120,7 @@ public class PlayerController : MonoBehaviour
         voiceController.Initialize();
         nameController.Initialize();
         meleeController.Initialize();
+        dashController.Initialize();
     }
 
     public void SetLook(PrisonerLook newLook)
@@ -143,6 +149,7 @@ public class PlayerController : MonoBehaviour
         isCrouchHeld = crouchAction.IsPressed();
         isSprintHeld = sprintAction.IsPressed();
         if (jumpAction.WasPressedThisFrame()) isJumpPressed = true;
+        if (dashAction.WasPressedThisFrame()) isDashPressed = true;
     }
 
     public PlayerInputState TakeInput(int tick)
@@ -156,10 +163,12 @@ public class PlayerController : MonoBehaviour
             isJumpHeld = isJumpHeld,
             isCrouchHeld = isCrouchHeld,
             isSprintHeld = isSprintHeld,
+            isDashPressed = isDashPressed,
             aim = aim
         };
 
         isJumpPressed = false;
+        isDashPressed = false;
         return input;
     }
     #endregion
@@ -179,6 +188,8 @@ public class PlayerController : MonoBehaviour
     public void SetSpawnPosition(Vector2 position) { spawnPosition = position; }
     public void Arrive() { move.arriveTimer = arrivalController.GetTotalTime(); } // Server only
     public bool IsArriving() { return move.arriveTimer > 0f; }
+    public void Vanish() { move.leaveTimer = Time.fixedDeltaTime; } // Server only
+    public bool IsHeld() { return IsArriving() || move.IsLeaving(); } // Nothing he presses counts
 
     private void HandleRespawned() { ResetMovement(); }
 
@@ -223,6 +234,7 @@ public class PlayerController : MonoBehaviour
         move.push = 0f;
         move.launchTimer = time;
         move.freezeTimer = freeze;
+        move.dashTimer = 0f;
         move.isCrouched = false;
         move.playerState = PlayerState.Jumping;
         move.hasJumped = false;
@@ -245,6 +257,7 @@ public class PlayerController : MonoBehaviour
         input.isJumpHeld = true; // Otherwise he falls sooner
         input.isCrouchHeld = false;
         input.isSprintHeld = false;
+        input.isDashPressed = false;
         return input;
     }
 
@@ -267,10 +280,11 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     public void Simulate(PlayerInputState input)
     {
-        move.aim = move.melee.isSprintAttack ? GetSprintAim() : input.aim;
+        move.aim = GetFacingAim(input.aim);
         if (IsDead()) return;
 
         float deltaTime = Time.fixedDeltaTime;
+        if (move.IsLeaving()) move.leaveTimer += deltaTime;
         if (move.freezeTimer > 0f)
         {
             move.freezeTimer -= deltaTime;
@@ -282,6 +296,7 @@ public class PlayerController : MonoBehaviour
         Vector2 position = move.position;
         PlayerState lastState = move.playerState;
         if (input.isJumpPressed) move.jumpBufferTimer = config.jumpBufferTime;
+        if (input.isDashPressed) move.dashBufferTimer = config.dashBufferTime;
 
         if (move.IsOnLedge())
         {
@@ -291,6 +306,7 @@ public class PlayerController : MonoBehaviour
         }
 
         UpdateWallSide(position);
+        if (move.dashBufferTimer > 0f) TryDash(input);
         UpdateCrouch(input, position);
         UpdateRun(input, deltaTime);
 
@@ -301,7 +317,7 @@ public class PlayerController : MonoBehaviour
         float fallDistance = (startSpeed + move.velocity.y) * 0.5f * deltaTime;
 
         float moveDistance = StopUnderLedge(input, position, move.velocity.x * deltaTime);
-        float runSpeed = move.velocity.x;
+        float runSpeed = move.IsDashing() ? move.dashExitSpeed : move.velocity.x; // A kick off a wall doesn't get the speed of a dash
         position = MoveHorizontally(position, moveDistance);
         RememberWall(runSpeed);
         position = MoveByPush(position, deltaTime);
@@ -359,8 +375,54 @@ public class PlayerController : MonoBehaviour
         move.playerState = isFast ? PlayerState.Sliding : PlayerState.Crouching;
     }
 
+    /// <summary>
+    /// Straight to the side, on the ground or in the air: the way he's going, or looking when he stands still. It ends whatever swing he is in.
+    /// </summary>
+    private void TryDash(PlayerInputState input)
+    {
+        bool isBusy = move.dashCooldownTimer > 0f || move.launchTimer > 0f;
+        if (isBusy || move.isSpent || move.HasNoLegs()) return;
+
+        float way = Mathf.Abs(input.move) > 0.01f ? input.move : input.aim.x;
+        float side = way < 0f ? -1f : 1f;
+        move.dashTimer = config.dashTime;
+        move.dashCooldownTimer = config.dashCooldown;
+        move.dashBufferTimer = 0f;
+        vitalsController.TireFromDash(ref move);
+        move.dashExitSpeed = side * Mathf.Max(config.sprintSpeed, move.velocity.x * side); // Never slower than he was
+        move.velocity.x = GetDashSpeed();
+        move.wallJumpLockTimer = 0f;
+        move.melee.Stop();
+        if (!move.IsGrounded()) move.velocity.y = 0f;
+    }
+
+    // A burst that eases into the speed he leaves with
+    private float GetDashSpeed()
+    {
+        float exit = Mathf.Abs(move.dashExitSpeed);
+        float share = 1f - move.dashTimer / config.dashTime;
+        return Mathf.Sign(move.dashExitSpeed) * Mathf.Lerp(Mathf.Max(config.dashSpeed, exit), exit, share * share);
+    }
+
+    private void UpdateDash(float deltaTime)
+    {
+        move.dashCooldownTimer -= deltaTime;
+        move.dashBufferTimer -= deltaTime;
+        if (!move.IsDashing()) return;
+
+        move.dashTimer -= deltaTime;
+        bool isStoppedByWall = move.velocity.x == 0f;
+        if (!move.IsDashing() && !isStoppedByWall) move.velocity.x = move.dashExitSpeed;
+    }
+
     private void UpdateRun(PlayerInputState input, float deltaTime)
     {
+        if (move.IsDashing())
+        {
+            move.velocity.x = GetDashSpeed();
+            return;
+        }
+
         if (move.wallJumpLockTimer > 0f) return;
 
         if (move.launchTimer > 0f)
@@ -395,8 +457,13 @@ public class PlayerController : MonoBehaviour
         move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * GetTopSpeed(input), acceleration * deltaTime);
     }
 
-    // He faces where he's going
-    private Vector2 GetSprintAim() { return move.melee.isRight ? Vector2.right : Vector2.left; }
+    // In a sprint attack or a dash he faces where he's going, wherever he aims
+    private Vector2 GetFacingAim(Vector2 wanted)
+    {
+        if (move.melee.isSprintAttack) return move.melee.isRight ? Vector2.right : Vector2.left;
+        if (move.IsDashing()) return move.dashExitSpeed > 0f ? Vector2.right : Vector2.left;
+        return wanted;
+    }
 
     private bool CanSprint(PlayerInputState input) { return input.isSprintHeld && !move.isSpent && !move.melee.isSprintStopped && move.HasBothLegs(); }
 
@@ -413,6 +480,12 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateGravity(PlayerInputState input, float deltaTime)
     {
+        if (move.IsDashing() && !move.IsGrounded())
+        {
+            move.velocity.y = 0f;
+            return;
+        }
+
         float gravity = config.GetGravity();
         if (move.velocity.y < 0f) gravity *= config.fallGravityMultiplier;
         if (move.velocity.y > 0f && !input.isJumpHeld) gravity *= config.releaseGravityMultiplier;
@@ -423,7 +496,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryJump(Vector2 position)
     {
-        if (move.jumpBufferTimer <= 0f || move.HasNoLegs()) return;
+        if (move.jumpBufferTimer <= 0f || move.HasNoLegs() || move.IsDashing()) return;
         if (move.isCrouched && !HasRoomToStand(position)) return;
 
         if (move.coyoteTimer > 0f)
@@ -481,10 +554,11 @@ public class PlayerController : MonoBehaviour
     private void UpdateTimers(float deltaTime)
     {
         if (!move.IsGrounded()) move.coyoteTimer -= deltaTime;
-        move.jumpBufferTimer -= deltaTime;
+        if (!move.IsDashing()) move.jumpBufferTimer -= deltaTime; // A jump pressed meanwhile comes right after
         move.wallJumpLockTimer -= deltaTime;
         move.ledgeCooldownTimer -= deltaTime;
         move.launchTimer = move.IsGrounded() ? 0f : move.launchTimer - deltaTime;
+        UpdateDash(deltaTime);
         move.wallSpeedTimer -= deltaTime;
         if (move.wallSpeedTimer <= 0f) move.wallSpeed = 0f;
         move.flinch.timer = Mathf.Max(0f, move.flinch.timer - deltaTime);
@@ -522,6 +596,7 @@ public class PlayerController : MonoBehaviour
 
         move.playerState = CanHang() ? PlayerState.Hanging : PlayerState.Climbing;
         move.velocity = Vector2.zero;
+        move.dashTimer = 0f;
         move.jumpBufferTimer = 0f;
         move.hasLetGo = false;
         move.hangTime = 0f;
@@ -774,17 +849,18 @@ public class PlayerController : MonoBehaviour
     public void UpdateLook(float correctionSmoothing)
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
-        Vector2 shownAim = move.melee.isSprintAttack ? GetSprintAim() : aim;
+        Vector2 shownAim = GetFacingAim(aim);
         pixelBody.transform.localPosition = shownOffset;
         vitalsController.UpdateVitals(move);
         meleeController.UpdateLook(move, shownAim, poseController);
+        dashController.UpdateLook(move, shownAim, poseController);
         poseController.UpdatePose(move, shownAim, wallSide, vitalsController);
         meleeController.ShowWallTouch(poseController);
         soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);
         voiceController.UpdateVoice(move, look, pixelBody);
         pixelBody.SetVisible(!IsDead());
         arrivalController.UpdateLook(move, networkController.IsPlayedHere());
-        nameController.UpdateName(pixelBody.transform.position, GetShapeSize(move.isCrouched).y / PixelScale.UnitsPerPixel, !IsDead() && !arrivalController.IsAppearing(move));
+        nameController.UpdateName(pixelBody.transform.position, GetShapeSize(move.isCrouched).y / PixelScale.UnitsPerPixel, !IsDead() && !arrivalController.IsAppearing(move) && !move.IsLeaving());
         if (IsDead() && !wasDead) OnAnyoneDied?.Invoke();
         wasDead = IsDead();
         bodyCollider.enabled = !IsDead();

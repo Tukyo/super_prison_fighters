@@ -14,6 +14,7 @@ public class AudioConfig : ScriptableObject
     [Header("Mixing")]
     [Range(0f, 1f)] public float sideAmount = 0.6f; // How far to one side a sound at the edge of the screen comes from
     public float musicStopTime = 2f; // Seconds
+    public float ambienceFadeTime = 2f; // Seconds, in and out
     public float recordStartTime = 1.4f; // Seconds until a record is up to speed
 
     public float GetVolume(SoundCategory category)

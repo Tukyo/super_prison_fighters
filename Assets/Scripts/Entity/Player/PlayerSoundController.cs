@@ -55,7 +55,7 @@ public class PlayerSoundController : MonoBehaviour
     private static bool IsStepping(PlayerMoveState move)
     {
         bool isMoving = Mathf.Abs(move.velocity.x) > 0.1f;
-        return isMoving && (move.playerState == PlayerState.Jogging || move.playerState == PlayerState.Sprinting || move.playerState == PlayerState.Crouching);
+        return isMoving && !move.IsDashing() && (move.playerState == PlayerState.Jogging || move.playerState == PlayerState.Sprinting || move.playerState == PlayerState.Crouching);
     }
 
     private void SoundChange(PlayerMoveState move, int wallSide)

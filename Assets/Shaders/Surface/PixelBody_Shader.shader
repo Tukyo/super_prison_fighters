@@ -18,6 +18,7 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] _LineColor ("Line Color", Color) = (1, 0.89, 0.59, 1)
         [HideInInspector] _Arrival ("Arrival", Float) = 1
         [HideInInspector] _Flash ("Flash", Float) = 0
+        [HideInInspector] _Fade ("Fade", Float) = 0
         [HideInInspector] _ArrivalColor ("Arrival Color", Color) = (1, 1, 1, 1)
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
         _LampReach ("Lamp Reach", Float) = 0.85
@@ -63,6 +64,7 @@ Shader "Custom/PixelBody_Shader"
                 float4 _ArrivalColor;
                 float _Arrival; // How much of him has appeared, from his feet up
                 float _Flash;
+                float _Fade; // How much is left of an afterimage, 0 for the real one
                 float4 _Blade; // Its first row on the canvas, the one after its last, and its middle column
             CBUFFER_END
 
@@ -243,6 +245,12 @@ Shader "Custom/PixelBody_Shader"
 
                 float gleam = GetGleam(pixel, segment);
                 float3 color = GetColor(shade, segment);
+                if (_Fade > 0) // Crumbles away one pixel after the other
+                {
+                    clip(_Fade - GetNoise(floor(pixel)));
+                    return half4(SRGBToLinear(color), 0.25 + 0.5 * _Fade);
+                }
+
                 if (ghost != 0 && ghost != shade) color = lerp(color, GetColor(ghost, ghostSegment), _Ghost);
                 float isNew = _Arrival < 1 ? saturate(1.4 - GetArrival(pixel) / 8) : 0; // Each pixel lights up first, then turns into its real color
                 float3 lit = SRGBToLinear(color);

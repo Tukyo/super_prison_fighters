@@ -9,7 +9,7 @@ using UnityEngine;
 public class NameBoard : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private PixelFontData font;
+    [SerializeField] private HandFontData font;
 
     [Header("Places")]
     // Pixels from the middle of the world, where the middle of its bottom edge is
@@ -20,19 +20,29 @@ public class NameBoard : MonoBehaviour
     private const float BlinkTime = 0.45f; // Seconds the cursor shows, then the same without it
     private const float SlideTime = 0.35f; // Seconds
     private const int SlideDistance = 64; // Pixels it comes in from the side
-    private static readonly Vector2Int Size = new(34, 11); // Gets wider for a name that doesn't fit
-    private const int Margin = 3; // Pixels beside the name
-    private static readonly Color32 Frame = new(120, 96, 66, 255);
-    private static readonly Color32 FrameLight = new(164, 134, 94, 255);
-    private static readonly Color32 HoveredFrame = new(246, 242, 228, 255);
-    private static readonly Color32 Board = new(26, 28, 32, 255);
-    private static readonly Color32 Letters = new(238, 234, 220, 255);
-    private static readonly Color32 Faint = new(112, 112, 108, 255);
+    private static readonly Vector2Int Size = new(42, 17); // Gets wider for a name that doesn't fit
+    private const int Edge = 2; // Pixels of steel around the slate
+    private const int Margin = 5; // Pixels beside the name
+    private const int NameHeight = 4; // Pixels from the bottom
+    private const float LetterSize = 0.8f;
+    private const float ChalkWidth = 0.5f; // Pixels to each side
+    private const float WritingSpeed = 140f; // Pixels per second
+    private static readonly Color32 Steel = new(82, 88, 102, 255);
+    private static readonly Color32 SteelLight = new(150, 158, 174, 255);
+    private static readonly Color32 SteelDark = new(42, 46, 56, 255);
+    private static readonly Color32 Rust = new(143, 74, 40, 255);
+    private static readonly Color32 HoveredSteel = new(246, 242, 228, 255);
+    private static readonly Color32 Slate = new(35, 43, 43, 255);
+    private static readonly Color32 Smudge = new(70, 78, 77, 255);
+    private static readonly Color32 Faint = new(112, 116, 114, 255);
     private static readonly Vector4 Light = new(0.95f, 1.6f, 0f, 0f);
     private static readonly int LightID = Shader.PropertyToID("_Light");
 
     private readonly PixelMesh mesh = new();
+    private readonly HandLettering lettering = new();
+    private readonly BoardChalk chalk = new();
     private string shownName = "";
+    private float written; // How far the chalk has come, in pixels
     private bool isTyping;
     private bool isHovered;
     private bool isCursorShown;
@@ -44,6 +54,8 @@ public class NameBoard : MonoBehaviour
         block.SetVector(LightID, Light);
         GetComponent<MeshRenderer>().SetPropertyBlock(block);
         isTyping = false;
+        PlanName();
+        written = lettering.TotalLength;
         Draw();
         StartCoroutine(Arrive());
     }
@@ -53,17 +65,27 @@ public class NameBoard : MonoBehaviour
     void Update()
     {
         bool isShown = isTyping && Mathf.Repeat(Time.time, BlinkTime * 2f) < BlinkTime;
-        if (isShown == isCursorShown) return;
+        bool isWriting = written < lettering.TotalLength;
+        if (isShown == isCursorShown && !isWriting) return;
 
         isCursorShown = isShown;
+        if (isWriting) written += Time.deltaTime * WritingSpeed;
         Draw();
     }
 
     public void SetName(string newName)
     {
+        int same = 0;
+        while (same < shownName.Length && same < newName.Length && shownName[same] == newName[same]) same++;
+
         shownName = newName;
+        PlanName();
+        written = Mathf.Min(written, lettering.GetStart(same)); // Letters it already had stay
         if (isActiveAndEnabled) Draw();
     }
+
+    private bool IsEmpty() { return shownName.Length == 0 && !isTyping; }
+    private void PlanName() { lettering.Plan(font, IsEmpty() ? EmptyName : shownName, LetterSize, 1f, 2); }
 
     public void SetHovered(bool newIsHovered)
     {
@@ -74,6 +96,8 @@ public class NameBoard : MonoBehaviour
     public void SetTyping(bool newIsTyping)
     {
         isTyping = newIsTyping;
+        PlanName();
+        written = lettering.TotalLength;
         Draw();
     }
 
@@ -97,35 +121,66 @@ public class NameBoard : MonoBehaviour
 
     private void Draw()
     {
-        bool isEmpty = shownName.Length == 0 && !isTyping;
-        string text = isEmpty ? EmptyName : shownName;
-        int textWidth = font.GetLineWidth(text);
-        Vector2Int size = new(Mathf.Max(Size.x, textWidth + Margin * 2), Size.y);
+        int nameWidth = lettering.Width;
+        Vector2Int size = new(Mathf.Max(Size.x, nameWidth + (Edge + Margin) * 2), Size.y);
         Vector2Int corner = new(-size.x / 2, 0);
 
         mesh.Clear();
-        mesh.AddBlock(corner, size, isHovered ? HoveredFrame : Frame, 1f);
-        mesh.AddBlock(corner + new Vector2Int(0, size.y - 1), new Vector2Int(size.x, 1), FrameLight, 1f);
-        mesh.AddBlock(corner + Vector2Int.one, size - Vector2Int.one * 2, Board, 1f);
-        Write(text, -textWidth / 2, Margin, isEmpty ? Faint : Letters);
-        if (isCursorShown) mesh.AddBlock(new Vector2Int(Mathf.Min(size.x / 2 - 4, (textWidth + 1) / 2 + 1), Margin), new Vector2Int(3, 1), Letters, 1f);
+        DrawFrame(corner, size);
+        DrawSlate(corner, size);
+
+        Color32 color = IsEmpty() ? Faint : BoardChalk.White;
+        Vector2Int start = new(-nameWidth / 2, NameHeight);
+        chalk.Clear();
+        lettering.Draw(written, (from, to) => chalk.DrawLine(from, to, ChalkWidth));
+        chalk.ForEach((pixel, cover) => mesh.AddBlock(start + pixel, Vector2Int.one, Color32.Lerp(Slate, color, cover), 1f));
+        if (isCursorShown) mesh.AddBlock(new Vector2Int(Mathf.Min(size.x / 2 - Edge - 4, start.x + nameWidth + 2), NameHeight), new Vector2Int(3, 1), color, 1f);
         mesh.Upload();
     }
 
-    private void Write(string text, int left, int bottom, Color32 color)
+    // Steel, lit from above, with a bolt in each corner
+    private void DrawFrame(Vector2Int corner, Vector2Int size)
     {
-        foreach (char character in text)
-        {
-            PixelFontData.Letter letter = font.GetLetter(character);
-            for (int y = 0; y < font.height; y++)
-            {
-                for (int x = 0; x < letter.width; x++)
-                {
-                    if (font.IsFilled(letter, x, y)) mesh.AddBlock(new Vector2Int(left + x, bottom + y), Vector2Int.one, color, 1f);
-                }
-            }
+        mesh.AddBlock(corner, size, isHovered ? HoveredSteel : Steel, 1f);
+        mesh.AddBlock(corner + new Vector2Int(0, size.y - 1), new Vector2Int(size.x, 1), SteelLight, 1f);
+        mesh.AddBlock(corner, new Vector2Int(size.x, 1), SteelDark, 1f);
+        if (!isHovered) DrawRust(corner, size);
 
-            left += letter.width + font.letterSpacing;
+        for (int i = 0; i < 4; i++)
+        {
+            Vector2Int bolt = corner + new Vector2Int(i % 2 * (size.x - Edge), i / 2 * (size.y - Edge));
+            mesh.AddBlock(bolt, Vector2Int.one * Edge, SteelDark, 1f);
+            mesh.AddBlock(bolt + Vector2Int.up, Vector2Int.one, SteelLight, 1f);
         }
+    }
+
+    private void DrawRust(Vector2Int corner, Vector2Int size)
+    {
+        for (int i = 0; i < size.x * size.y; i++)
+        {
+            Vector2Int pixel = new(i % size.x, i / size.x);
+            bool isInside = pixel.x >= Edge && pixel.y >= Edge && pixel.x < size.x - Edge && pixel.y < size.y - Edge;
+            bool isRusty = Mathf.PerlinNoise(pixel.x * 0.16f + 12f, pixel.y * 0.16f + 12f) > 0.56f && BoardChalk.GetGrain(pixel) > 0.42f; // In patches
+            if (!isInside && isRusty) mesh.AddBlock(corner + pixel, Vector2Int.one, Rust, 1f);
+        }
+    }
+
+    // Never wiped quite clean
+    private void DrawSlate(Vector2Int corner, Vector2Int size)
+    {
+        mesh.AddBlock(corner + Vector2Int.one * Edge, size - Vector2Int.one * Edge * 2, Slate, 1f);
+        mesh.AddBlock(corner + new Vector2Int(Edge, size.y - Edge - 1), new Vector2Int(size.x - Edge * 2, 1), PixelCanvas.Shade(Slate, 0.65f), 1f);
+        for (int y = Edge + 1; y < size.y - Edge - 1; y++)
+        {
+            for (int x = Edge; x < size.x - Edge; x++)
+            {
+                float wiped = Mathf.PerlinNoise(x * 0.09f + 40f, y * 0.45f + 40f);
+                float amount = Mathf.Round(Mathf.Clamp01((wiped - 0.5f) * 2.2f) * 4f) / 4f;
+                if (amount > 0f) mesh.AddBlock(corner + new Vector2Int(x, y), Vector2Int.one, Color32.Lerp(Slate, Smudge, amount), 1f);
+            }
+        }
+
+        mesh.AddBlock(new Vector2Int(corner.x + size.x - 12, Edge - 1), new Vector2Int(4, 1), BoardChalk.White, 1f); // On the frame
+        mesh.AddBlock(new Vector2Int(corner.x + size.x - 7, Edge - 1), new Vector2Int(2, 1), BoardChalk.White, 1f);
     }
 }

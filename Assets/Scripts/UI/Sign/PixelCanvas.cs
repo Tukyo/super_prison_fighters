@@ -27,6 +27,8 @@ public class PixelCanvas
         if (x >= 0 && x < width && y >= 0 && y < height) pixels[y * width + x] = color;
     }
 
+    public void Clear() { System.Array.Clear(pixels, 0, pixels.Length); }
+
     public void Fill(int x, int y, int fillWidth, int fillHeight, Color32 color)
     {
         for (int i = 0; i < fillWidth * fillHeight; i++) Set(x + i % fillWidth, y + i / fillWidth, color);

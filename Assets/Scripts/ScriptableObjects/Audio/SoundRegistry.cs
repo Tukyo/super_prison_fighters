@@ -51,7 +51,11 @@ public enum SoundID
     Blade_Drop,
     Blunt_Drop,
     Melt_Ray,
-    Materialize
+    Materialize,
+    Ambience_Cell_Block,
+    Crowd_Idle,
+    Crowd_Chant,
+    Crowd_Riot
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

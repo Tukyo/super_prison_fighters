@@ -181,7 +181,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private bool Simulate(PlayerInputState input)
     {
         bool isShot = false;
-        if (playerController.IsArriving()) input = new PlayerInputState { tick = input.tick, viewedTick = input.viewedTick, aim = input.aim };
+        if (playerController.IsHeld()) input = new PlayerInputState { tick = input.tick, viewedTick = input.viewedTick, aim = input.aim };
         if (weaponController != null) weaponController.CountHands();
         playerController.Simulate(input);
         if (weaponController != null) weaponController.Simulate(input, out isShot);
@@ -225,7 +225,7 @@ public class PlayerNetworkController : NetworkBehaviour
         PlayerMoveState predicted = stateHistory[tick % HistorySize];
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
-        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.arriveTimer > 0f == serverState.arriveTimer > 0f && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon) && predicted.inventory.IsSame(serverState.inventory);
+        bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.arriveTimer > 0f == serverState.arriveTimer > 0f && predicted.IsLeaving() == serverState.IsLeaving() && predicted.IsDashing() == serverState.IsDashing() && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon) && predicted.inventory.IsSame(serverState.inventory);
         bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.melee.isCharging == serverState.melee.isCharging && predicted.melee.isLocked == serverState.melee.isLocked && predicted.flinch.count == serverState.flinch.count;
         if (isPositionRight && isVelocityRight && isStateRight && isMeleeRight) return;
 
@@ -281,7 +281,7 @@ public class PlayerNetworkController : NetworkBehaviour
     {
         bool isShot = Simulate(input);
         meleeController.Strike(input.aim, rewindTicks, true);
-        if (weaponController != null && input.isPickUpPressed && !playerController.IsArriving()) weaponController.PickUp();
+        if (weaponController != null && input.isPickUpPressed && !playerController.IsHeld()) weaponController.PickUp();
         if (!isShot) return;
 
         ShotData shot = CreateShot(input, GetServerTick());
@@ -302,7 +302,7 @@ public class PlayerNetworkController : NetworkBehaviour
 
     /// <summary>
     /// Where this body was, and how it was bent, that many ticks ago. With 0 it's the body as drawn right now. False if they can't be hit,
-    /// because they are or were dead.
+    /// because they are or were dead, or were in the middle of a dash.
     /// </summary>
     public bool TryGetPastBody(float ticks, out Vector2 center, out PixelPose pose)
     {
@@ -310,7 +310,7 @@ public class PlayerNetworkController : NetworkBehaviour
         center = pixelBody.transform.position;
         pose = pixelBody.GetPose();
         if (playerController.IsDead()) return false;
-        if (ticks <= 0f) return true;
+        if (ticks <= 0f) return !playerController.GetMoveState().IsDashing();
 
         float pastTick = GetServerTick() - ticks;
         int earlierTick = Mathf.FloorToInt(pastTick);
@@ -320,6 +320,8 @@ public class PlayerNetworkController : NetworkBehaviour
         if (earlier.state.playerState == PlayerState.Dead || later.state.playerState == PlayerState.Dead) return false;
 
         float progress = pastTick - earlierTick;
+        if ((progress < 0.5f ? earlier : later).state.IsDashing()) return false;
+
         center = Vector2.Lerp(earlier.state.position, later.state.position, progress);
         pose = pastPoses[(progress < 0.5f ? earlierTick : earlierTick + 1) % HistorySize];
         return true;

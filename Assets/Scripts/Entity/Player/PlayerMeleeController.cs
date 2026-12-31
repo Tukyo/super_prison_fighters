@@ -123,7 +123,7 @@ public class PlayerMeleeController : MonoBehaviour
             return;
         }
 
-        state.melee.nextMoveTimer -= Time.fixedDeltaTime;
+        if (!state.IsDashing()) state.melee.nextMoveTimer -= Time.fixedDeltaTime; // Comes right after the dash
         if (state.melee.nextMoveTimer <= 0f) state.melee.nextMove = MeleeMove.None;
         if (input.isTriggerPressed) Remember(ref state.melee, MeleeMove.Punch);
         if (input.isKickPressed) Remember(ref state.melee, MeleeMove.Kick);
@@ -157,7 +157,7 @@ public class PlayerMeleeController : MonoBehaviour
 
     private void StartNext(ref PlayerMoveState state, Vector2 aim)
     {
-        if (state.melee.nextMove == MeleeMove.None) return;
+        if (state.melee.nextMove == MeleeMove.None || state.IsDashing()) return;
 
         MeleeMove move = state.melee.nextMove;
         state.melee.nextMove = MeleeMove.None;
