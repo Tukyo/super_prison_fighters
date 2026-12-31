@@ -119,3 +119,6 @@ InitTestScene*.unity*
 # Ableton analysis files
 *.asd
 *.asd.meta
+
+# Python
+__pycache__/

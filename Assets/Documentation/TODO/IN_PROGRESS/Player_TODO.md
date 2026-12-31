@@ -33,7 +33,7 @@ Asked for by the user on December 30: a key, also in the air, a few i-frames, an
 - [x] Tested by the user: "10x cooler" with the afterimages
 - [x] The version with the burst and the stamina checked through Relay
 - [ ] A sound
-- [ ] Bots don't dash yet
+- [x] Bots dash. Which movements they still miss is in [Rounds](Rounds_TODO.md)
 
 ## Ledges
 No layer needed: a ledge is anything solid beside him with open space on top.

@@ -131,7 +131,8 @@ The board gets wider, about 470 pixels, so all three lie on it. The cards stay a
 - No hints about what a card does. Finding out is part of the fun.
 - **A new drawing:** `Tools/Art/Cards/export_cards.py` writes it out, and it goes into the `CardData`.
 - [x] Checked: losing and winning a round against bots, and through Relay with the client picking on a gamepad
-- [ ] Tested by the user
+- [x] Picking and the bots with cards played by the user: "i am LOSING against these bots now", and it's fun
+- [ ] The last version of the eraser seen by the user
 - [ ] The foil of a Holofoil in the shader, with the first card that needs it
 - [ ] A timer the host can turn on
 
@@ -177,7 +178,6 @@ So about 1 pick in 17 shows a Holofoil.
 - [x] One definition for each material
 - [ ] Adamantium, Acid Blood and the rest that need materials
 - [ ] The medium and big cards
-- [ ] A picture for every card
 
 ## Still to decide
 

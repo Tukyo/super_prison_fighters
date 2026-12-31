@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 8 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
+> **Open** 9 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
 > **Bugs** 0 open · 4 fixed
 
 ## Projects
