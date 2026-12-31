@@ -48,6 +48,7 @@ MonoBehaviour:
   grip: {x: 17.5, y: 10.5}
   restAngle: 112
   runAngle: 42
+  isTrailing: 0
   guardAngle: 75
   secondGrip: 5
   slideTime: 0.07
@@ -56,6 +57,8 @@ MonoBehaviour:
   emptySound: -1
   reloadStartSound: -1
   reloadEndSound: -1
+  dropSound: 44
+  dropPitch: 0.78
   shell: {fileID: 0}
   shellDistance: 15
   shellSpeed:

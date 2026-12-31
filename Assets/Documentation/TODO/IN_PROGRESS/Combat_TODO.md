@@ -98,12 +98,13 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - [x] Checked, hits to kill: knuckles 9, bat 5, machete 3, katana 1 or 2, axe 1. All of them thrown, too
   - [x] Checked through Relay: the same on both, also after joining again
   - [ ] Tested by the user
+- [x] The bat has a steel strap and a bolted plate, the user's idea, so it fits the heavy metal hits
 - [x] A swing also hits a bit above and below the aim (`fan` on `MeleeData`); the exact aim comes first
 - [x] Bat, axe and katana take both hands. Losing one drops them
 - [x] Nothing he holds goes into the level: `WeaponBlocker` pulls it in with his arms, then tilts it up. Only for show, so hits and online play don't change
 - [x] A swing stops where it touches a wall or the floor, with its sound and whatever flies off that surface. `impactStrength` on `MeleeLookData` is how much
   - [x] Checked: no weapon in the wall in any frame, standing, walking and swinging, and where swings touch stone
-  - [ ] Tested by the user, also crouched and with the sprint attacks
+  - [x] Tested by the user: "looks great"
 - [x] He sprints like a ninja with the katana (`isTrailing` on `WeaponLookData`), the user's idea
 - [x] Sprint attacks, one for each melee weapon, the fists and the kick (`SprintAttackData`, drawn as poses in `Tools/Art/Weapons/sprint_assets.cs`)
   - Letting go too soon (`minTime`, 0.15 to 0.35 seconds per weapon) is just a normal attack, and he can't sprint until that's over
@@ -122,6 +123,8 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - [ ] The katana kills with nearly every sprint attack, charged long or short. Decide if that's too strong
 - [ ] Chainsaw: held down, runs on fuel, a special weapon
 - [x] A thrown shiv sticks in someone and goes where he goes, until anyone pulls it out, that part comes off, or he dies or leaves. Blunt ones bounce off
+- [x] Thrown blades only stick when they hit blade first. The handle bounces off and bruises (`stickAngle` and `thrownHandle` on `WeaponData`)
+  - [ ] Tested by the user
 - [x] A weapon is made of parts (`ItemLookData`): the pistol is a frame, slide, barrel and magazine. Each part has its place, and each weapon its own colors
 - [x] Each single one knows if someone had it before (`isClaimed`), which decides who gives it a camo
 - [ ] Upgrades between rounds go on a part and stay on the weapon: a laser sight sits on the frame

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AttackData_Thrown_Shiv
   m_EditorClassIdentifier: 
   look: {fileID: 0}
-  hitSounds: {fileID: 0}
+  hitSounds: {fileID: 11400000, guid: b4f716d5ba58bcc44b955bf397b05447, type: 2}
   size: {x: 4, y: 4}
   isBlunt: 0
   pieceThrow:
@@ -28,6 +28,8 @@ MonoBehaviour:
   woundDepth:
     Min: 2
     Max: 2
+  sliceWidth: 0
+  sliceTilt: 18
   speed: 0
   lifetime: 0
   solidLayers:

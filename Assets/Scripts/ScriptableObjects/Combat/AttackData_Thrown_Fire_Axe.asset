@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AttackData_Thrown_Fire_Axe
   m_EditorClassIdentifier: 
   look: {fileID: 0}
-  hitSounds: {fileID: 0}
+  hitSounds: {fileID: 11400000, guid: b4f716d5ba58bcc44b955bf397b05447, type: 2}
   size: {x: 6, y: 7}
   isBlunt: 0
   pieceThrow:

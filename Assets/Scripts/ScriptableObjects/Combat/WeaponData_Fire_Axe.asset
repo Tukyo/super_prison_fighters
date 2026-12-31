@@ -20,6 +20,8 @@ MonoBehaviour:
   magazine: {fileID: 0}
   thrown: {fileID: 11400000, guid: b9418b28aad269b4397bdbb9c1f46f17, type: 2}
   isSticking: 1
+  stickAngle: 120
+  thrownHandle: {fileID: 11400000, guid: 30cb633352d98844397aba88dcd237f0, type: 2}
   handsNeeded: 2
   fireMode: 1
   fireInterval: 0.15

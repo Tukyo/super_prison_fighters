@@ -30,7 +30,7 @@ Through Relay, a packet of the normal size (1296) sometimes ended up just too bi
 - The rewind also restores how the body was bent, since bullets hit its pixels. The legs' place in their cycle is shared, so every machine draws the same stride.
 - Spread comes from the shot's number, so every machine draws the same bullets.
 - Ammo and reloading are part of the same tick, in `WeaponState`. Shells and magazines come from the server as loose matter.
-- Sounds aren't sent. Every machine makes them from what it shows.
+- Most sounds aren't sent: every machine makes them from what it shows. Only what the server alone knows is sent: who a punch or a throw hit, and a dropped weapon hitting the level.
 
 ## Step 2: shooting between players
 - [x] Trigger, fire timing and kick as part of the predicted tick
@@ -53,4 +53,5 @@ Through Relay, a packet of the normal size (1296) sometimes ended up just too bi
 - [x] Host and join from the menu, see [Menu](Menu_TODO.md)
 - [x] The host leaving takes everyone else back to their own cell
 - [ ] If the connection to Relay drops for a moment, the match ends. Seen once; there's no way back into it yet
+- [ ] Checked with two players: weapons at walls, voices, handles bouncing off, and the sounds of throws and drops
 - [ ] Players dropping out during a fight: only checked when they leave themselves

@@ -47,7 +47,9 @@ public enum SoundID
     Blunt_Hit_Metal,
     Voice_Male_Hurt_Light,
     Voice_Male_Hurt_Heavy,
-    Voice_Male_Death
+    Voice_Male_Death,
+    Blade_Drop,
+    Blunt_Drop
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

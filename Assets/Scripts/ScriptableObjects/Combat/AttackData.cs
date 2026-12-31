@@ -4,7 +4,7 @@ using UnityEngine;
 public class AttackData : ScriptableObject
 {
     public AttackLookData look;
-    public HitSoundData hitSounds; // Only for punches, kicks and swings so far
+    public HitSoundData hitSounds; // For punches, kicks, swings and throws
     public Vector2Int size = new(9, 4); // Pixels: length, thickness of what hits
     public bool isBlunt; // Never cuts. Getting hit costs him blood instead
     public FloatRange pieceThrow = new(3f, 7f); // Speed it gives to what it cuts off

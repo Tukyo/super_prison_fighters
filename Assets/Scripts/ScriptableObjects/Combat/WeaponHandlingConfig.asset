@@ -20,11 +20,18 @@ MonoBehaviour:
   dangerousSpeed: 8
   bounceOff: 0.25
   bounceLift: 6
+  stickDepth: 4
   dropLift: 3
   dropSpin: 300
   solidLayers:
     serializedVersion: 2
     m_Bits: 832
   wallSpace: 7
+  dropSpeeds:
+    Min: 3
+    Max: 22
+  quietestDrop: 0.04
+  dropCurve: 2
+  dropPause: 0.12
   glintInterval: 2.2
   glintTime: 0.18

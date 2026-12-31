@@ -57,6 +57,8 @@ MonoBehaviour:
   emptySound: -1
   reloadStartSound: -1
   reloadEndSound: -1
+  dropSound: 45
+  dropPitch: 0.85
   shell: {fileID: 0}
   shellDistance: 15
   shellSpeed:

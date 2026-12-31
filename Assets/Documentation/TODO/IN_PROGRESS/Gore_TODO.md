@@ -52,7 +52,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Ragdolls tested by the user, with a whole floor of them
 - [x] Bodies fall over instead of folding up: the shot tips him over his feet, and his legs hold him straight for the first half second (`toppleSpeed`, `stiffTime` on `GoreConfig`). Before, 4 of 12 ended up lying flat, now 10 of 12
 - [x] The new fall tested by the user: "works great"
-- [ ] Picking up a dropped weapon
+- [x] Picking up a dropped weapon, see [Combat](Combat_TODO.md)
 
 ## How blood works
 - A body holds 5,000 ml and dies at 40% lost. A piece takes its share with it, which doesn't bring him closer to death: he is that much smaller now. Only bleeding does.
@@ -104,5 +104,5 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [ ] Players kicking it around
 
 ## Later
-- [ ] Flinching when hit
+- [ ] Flinching when hit: punches, kicks and blunt weapons do it, bullets and blades don't yet
 - [x] `OMIT` ~~Extra damage for the brain and heart~~ → bleeding in step 4 takes care of it

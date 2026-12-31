@@ -68,7 +68,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Longer stride, asked for by the user because the footsteps came too often: about 5 steps a second, jogging, sprinting or sneaking
 
 ## Still to do
-- [ ] Remove the input actions we don't use (Previous, Next, Interact)
+- [ ] Remove the input actions we don't use (Previous, Next)
 - [x] Player prefab: `Prefab_Entity_Player`, with Body and Weapon children
 
 ## Names

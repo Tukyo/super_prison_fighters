@@ -27,6 +27,12 @@ public class WeaponHandlingConfig : ScriptableObject
     public LayerMask solidLayers;
     public int wallSpace = 7; // Pixels it stays away from a wall when he lets go right in front of one
 
+    [Header("Sound")]
+    public FloatRange dropSpeeds = new(3f, 22f); // How hard it hits the level. Softer is silent, harder is as loud as it gets
+    [Range(0f, 1f)] public float quietestDrop = 0.04f;
+    [Range(1f, 4f)] public float dropCurve = 2f; // Higher keeps soft drops quiet for longer, 1 is even
+    public float dropPause = 0.12f; // Seconds between two of them, so it never rattles
+
     [Header("On The Floor")]
     public float glintInterval = 2.2f; // Seconds
     public float glintTime = 0.18f;

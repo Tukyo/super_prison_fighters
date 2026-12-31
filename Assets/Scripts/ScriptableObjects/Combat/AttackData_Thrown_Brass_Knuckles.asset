@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: AttackData_Thrown_Brass_Knuckles
   m_EditorClassIdentifier: 
   look: {fileID: 0}
-  hitSounds: {fileID: 0}
+  hitSounds: {fileID: 11400000, guid: 1f92d56058360e242bd8a9d5ec1735b4, type: 2}
   size: {x: 9, y: 6}
   isBlunt: 1
   pieceThrow:

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Blade_Drop
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c54dd023ef747d049a773d66b0469a63, type: 3}
+  - {fileID: 8300000, guid: bb700a5e7dd3c7f4781be6cb24288c0b, type: 3}
+  - {fileID: 8300000, guid: 7b0669644bfe50e46a18ff45d8297083, type: 3}
+  - {fileID: 8300000, guid: 410273d6d55027b44a5a63c2d9b4989f, type: 3}
+  - {fileID: 8300000, guid: ad890bd56d5b3834796aa8a0bce6b48b, type: 3}
+  - {fileID: 8300000, guid: 157803b1004185b42be1790a5113c9d5, type: 3}
+  category: 1
+  volume: 0.7
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

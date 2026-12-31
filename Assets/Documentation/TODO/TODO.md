@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 7 · **Done** 16 · **Bluesky** 0 · **Omit** 0  
+> **Open** 7 · **Done** 16 · **Bluesky** 0 · **Omit** 1  
 > **Bugs** 0 open · 1 fixed
 
 ## Projects
@@ -39,7 +39,7 @@
   - [x] **10.1** Wounds, down to muscle, bone and organs
   - [x] **10.2** Dismemberment
   - [x] **10.3** Blood, stains and loose matter
-- [ ] **11.** Screen shake and hit-stop
+- [x] `OMIT` ~~**11.** Screen shake and hit-stop~~ → a juice pass later, once we know more about the game
 - [ ] **12.** Deathmatch loop: rounds, scoring, respawns
 - [ ] **13.** 3-4 weapons and a few arenas
 - [ ] **14.** Playtest with friends and tune

@@ -44,10 +44,13 @@ public class AudioManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public void Play(SoundID id) { StartVoice(id, 0f, 1f); }
+    public void Play(SoundID id) { StartVoice(id, 0f, 1f, 1f); }
 
     // Comes from its side of the screen. Null when nothing plays
-    public AudioSource PlayAt(SoundID id, Vector2 place, float loudness) { return StartVoice(id, GetSide(place), loudness); }
+    public AudioSource PlayAt(SoundID id, Vector2 place, float loudness) { return StartVoice(id, GetSide(place), loudness, 1f); }
+
+    // Higher for something small, lower for something big, on top of the sound's own random pitch
+    public AudioSource PlayPitched(SoundID id, Vector2 place, float loudness, float pitch) { return StartVoice(id, GetSide(place), loudness, pitch); }
 
     /// <summary>
     /// For anything that hits something. Without a sound of its own it stays silent.
@@ -64,7 +67,7 @@ public class AudioManager : MonoBehaviour
 
         lastCollisions[data] = Time.unscaledTime;
         const float quietest = 0.25f;
-        StartVoice(id, GetSide(place), Mathf.Lerp(quietest, 1f, Mathf.InverseLerp(data.speeds.Min, data.speeds.Max, speed)));
+        StartVoice(id, GetSide(place), Mathf.Lerp(quietest, 1f, Mathf.InverseLerp(data.speeds.Min, data.speeds.Max, speed)), 1f);
     }
 
     private float GetSide(Vector2 place)
@@ -100,7 +103,7 @@ public class AudioManager : MonoBehaviour
     /// </summary>
     public AudioSource StartLoop(SoundID id, Vector2 place)
     {
-        return StartVoice(id, GetSide(place), 0f);
+        return StartVoice(id, GetSide(place), 0f, 1f);
     }
 
     public void SetLoop(AudioSource loop, Vector2 place, float loudness, float pitch)
@@ -121,7 +124,7 @@ public class AudioManager : MonoBehaviour
     #endregion
 
     // Null when nothing plays
-    private AudioSource StartVoice(SoundID id, float side, float loudness)
+    private AudioSource StartVoice(SoundID id, float side, float loudness, float pitch)
     {
         if (id == SoundID.None) return null;
 
@@ -135,7 +138,7 @@ public class AudioManager : MonoBehaviour
         voice.id = id;
         voice.source.clip = clip;
         voice.source.volume = data.volume * loudness * config.GetVolume(data.category);
-        voice.source.pitch = data.pitch.GetRandom();
+        voice.source.pitch = data.pitch.GetRandom() * pitch;
         voice.source.panStereo = side;
         voice.source.loop = data.isLooping;
         voice.isRecord = data.isRecord;

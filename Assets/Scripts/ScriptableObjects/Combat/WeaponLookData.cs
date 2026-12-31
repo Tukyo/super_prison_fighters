@@ -23,6 +23,8 @@ public class WeaponLookData : ItemLookData
     public SoundID emptySound = SoundID.None; // Pulling the trigger with nothing in it
     public SoundID reloadStartSound = SoundID.None;
     public SoundID reloadEndSound = SoundID.None;
+    public SoundID dropSound = SoundID.None; // Each time it hits the level
+    [Range(0.5f, 2f)] public float dropPitch = 1f; // So a small one sounds smaller with the same takes
 
     [Header("Shells")]
     public LoosePieceData shell;

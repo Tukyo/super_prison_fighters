@@ -42,20 +42,24 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] Volumes of punches and kicks set by ear
 - [ ] Bullets hitting things. The user has 167 sounds in another project (`websocket_test`)
 - [x] A male voice: hurt light (4), hurt heavy (5) and dying (6)
-- [ ] The voice tested by the user, and a female one
+- [x] The voice tested by the user: "seems good"
+- [ ] A female voice
 - [ ] The menu: title hit, rubble, chalk, lighter, dice
+- [ ] Gore: limbs coming off, pieces landing, blood dripping
 - [ ] Music in fights
 
 ## Hatches and weapons on the floor
 Whatever is still open is silent until the user makes it.
 - [x] Hatches: a beep with every flash, opening, dispensing and closing. Special weapons use the same beep, because the red light already tells
-- [ ] A gun and a magazine landing on stone and on metal
+- [x] Blades and blunt weapons dropping: every time one hits the level, louder the harder it hits (`dropSpeeds` on `WeaponHandlingConfig`). One set of takes for each kind, with a pitch for each (`dropSound` and `dropPitch` on `WeaponLookData`)
+- [ ] The drops tested by the user, with the stronger difference between soft and hard ones
+- [ ] The Glock and magazines dropping
 - [ ] Picking a weapon up, and picking a magazine up
-- [ ] A thrown gun hitting someone
+- [x] A thrown weapon hitting someone, with the blade or blunt hits
 - [x] Blades (katana, machete, fire axe, shiv), made by the user: one swing for all but the axe, and hits on cloth, flesh, stone and metal, 6 takes each
-- [ ] Blades tested by the user, and their volumes set by ear
+- [x] Blades tested by the user: "works very well". The fire axe may get its own sounds later
 - [x] Blunt weapons (pipe, bat), made by the user: one swing, which the fire axe uses too, and hits on cloth, flesh, stone and metal, 6 takes each
-- [ ] Blunt ones tested by the user. Cloth, stone and metal sound almost the same
+- [x] Blunt ones tested by the user: "it sounds fine". Cloth, stone and metal are nearly the same sound, and that's ok
 - [x] Brass knuckles use the blunt hits, with the arm swing
 - [ ] Sprint attacks: being fully charged, a heavy whoosh, a big hit, landing on his back. They use their weapon's normal swings and hits for now
 - Throwing uses the arm swing that's already there.

@@ -40,7 +40,9 @@ public class WeaponData : ScriptableObject
     public WeaponLookData look;
     public MagazineData magazine;
     public AttackData thrown; // What it does to someone it's thrown at
-    public bool isSticking; // Then it stays in him
+    public bool isSticking; // Then it stays in him, if it hits with the blade
+    [Range(0f, 180f)] public float stickAngle = 120f; // Degrees the blade can point away from where it flies. Further than that, the handle hits
+    public AttackData thrownHandle; // What the handle does
 
     [Header("Holding")]
     [Range(0, 2)] public int handsNeeded = 1; // Any hand it doesn't need can do something else

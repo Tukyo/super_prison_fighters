@@ -29,6 +29,7 @@ public class DroppedWeapon : DroppedObject
     [SerializeField] private WeaponRegistry weapons;
 
     private const int StuckOrder = 12; // In front of players
+    private const float MostStuckTurn = 45f; // Degrees a blade can go in crooked
 
     private readonly NetworkVariable<StuckState> stuck = new();
     private WeaponState state;
@@ -39,6 +40,7 @@ public class DroppedWeapon : DroppedObject
     private PlayerNetworkController thrower;
     private bool isDangerous;
     private Vector2 lastPosition;
+    private float lastDropSound = float.NegativeInfinity;
 
     public WeaponState GetState() { return state; }
 
@@ -137,7 +139,10 @@ public class DroppedWeapon : DroppedObject
     // One person per throw, and then it falls down
     private void TryStrike(Vector2 from, Vector2 direction, float distance)
     {
-        AttackData attack = weapons.Get(state.id).thrown;
+        WeaponData weapon = weapons.Get(state.id);
+        float turn = Vector2.SignedAngle(direction, transform.up); // It's drawn pointing up
+        bool isHandle = weapon.isSticking && Mathf.Abs(turn) > weapon.stickAngle;
+        AttackData attack = GetAttack(isHandle);
         PlayerNetworkController struck = null;
         PixelPose struckPose = null;
         BodySegment struckSegment = default;
@@ -161,8 +166,50 @@ public class DroppedWeapon : DroppedObject
 
         isDangerous = false;
         body.linearVelocity = new Vector2(-body.linearVelocity.x * handling.bounceOff, handling.bounceLift);
+        SurfaceID surface = struck.GetPlayerController().GetPixelBody().GetOutside(struckSegment, struckCell); // Before it's torn off
+        SoundHitRpc(surface, from + direction * distance, isHandle);
         struck.GetDamageController().HitBody(struckPose, struckSegment, struckCell, direction, attack, HitForce.Normal);
-        if (weapons.Get(state.id).isSticking) StickIn(struck, struckSegment, struckCell, direction);
+        if (!weapon.isSticking || isHandle) return;
+
+        Vector2 bladeWay = Quaternion.Euler(0f, 0f, Mathf.Clamp(turn, -MostStuckTurn, MostStuckTurn)) * direction;
+        StickIn(struck, struckSegment, struckCell, bladeWay);
+    }
+
+    private AttackData GetAttack(bool isHandle)
+    {
+        WeaponData weapon = weapons.Get(state.id);
+        return isHandle ? weapon.thrownHandle : weapon.thrown;
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SoundHitRpc(SurfaceID surface, Vector2 place, bool isHandle)
+    {
+        HitSoundData sounds = GetAttack(isHandle).hitSounds;
+        if (sounds != null) AudioManager.Instance.PlayAt(sounds.Get(surface), place, 1f);
+    }
+    #endregion
+
+    #region LANDING
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        bool isLevel = (handling.solidLayers & (1 << collision.gameObject.layer)) != 0;
+        if (!IsSpawned || !IsServer || !isLevel || Time.time - lastDropSound < handling.dropPause) return;
+
+        // Only toward what it hits, so sliding along the floor is silent
+        ContactPoint2D contact = collision.GetContact(0);
+        float speed = Mathf.Abs(Vector2.Dot(contact.relativeVelocity, contact.normal));
+        if (speed < handling.dropSpeeds.Min) return;
+
+        lastDropSound = Time.time;
+        float strength = Mathf.Pow(Mathf.InverseLerp(handling.dropSpeeds.Min, handling.dropSpeeds.Max, speed), handling.dropCurve);
+        SoundDropRpc(contact.point, Mathf.Lerp(handling.quietestDrop, 1f, strength));
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SoundDropRpc(Vector2 place, float loudness)
+    {
+        WeaponLookData look = weapons.Get(state.id).look;
+        AudioManager.Instance.PlayPitched(look.dropSound, place, loudness, look.dropPitch);
     }
     #endregion
 
