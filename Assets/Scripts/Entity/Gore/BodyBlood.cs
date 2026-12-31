@@ -20,6 +20,7 @@ public class BodyBlood
     private readonly List<Bleed> bleeds = new();
     private int blood;
     private int capacity; // What a whole body of this size holds
+    private readonly float bleedDuration; // Seconds until his wounds stop by themselves
     private float heartPhase;
     private PixelBody source; // Its own blood has to get off this first
 
@@ -27,11 +28,12 @@ public class BodyBlood
     public bool IsBleeding() { return bleeds.Count > 0; }
     public void Refill() { blood = capacity; }
 
-    public BodyBlood(BloodConfig newConfig, int volume, int newCapacity)
+    public BodyBlood(BloodConfig newConfig, int volume, int newCapacity, float newBleedDuration)
     {
         config = newConfig;
         blood = volume;
         capacity = newCapacity;
+        bleedDuration = newBleedDuration;
     }
 
     // 100 when full, 0 once he lost more than he can live without
@@ -52,13 +54,33 @@ public class BodyBlood
         int takenCapacity = capacity * pixels / totalPixels;
         blood -= takenBlood;
         capacity -= takenCapacity;
-        return new BodyBlood(config, takenBlood, takenCapacity);
+        return new BodyBlood(config, takenBlood, takenCapacity, bleedDuration);
     }
 
     #region BLEEDING
     public float GetVolume(TornPixels torn)
     {
         return torn.flesh * config.fleshBleeding + torn.organs * config.organBleeding + torn.heart * config.heartBleeding;
+    }
+
+    /// <summary>
+    /// Clothes torn out of a wound are soaked with its blood. Returns how much the wound has left to bleed.
+    /// </summary>
+    public float SoakClothes(TornPixels torn, float volume)
+    {
+        for (int i = 0; i < torn.pixels.Count; i++)
+        {
+            MatterPixel pixel = torn.pixels[i];
+            if (volume < config.clothSoak || blood < config.clothSoak) return volume;
+            if (MatterColors.GetMaterial(pixel.color) != MaterialID.Cloth) continue;
+
+            pixel.blood = (ushort)Mathf.Min(ushort.MaxValue, pixel.blood + config.clothSoak);
+            torn.pixels[i] = pixel;
+            blood -= config.clothSoak;
+            volume -= config.clothSoak;
+        }
+
+        return volume;
     }
 
     // Both sides of a cut bleed for the smaller one
@@ -122,8 +144,8 @@ public class BodyBlood
         {
             Bleed bleed = bleeds[i];
             bleed.age += deltaTime;
-            bool isOver = bleed.age >= config.bleedDuration;
-            float left = Mathf.Max(0f, 1f - bleed.age / config.bleedDuration);
+            bool isOver = bleed.age >= bleedDuration;
+            float left = Mathf.Max(0f, 1f - bleed.age / bleedDuration); // Stopping sooner also saves blood, because it doesn't run any faster
             bleed.owed += 2f * bleed.volume / config.bleedDuration * left * pressure * deltaTime;
 
             int drops = Mathf.FloorToInt(bleed.owed / config.dropVolume);

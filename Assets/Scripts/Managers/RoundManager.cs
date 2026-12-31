@@ -262,6 +262,7 @@ public class RoundManager : MonoBehaviour
     {
         tiedSides.Clear();
         wins.Clear();
+        TakeCards();
         roundTimes.Clear();
         meltRays.StopCleaning();
         gate.Cancel();
@@ -274,12 +275,19 @@ public class RoundManager : MonoBehaviour
     private void StartMatch()
     {
         wins.Clear();
+        TakeCards();
         tiedSides.Clear();
         hasWinner = false;
         isWon = false;
         hatchManager.StopTimer();
         round = 0;
         SetPhase(RoundPhase.Break);
+    }
+
+    // They only last for one match
+    private static void TakeCards()
+    {
+        foreach (PlayerNetworkController player in PlayerNetworkController.All) player.GetCardController().TakeAll();
     }
 
     // Whoever is still here, also when everyone else left

@@ -58,6 +58,7 @@ public class MatterManager : NetworkBehaviour
 
     [Header("References")]
     [SerializeField] private MatterConfig config;
+    [SerializeField] private BloodConfig bloodConfig;
     [SerializeField] private MeshFilter lyingMesh; // Drawn behind the players, unlike what flies
 
     private class Flight
@@ -73,7 +74,7 @@ public class MatterManager : NetworkBehaviour
 
     private LevelPixels level;
     private MatterGrid grid;
-    private MatterMotion[] motions; // By SurfaceID
+    private MatterMotion[] motions; // By MaterialID
     private uint[] shown; // Follows the grid once things have visibly landed
     private bool isChanged;
     private Texture2D texture;
@@ -101,9 +102,8 @@ public class MatterManager : NetworkBehaviour
         grid = new MatterGrid(level);
         shown = new uint[level.Count];
 
-        SurfaceID[] looseMaterials = { SurfaceID.Metal, SurfaceID.Stone, SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Bone, SurfaceID.Organ, SurfaceID.Shell, SurfaceID.Magazine, SurfaceID.Slag };
-        motions = new MatterMotion[System.Enum.GetValues(typeof(SurfaceID)).Length];
-        foreach (SurfaceID id in looseMaterials) motions[(int)id] = new MatterMotion(config.materials.Get(id));
+        motions = new MatterMotion[System.Enum.GetValues(typeof(MaterialID)).Length];
+        foreach (MaterialRegistry.Entry entry in config.materials.entries) motions[(int)entry.id] = new MatterMotion(entry.data, config, bloodConfig.matterCapacity);
 
         texture = new Texture2D(level.width, level.height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
         isChanged = true;
@@ -149,11 +149,11 @@ public class MatterManager : NetworkBehaviour
         foreach (List<int> members in ClumpData.Divide(pixels, config.materials, (uint)UnityEngine.Random.Range(1, int.MaxValue)))
         {
             MatterPixel first = pixels[members[0]];
-            MatterData data = config.materials.Get(MatterColors.GetMaterial(first.color));
+            MaterialData data = config.materials.Get(MatterColors.GetMaterial(first.color));
 
             Vector2 way = UnityEngine.Random.value < data.throughShare ? direction : -direction;
             way = Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-data.spread, data.spread)) * way;
-            Vector2 thrown = velocity + way * data.speed.GetRandom();
+            Vector2 thrown = velocity + way * data.speed.GetRandom() + Vector2.up * config.lift.GetRandom();
 
             // On a bent limb it starts at the nearest quarter turn, so its pixels stay whole
             BodySegment segment = PixelBody.GetGroupSegment(first.group);
@@ -278,7 +278,7 @@ public class MatterManager : NetworkBehaviour
 
     #region UNDERFOOT
     // How many pixels of these lie at someone's feet
-    public int CountLying(Vector2 feet, float reach, SurfaceID[] materials)
+    public int CountLying(Vector2 feet, float reach, MaterialID[] materials)
     {
         int count = 0;
         foreach (int cell in ListAround(feet, reach, 0, 3))
@@ -319,7 +319,7 @@ public class MatterManager : NetworkBehaviour
             CollisionSoundData sound = config.materials.Get(MatterColors.GetMaterial(shown[cell])).sound;
             if (sound == null) continue;
 
-            AudioManager.Instance.PlayCollision(sound, SurfaceID.Stone, feet, sound.speeds.Min);
+            AudioManager.Instance.PlayCollision(sound, MaterialID.Stone, feet, sound.speeds.Min);
             return;
         }
     }
@@ -372,7 +372,7 @@ public class MatterManager : NetworkBehaviour
     private void MeltArea(MeltData melt)
     {
         cells.Clear();
-        List<MatterPixel> pixels = grid.TakeArea(melt.area, SurfaceID.Slag, cells);
+        List<MatterPixel> pixels = grid.TakeArea(melt.area, MaterialID.Slag, cells);
         foreach (int cell in cells)
         {
             Show(cell);
@@ -393,7 +393,7 @@ public class MatterManager : NetworkBehaviour
         short aside = (short)((int)(random >> 4 & 1023) * mostAside * 2 / 1023 - mostAside);
         ClumpData clump = CreateClump(pixel, 1, aside, 0, random >> 16 & 255);
         clump.SetOffset(0, 0, 0);
-        clump.colors[0] = MatterColors.Pack(color, SurfaceID.Slag);
+        clump.colors[0] = MatterColors.Pack(color, MaterialID.Slag);
         Fly(clump, Time.time + (random >> 24) / 255f * melting.mostDelay);
         flights[^1].isHot = true;
     }
@@ -401,7 +401,7 @@ public class MatterManager : NetworkBehaviour
     private void Fly(ClumpData clump, float bornAt)
     {
         cells.Clear();
-        SurfaceID material = MatterColors.GetMaterial(clump.colors[0]);
+        MaterialID material = MatterColors.GetMaterial(clump.colors[0]);
         List<ClumpImpact> impacts = config.materials.Get(material).sound != null ? new List<ClumpImpact>() : null;
         List<ClumpStep> path = grid.Drop(clump, motions[(int)material], cells, impacts);
         foreach (int cell in cells) BloodManager.Instance.GetStains().Refresh(cell);
@@ -507,7 +507,6 @@ public class MatterManager : NetworkBehaviour
 
     private void DrawFlight(Flight flight, float ticks)
     {
-        BloodConfig bloodConfig = BloodManager.Instance.GetConfig();
         int tick = Mathf.FloorToInt(ticks);
         ClumpStep from = flight.path[tick];
         ClumpStep to = flight.path[tick + 1];

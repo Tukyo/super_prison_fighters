@@ -55,7 +55,7 @@ public class AudioManager : MonoBehaviour
     /// <summary>
     /// For anything that hits something. Without a sound of its own it stays silent.
     /// </summary>
-    public void PlayCollision(CollisionSoundData data, SurfaceID surface, Vector2 place, float speed)
+    public void PlayCollision(CollisionSoundData data, MaterialID surface, Vector2 place, float speed)
     {
         if (data == null || speed < data.speeds.Min) return;
 

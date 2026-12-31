@@ -63,10 +63,19 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - A pixel on the underside of the level that holds a whole drop more than it soaks up lets go of one now and then (`dripDelay` on `BloodConfig`), until it has nothing left to spare. The server picks when. The drop is real blood and stains what is below.
 - The server flies the drops and says what each one hit, because bodies move. Soaking in only uses whole numbers, so every machine ends up with the same stains. Someone who joins late gets all of them.
 
+## Materials
+- **One asset for everything a material is:** `MaterialData`, listed in `MaterialRegistry`. Tags (metal, organic, eaten by acid), weight, air resistance, bounce, slide, toughness in a body, how it comes off, how it lands, its sound, and what splinters off when the level is made of it (`ImpactData`).
+- **One rule for everything that flies:** gravity is the same for all of it, and air slows it down. Twice as fast is slowed down four times as much, in every direction, and heavy things less than light ones.
+- Blood adds weight (`bloodWeight` on `MatterConfig`). A dry scrap of clothes flutters, a soaked one falls almost like flesh.
+- What acid or fire turns a material into comes with the first card that needs it.
+- [x] Checked: every material's flight, and through Relay the same blood and matter on both, to the pixel
+
 ## How loose matter works
 - One exception: what melts between rounds. Part of a body goes up in smoke, see [Rounds](Rounds_TODO.md).
 - Matter is never destroyed. Every pixel a bullet tears off a body comes off as itself: up to six from one spot, because every layer is a pixel of its own.
 - Torn pixels of one material that touched stay together as a clump. How big, how fast and how bouncy is set per material: bone snaps off and flies, organs slump out, cloth slows down in the air.
+- Bits fly in arcs and slide on a little: flesh from a bullet lands about 80 pixels away, it was 16 (`speed`, `slide` and `bounciness` on `MaterialData`, `lift` on `MatterConfig`).
+- Clothes tear about as wide as the wound, and the scraps are soaked in what the wound bleeds (`clothSoak` on `BloodConfig`), so gore reads as gore and not as confetti. It comes out of the blood the wound loses anyway.
 - Clumps land on the level and on each other, slide off anything steep, and stay. They don't cost anything while they lie there. Players walk through them.
 - What lands and then slides off an edge speeds up on the way down like everything else.
 - Shells and magazines are loose matter too. They fall over instead of standing on end, and slide off each other instead of stacking up.
@@ -97,7 +106,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 ## Step 6: loose matter
 - [x] `LevelManager` and `LevelPixels`: the level, the matter lying in it and the blood in both, as pixels
 - [x] `MatterManager`, `MatterGrid` and `ClumpData`: what comes off, flies, lands and gets shot around
-- [x] `MatterData` per material, in `MatterRegistry`; `MatterConfig` for the rest. They replace the made-up bits that used to fly off bodies and vanish
+- [x] `MaterialData` per material, in `MaterialRegistry`; `MatterConfig` for the rest. They replace the made-up bits that used to fly off bodies and vanish
 - [x] Dropped guns and bodies have no limit anymore; the oldest used to be deleted
 - [x] Checked after 56 deaths: every pixel of matter and every ml of blood was still there, 122,840 and 370,000
 - [x] Checked through Relay on one PC: all matter, and all blood on bodies, guns, matter and level, the same on both machines, also after joining in the middle of a fight

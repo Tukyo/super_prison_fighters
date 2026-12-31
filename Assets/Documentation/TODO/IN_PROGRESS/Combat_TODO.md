@@ -21,7 +21,7 @@ One attack system for guns and melee. Every attack is a hitbox: a bullet's trave
 - [x] `PlayerWeaponController`: aiming and firing
 - [x] `HealthController` and `HealthConfig`: death and respawn; health is how much blood he has left
 - [x] `MuzzleFlash_Shader`, `Bullet_Shader`, `Impact_Shader`
-- [x] `SurfaceData` and `SurfaceRegistry`: what flies off each surface (Metal, Stone, Wood); the attack only decides how hard
+- [x] `ImpactData` and `MaterialRegistry`: what flies off each surface (Metal, Stone, Wood); the attack only decides how hard
 - [x] `Surface`: set on every block of the level; a body needs none, its pixels already know what they are
 - [x] `ImpactEffect`: throws sparks and chips off the level. Bodies lose their real pixels instead, see [Gore](Gore_TODO.md)
 - [x] Surfaces tested by the user: "literally looks amazing"
@@ -129,7 +129,7 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - [ ] Tested by the user
 - [x] A weapon is made of parts (`ItemLookData`): the pistol is a frame, slide, barrel and magazine. Each part has its place, and each weapon its own colors
 - [x] Each single one knows if someone had it before (`isClaimed`), which decides who gives it a camo
-- [ ] Upgrades between rounds go on a part and stay on the weapon: a laser sight sits on the frame
+- [ ] The Laser Sight card belongs to the player, not the weapon: it sits on the frame of any gun they hold, and is gone when they drop it. See [Cards](Cards_TODO.md)
 - [ ] Later: camos as part of customizing, gold being the hardest to get. Whoever picks a weapon up first gives it his camo, and it keeps that whoever has it next
 - [ ] An AK, for the heavy magazines
 - [ ] Grenades and molotovs
@@ -139,3 +139,10 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [x] Pistol: semi-automatic, fires 9mm
 - [x] Pistol tested by the user
 - [ ] Shotgun, as data only
+
+## How hard something hits
+- Damage comes from speed. Air slows a bullet down on its way (`airResistance` on `AttackData`), light ones more than heavy ones. The hole gets smaller as it slows down, and it goes in less deep.
+- `speed` on `AttackData` is the speed at which it hits as hard as its numbers say. Buckshot leaves the gun 40% faster than that and is down to it after about 3 units.
+- A thrown weapon hits harder or softer by its speed too (`throwPower` on `WeaponHandlingConfig`).
+- [x] Measured: a pistol takes 5 to 6 body shots up to half the screen away, and more than 8 across all of it. Buckshot to the body takes 1 right in front of someone, 2 at 3 units, 5 at 7, and more than 9 from half the screen
+- [ ] Tested by the user

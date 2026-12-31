@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attack: {fileID: 11400000, guid: 545d2fd6c17b665489189a822dc674a9, type: 2}
   look: {fileID: 11400000, guid: 6b7648129e1a7b842bec8b4a120e3015, type: 2}
+  isPunch: 1
   limb: 0
   reach: 24
   maxAngle: 90

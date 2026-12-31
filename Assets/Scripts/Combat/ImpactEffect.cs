@@ -8,7 +8,7 @@ public class ImpactEffect : MonoBehaviour
 {
     private const int MaxPieces = 32; // Matches the arrays in Impact_Shader
 
-    private SurfaceData surface;
+    private ImpactData impact;
     private MeshRenderer pieceRenderer;
     private MaterialPropertyBlock properties;
     private int count;
@@ -29,23 +29,23 @@ public class ImpactEffect : MonoBehaviour
     /// <summary>
     /// Direction is the way the bullet was going, and normal points out of what it hit.
     /// </summary>
-    public void Play(SurfaceData newSurface, float strength, Vector2 point, Vector2 normal, Vector2 direction)
+    public void Play(ImpactData newImpact, float strength, Vector2 point, Vector2 normal, Vector2 direction)
     {
-        surface = newSurface;
+        impact = newImpact;
         pieceRenderer = GetComponent<MeshRenderer>();
         properties = new MaterialPropertyBlock();
-        count = Mathf.Clamp(Mathf.RoundToInt(surface.count.GetRandom() * strength), 1, MaxPieces);
+        count = Mathf.Clamp(Mathf.RoundToInt(impact.count.GetRandom() * strength), 1, MaxPieces);
 
         for (int i = 0; i < count; i++)
         {
-            Vector2 way = Random.value < surface.throughShare ? direction : normal;
-            Vector2 thrown = Quaternion.Euler(0f, 0f, Random.Range(-surface.spread, surface.spread)) * way;
-            Color color = surface.colors[Random.Range(0, surface.colors.Length)];
+            Vector2 way = Random.value < impact.throughShare ? direction : normal;
+            Vector2 thrown = Quaternion.Euler(0f, 0f, Random.Range(-impact.spread, impact.spread)) * way;
+            Color color = impact.colors[Random.Range(0, impact.colors.Length)];
 
             positions[i] = point + normal * PixelScale.UnitsPerPixel;
-            velocities[i] = thrown * (surface.speed.GetRandom() * strength);
-            lifetimes[i] = surface.duration.GetRandom();
-            radii[i] = surface.size.GetRandom() * PixelScale.UnitsPerPixel * 0.5f;
+            velocities[i] = thrown * (impact.speed.GetRandom() * strength);
+            lifetimes[i] = impact.duration.GetRandom();
+            radii[i] = impact.size.GetRandom() * PixelScale.UnitsPerPixel * 0.5f;
             shaderColors[i] = color.linear;
         }
 
@@ -55,7 +55,7 @@ public class ImpactEffect : MonoBehaviour
     void Update()
     {
         age += Time.deltaTime;
-        if (age >= surface.duration.Max)
+        if (age >= impact.duration.Max)
         {
             Destroy(gameObject);
             return;
@@ -73,10 +73,10 @@ public class ImpactEffect : MonoBehaviour
     {
         if (age >= lifetimes[index]) return;
 
-        velocities[index] += Vector2.down * (surface.gravity * deltaTime);
+        velocities[index] += Vector2.down * (impact.gravity * deltaTime);
 
         Vector2 step = velocities[index] * deltaTime;
-        RaycastHit2D hit = Physics2D.CircleCast(positions[index], radii[index], step, step.magnitude, surface.bounceLayers);
+        RaycastHit2D hit = Physics2D.CircleCast(positions[index], radii[index], step, step.magnitude, impact.bounceLayers);
 
         if (hit.collider == null)
         {
@@ -85,7 +85,7 @@ public class ImpactEffect : MonoBehaviour
         }
 
         positions[index] = hit.centroid + hit.normal * 0.01f;
-        velocities[index] = Vector2.Reflect(velocities[index], hit.normal) * surface.bounciness.GetRandom();
+        velocities[index] = Vector2.Reflect(velocities[index], hit.normal) * impact.bounciness.GetRandom();
     }
 
     // The quad only covers the pieces still alive, so an impact never costs more than the space it fills
@@ -116,7 +116,7 @@ public class ImpactEffect : MonoBehaviour
         properties.SetVectorArray(PiecesID, shaderPieces);
         properties.SetVectorArray(ColorsID, shaderColors);
         properties.SetFloat(CountID, count);
-        properties.SetFloat(HeatID, surface.heat * (1f - Mathf.Clamp01(age / surface.duration.Max * 4f)));
+        properties.SetFloat(HeatID, impact.heat * (1f - Mathf.Clamp01(age / impact.duration.Max * 4f)));
         pieceRenderer.SetPropertyBlock(properties);
     }
 }

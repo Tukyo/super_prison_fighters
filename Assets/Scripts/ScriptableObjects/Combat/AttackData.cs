@@ -13,7 +13,8 @@ public class AttackData : ScriptableObject
     public IntRange woundDepth = new(1, 2); // Layers torn at its middle; one less around the edge
     public int sliceWidth; // For blades: a cut this thin and as long as the wound size, instead of a hole. 0 for a hole
     public float sliceTilt = 18f; // Degrees it can go off to either side
-    public float speed = 45f; // Units per second
+    public float speed = 45f; // Units per second, when it leaves the gun. It hits harder when it's faster than this, and softer once air has slowed it down
+    public float airResistance = 0.006f; // Part of its speed lost with each unit it flies. More for something light
     public float lifetime = 1.5f;
     public LayerMask solidLayers; // What stops it; players are always checked
 

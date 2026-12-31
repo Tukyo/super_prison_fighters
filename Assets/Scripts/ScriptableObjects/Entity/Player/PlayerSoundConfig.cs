@@ -6,14 +6,14 @@ public class PlayerSoundConfig : ScriptableObject
     [System.Serializable]
     public struct Ground
     {
-        public SurfaceID surface;
+        public MaterialID surface;
         public MovementSoundData sounds;
     }
 
     [Header("Grounds")]
     [SerializeField] private Ground[] grounds;
     public MovementSoundData gore; // Instead of the ground, when enough of it lies there
-    public SurfaceID[] goreMaterials = { SurfaceID.Flesh, SurfaceID.Organ };
+    public MaterialID[] goreMaterials = { MaterialID.Flesh, MaterialID.Organ };
     public int leastGore = 3; // Pixels under a foot
     [Range(0f, 1f)] public float leastBlood = 0.5f; // How soaked the ground is, as a part of what it can hold
 
@@ -48,7 +48,7 @@ public class PlayerSoundConfig : ScriptableObject
         return hit.collider != null && hit.collider.TryGetComponent(out Surface surface) ? GetSounds(surface.GetID()) : null;
     }
 
-    private MovementSoundData GetSounds(SurfaceID surface)
+    private MovementSoundData GetSounds(MaterialID surface)
     {
         foreach (Ground ground in grounds)
         {

@@ -51,7 +51,7 @@ public class CustomizePart : MonoBehaviour
         page.OnChosen += HandleChosen;
     }
 
-    void OnEnable() { scrollAction = InputManager.Get("UI/ScrollWheel"); }
+    void OnEnable() { scrollAction = InputManager.Get("Menu/ScrollWheel"); }
 
     void Update()
     {

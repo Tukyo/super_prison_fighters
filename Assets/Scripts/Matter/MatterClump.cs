@@ -76,7 +76,7 @@ public struct ClumpData : INetworkSerializable
     /// <summary>
     /// Splits loose pixels into clumps of one material that touch each other. Returns which pixels each clump gets.
     /// </summary>
-    public static List<List<int>> Divide(List<MatterPixel> pixels, MatterRegistry materials, uint seed)
+    public static List<List<int>> Divide(List<MatterPixel> pixels, MaterialRegistry materials, uint seed)
     {
         Dictionary<int3, int> free = new();
         for (int i = 0; i < pixels.Count; i++) free[GetKey(pixels[i], 0, 0)] = i;
@@ -86,7 +86,7 @@ public struct ClumpData : INetworkSerializable
         {
             if (!free.Remove(GetKey(pixels[i], 0, 0))) continue;
 
-            SurfaceID material = MatterColors.GetMaterial(pixels[i].color);
+            MaterialID material = MatterColors.GetMaterial(pixels[i].color);
             IntRange sizes = materials.Get(material).clumpSize;
             int size = sizes.Min + (int)(math.hash(new uint2(seed, (uint)i)) % (uint)(sizes.Max - sizes.Min + 1));
             List<int> clump = new() { i };
@@ -151,7 +151,7 @@ public struct ClumpData : INetworkSerializable
 /// </summary>
 public static class MatterColors
 {
-    public static uint Pack(Color32 color, SurfaceID material) { return color.r | (uint)color.g << 8 | (uint)color.b << 16 | (uint)(material + 1) << 24; }
-    public static SurfaceID GetMaterial(uint color) { return (SurfaceID)(color >> 24) - 1; }
+    public static uint Pack(Color32 color, MaterialID material) { return color.r | (uint)color.g << 8 | (uint)color.b << 16 | (uint)(material + 1) << 24; }
+    public static MaterialID GetMaterial(uint color) { return (MaterialID)(color >> 24) - 1; }
     public static Color32 GetColor(uint color) { return new Color32((byte)color, (byte)(color >> 8), (byte)(color >> 16), (byte)(color >> 24)); }
 }

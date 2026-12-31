@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 4295126714264278829}
   - component: {fileID: 3717562293497184967}
   - component: {fileID: 2612479670853903592}
+  - component: {fileID: 7350315825720302910}
   m_Layer: 7
   m_Name: Prefab_Entity_Player
   m_TagString: Untagged
@@ -312,7 +313,7 @@ MonoBehaviour:
   throwing: {fileID: 11400000, guid: fbfa5f12a3f391842b284394a48ed368, type: 2}
   poseConfig: {fileID: 11400000, guid: bd785d4c786bc0545b5ccb666b055ac1, type: 2}
   impactPrefab: {fileID: 3474511225459508779, guid: 91781e904ae3d414b85e3e5744af8051, type: 3}
-  surfaces: {fileID: 11400000, guid: dcb018aea7a49364ebf4caf1f44b1b09, type: 2}
+  materials: {fileID: 11400000, guid: 4ad43e88ad775044f905f206a38a7199, type: 2}
 --- !u!114 &5257719159484617124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -372,6 +373,20 @@ MonoBehaviour:
   imageLife: 0.26
   burstDust: 22
   dustSpeed: 150
+--- !u!114 &7350315825720302910
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1216563258517740354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a27dc73311b2f2840b0e9182228bf603, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ShowTopMostFoldoutHeaderGroup: 1
+  registry: {fileID: 11400000, guid: 333933aa403ecdd4888a461a02a566ad, type: 2}
 --- !u!1 &4247575463898237281
 GameObject:
   m_ObjectHideFlags: 0

@@ -8,13 +8,13 @@
 | `- [ ]` `BLUESKY`         | Still considering      |
 
 > **Open** 8 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
-> **Bugs** 1 open · 3 fixed
+> **Bugs** 0 open · 4 fixed
 
 ## Projects
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -57,11 +57,11 @@
 - [x] **26.** Dashing, also in the air, with i-frames and afterimages
 - [x] **27.** Ambience of the arena, and a crowd that follows the fight
 - [x] **28.** The gate between rounds, with the score on a chalkboard
-- [ ] **29.** Upgrade cards on that chalkboard, see [Rounds](IN_PROGRESS/Rounds_TODO.md)
+- [ ] **29.** Upgrade cards on that chalkboard, see [Cards](IN_PROGRESS/Cards_TODO.md)
 
 ## Bugs
 
-- [ ] On a gamepad, B crouches and also leaves the match: twice within 2.5 seconds throws you out, and everyone else too if you host
+- [x] On a gamepad, B crouched and also left the match. Leaving is on Start now
 - [x] What slid off an edge fell in slow motion, like slag after a ray
 - [x] Ground hit by two rays went dark and lit up again
 - [x] Playing online, someone could stop getting bodies, blood and healing until they left. See [Networking](IN_PROGRESS/Networking_TODO.md)

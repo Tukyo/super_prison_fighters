@@ -15,6 +15,7 @@ public class WeaponHandlingConfig : ScriptableObject
     [Range(0f, 1f)] public float throwCarry = 0.5f; // How much of his own speed it takes along
     public float throwSpin = 1100f; // Degrees per second
     public float dangerousSpeed = 8f; // It only hurts while it's faster than this
+    public FloatRange throwPower = new(0.6f, 1.5f); // It hits harder the faster it still is, compared to that speed. The least and the most
     public float bounceOff = 0.25f; // Speed it keeps after hitting someone
     public float bounceLift = 6f;
     public int stickDepth = 4; // Pixels a blade goes into him

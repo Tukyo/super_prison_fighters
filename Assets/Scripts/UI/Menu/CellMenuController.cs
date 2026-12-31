@@ -108,11 +108,15 @@ public class CellMenuController : MonoBehaviour
     {
         LobbyPlayer.OnChanged -= HandleLobbyChanged;
         if (session != null) session.OnEnded -= HandleSessionEnded;
+        if (UserInterfaceManager.Instance != null) UserInterfaceManager.Instance.CloseLayer(UserInterfaceLayer.Menu);
     }
 
     private void HandleApplicationStateChanged(ApplicationState newState)
     {
-        if (newState == ApplicationState.Menu) StartCoroutine(OpenRoutine());
+        if (newState != ApplicationState.Menu) return;
+
+        UserInterfaceManager.Instance.OpenLayer(UserInterfaceLayer.Menu);
+        StartCoroutine(OpenRoutine());
     }
 
     private IEnumerator OpenRoutine()

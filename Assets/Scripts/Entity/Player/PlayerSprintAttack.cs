@@ -17,6 +17,7 @@ public class PlayerSprintAttack : MonoBehaviour
     private PlayerController playerController;
     private PlayerNetworkController networkController;
     private PlayerMeleeController meleeController;
+    private PlayerCardController cards;
     private readonly HashSet<Object> struck = new();
     private int struckCount;
 
@@ -37,6 +38,7 @@ public class PlayerSprintAttack : MonoBehaviour
         playerController = GetComponent<PlayerController>();
         networkController = GetComponent<PlayerNetworkController>();
         meleeController = GetComponent<PlayerMeleeController>();
+        cards = GetComponent<PlayerCardController>();
         trail.Initialize();
         struck.Clear();
         struckCount = 0;
@@ -70,7 +72,8 @@ public class PlayerSprintAttack : MonoBehaviour
     public void Simulate(ref PlayerMoveState state, SprintAttackData data, PlayerInputState input)
     {
         float deltaTime = Time.fixedDeltaTime;
-        state.melee.time += deltaTime;
+        bool isFilling = state.melee.isCharging && state.melee.time < data.chargeTime; // How long he can hold it stays the same
+        state.melee.time += isFilling ? cards.GetStat(StatID.Charge_Speed, deltaTime) : deltaTime;
         if (state.melee.isCharging) Charge(ref state, data, input, deltaTime);
         else Go(ref state, data, deltaTime);
     }
@@ -78,7 +81,7 @@ public class PlayerSprintAttack : MonoBehaviour
     private void Charge(ref PlayerMoveState state, SprintAttackData data, PlayerInputState input, float deltaTime)
     {
         state.melee.charge = data.GetCharge(state.melee.time);
-        state.exertion = Mathf.Min(1f, state.exertion + data.chargeExertion * deltaTime);
+        state.exertion = Mathf.Min(1f, state.exertion + data.chargeExertion * GetCost() * deltaTime);
 
         bool isHeld = state.melee.move == MeleeMove.Kick ? input.isKickHeld : input.isTriggerHeld;
         bool canHold = state.exertion < 1f && state.melee.time < data.chargeTime + data.holdTime;
@@ -88,6 +91,8 @@ public class PlayerSprintAttack : MonoBehaviour
         if (data.IsReady(state.melee.time)) LetGo(ref state, data);
         else AttackNormally(ref state);
     }
+
+    private float GetCost() { return cards.GetStat(StatID.Charge_Cost, 1f) * cards.GetStat(StatID.Stamina_Cost, 1f); }
 
     // He didn't hold it long enough
     private void AttackNormally(ref PlayerMoveState state)
@@ -103,7 +108,7 @@ public class PlayerSprintAttack : MonoBehaviour
         state.melee.isCharging = false;
         state.melee.isLocked = true;
         state.melee.time = 0f;
-        state.exertion = Mathf.Min(1f, state.exertion + data.releaseExertion);
+        state.exertion = Mathf.Min(1f, state.exertion + data.releaseExertion * GetCost());
         state.isCrouched = false;
         state.velocity.x = GetSide(state) * SprintAttackData.Pick(data.lunge, state.melee.charge);
 
@@ -135,7 +140,7 @@ public class PlayerSprintAttack : MonoBehaviour
     #endregion
 
     #region HITTING
-    public void Strike(SprintAttackData data, AttackData sounds, float rewindTicks, bool isReal)
+    public void Strike(SprintAttackData data, AttackData sounds, HitForce force, float rewindTicks, bool isReal)
     {
         PlayerMoveState state = playerController.GetMoveState();
         if (state.melee.isCharging || state.freezeTimer > 0f || !data.IsStriking(state.melee.time)) return;
@@ -154,12 +159,12 @@ public class PlayerSprintAttack : MonoBehaviour
             RaycastHit2D wall = Physics2D.Raycast(start, way, reach, playerController.GetMovementConfig().solidLayers);
             if (wall.collider != null) reach = wall.distance;
 
-            StrikeAlong(data, sounds, start, way, reach, rewindTicks, isReal);
+            StrikeAlong(data, sounds, force, start, way, reach, rewindTicks, isReal);
             if (isReal) MatterManager.Instance.Knock(start, start + way * reach, way, false);
         }
     }
 
-    private void StrikeAlong(SprintAttackData data, AttackData sounds, Vector2 start, Vector2 way, float reach, float rewindTicks, bool isReal)
+    private void StrikeAlong(SprintAttackData data, AttackData sounds, HitForce force, Vector2 start, Vector2 way, float reach, float rewindTicks, bool isReal)
     {
         foreach (PlayerNetworkController target in PlayerNetworkController.All)
         {
@@ -174,7 +179,7 @@ public class PlayerSprintAttack : MonoBehaviour
             float freeze = SprintAttackData.Pick(data.freezeTime, charge);
             Connect(data, freeze);
             meleeController.SoundHit(sounds, body.GetOutside(segment, cell), start + way * distance, isReal);
-            if (isReal) Launch(target, data, pose, segment, cell, way, charge, freeze);
+            if (isReal) Launch(target, data, force, pose, segment, cell, way, charge, freeze);
         }
 
         if (!isReal) return;
@@ -185,7 +190,7 @@ public class PlayerSprintAttack : MonoBehaviour
             if (struck.Contains(piece) || !piece.TryHitPixel(start, way, reach, data.attack.size.y, out float distance, out BodySegment segment, out Vector2Int cell)) continue;
 
             struck.Add(piece);
-            piece.Hit(segment, cell, start + way * distance, way, data.attack);
+            piece.Hit(segment, cell, start + way * distance, way, data.attack, HitForce.Normal);
         }
     }
 
@@ -200,11 +205,13 @@ public class PlayerSprintAttack : MonoBehaviour
         playerController.SetMoveState(state);
     }
 
-    private static void Launch(PlayerNetworkController target, SprintAttackData data, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 way, float charge, float freeze)
+    private static void Launch(PlayerNetworkController target, SprintAttackData data, HitForce force, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 way, float charge, float freeze)
     {
         float angle = data.launchAngle * Mathf.Deg2Rad;
-        Vector2 launch = new Vector2(way.x * Mathf.Cos(angle), Mathf.Sin(angle)) * SprintAttackData.Pick(data.launchSpeed, charge);
-        target.GetDamageController().HitBody(pose, segment, cell, way, data.attack, new HitForce { power = SprintAttackData.Pick(data.power, charge), launch = launch });
+        Vector2 launch = new Vector2(way.x * Mathf.Cos(angle), Mathf.Sin(angle)) * (SprintAttackData.Pick(data.launchSpeed, charge) * force.push);
+        force.power *= SprintAttackData.Pick(data.power, charge);
+        force.launch = launch;
+        target.GetDamageController().HitBody(pose, segment, cell, way, data.attack, force);
         target.GetPlayerController().TakeLaunch(launch, data.launchTime, freeze);
     }
     #endregion

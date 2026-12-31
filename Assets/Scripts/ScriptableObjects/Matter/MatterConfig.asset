@@ -13,9 +13,14 @@ MonoBehaviour:
   m_Name: MatterConfig
   m_EditorClassIdentifier: 
   materials: {fileID: 11400000, guid: 4ad43e88ad775044f905f206a38a7199, type: 2}
+  gravity: 45
+  bloodWeight: 2.5
+  lift:
+    Min: 0
+    Max: 9
   pathRadius: 1
   hitRadius: 4
   knockSpeed:
-    Min: 3
-    Max: 11
+    Min: 4
+    Max: 17
   knockLift: 0.7

@@ -15,7 +15,7 @@ public class PlayerMeleeController : MonoBehaviour
     [SerializeField] private MeleeData throwing; // Only the arm; what he throws does the hitting
     [SerializeField] private PlayerPoseConfig poseConfig;
     [SerializeField] private ImpactEffect impactPrefab;
-    [SerializeField] private SurfaceRegistry surfaces;
+    [SerializeField] private MaterialRegistry materials;
 
     private const float LongestTime = 10f; // Seconds it keeps counting after a swing
     private const float HipHeight = -2f; // Pixels from the body's centre
@@ -28,6 +28,7 @@ public class PlayerMeleeController : MonoBehaviour
     private PlayerNetworkController networkController;
     private PlayerWeaponController weaponController;
     private PlayerSprintAttack sprintAttack;
+    private PlayerCardController cards;
     private InputAction kickAction;
     private bool isKickPressed; // Kept until the next tick takes it
 
@@ -58,6 +59,7 @@ public class PlayerMeleeController : MonoBehaviour
         networkController = GetComponent<PlayerNetworkController>();
         weaponController = GetComponent<PlayerWeaponController>();
         sprintAttack = GetComponent<PlayerSprintAttack>();
+        cards = GetComponent<PlayerCardController>();
         sprintAttack.Initialize();
         kickAction = InputManager.Get("Player/Kick");
         isKickPressed = false;
@@ -104,6 +106,14 @@ public class PlayerMeleeController : MonoBehaviour
         return data == null ? null : data.sprintAttack;
     }
 
+    private HitForce GetForce(MeleeData data)
+    {
+        HitForce force = HitForce.Normal;
+        if (data.isPunch) force.power = cards.GetStat(StatID.Punch_Power, 1f);
+        if (data == kick) force.push = cards.GetStat(StatID.Kick_Push, 1f);
+        return force;
+    }
+
     public void Simulate(PlayerInputState input)
     {
         PlayerMoveState state = playerController.GetMoveState();
@@ -132,6 +142,8 @@ public class PlayerMeleeController : MonoBehaviour
         if (current != null)
         {
             float speed = state.CountLimbs(current.limb) == 1 ? current.oneLimbSpeed : 1f;
+            if (current.isPunch) speed = cards.GetStat(StatID.Punch_Speed, speed);
+            if (current == kick) speed = cards.GetStat(StatID.Kick_Speed, speed);
             state.melee.time = Mathf.Min(state.melee.time + Time.fixedDeltaTime * speed, LongestTime);
         }
 
@@ -227,7 +239,7 @@ public class PlayerMeleeController : MonoBehaviour
         MeleeData data = GetData(state.melee.move);
         if (data != null && state.melee.isSprintAttack)
         {
-            sprintAttack.Strike(data.sprintAttack, data.attack, rewindTicks, isReal);
+            sprintAttack.Strike(data.sprintAttack, data.attack, GetForce(data), rewindTicks, isReal);
             return;
         }
 
@@ -257,7 +269,7 @@ public class PlayerMeleeController : MonoBehaviour
             if (dropped != null || !isWithWeapon) wall.collider.TryGetComponent(out surface);
         }
 
-        StrikePlayers(attack, start, direction, reach, rewindTicks, isReal);
+        StrikePlayers(attack, GetForce(data), start, direction, reach, rewindTicks, isReal);
         StrikePieces(attack, start, direction, reach, isReal);
         if (isReal && struck.Add(MatterManager.Instance)) MatterManager.Instance.Knock(start, start + direction * reach, direction, false);
 
@@ -268,7 +280,7 @@ public class PlayerMeleeController : MonoBehaviour
         SoundHit(attack, surface.GetID(), wall.point, isReal);
     }
 
-    public void SoundHit(AttackData attack, SurfaceID surface, Vector2 place, bool isReal)
+    public void SoundHit(AttackData attack, MaterialID surface, Vector2 place, bool isReal)
     {
         if (attack.hitSounds == null) return; // Has none yet
 
@@ -277,7 +289,7 @@ public class PlayerMeleeController : MonoBehaviour
         if (isReal) networkController.ShareHit(sound, place);
     }
 
-    private void StrikePlayers(AttackData attack, Vector2 start, Vector2 direction, float reach, float rewindTicks, bool isReal)
+    private void StrikePlayers(AttackData attack, HitForce force, Vector2 start, Vector2 direction, float reach, float rewindTicks, bool isReal)
     {
         foreach (PlayerNetworkController target in PlayerNetworkController.All)
         {
@@ -290,7 +302,7 @@ public class PlayerMeleeController : MonoBehaviour
             struck.Add(target);
             hasHitSomething = true;
             SoundHit(attack, body.GetOutside(segment, cell), start + direction * distance, isReal);
-            if (isReal) target.GetDamageController().HitBody(pose, segment, cell, direction, attack, HitForce.Normal);
+            if (isReal) target.GetDamageController().HitBody(pose, segment, cell, direction, attack, force);
         }
     }
 
@@ -306,7 +318,7 @@ public class PlayerMeleeController : MonoBehaviour
             struck.Add(piece);
             hasHitSomething = true;
             SoundHit(attack, piece.GetPixelBody().GetOutside(segment, cell), start + direction * distance, isReal);
-            if (isReal) piece.Hit(segment, cell, start + direction * distance, direction, attack);
+            if (isReal) piece.Hit(segment, cell, start + direction * distance, direction, attack, HitForce.Normal);
         }
     }
     #endregion
@@ -433,7 +445,7 @@ public class PlayerMeleeController : MonoBehaviour
         stoppedAt = Mathf.Lerp(lastExtended, shownExtended, touch.isPushed ? 1f : touch.share);
         if (touch.wall == null || !touch.wall.TryGetComponent(out Surface surface)) return;
 
-        Instantiate(impactPrefab).Play(surfaces.Get(surface.GetID()), data.look.impactStrength, touch.point, touch.normal, touch.way);
+        Instantiate(impactPrefab).Play(materials.Get(surface.GetID()).impact, data.look.impactStrength, touch.point, touch.normal, touch.way);
         if (data.attack.hitSounds != null) AudioManager.Instance.PlayAt(data.attack.hitSounds.Get(surface.GetID()), touch.point, 1f);
     }
 

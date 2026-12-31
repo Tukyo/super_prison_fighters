@@ -301,7 +301,7 @@ public class SeveredPiece : NetworkBehaviour
         return pixelBody.TryHitPixel(pose, start - (Vector2)transform.position, direction, maxDistance, thickness, out distance, out segment, out cell);
     }
 
-    public void Hit(BodySegment segment, Vector2Int cell, Vector2 point, Vector2 direction, AttackData attack)
+    public void Hit(BodySegment segment, Vector2Int cell, Vector2 point, Vector2 direction, AttackData attack, HitForce force)
     {
         if (!IsServer) return;
 
@@ -311,14 +311,14 @@ public class SeveredPiece : NetworkBehaviour
             return;
         }
 
-        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, 1f);
+        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force);
         List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config, out TornPixels torn);
         SendWoundRpc(wound);
 
         Vector2 moving = ragdoll.GetVelocity(segment);
+        float bleeding = blood.SoakClothes(torn, blood.GetVolume(torn));
         MatterManager.Instance.Throw(torn.pixels, pose, transform.position, moving, direction);
         int rest = pixelBody.CountAllShown();
-        float bleeding = blood.GetVolume(torn);
         blood.MoveBleeds(pixelBody);
 
         int undivided = rest;

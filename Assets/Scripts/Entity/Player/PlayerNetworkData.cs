@@ -81,6 +81,8 @@ public struct PlayerMoveState : INetworkSerializable
     public float dashCooldownTimer;
     public float dashBufferTimer;
     public float dashExitSpeed; // What he has left after it. Its sign is the way he dashes
+    public byte dashCount; // Since the last time he had to wait
+    public byte airJumpCount; // Since he last stood on something
     public float leaveTimer; // Disappearing after a round, counting up. He stays gone until he arrives again
     public float arriveTimer; // Appearing at the start of a round, and can't do anything yet
     public bool isSpent; // Can't sprint until he has caught some of his breath
@@ -148,6 +150,8 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref dashTimer);
         serializer.SerializeValue(ref dashCooldownTimer);
         serializer.SerializeValue(ref dashBufferTimer);
+        serializer.SerializeValue(ref dashCount);
+        serializer.SerializeValue(ref airJumpCount);
         if (IsDashing()) serializer.SerializeValue(ref dashExitSpeed);
     }
 }

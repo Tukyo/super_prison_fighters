@@ -16,7 +16,7 @@ public struct WoundData : INetworkSerializable
 
     private const byte GrazeSize = 3;
 
-    public static WoundData Create(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, float power)
+    public static WoundData Create(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, HitForce force)
     {
         cell = body.PushCell(pose, cell, segment, direction, attack.woundReach.GetRandom());
 
@@ -25,9 +25,9 @@ public struct WoundData : INetworkSerializable
             segment = segment,
             x = (byte)cell.x,
             y = (byte)cell.y,
-            size = (byte)Mathf.Min(255f, attack.woundSize.GetRandom() * power),
-            depth = (byte)attack.woundDepth.GetRandom(),
-            sliceWidth = (byte)Mathf.RoundToInt(attack.sliceWidth * power),
+            size = (byte)Mathf.Min(255f, Mathf.RoundToInt(attack.woundSize.GetRandom() * force.power)),
+            depth = (byte)Mathf.Max(1, Mathf.RoundToInt(attack.woundDepth.GetRandom() * force.depth)),
+            sliceWidth = (byte)Mathf.RoundToInt(attack.sliceWidth * force.power),
             sliceAngle = GetSliceAngle(pose, segment, direction, attack.sliceTilt),
             seed = (ushort)Random.Range(0, ushort.MaxValue)
         };
@@ -56,6 +56,11 @@ public struct WoundData : INetworkSerializable
 
     public readonly float GetRadius() { return (sliceWidth == 0 ? size : sliceWidth) * 0.5f; }
 
+    public static WoundData CreateHole(BodySegment segment, Vector2Int cell, int size, int depth)
+    {
+        return new WoundData { segment = segment, x = (byte)cell.x, y = (byte)cell.y, size = (byte)size, depth = (byte)depth, seed = (ushort)Random.Range(0, ushort.MaxValue) };
+    }
+
     public static WoundData CreateGraze(BodySegment segment, Vector2Int cell)
     {
         return new WoundData { segment = segment, x = (byte)cell.x, y = (byte)cell.y, size = GrazeSize, seed = (ushort)Random.Range(0, ushort.MaxValue) };
@@ -78,9 +83,11 @@ public struct WoundData : INetworkSerializable
 public struct HitForce
 {
     public float power; // Times the damage
+    public float depth; // Times how far it goes in
+    public float push; // Times how far a blunt hit shoves him
     public Vector2 launch; // Speed he flies off with. Zero leaves it to the attack
 
-    public static readonly HitForce Normal = new() { power = 1f };
+    public static readonly HitForce Normal = new() { power = 1f, depth = 1f, push = 1f };
 }
 
 // What a body has lost for good, until it respawns
@@ -192,16 +199,48 @@ public class PlayerDamageController : NetworkBehaviour
             return;
         }
 
-        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force.power);
+        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force);
+        bool isCutInHalf = Tear(wound, direction, direction, attack.pieceThrow, Vector2.zero);
+        UpdateLosses();
+        if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
+        UpdateHealth();
+    }
+
+    /// <summary>
+    /// Server only. He flew into a wall much too fast. All of him ends up on it or around it.
+    /// </summary>
+    public void Burst(Vector2 way)
+    {
+        if (!healthController.CanDie() || healthController.IsDead()) return;
+
+        lastThrow = -way * config.crashThrow;
+        FloatRange thrown = new(config.crashThrow * 0.4f, config.crashThrow);
+        int count = config.crashWounds.GetRandom();
+        for (int i = 0; i < count; i++)
+        {
+            Vector2Int cell = new(Random.Range(0, PixelBody.CanvasWidth), Random.Range(0, PixelBody.CanvasHeight));
+            BodySegment segment = (BodySegment)Random.Range(0, (int)BodySegment.Hand_Back + 1);
+            Vector2 bounce = -way * config.crashBounce.GetRandom() + Vector2.up * config.crashLift.GetRandom(); // Each part its own, so they spread out
+            if (!pixelBody.TryFindNearest(segment, cell, out BodySegment hit, out Vector2Int nearest)) break; // Nothing left
+
+            Tear(WoundData.CreateHole(hit, nearest, config.crashSize.GetRandom(), config.crashDepth), way, -way, thrown, bounce);
+        }
+
+        healthController.Kill();
+    }
+
+    // Server only. True if it cut him in half
+    private bool Tear(WoundData wound, Vector2 direction, Vector2 thrownWay, FloatRange thrown, Vector2 bounce)
+    {
         List<PiecePixel[]> loose = AddWound(wound, out TornPixels torn);
         SendWoundRpc(wound);
         voiceController.TakeWound(wound);
-        MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction);
+        float bleeding = blood.SoakClothes(torn, blood.GetVolume(torn));
+        MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity + bounce, thrownWay);
 
         bool isCutInHalf = false;
         Vector2 velocity = playerController.GetMoveState().velocity;
         int rest = pixelBody.CountAllShown();
-        float bleeding = blood.GetVolume(torn);
         blood.MoveBleeds(pixelBody);
 
         int undivided = rest;
@@ -215,14 +254,11 @@ public class PlayerDamageController : NetworkBehaviour
 
             BodyBlood share = blood.TakeShare(piece.Length, undivided);
             undivided -= piece.Length;
-            SpawnPiece(piece, share, direction * attack.pieceThrow.GetRandom(), config.pieceSpin).OpenCut(wound, direction, cutVolume);
+            SpawnPiece(piece, share, thrownWay * thrown.GetRandom(), config.pieceSpin).OpenCut(wound, direction, cutVolume);
         }
 
         blood.Open(pixelBody, pixelBody.GetPose(), wound, direction, bleeding, pixelBody.transform.position, velocity);
-
-        UpdateLosses();
-        if (isCutInHalf || IsUseless(BodySegment.Head) || IsUseless(BodySegment.Torso)) healthController.Kill();
-        UpdateHealth();
+        return isCutInHalf;
     }
 
     // Server only. He's in one of the rays: whatever is in there turns into slag, and burned edges don't bleed
@@ -278,7 +314,7 @@ public class PlayerDamageController : NetworkBehaviour
         Vector2 velocity = playerController.GetMoveState().velocity;
         blood.Spit(pixelBody, pixelBody.GetPose(), from, isOpen ? cell : Mouth, isOpen ? -direction : ahead, volume, pixelBody.transform.position, velocity);
 
-        playerController.TakeHit(direction * attack.push, !isHead && attack.isFoldingOver);
+        playerController.TakeHit(direction * (attack.push * force.push), !isHead && attack.isFoldingOver);
         UpdateHealth();
     }
 
@@ -300,7 +336,9 @@ public class PlayerDamageController : NetworkBehaviour
     private void FillBlood()
     {
         BloodConfig bloodConfig = BloodManager.Instance.GetConfig();
-        blood = new BodyBlood(bloodConfig, bloodConfig.bodyVolume, bloodConfig.bodyVolume);
+        PlayerCardController cards = GetComponent<PlayerCardController>();
+        int volume = Mathf.RoundToInt(cards.GetStat(StatID.Blood_Volume, bloodConfig.bodyVolume));
+        blood = new BodyBlood(bloodConfig, volume, volume, cards.GetStat(StatID.Bleed_Time, bloodConfig.bleedDuration));
     }
 
     /// <summary>

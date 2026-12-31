@@ -22,6 +22,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerMeleeController meleeController;
     private HealthController healthController;
     private PlayerDamageController damageController;
+    private PlayerCardController cardController;
     private PlayerDummyController dummy; // Null for people
     private PrisonerLook look; // Random until the person playing sends theirs
     private bool hasLook;
@@ -61,6 +62,7 @@ public class PlayerNetworkController : NetworkBehaviour
         healthController = GetComponent<HealthController>();
         meleeController = GetComponent<PlayerMeleeController>();
         damageController = GetComponent<PlayerDamageController>();
+        cardController = GetComponent<PlayerCardController>();
         dummy = GetComponent<PlayerDummyController>();
         if (IsPlayedHere()) TakeLook(playerController.GetLookConfig().GetMyLook());
         else if (!hasLook) TakeLook(PrisonerLook.CreateRandom(playerController.GetLookConfig()));
@@ -133,6 +135,7 @@ public class PlayerNetworkController : NetworkBehaviour
     public PlayerWeaponController GetWeaponController() { return weaponController; }
     public HealthController GetHealthController() { return healthController; }
     public PlayerDamageController GetDamageController() { return damageController; }
+    public PlayerCardController GetCardController() { return cardController; }
     public PlayerController GetPlayerController() { return playerController; }
 
     void Update()
@@ -280,6 +283,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private void SimulateInput(PlayerInputState input, float rewindTicks)
     {
         bool isShot = Simulate(input);
+        if (playerController.TryTakeCrash(out float side)) damageController.Burst(Vector2.right * side);
         meleeController.Strike(input.aim, rewindTicks, true);
         if (weaponController != null && input.isPickUpPressed && !playerController.IsHeld()) weaponController.PickUp();
         if (!isShot) return;

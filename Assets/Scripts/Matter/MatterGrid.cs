@@ -2,28 +2,47 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 
-// A MatterData in whole numbers, so every machine gets the same flight
+// A MaterialData in whole numbers, so every machine gets the same flight
 public readonly struct MatterMotion
 {
-    public readonly int gravity; // Everything per tick, in MatterGrid.Steps
-    public readonly int fallSpeed;
-    public readonly int drag; // Parts of 256
-    public readonly int bounciness;
+    private const int Parts = 1000;
+
+    public readonly int gravity; // Per tick, in MatterGrid.Steps
+    public readonly int bounciness; // Parts of 256
     public readonly int slide;
     public readonly int turnTicks;
     public readonly bool isLyingDown;
     public readonly int flowReach;
+    private readonly int weight; // In Parts, like the next two
+    private readonly int bloodWeight;
+    private readonly int airResistance;
+    private readonly int bloodCapacity;
 
-    public MatterMotion(MatterData data)
+    public MatterMotion(MaterialData data, MatterConfig config, int newBloodCapacity)
     {
-        gravity = Mathf.Max(1, Mathf.RoundToInt(MatterGrid.ToSteps(data.gravity) * Time.fixedDeltaTime));
-        fallSpeed = Mathf.Max(MatterGrid.Steps / 2, Mathf.RoundToInt(MatterGrid.ToSteps(data.fallSpeed)));
-        drag = Mathf.RoundToInt(data.drag * 256f);
+        gravity = Mathf.Max(1, Mathf.RoundToInt(MatterGrid.ToSteps(config.gravity) * Time.fixedDeltaTime));
         bounciness = Mathf.RoundToInt(data.bounciness * 256f);
         slide = Mathf.RoundToInt(data.slide * 256f);
         turnTicks = data.turnTicks;
         isLyingDown = data.isLyingDown;
         flowReach = Mathf.Max(1, data.flowReach);
+        weight = Mathf.Max(1, Mathf.RoundToInt(data.weight * Parts));
+        bloodWeight = Mathf.RoundToInt(config.bloodWeight * Parts);
+        airResistance = Mathf.Max(1, Mathf.RoundToInt(data.airResistance * Parts));
+        bloodCapacity = newBloodCapacity;
+    }
+
+    /// <summary>
+    /// The speed at which air would take all of it within one tick. It's higher for heavy things, so for anything soaked with blood too.
+    /// </summary>
+    public int GetAirLimit(ClumpData clump)
+    {
+        long held = 0;
+        foreach (ushort amount in clump.blood) held += math.min(amount, bloodCapacity);
+
+        long total = weight + bloodWeight * held / (bloodCapacity * clump.blood.Length);
+        int stepsPerUnit = Mathf.RoundToInt(MatterGrid.Steps / PixelScale.UnitsPerPixel);
+        return (int)math.min(int.MaxValue, stepsPerUnit * total / airResistance);
     }
 }
 
@@ -40,7 +59,7 @@ public struct ClumpImpact
 {
     public short tick;
     public float speed; // MatterGrid.Steps per tick
-    public SurfaceID surface;
+    public MaterialID surface;
 }
 
 /// <summary>
@@ -88,11 +107,12 @@ public class MatterGrid
         int velocityY = clump.velocityY;
         int turnWay = (clump.seed & 1) == 0 ? 1 : 3;
         int restTicks = 0;
+        int airLimit = motion.GetAirLimit(clump);
 
         for (int tick = 0; tick < MostTicks && restTicks < 3; tick++)
         {
-            velocityY = math.max(velocityY - motion.gravity, -motion.fallSpeed);
-            velocityX -= velocityX * motion.drag / 256;
+            velocityY -= motion.gravity;
+            SlowByAir(airLimit, ref velocityX, ref velocityY);
 
             bool isTurning = motion.turnTicks > 0 && (tick + clump.seed) % motion.turnTicks == 0;
             if (isTurning && restTicks == 0 && Fits(clump, x, y, turn + turnWay)) turn = (turn + turnWay) & 3;
@@ -126,6 +146,16 @@ public class MatterGrid
 
         Lay(clump, x, y, turn, cells);
         return path;
+    }
+
+    // Twice as fast is slowed down four times as much, both ways alike. That's also what ends up holding it when it falls
+    private static void SlowByAir(int airLimit, ref int velocityX, ref int velocityY)
+    {
+        int longer = math.max(math.abs(velocityX), math.abs(velocityY));
+        int shorter = math.min(math.abs(velocityX), math.abs(velocityY));
+        long speed = math.min(longer + shorter * 3 / 8, airLimit / 2); // Close enough to the real length, in whole numbers
+        velocityX -= (int)(velocityX * speed / airLimit);
+        velocityY -= (int)(velocityY * speed / airLimit);
     }
 
     // One pixel at a time, so nothing is skipped
@@ -164,7 +194,7 @@ public class MatterGrid
     private ClumpImpact DescribeImpact(ClumpData clump, int x, int y, int turn, int tick, int speedX, int speedY)
     {
         Vector2Int way = math.abs(speedY) >= math.abs(speedX) ? new Vector2Int(0, speedY > 0 ? 1 : -1) : new Vector2Int(speedX > 0 ? 1 : -1, 0);
-        SurfaceID surface = SurfaceID.Stone; // Everything the level is built of is hard
+        MaterialID surface = MaterialID.Stone; // Everything the level is built of is hard
         for (int i = 0; i < clump.colors.Length; i++)
         {
             Vector2Int offset = clump.GetOffset(i, turn);
@@ -180,6 +210,7 @@ public class MatterGrid
     // Slides off anything steep, so matter makes heaps and not towers. Something wide has to slide farther to get off
     private void Slump(ClumpData clump, MatterMotion motion, int turn, int reach, ref int x, ref int y, List<ClumpStep> path)
     {
+        int airLimit = motion.GetAirLimit(clump);
         int side = (clump.seed & 2) == 0 ? 1 : -1;
         int speed = Steps; // At least one pixel per tick, and faster the longer it falls
         int part = 0;
@@ -188,7 +219,10 @@ public class MatterGrid
         {
             if (Fits(clump, x, y - 1, turn))
             {
-                speed = math.max(Steps, math.min(speed + motion.gravity, motion.fallSpeed));
+                int none = 0;
+                speed += motion.gravity;
+                SlowByAir(airLimit, ref none, ref speed);
+                speed = math.max(Steps, speed);
                 for (part += speed; part >= Steps && Fits(clump, x, y - 1, turn); part -= Steps) y--;
             }
             else
@@ -344,7 +378,7 @@ public class MatterGrid
     /// <summary>
     /// Takes out everything in an area but one material. What lay on top of it drops down.
     /// </summary>
-    public List<MatterPixel> TakeArea(RectInt area, SurfaceID kept, List<int> changed)
+    public List<MatterPixel> TakeArea(RectInt area, MaterialID kept, List<int> changed)
     {
         List<MatterPixel> taken = new();
         List<int> found = new();

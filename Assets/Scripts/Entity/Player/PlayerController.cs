@@ -38,6 +38,7 @@ public class PlayerController : MonoBehaviour
     private BoxCollider2D bodyCollider;
     private HealthController healthController;
     private PlayerNetworkController networkController;
+    private PlayerCardController cards;
     private Vector2 bodySize;
     private Vector2 spawnPosition;
 
@@ -60,6 +61,7 @@ public class PlayerController : MonoBehaviour
     private int handsNeeded; // By the weapon
     private PrisonerLook look;
     private bool wasDead;
+    private float crashSide; // Server only. The way he flew into a wall in this tick, 0 if he didn't
 
     public static event System.Action OnAnyoneDied; // On every machine, when it's seen
 
@@ -89,6 +91,7 @@ public class PlayerController : MonoBehaviour
         bodyCollider = GetComponent<BoxCollider2D>();
         healthController = GetComponent<HealthController>();
         networkController = GetComponent<PlayerNetworkController>();
+        cards = GetComponent<PlayerCardController>();
         bodySize = bodyCollider.size;
         spawnPosition = position;
         body.interpolation = isSimulated ? RigidbodyInterpolation2D.Interpolate : RigidbodyInterpolation2D.None;
@@ -242,6 +245,14 @@ public class PlayerController : MonoBehaviour
         move.melee.Stop();
     }
 
+    // Server only
+    public bool TryTakeCrash(out float side)
+    {
+        side = crashSide;
+        crashSide = 0f;
+        return side != 0f;
+    }
+
     // Server only. Any hit does that
     public void BreakCharge()
     {
@@ -331,7 +342,7 @@ public class PlayerController : MonoBehaviour
     private void FinishTick(Vector2 position, PlayerState lastState, float deltaTime)
     {
         UpdateTimers(deltaTime);
-        vitalsController.Simulate(ref move, lastState, deltaTime);
+        vitalsController.Simulate(ref move, lastState, cards.GetStat(StatID.Stamina_Cost, 1f), deltaTime);
         move.runPhase = Mathf.Repeat(move.runPhase + poseController.GetPhaseStep(move, move.velocity.x, deltaTime), Mathf.PI * 2f);
 
         move.position = position;
@@ -348,6 +359,10 @@ public class PlayerController : MonoBehaviour
         SetBodyShape(shown.isCrouched);
         if (shown.playerState == PlayerState.Wall_Sliding) UpdateWallSide(shown.position); // Isn't sent, but the pose needs it
     }
+
+    private float GetSprintSpeed() { return cards.GetStat(StatID.Run_Speed, config.sprintSpeed); }
+    private float GetJogSpeed() { return cards.GetStat(StatID.Run_Speed, config.jogSpeed); }
+    private float GetDashTime() { return cards.GetStat(StatID.Dash_Time, config.dashTime); }
 
     private void UpdateWallSide(Vector2 position)
     {
@@ -370,7 +385,7 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        bool isFast = move.HasBothLegs() && Mathf.Abs(move.velocity.x) >= config.sprintSpeed * config.slideStartShare;
+        bool isFast = move.HasBothLegs() && Mathf.Abs(move.velocity.x) >= GetSprintSpeed() * config.slideStartShare;
         move.isCrouched = true;
         move.playerState = isFast ? PlayerState.Sliding : PlayerState.Crouching;
     }
@@ -380,16 +395,18 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     private void TryDash(PlayerInputState input)
     {
-        bool isBusy = move.dashCooldownTimer > 0f || move.launchTimer > 0f;
-        if (isBusy || move.isSpent || move.HasNoLegs()) return;
+        bool isWaiting = move.dashCooldownTimer > 0f && move.dashCount >= cards.GetStat(StatID.Dashes, 1f);
+        bool isBusy = move.IsDashing() || move.launchTimer > 0f;
+        if (isWaiting || isBusy || move.isSpent || move.HasNoLegs()) return;
 
         float way = Mathf.Abs(input.move) > 0.01f ? input.move : input.aim.x;
         float side = way < 0f ? -1f : 1f;
-        move.dashTimer = config.dashTime;
-        move.dashCooldownTimer = config.dashCooldown;
+        move.dashTimer = GetDashTime();
+        move.dashCooldownTimer = cards.GetStat(StatID.Dash_Cooldown, config.dashCooldown);
+        move.dashCount++;
         move.dashBufferTimer = 0f;
-        vitalsController.TireFromDash(ref move);
-        move.dashExitSpeed = side * Mathf.Max(config.sprintSpeed, move.velocity.x * side); // Never slower than he was
+        vitalsController.TireFromDash(ref move, cards.GetStat(StatID.Dash_Cost, 1f) * cards.GetStat(StatID.Stamina_Cost, 1f));
+        move.dashExitSpeed = side * Mathf.Max(GetSprintSpeed(), move.velocity.x * side); // Never slower than he was
         move.velocity.x = GetDashSpeed();
         move.wallJumpLockTimer = 0f;
         move.melee.Stop();
@@ -400,14 +417,15 @@ public class PlayerController : MonoBehaviour
     private float GetDashSpeed()
     {
         float exit = Mathf.Abs(move.dashExitSpeed);
-        float share = 1f - move.dashTimer / config.dashTime;
+        float share = 1f - move.dashTimer / GetDashTime();
         return Mathf.Sign(move.dashExitSpeed) * Mathf.Lerp(Mathf.Max(config.dashSpeed, exit), exit, share * share);
     }
 
     private void UpdateDash(float deltaTime)
     {
         move.dashCooldownTimer -= deltaTime;
-        move.dashBufferTimer -= deltaTime;
+        if (move.dashCooldownTimer <= 0f) move.dashCount = 0;
+        if (!move.IsDashing()) move.dashBufferTimer -= deltaTime; // One pressed meanwhile comes right after
         if (!move.IsDashing()) return;
 
         move.dashTimer -= deltaTime;
@@ -428,21 +446,21 @@ public class PlayerController : MonoBehaviour
         if (move.launchTimer > 0f)
         {
             float steering = config.airAcceleration * config.launchSteering * Mathf.Abs(input.move);
-            move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * config.jogSpeed, steering * deltaTime);
+            move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * GetJogSpeed(), steering * deltaTime);
             return;
         }
 
         if (move.isCrouched && move.playerState == PlayerState.Sliding)
         {
-            move.velocity.x = Mathf.MoveTowards(move.velocity.x, 0f, config.slideFriction * deltaTime);
+            move.velocity.x = Mathf.MoveTowards(move.velocity.x, 0f, cards.GetStat(StatID.Slide_Friction, config.slideFriction) * deltaTime);
             return;
         }
 
-        bool isTooFast = input.move * move.velocity.x > 0f && Mathf.Abs(move.velocity.x) > config.sprintSpeed;
+        bool isTooFast = input.move * move.velocity.x > 0f && Mathf.Abs(move.velocity.x) > GetSprintSpeed();
         bool isSprinting = CanSprint(input) && !move.isCrouched;
         if (isTooFast && (!move.IsGrounded() || isSprinting))
         {
-            move.velocity.x = Mathf.MoveTowards(move.velocity.x, Mathf.Sign(move.velocity.x) * config.sprintSpeed, config.excessFade * deltaTime);
+            move.velocity.x = Mathf.MoveTowards(move.velocity.x, Mathf.Sign(move.velocity.x) * GetSprintSpeed(), config.excessFade * deltaTime);
             return;
         }
 
@@ -451,7 +469,7 @@ public class PlayerController : MonoBehaviour
 
         if (move.IsGrounded())
         {
-            acceleration = isSteering ? config.groundAcceleration : config.groundDeceleration;
+            acceleration = isSteering ? config.groundAcceleration : cards.GetStat(StatID.Ground_Grip, config.groundDeceleration);
         }
 
         move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * GetTopSpeed(input), acceleration * deltaTime);
@@ -471,11 +489,11 @@ public class PlayerController : MonoBehaviour
     {
         if (move.HasNoLegs()) return config.noLegsSpeed;
         if (move.isCrouched) return config.crouchSpeed;
-        if (CanSprint(input)) return config.sprintSpeed;
+        if (CanSprint(input)) return GetSprintSpeed();
 
         // Letting go of sprint in the air doesn't slow him down until he lands
         bool isKeepingSpeed = !move.IsGrounded() && input.move * move.velocity.x > 0f;
-        return isKeepingSpeed ? Mathf.Clamp(Mathf.Abs(move.velocity.x), config.jogSpeed, config.sprintSpeed) : config.jogSpeed;
+        return isKeepingSpeed ? Mathf.Clamp(Mathf.Abs(move.velocity.x), GetJogSpeed(), GetSprintSpeed()) : GetJogSpeed();
     }
 
     private void UpdateGravity(PlayerInputState input, float deltaTime)
@@ -494,6 +512,8 @@ public class PlayerController : MonoBehaviour
         move.velocity.y = Mathf.Max(move.velocity.y - gravity * deltaTime, -maxFallSpeed);
     }
 
+    private float GetJumpSpeed() { return config.GetJumpSpeed(cards.GetStat(StatID.Jump_Height, config.jumpHeight)); }
+
     private void TryJump(Vector2 position)
     {
         if (move.jumpBufferTimer <= 0f || move.HasNoLegs() || move.IsDashing()) return;
@@ -501,12 +521,17 @@ public class PlayerController : MonoBehaviour
 
         if (move.coyoteTimer > 0f)
         {
-            move.velocity.y = config.GetJumpSpeed();
+            move.velocity.y = GetJumpSpeed();
         }
         else if (wallSide != 0)
         {
             move.velocity = new Vector2(-wallSide * config.wallJumpSpeed.x, config.wallJumpSpeed.y);
             move.wallJumpLockTimer = config.wallJumpLockTime;
+        }
+        else if (move.airJumpCount < cards.GetStat(StatID.Air_Jumps, 0f) && move.launchTimer <= 0f)
+        {
+            move.velocity.y = GetJumpSpeed();
+            move.airJumpCount++;
         }
         else
         {
@@ -524,6 +549,7 @@ public class PlayerController : MonoBehaviour
         if (isLanded)
         {
             move.hasJumped = false;
+            move.airJumpCount = 0;
             move.coyoteTimer = config.coyoteTime;
             if (move.isCrouched)
             {
@@ -548,7 +574,7 @@ public class PlayerController : MonoBehaviour
         float speed = Mathf.Abs(move.velocity.x);
         if (speed <= 0.01f) return PlayerState.Idle;
 
-        return speed > config.jogSpeed + 0.1f ? PlayerState.Sprinting : PlayerState.Jogging;
+        return speed > GetJogSpeed() + 0.1f ? PlayerState.Sprinting : PlayerState.Jogging;
     }
 
     private void UpdateTimers(float deltaTime)
@@ -599,6 +625,7 @@ public class PlayerController : MonoBehaviour
         move.dashTimer = 0f;
         move.jumpBufferTimer = 0f;
         move.hasLetGo = false;
+        move.airJumpCount = 0;
         move.hangTime = 0f;
         move.climbProgress = 0f;
         move.climbStart = position;
@@ -797,6 +824,8 @@ public class PlayerController : MonoBehaviour
         Vector2 direction = distance < 0f ? Vector2.left : Vector2.right;
         float allowedDistance = SweepDistance(position, direction, Mathf.Abs(distance), config.solidLayers, out bool isBlocked);
 
+        bool isCrash = isBlocked && move.launchTimer > 0f && Mathf.Abs(move.velocity.x) >= config.crashSpeed;
+        if (isCrash && networkController.IsServer) crashSide = direction.x;
         if (isBlocked) move.velocity.x = 0f;
         return position + direction * allowedDistance;
     }

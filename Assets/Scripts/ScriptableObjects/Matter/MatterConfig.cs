@@ -4,7 +4,14 @@ using UnityEngine;
 public class MatterConfig : ScriptableObject
 {
     [Header("References")]
-    public MatterRegistry materials;
+    public MaterialRegistry materials;
+
+    [Header("Flying")]
+    public float gravity = 45f; // For everything
+    public float bloodWeight = 2.5f; // What it adds to the weight of something soaked with it
+
+    [Header("Torn Off")]
+    public FloatRange lift = new(0f, 9f); // Speed up that comes on top, so bits fly in arcs
 
     [Header("Shot Around")]
     // What a bullet does to matter lying in its way. It isn't stopped by it

@@ -3,10 +3,17 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "GoreConfig", menuName = "Scriptable Objects/Entity/GoreConfig")]
 public class GoreConfig : ScriptableObject
 {
-    [Header("Toughness")]
-    // Wound depth it takes to get through a layer. Skin always takes 1, and whatever he wears over it nothing
-    public int muscleToughness = 1;
-    public int boneToughness = 2;
+    [Header("References")]
+    public MaterialRegistry materials; // How tough flesh, bone and organs are
+
+    [Header("Hitting A Wall")]
+    // Holes torn all over him when he flies into one much too fast
+    public IntRange crashWounds = new(7, 9);
+    public IntRange crashSize = new(9, 13); // Pixels across
+    public int crashDepth = 5;
+    public float crashThrow = 9f; // Speed the pieces bounce back with
+    public FloatRange crashBounce = new(0f, 16f); // The same for the bits
+    public FloatRange crashLift = new(0f, 10f); // And up
 
     [Header("Severed Pieces")]
     public SeveredPiece piecePrefab;
@@ -32,12 +39,13 @@ public class GoreConfig : ScriptableObject
     public float restDelay = 0.5f;
     public float restImpatience = 0.8f; // How much more it may move for each second it hasn't settled
 
-    // How many of PixelBody's layers a pixel has lost. Damage 1 only takes what he wears
-    public int GetLayersGone(int damage)
+    // How many of PixelBody's layers a pixel has lost. Damage 1 only takes what he wears, and skin always takes 1 more
+    public int GetLayersGone(int damage, MaterialID inside)
     {
         if (damage < 1) return 0;
         if (damage < 2) return PixelBody.SkinDepth;
-        if (damage < 2 + muscleToughness) return PixelBody.SkinDepth + 1;
-        return damage < 2 + muscleToughness + boneToughness ? PixelBody.SkinDepth + 2 : PixelBody.LayerCount;
+        int muscle = 2 + materials.Get(MaterialID.Flesh).toughness;
+        if (damage < muscle) return PixelBody.SkinDepth + 1;
+        return damage < muscle + materials.Get(inside).toughness ? PixelBody.SkinDepth + 2 : PixelBody.LayerCount;
     }
 }

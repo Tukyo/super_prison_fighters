@@ -108,7 +108,7 @@ public class PixelBody : MonoBehaviour
     public const int SkinDepth = 3;
     private const int SuitDepth = 1;
     public static readonly int[] Depths = { 3, 4, 5, 0, 1, 2 }; // By BodyLayer
-    private const float ClothTear = 1.2f; // Pixels that clothes tear beyond the wound
+    private const float ClothTear = 0.3f; // Pixels that clothes tear beyond the wound
     private const int HairAccessoryGroup = -1; // Fly off in one piece
     private const int FaceAccessoryGroup = -2;
 
@@ -141,7 +141,7 @@ public class PixelBody : MonoBehaviour
     private readonly byte[] shown = new byte[TotalPixels]; // The shade on top; the texture is a copy
     private readonly bool[] isBody = new bool[TotalPixels]; // Has skin, muscle or bone left. Only these stop a bullet
     private readonly byte[] tuckedHair = new byte[TotalPixels]; // Inside his hat
-    private readonly SurfaceID[] accessoryMaterials = new SurfaceID[SegmentCount];
+    private readonly MaterialID[] accessoryMaterials = new MaterialID[SegmentCount];
     private readonly Color32[] paletteColors = new Color32[PaletteSize];
     private PlayerLookConfig config;
     private ShownClothes clothes;
@@ -682,17 +682,17 @@ public class PixelBody : MonoBehaviour
     }
 
     // What a hit there sounds like: whatever is left on the outside. Hair and hats don't count
-    public SurfaceID GetOutside(BodySegment segment, Vector2Int cell)
+    public MaterialID GetOutside(BodySegment segment, Vector2Int cell)
     {
-        if (segment == BodySegment.Head) return SurfaceID.Flesh;
+        if (segment == BodySegment.Head) return MaterialID.Flesh;
 
         int number = GetNumber(segment, cell);
         for (int depth = Mathf.Max(SuitDepth, gone[number]); depth < SkinDepth; depth++)
         {
-            if (layers[depth][number] != 0) return SurfaceID.Cloth;
+            if (layers[depth][number] != 0) return MaterialID.Cloth;
         }
 
-        return SurfaceID.Flesh;
+        return MaterialID.Flesh;
     }
 
     // His skin is gone somewhere within a few pixels
@@ -768,7 +768,7 @@ public class PixelBody : MonoBehaviour
         }
     }
 
-    private void AddTorn(int number, byte shade, int group, SurfaceID surface, TornPixels torn)
+    private void AddTorn(int number, byte shade, int group, MaterialID surface, TornPixels torn)
     {
         int place = number % CanvasPixels;
         torn.pixels.Add(new MatterPixel
@@ -781,12 +781,12 @@ public class PixelBody : MonoBehaviour
         stains[number] = 0;
     }
 
-    private SurfaceID GetMaterial(int number, int depth)
+    private MaterialID GetMaterial(int number, int depth)
     {
         if (depth == 0) return accessoryMaterials[number / CanvasPixels];
-        if (depth < SkinDepth) return SurfaceID.Cloth;
-        if (depth < LayerCount - 1) return SurfaceID.Flesh;
-        return WasBone(number) ? SurfaceID.Bone : SurfaceID.Organ;
+        if (depth < SkinDepth) return MaterialID.Cloth;
+        if (depth < LayerCount - 1) return MaterialID.Flesh;
+        return WasBone(number) ? MaterialID.Bone : MaterialID.Organ;
     }
 
     public static BodySegment GetGroupSegment(int group) { return group < 0 ? BodySegment.Head : (BodySegment)(group / LayerCount); }
@@ -1048,7 +1048,7 @@ public class PixelBody : MonoBehaviour
     private void SetDamage(int number, byte newDamage, GoreConfig config)
     {
         damage[number] = newDamage;
-        gone[number] = (byte)config.GetLayersGone(newDamage);
+        gone[number] = (byte)config.GetLayersGone(newDamage, WasBone(number) ? MaterialID.Bone : MaterialID.Organ);
         Refresh(number);
     }
 

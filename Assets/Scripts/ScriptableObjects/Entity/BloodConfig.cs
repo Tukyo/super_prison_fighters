@@ -15,6 +15,8 @@ public class BloodConfig : ScriptableObject
     public float severedBleeding = 3f; // For each pixel that was cut off, from both sides of the cut
     public float bleedDuration = 3f; // Seconds until a wound stops by itself
 
+    public int clothSoak = 4; // What each scrap of clothes takes along, out of what the wound bleeds
+
     [Header("Burst")]
     // The first spray, along with the bullet
     [Range(0f, 1f)] public float burstShare = 0.35f; // Part of the wound's blood

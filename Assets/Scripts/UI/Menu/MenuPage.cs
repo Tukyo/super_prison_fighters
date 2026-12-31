@@ -28,11 +28,11 @@ public class MenuPage : MonoBehaviour
 
     void OnEnable()
     {
-        navigateAction = InputManager.Get("UI/Navigate");
-        submitAction = InputManager.Get("UI/Submit");
-        cancelAction = InputManager.Get("UI/Cancel");
-        pointAction = InputManager.Get("UI/Point");
-        clickAction = InputManager.Get("UI/Click");
+        navigateAction = InputManager.Get("Menu/Navigate");
+        submitAction = InputManager.Get("Menu/Submit");
+        cancelAction = InputManager.Get("Menu/Cancel");
+        pointAction = InputManager.Get("Menu/Point");
+        clickAction = InputManager.Get("Menu/Click");
         openedFrame = Time.frameCount;
         lastPoint = pointAction.ReadValue<Vector2>();
         selected = -1;

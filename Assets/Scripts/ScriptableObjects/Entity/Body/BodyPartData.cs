@@ -31,7 +31,7 @@ public class BodyPartData : PixelBodyData
 {
     public LookSlot slot;
     public string label;
-    public SurfaceID material = SurfaceID.Cloth; // How it flies once it's shot off
+    public MaterialID material = MaterialID.Cloth; // How it flies once it's shot off
     public IntRange hiddenHairRows; // For hats: rows of the canvas where hair is inside it, up to but not including the last
 
     // His hair, hats and masks always stay on

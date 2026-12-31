@@ -9,7 +9,7 @@ public class AudioConfig : ScriptableObject
     [Range(0f, 1f)] public float effects = 1f;
 
     [Header("Collisions")]
-    public SurfaceID[] softSurfaces = { SurfaceID.Cloth, SurfaceID.Flesh, SurfaceID.Organ };
+    public MaterialID[] softSurfaces = { MaterialID.Cloth, MaterialID.Flesh, MaterialID.Organ };
 
     [Header("Mixing")]
     [Range(0f, 1f)] public float sideAmount = 0.6f; // How far to one side a sound at the edge of the screen comes from

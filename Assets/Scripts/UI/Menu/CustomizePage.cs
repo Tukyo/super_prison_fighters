@@ -77,10 +77,10 @@ public class CustomizePage : MonoBehaviour
 
     void OnEnable()
     {
-        turnAction = InputManager.Get("UI/Turn");
-        submitAction = InputManager.Get("UI/Submit");
-        cancelAction = InputManager.Get("UI/Cancel");
-        clickAction = InputManager.Get("UI/Click");
+        turnAction = InputManager.Get("Menu/Turn");
+        submitAction = InputManager.Get("Menu/Submit");
+        cancelAction = InputManager.Get("Menu/Cancel");
+        clickAction = InputManager.Get("Menu/Click");
         entry.OnChanged += HandleTyped;
 
         view = CameraManager.Instance.GetCameraController();

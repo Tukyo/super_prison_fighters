@@ -166,14 +166,22 @@ public class DroppedWeapon : DroppedObject
         if (struck == null) return;
 
         isDangerous = false;
+        HitForce force = GetForce();
         body.linearVelocity = new Vector2(-body.linearVelocity.x * handling.bounceOff, handling.bounceLift);
-        SurfaceID surface = struck.GetPlayerController().GetPixelBody().GetOutside(struckSegment, struckCell); // Before it's torn off
+        MaterialID surface = struck.GetPlayerController().GetPixelBody().GetOutside(struckSegment, struckCell); // Before it's torn off
         SoundHitRpc(surface, from + direction * distance, isHandle);
-        struck.GetDamageController().HitBody(struckPose, struckSegment, struckCell, direction, attack, HitForce.Normal);
+        struck.GetDamageController().HitBody(struckPose, struckSegment, struckCell, direction, attack, force);
         if (!weapon.isSticking || isHandle) return;
 
         Vector2 bladeWay = Quaternion.Euler(0f, 0f, Mathf.Clamp(turn, -MostStuckTurn, MostStuckTurn)) * direction;
         StickIn(struck, struckSegment, struckCell, bladeWay);
+    }
+
+    // Like a bullet, it hits as hard as it's fast. A normal throw is 1
+    private HitForce GetForce()
+    {
+        float speed = Mathf.Clamp(body.linearVelocity.magnitude / handling.throwSpeed, handling.throwPower.Min, handling.throwPower.Max);
+        return new HitForce { power = speed, depth = 1f, push = speed };
     }
 
     private AttackData GetAttack(bool isHandle)
@@ -183,7 +191,7 @@ public class DroppedWeapon : DroppedObject
     }
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void SoundHitRpc(SurfaceID surface, Vector2 place, bool isHandle)
+    private void SoundHitRpc(MaterialID surface, Vector2 place, bool isHandle)
     {
         HitSoundData sounds = GetAttack(isHandle).hitSounds;
         if (sounds != null) AudioManager.Instance.PlayAt(sounds.Get(surface), place, 1f);

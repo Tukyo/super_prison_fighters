@@ -15,6 +15,7 @@ public class MeleeData : ScriptableObject
     [Header("Parts")]
     public AttackData attack;
     public MeleeLookData look;
+    public bool isPunch; // With his fists, also with something on them
 
     [Header("Swing")]
     public MeleeLimb limb; // Takes turns with the ones he still has

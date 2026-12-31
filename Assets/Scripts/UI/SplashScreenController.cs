@@ -61,7 +61,7 @@ public class SplashScreenController : MonoBehaviour
         canvasGroup.alpha = 1f;
         videoPlayer.Prepare();
 
-        anyKeyAction = InputManager.Get("UI/AnyKey");
+        anyKeyAction = InputManager.Get("Global/AnyKey");
         anyKeyAction.performed += HandleAnyKey;
     }
 

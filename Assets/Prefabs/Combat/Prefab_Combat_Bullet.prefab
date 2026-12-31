@@ -100,4 +100,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   impactPrefab: {fileID: 3474511225459508779, guid: 91781e904ae3d414b85e3e5744af8051, type: 3}
-  surfaces: {fileID: 11400000, guid: dcb018aea7a49364ebf4caf1f44b1b09, type: 2}
+  materials: {fileID: 11400000, guid: 4ad43e88ad775044f905f206a38a7199, type: 2}

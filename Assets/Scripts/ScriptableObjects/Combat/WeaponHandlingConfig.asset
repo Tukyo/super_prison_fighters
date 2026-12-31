@@ -18,6 +18,9 @@ MonoBehaviour:
   throwCarry: 0.5
   throwSpin: 1100
   dangerousSpeed: 8
+  throwPower:
+    Min: 0.6
+    Max: 1.5
   bounceOff: 0.25
   bounceLift: 6
   stickDepth: 4

@@ -75,4 +75,4 @@ You only go online when you press Host or Join.
 - `CellPrisoner` smokes, gets up and sits down. From the side he uses the same `PlayerPoseController` as in a fight, with `PlayerPoseConfig_Cell` for a calm walk, and its crouch for sitting.
 - If he picked a cigarette himself, he keeps it instead of flicking it away.
 - `SessionManager` hosts, joins and leaves. `ConnectionManager` gives out cells and takes everyone to a fight and back.
-- In the arena, cancel twice goes back to the cells: everyone if you're the host, otherwise only you.
+- In the arena, pause twice (Escape or Start) goes back to the cells: everyone if you're the host, otherwise only you. The fight goes on meanwhile, so the question never takes your controls away.

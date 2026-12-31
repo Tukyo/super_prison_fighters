@@ -23,17 +23,17 @@ public class PlayerVitalsController : MonoBehaviour
     /// <summary>
     /// One tick, after he moved. It only depends on the state before and after.
     /// </summary>
-    public void Simulate(ref PlayerMoveState move, PlayerState lastState, float deltaTime)
+    public void Simulate(ref PlayerMoveState move, PlayerState lastState, float cost, float deltaTime)
     {
         PlayerState state = move.playerState;
         bool isResting = state == PlayerState.Idle || state == PlayerState.Crouching;
         bool isJumping = state == PlayerState.Jumping && IsRunning(lastState);
 
         // In the air, on walls and on ledges nothing changes
-        if (IsRunning(state)) move.exertion += deltaTime / config.exertionBuildTime;
+        if (IsRunning(state)) move.exertion += deltaTime / config.exertionBuildTime * cost;
         if (isResting) move.exertion -= deltaTime / config.exertionRecoveryTime;
         if (state == PlayerState.Jogging) move.exertion -= deltaTime / config.exertionRecoveryTime * config.jogRecovery;
-        if (isJumping) move.exertion += config.jumpExertion;
+        if (isJumping) move.exertion += config.jumpExertion * cost;
 
         move.exertion = Mathf.Clamp01(move.exertion);
         if (move.exertion >= 1f) move.isSpent = true;
@@ -41,7 +41,7 @@ public class PlayerVitalsController : MonoBehaviour
     }
 
     // The tick that follows notices if that was too much
-    public void TireFromDash(ref PlayerMoveState move) { move.exertion += config.dashExertion; }
+    public void TireFromDash(ref PlayerMoveState move, float cost) { move.exertion += config.dashExertion * cost; }
 
     private static bool IsRunning(PlayerState state) { return state == PlayerState.Sprinting || state == PlayerState.Sliding; }
 

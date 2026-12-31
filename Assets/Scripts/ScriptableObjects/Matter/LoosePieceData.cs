@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "LoosePieceData", menuName = "Scriptable Objects/Matter/LoosePieceData")]
 public class LoosePieceData : ScriptableObject
 {
-    public SurfaceID material; // How it flies, lands and sounds
+    public MaterialID material; // How it flies, lands and sounds
     public Vector2Int size; // Pixels, 7 at most
     public Color32[] pixels; // Row by row from the bottom. Without alpha is empty
 }

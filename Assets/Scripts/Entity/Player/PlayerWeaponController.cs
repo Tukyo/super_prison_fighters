@@ -22,6 +22,7 @@ public class PlayerWeaponController : MonoBehaviour
     private PlayerNetworkController networkController;
     private PlayerMeleeController meleeController;
     private HealthController healthController;
+    private PlayerCardController cards;
     private CameraController cameraController;
     private Material flashMaterial;
     private WeaponData weapon; // As it's shown. What he really holds is in his state
@@ -53,6 +54,7 @@ public class PlayerWeaponController : MonoBehaviour
         networkController = GetComponent<PlayerNetworkController>();
         meleeController = GetComponent<PlayerMeleeController>();
         healthController = GetComponent<HealthController>();
+        cards = GetComponent<PlayerCardController>();
         cameraController = CameraManager.Instance.GetCameraController();
         flashMaterial = flashRenderer.material;
 
@@ -231,6 +233,8 @@ public class PlayerWeaponController : MonoBehaviour
         if (isShot)
         {
             state.weapon.shotCount++;
+            int extraBullets = Mathf.RoundToInt(cards.GetStat(StatID.Ammo_Per_Shot, 1f)) - 1;
+            state.weapon.bullets = (byte)Mathf.Max(0, state.weapon.bullets - extraBullets);
             FeedNext(ref state.weapon);
             state.velocity -= input.aim * held.kick;
         }
@@ -238,7 +242,7 @@ public class PlayerWeaponController : MonoBehaviour
         playerController.SetMoveState(state);
     }
 
-    private static bool UpdateTrigger(ref WeaponState state, PlayerInputState input, WeaponData held, bool canFire)
+    private bool UpdateTrigger(ref WeaponState state, PlayerInputState input, WeaponData held, bool canFire)
     {
         state.fireTimer -= Time.fixedDeltaTime;
         if (input.isTriggerPressed) state.isTriggerPending = true;
@@ -258,12 +262,12 @@ public class PlayerWeaponController : MonoBehaviour
         if (!isFiring || state.fireTimer > 0f) return false;
 
         state.isTriggerPending = false;
-        state.fireTimer = held.fireInterval;
+        state.fireTimer = cards.GetStat(StatID.Fire_Interval, held.fireInterval);
 
         if (held.fireMode == FireMode.Burst)
         {
             state.burstShotsLeft = held.burstCount - 1;
-            state.burstTimer = held.burstInterval;
+            state.burstTimer = cards.GetStat(StatID.Fire_Interval, held.burstInterval);
         }
 
         return true;
@@ -337,13 +341,13 @@ public class PlayerWeaponController : MonoBehaviour
     }
     #endregion
 
-    private static bool UpdateBurst(ref WeaponState state, WeaponData held)
+    private bool UpdateBurst(ref WeaponState state, WeaponData held)
     {
         state.burstTimer -= Time.fixedDeltaTime;
         if (state.burstTimer > 0f) return false;
 
-        state.burstTimer = held.burstInterval;
-        state.fireTimer = held.fireInterval;
+        state.burstTimer = cards.GetStat(StatID.Fire_Interval, held.burstInterval);
+        state.fireTimer = cards.GetStat(StatID.Fire_Interval, held.fireInterval);
         state.burstShotsLeft--;
         return true;
     }
@@ -359,9 +363,12 @@ public class PlayerWeaponController : MonoBehaviour
         uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
         Unity.Mathematics.Random random = Unity.Mathematics.Random.CreateFromIndex(seed);
 
-        for (int i = 0; i < fired.bulletsPerShot; i++)
+        int bullets = Mathf.RoundToInt(cards.GetStat(StatID.Bullets, fired.bulletsPerShot));
+        float spread = cards.GetStat(StatID.Bullet_Spread, fired.spread);
+
+        for (int i = 0; i < bullets; i++)
         {
-            float offset = random.NextFloat(-0.5f, 0.5f) * fired.spread;
+            float offset = random.NextFloat(-0.5f, 0.5f) * spread;
             Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
             AttackHitbox hitbox = Instantiate(hitboxPrefab);

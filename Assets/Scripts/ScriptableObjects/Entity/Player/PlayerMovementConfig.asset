@@ -55,6 +55,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 832
   launchSteering: 0.2
+  crashSpeed: 30
   wallLayers:
     serializedVersion: 2
     m_Bits: 256

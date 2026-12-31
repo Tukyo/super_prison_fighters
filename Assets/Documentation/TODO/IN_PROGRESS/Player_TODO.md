@@ -4,6 +4,8 @@ Fast, tight platforming on our own movement code. The body is kinematic and move
 
 ## Architecture
 - [x] `InputManager`: owns the input actions and hands them out by name (`Player/Move`)
+- [x] Input maps as in The Killing Rooms: one map for each screen that takes the controls, named like its `UserInterfaceLayer`. `UserInterfaceManager` has the stack, and only the top one's map is on, or the player's when none is open. `Global` always is (any key, pause). They switch at the end of the frame, so one press never counts twice. A new screen needs a layer and a map with its name
+- [x] Checked with a gamepad: menus, into the arena, B never leaves, Start twice does
 - [x] `PlayerController`: collects input, runs one movement tick when `PlayerNetworkController` asks, drives the body's look
 - [x] `PlayerMovementConfig`: every speed, jump and collision value, in one asset
 - [x] `PlayerState`: Idle, Jogging, Sprinting, Jumping, Falling, Wall_Sliding, Crouching, Sliding, Hanging, Climbing, Dead
@@ -84,7 +86,7 @@ A prisoner in a jumpsuit, fighting in a dystopian arena for escape.
 - [x] Longer stride, asked for by the user because the footsteps came too often: about 5 steps a second, jogging, sprinting or sneaking
 
 ## Still to do
-- [ ] Remove the input actions we don't use (Previous, Next)
+- [x] Input actions we didn't use are gone (Previous, Next)
 - [x] Player prefab: `Prefab_Entity_Player`, with Body and Weapon children
 
 ## Names

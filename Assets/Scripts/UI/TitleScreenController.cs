@@ -38,7 +38,7 @@ public class TitleScreenController : MonoBehaviour
         if (newState == ApplicationState.Menu) Leave();
         if (newState != ApplicationState.Title) return;
 
-        anyKeyAction = InputManager.Get("UI/AnyKey");
+        anyKeyAction = InputManager.Get("Global/AnyKey");
         anyKeyAction.performed += HandleAnyKey;
         stamp.Play();
     }

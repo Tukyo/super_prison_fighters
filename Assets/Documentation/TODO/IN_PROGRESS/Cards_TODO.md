@@ -1,0 +1,172 @@
+# Cards
+
+The upgrade cards between rounds. Everyone who lost the round picks one, and they stack for the whole match. How the picking works is in [Rounds](Rounds_TODO.md).
+
+**47 cards are a yes, 13 of them work,** but there is no way to pick them in the game yet. To pick, put an `x` in the box under Yes or No: `[x]`. All numbers are first guesses, and so are all rarities. They get tuned by playing.
+
+- ⭐ is Claude's pick for the first 15
+- **Work:** easy is mostly numbers, medium needs some new code, big is real work
+
+## Dash and movement
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 1. **Double Dash** ⭐ | Green | Two dashes in a row | Each costs more stamina | One more dash | Easy |  |
+| [x] | [ ] | 2. **Razor Dash** ⭐ | Red | Dashing through someone cuts them, about 300 ml, once per person per dash | Longer wait between dashes | Deeper cuts | Medium | This is cool but seems crazy, maybe explain to me how this wouldn't instantly turn you into a god lol |
+| [x] | [ ] | 3. **Ghost** | Green | Your dash lasts 50% longer, i-frames too | Longer wait between dashes | Longer | Easy |  |
+| [x] | [ ] | 4. **Double Jump** ⭐ | Green | A second jump in the air | None | One more jump | Easy |  |
+| [x] | [ ] | 5. **Greased** ⭐ | White | Slides never slow down | You stop slower | Doesn't come again | Easy |  |
+| [x] | [ ] | 6. **Cardio** | White | Half the stamina cost for everything | None | Half of what's left | Easy |  |
+
+## Body and blood
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 7. **Extra Pint** ⭐ | White | 30% more blood | 10% slower | 30% more again | Easy |  |
+| [x] | [ ] | 8. **Fast Clotting** ⭐ | White | Wounds stop bleeding after 1 second, not 3 | None | Even shorter | Easy |  |
+| [x] | [ ] | 9. **Vampire** ⭐ | Orange | Blood that lands on you soaks in and heals you, and so does blood on the floor | You start with less | More from each drop | Medium | Their blood should have to actually land on your body, you suck that blood up |
+| [x] | [ ] | 10. **Thick Skin** | Orange | Hits go one layer less deep, and blades get stuck in you. Sprint attacks still cut through | Lower jumps | Doesn't come again | Medium | Slashing / Stabbing weapons can get disarmed from other players and stick into your body so they have to pick it back up from you (your skin is so thick that it gets stuck in it) |
+| [x] | [ ] | 11. **Adamantium** ⭐ | Purple | Your bones are metal and never break, so nothing can be cut off. You can still bleed out | None | Doesn't come again | Easy | Rename: "adamantium" - your bones are now adamantium and they look like it, when we add bone hit sounds (i have some just not in project yet) - they are replaced by metal hit sounds and your bones never break, you can still bleed and die no more severing tho |
+| [x] | [ ] | 12. **Adrenaline** ⭐ | Red | The less blood you have, the faster you are | None | Faster | Medium |  |
+| [x] | [ ] | 13. **Second Wind** | Orange | Once per round, the hit that would kill you leaves you one drop of blood instead and closes your wounds | Less blood from the start | Once more per round | Medium | I'm unsure what your "what it does" means. My thought is that, if a hit would kill you, you retain 1HP instead once per round |
+| [x] | [ ] | 14. **Acid Blood** | Purple | Your blood burns whoever it lands on | You bleed longer | Burns deeper | Big | This makes me think we should start considering more robust material properties. Please see: C:\Users\eksmi\Desktop\SaltPeter\src\engine\materials |
+| [x] | [ ] | 15. **Bone Bomb** | Red | When you die, your bones tear out and fly like daggers. They can kill | None | Bones hit harder | Medium | The bones are ripped out of the skin, and fly like shrapnel basically like a bunch of daggers and can hurt/kill people |
+
+## Fists, kicks and blades
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 16. **Steel Toes** ⭐ | White | Kicks send people flying | Slower kicks | They fly further | Easy |  |
+| [x] | [ ] | 17. **Heavy Hands** | White | Punches hit twice as hard | Slower punches | Harder | Easy |  |
+| [x] | [ ] | 18. **Impatient** ⭐ | White | Sprint attacks charge twice as fast | They cost more stamina | Faster | Easy |  |
+| [ ] | [x] | 19. **Long Arms** |  | Everything reaches further | None |  | Easy |  |
+| [x] | [ ] | 20. **Boomerang** ⭐ | Green | Thrown weapons try to come back to you. Anything in the way stops them, and they fall | They hit softer | Doesn't come again | Medium | They "Try" to come back to you. If you throw something, and it is coming back but something is in the way it will not go through it, normal collision then fall to the ground. |
+| [ ] | [x] | 21. **Limb Collector** |  | Pick up severed arms and legs and beat people with them | None |  | Big | Too much of a task, we can instead turn this into "Cannibal" you can crouch over piles of meat/flesh and eat it to gain small amounts of health. |
+
+## Guns
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 22. **Rubber Bullets** ⭐ | Green | Bullets bounce once | They can hit you too | One more bounce | Medium | Bullets bounce ONCE, every time you get this card it adds a bounce. |
+| [x] | [ ] | 23. **Buckshot** ⭐ | Red | Four light bullets per shot, with every gun there is. Brutal up close, harmless far away | Wide spread, short range | More bullets | Easy | This should just apply to everything, even if you have a bazooka or what the fuck ever lol! |
+| [x] | [ ] | 24. **Hollow Points** | Green | Much bigger wounds | Each shot uses two bullets | Bigger wounds | Easy |  |
+| [ ] | [x] | 25. **Rocket Recoil** ⭐ |  | Shooting throws you back four times as hard | That's the point |  | Easy | I don't really understand the point of this one seems just negative |
+| [ ] | [x] | 26. **Hair Trigger** |  | Hold to keep firing | Less accurate |  | Easy | Some guns will just be automatic, this kinda conflicts |
+
+## Prison
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 27. **Contraband** | White | Start every round with a shiv | None | A better blade | Easy |  |
+| [x] | [ ] | 28. **Inside Man** | White | You see which hatch opens next, before anyone else | None | Doesn't come again | Medium |  |
+| [x] | [ ] | 29. **Crowd Favorite** | Green | When you're nearly dead, a prisoner throws you a weapon | None | One more throw per round | Medium |  |
+| [x] | [ ] | 30. **Snitch** | White | The winner of the last round is marked for you | None | Doesn't come again | Medium | I don't think we need the downside from this one tbh |
+
+## Second batch
+
+The user's own ideas, and cards made to combine with others.
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 31. **Cannibal** | Green | Crouch over flesh to eat it and heal a little, like in Noita. The bones stay | None | Heals more | Medium |  |
+| [x] | [ ] | 32. **Spatial Targeting** | Red | Your bullets and throws bend toward your cursor, or where a gamepad aims | None | Bends harder | Medium |  |
+| [x] | [ ] | 33. **Kinetic Brain** | Green | Point at something and press interact to pick it up from a distance | None | Further | Medium |  |
+| [x] | [ ] | 34. **Blood Bullets** | Orange | An empty gun shoots your own blood | It's your blood | Costs less blood | Medium |  |
+| [x] | [ ] | 35. **Momentum** | Red | The faster you move, the harder you hit | None | Harder | Medium |  |
+| [x] | [ ] | 36. **Field Goal** | Green | Kicks launch weapons off the floor | None | Faster | Medium |  |
+| [x] | [ ] | 37. **Leaky** | Green | Dashing sprays your blood behind you | It's your blood | More blood | Easy |  |
+| [x] | [ ] | 38. **Splinters** | Red | Bone you shoot out of someone flies on and cuts others | None | Cuts deeper | Medium |  |
+| [x] | [ ] | 39. **Blood Skates** | Green | You're faster on bloody floors | None | Faster | Medium |  |
+| [x] | [ ] | 40. **Shrapnel** | Orange | Bullets and thrown weapons break into shrapnel when they hit something, people too | A melee weapon you throw is gone | More pieces | Medium |  |
+| [x] | [ ] | 41. **Laser Sight** | White | Every gun you hold has a laser sight. It isn't on the gun when you drop it | Everyone sees it | Doesn't come again | Easy |  |
+| [x] | [ ] | 42. **Switch** | Red | Every gun shoots faster: automatic ones while held, others for each click | None | Even faster | Easy |  |
+| [x] | [ ] | 51. **Piercing Bullets** | Red | Bullets go all the way through a body and can hit whoever is behind it. Walls still stop them | None | One more body | Medium |  |
+
+## Rare and overpowered
+
+All picked by the user.
+
+| Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [x] | [ ] | 43. **Loaded Deck** | Holofoil | From now on you pick two cards instead of one | None | Doesn't come again | Easy |  |
+| [x] | [ ] | 44. **Cellmate** | Holofoil | A prisoner who looks like you fights on your side. We have bots already | None | Doesn't come again | Big |  |
+| [x] | [ ] | 45. **Warden** | Holofoil | Once per round, call a melting ray down where you aim | The red lines warn everyone | One more ray | Medium |  |
+| [x] | [ ] | 46. **Death Row** | Holofoil | When you die, you fight on for 5 seconds. Kill someone in that time and you live | None | Longer | Big |  |
+| [x] | [ ] | 47. **Not Guilty** | Purple | The first hit each round goes right through you | None | One more hit | Medium |  |
+| [x] | [ ] | 48. **Blood Moon** | Purple | Wounds you make never stop bleeding by themselves | None | Doesn't come again | Easy | oh my god that is so op lmao  |
+| [x] | [ ] | 49. **Contagious** | Purple | Whoever you kill bursts, and their bones fly like in Bone Bomb. Those kills count too | None | Doesn't come again | Medium |  |
+| [x] | [ ] | 50. **Rat** | Holofoil | A pet rat that runs around and brings you magazines and weapons. It bleeds and dies, and comes back next round | None | One more rat | Big |  |
+
+## Decided
+
+- **The same card twice:** as often as you see it, and it gets stronger. A card that can't get stronger isn't shown again once you have it.
+- **No timer** by default, so nobody is rushed. The host can turn one on. The board shows who is still picking.
+- **Cards combine because they change the same few things:** blood, bones, throws, bullets and speed. A new card should touch at least one of them.
+- **Rarity**, from common to best: White, Green, Red, Orange, Purple, Holofoil. It's the card's border. Holofoil glimmers when it turns, like a rare collectible card.
+- **They look like real cards,** never drawn in chalk. For now they float in front of the board between rounds.
+- **A card has** its title on top, the rarity around the edges, a picture and a description. The description can be lore and doesn't have to say exactly what the card does.
+- **Companions** are always Holofoil. The Rat is the first animal, to try out how they work. Other ideas: a guard dog, a crow and a leech.
+- **Hovering** a card turns it slightly toward the mouse. On a gamepad the right stick turns it, just for fun.
+- **Art:** every card gets its own picture, worked out together with the user, one step at a time.
+- **A card belongs to the player, never to a thing.** A gun you drop is a normal gun for whoever takes it, and their own cards count. What you shot or threw stays yours until it lands, and so does your blood, even on the floor. Your cards can do things to others, but never give them the upgrade.
+- **Another copy adds the same again,** good and bad: Heavy Hands is 2x, 3x, 4x. Getting less of something never reaches zero. Only Buckshot does everything but its extra bullets once.
+- **Steel Toes falls off:** each copy adds half as much as the one before, so it never gets past 3x (`falloff` on `CardData`).
+- **Too fast into a wall:** whoever gets launched into one at 30 units a second or more bursts (`crashSpeed`, and `crash...` on `GoreConfig`). It works for every launch, but only a kick with Steel Toes is that fast now.
+- **Modular:** adding a card is adding an asset to a registry. A card that only changes numbers needs no code, a card that does something new needs one small piece of its own.
+- **Materials:** everything that has a material gets it from one clear definition: how tough it is, how it falls and sounds, what it turns into, and tags like metal or eaten by acid. The idea is from SaltPeter, without its simulation. Reactions only run where something lands.
+
+## How the odds could work
+
+A start, for each of the three cards you're shown:
+
+| White | Green | Red | Orange | Purple | Holofoil |
+| --- | --- | --- | --- | --- | --- |
+| 40% | 25% | 17% | 10% | 6% | 2% |
+
+So about 1 pick in 17 shows a Holofoil.
+
+## How it works
+
+- `PlayerCardController` on each player has the list of his cards. The server gives them out, and every machine knows them, so nothing has to be corrected. They are gone when a new match starts.
+- Whatever uses a number asks `GetStat` for it at that moment, with the normal number from its config. Without cards it gets the same one back.
+- `CardData` has a rarity, whether you can only get it once, and its changes: which number (`StatID`), add, multiply, and whether another copy does it again.
+- **A new card that only changes numbers:** a value in `CardID`, an asset in `ScriptableObjects/Cards`, and a line in `CardRegistry`.
+- **To try cards:** select a player in play mode and press the buttons on `PlayerCardController`. Extra Pint and Fast Clotting count from the next heal or round.
+
+## Working
+
+- [x] Double Dash, Ghost, Double Jump, Greased, Cardio, Extra Pint, Fast Clotting, Steel Toes, Heavy Hands, Impatient, Buckshot, Hollow Points, Switch
+- [x] Checked with none, one and two copies: every number changes as it should, and without cards everything is as before
+- [x] Checked with two players through Relay, with all 13 at once: the same cards on both, and no corrections
+- [ ] Tested by the user
+- [x] Bursting against a wall checked through Relay: the same pieces, bits and blood on both
+- [ ] A sound and a look for the jump in the air
+- [ ] A sound for bursting against a wall
+
+## Order
+
+- [x] Every player gets their own stats, sent by the server
+- [x] `CardData`, `CardID` and `CardRegistry`
+- [ ] Dealing three cards to everyone who lost
+- [ ] The look of a card, drawn first and picked by the user
+- [ ] Picking on the chalkboard between rounds, with the easy cards
+- [x] One definition for each material
+- [ ] Adamantium, Acid Blood and the rest that need materials
+- [ ] The medium and big cards
+- [ ] A picture for every card
+
+## Still to decide
+
+- [x] Which cards we make, from the tables above
+- [x] Which of the rare and overpowered ones: all of them
+- [x] The rarity of each card, and the odds: as in the tables, to be tuned by playing
+- [x] Where the cards show: floating in front of the board for now, until the user has a better idea
+- [x] Can you get the same card twice? Proposal: up to three times, stronger each time
+  - [x] As many times as you see it
+- [x] How long you get to pick. Proposal: 10 seconds, then a random one.
+  - [x] If there is a timer, then it should be opt-out, since this is with friends I don't think a timer is a good idea what if one friendis like "hey imma make some pizza lets wait until the next round" there is no reason IMO to pressure friends
+
+## More Notes
+- I think an upgrade where while you move your mouse around if you throw / shoot the bullet will lightly home towards that so you can "curve" bullets and throws, it should be called spatial targeting
+- Another that might be nice, picking things up is now a range, "kinetic brain" - you can mouse over a pickup instead of walking right to it and press interact to pick it up
+- We need more things that synergize here, like binding of isaac or enter the gungeon etc

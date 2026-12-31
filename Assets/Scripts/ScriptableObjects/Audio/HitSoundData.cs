@@ -9,13 +9,13 @@ public class HitSoundData : ScriptableObject
     [System.Serializable]
     public struct Entry
     {
-        public SurfaceID surface;
+        public MaterialID surface;
         public SoundID sound;
     }
 
     public Entry[] entries;
 
-    public SoundID Get(SurfaceID surface)
+    public SoundID Get(MaterialID surface)
     {
         foreach (Entry entry in entries)
         {

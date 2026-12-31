@@ -6,13 +6,17 @@ public class AttackHitbox : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private ImpactEffect impactPrefab;
-    [SerializeField] private SurfaceRegistry surfaces;
+    [SerializeField] private MaterialRegistry materials;
 
     private const float MergeDistance = 4f; // Units over which the picture moves from the drawn gun onto the real path
 
     private AttackData attack;
     private AttackLookData look;
     private PlayerNetworkController owner;
+    private float wound; // Times the size of its holes
+    private float airResistance;
+    private float muzzleSpeed;
+    private float speed;
     private Vector2 size;
     private float rewindTicks;
     private ContactFilter2D solidFilter;
@@ -22,6 +26,7 @@ public class AttackHitbox : MonoBehaviour
     private float angle;
     private float age;
     private bool isStopped;
+    private bool hasLeftGun;
     private Vector2 hitNormal;
     private Vector2 hitPoint; // On the wall itself, not where the middle of the bullet was
     private Surface hitSurface; // Null when it hit a body
@@ -43,6 +48,11 @@ public class AttackHitbox : MonoBehaviour
         look = attack.look;
         size = (Vector2)attack.size * PixelScale.UnitsPerPixel;
         owner = newOwner;
+        PlayerCardController cards = owner.GetCardController();
+        wound = cards.GetStat(StatID.Bullet_Wound, 1f);
+        airResistance = cards.GetStat(StatID.Bullet_Air_Resistance, attack.airResistance);
+        muzzleSpeed = cards.GetStat(StatID.Bullet_Speed, attack.speed);
+        speed = muzzleSpeed;
         rewindTicks = newRewindTicks;
         direction = aim;
         angle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
@@ -59,6 +69,7 @@ public class AttackHitbox : MonoBehaviour
         muzzle = start + aim * muzzleDistance;
         drawnOffset = drawnMuzzle - muzzle;
         travelled = 0f;
+        hasLeftGun = true;
         lastTravelled = 0f;
         UpdateLook();
     }
@@ -86,7 +97,17 @@ public class AttackHitbox : MonoBehaviour
         }
 
         lastTravelled = travelled;
-        Sweep(attack.speed * Time.fixedDeltaTime);
+        Sweep(speed * Time.fixedDeltaTime);
+    }
+
+    // How fast it still is after flying that far, as a part of what it left the gun with
+    private float GetSpeedLeft(float distance) { return Mathf.Exp(-airResistance * distance); }
+
+    // Twice the speed is four times the energy. The hole gets as much bigger as it's faster, and it goes in as far as its energy takes it
+    private HitForce GetForce()
+    {
+        float share = speed / attack.speed;
+        return new HitForce { power = wound * share, depth = share * share, push = 1f };
     }
 
     private void Sweep(float distance)
@@ -135,16 +156,17 @@ public class AttackHitbox : MonoBehaviour
         if (NetworkManager.Singleton.IsServer) Graze(nearest);
         position += direction * nearest;
         travelled += nearest;
+        if (hasLeftGun) speed = muzzleSpeed * GetSpeedLeft(travelled);
 
         if (nearestPiece != null)
         {
             isStopped = true;
-            nearestPiece.Hit(nearestSegment, nearestCell, position, direction, attack);
+            nearestPiece.Hit(nearestSegment, nearestCell, position, direction, attack, GetForce());
         }
         else if (nearestTarget != null)
         {
             isStopped = true;
-            nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack, HitForce.Normal);
+            nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack, GetForce());
         }
         else if (wall.collider != null)
         {
@@ -185,7 +207,7 @@ public class AttackHitbox : MonoBehaviour
     // A tick after the hit, so the bullet is drawn all the way there first
     private void Finish()
     {
-        if (hitSurface != null) Instantiate(impactPrefab).Play(surfaces.Get(hitSurface.GetID()), look.impactStrength, hitPoint, hitNormal, direction);
+        if (hitSurface != null) Instantiate(impactPrefab).Play(materials.Get(hitSurface.GetID()).impact, look.impactStrength * speed / attack.speed, hitPoint, hitNormal, direction);
         Destroy(gameObject);
     }
 

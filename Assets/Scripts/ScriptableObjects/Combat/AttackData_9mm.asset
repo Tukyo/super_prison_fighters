@@ -28,7 +28,10 @@ MonoBehaviour:
   woundDepth:
     Min: 1
     Max: 2
+  sliceWidth: 0
+  sliceTilt: 18
   speed: 45
+  airResistance: 0.006
   lifetime: 1.5
   solidLayers:
     serializedVersion: 2

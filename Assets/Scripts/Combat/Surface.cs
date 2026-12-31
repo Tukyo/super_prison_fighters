@@ -3,7 +3,7 @@ using UnityEngine;
 // What a piece of the level is made of
 public class Surface : MonoBehaviour
 {
-    [SerializeField] private SurfaceID id = SurfaceID.Metal;
+    [SerializeField] private MaterialID id = MaterialID.Metal;
 
-    public SurfaceID GetID() { return id; }
+    public MaterialID GetID() { return id; }
 }

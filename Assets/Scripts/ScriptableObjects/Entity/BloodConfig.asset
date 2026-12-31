@@ -19,6 +19,7 @@ MonoBehaviour:
   heartBleeding: 300
   severedBleeding: 3
   bleedDuration: 3
+  clothSoak: 4
   burstShare: 0.35
   burstSpeed:
     Min: 5

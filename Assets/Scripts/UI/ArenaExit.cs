@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// The way back to the cells from a fight: cancel, and once more to be sure.
+/// The way back to the cells from a fight: pause, and once more to be sure. The fight goes on, so it never takes the controls away.
 /// </summary>
 public class ArenaExit : MonoBehaviour
 {
@@ -12,12 +12,12 @@ public class ArenaExit : MonoBehaviour
     [Header("Settings")]
     [SerializeField] private float askTime = 2.5f; // Seconds to answer
 
-    private InputAction cancelAction;
+    private InputAction pauseAction;
     private float asksUntil;
 
     void Start()
     {
-        cancelAction = InputManager.Get("UI/Cancel");
+        pauseAction = InputManager.Get("Global/Pause");
         question.SetActive(false);
     }
 
@@ -25,7 +25,7 @@ public class ArenaExit : MonoBehaviour
     {
         bool isAsking = Time.unscaledTime < asksUntil;
         if (question.activeSelf != isAsking) question.SetActive(isAsking);
-        if (!cancelAction.WasPressedThisFrame() || !ConnectionManager.Instance.IsFromMenu()) return;
+        if (!pauseAction.WasPressedThisFrame() || !ConnectionManager.Instance.IsFromMenu()) return;
 
         if (isAsking) ConnectionManager.Instance.GoBackToCells();
         else asksUntil = Time.unscaledTime + askTime;
