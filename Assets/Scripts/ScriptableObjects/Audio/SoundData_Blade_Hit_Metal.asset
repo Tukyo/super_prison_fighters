@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Blade_Hit_Metal
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: f19a04add30762745a5605df2d9b19cd, type: 3}
+  - {fileID: 8300000, guid: 01dac05861eedf646a0aae9811463ed5, type: 3}
+  - {fileID: 8300000, guid: 6f0cdd8784b5c0a4ab7208b1a5525231, type: 3}
+  - {fileID: 8300000, guid: e5eb74ca6d70008498e3c9d098c5943e, type: 3}
+  - {fileID: 8300000, guid: 27aaa0d91264e62479958cf412da1148, type: 3}
+  - {fileID: 8300000, guid: c6539f89c1956ac489cf4d7277f68b33, type: 3}
+  category: 1
+  volume: 0.8
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Voice_Male_Death
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: a32ba2cb7822414489ea3f28e3143872, type: 3}
+  - {fileID: 8300000, guid: 6dc93f3739c9a8a479d3a5381a349284, type: 3}
+  - {fileID: 8300000, guid: d25defae7249dda4d8377ca4186aa504, type: 3}
+  - {fileID: 8300000, guid: c42f02a69ba695c4b879f2f54d089c40, type: 3}
+  - {fileID: 8300000, guid: a63d8eb351c35064d8eef69314662679, type: 3}
+  - {fileID: 8300000, guid: 0f5f6e30dbddb264d850e567ef6de664, type: 3}
+  category: 1
+  volume: 0.3
+  pitch:
+    Min: 0.94
+    Max: 1.06
+  mostAtOnce: 3
+  isLooping: 0
+  isRecord: 0

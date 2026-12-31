@@ -130,6 +130,15 @@ MonoBehaviour:
     elbow: 40
   armSwing: 16
   runElbow: 14
+  twoHandedSwing: 0.35
+  trailFrontArm:
+    upperArm: -96
+    elbow: 4
+  trailBackArm:
+    upperArm: -84
+    elbow: 4
+  trailLean: 24
+  trailAngle: -8
   blendSpeed: 10
   footFollow: 0.5
   headInFrontAngle: 55
@@ -151,6 +160,25 @@ MonoBehaviour:
     frontShift: 0
     backShift: 0
     headShift: 0
+  flyingTurn: 30
+  flyingSpin: 60
+  flying:
+    lean: 34
+    frontLeg:
+      thigh: 84
+      knee: 40
+    backLeg:
+      thigh: 52
+      knee: 66
+    frontArm:
+      upperArm: 96
+      elbow: 24
+    backArm:
+      upperArm: 70
+      elbow: 40
+    frontShift: 0
+    backShift: 0
+    headShift: 1
   snapBack:
     lean: -16
     frontLeg:

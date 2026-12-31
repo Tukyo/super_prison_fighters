@@ -11,8 +11,9 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - `PlayerSoundController` makes steps, jumps, landings and vaults from the movement each machine shows, so nothing is sent. A step sounds when a foot really comes down.
 - `MovementSoundData` has the sounds for one kind of ground. `PlayerSoundConfig` links them to a `SurfaceID`, and has the loudness: sneaking is almost silent, sprinting the loudest. Gore under his feet, or soaked ground, replaces the ground's own sounds.
 - `AudioManager.PlayCollision` is for anything that hits something. A `CollisionSoundData` has a hard and a soft sound, and the speeds it's heard at. What it hits decides which one: the soft surfaces are on `AudioConfig`. For loose matter it's set on its `MatterData`.
-- Punches and kicks are two sounds. The swing is on `MeleeLookData` and starts with the press, so its loudest part has to come when it hits: 0.10 seconds in for a punch, 0.16 for a kick. The hit is on `AttackData`: a `HitSoundData` with a sound for each surface, and it starts right at the impact. A surface that isn't listed is silent.
+- Punches and kicks are two sounds. The swing is on `MeleeLookData` and starts with the press, so its loudest part has to come when it hits: 0.10 seconds in for a punch, 0.16 for a kick. A slow swing starts its sound later: `swingSoundDelay` on `MeleeLookData`, and on `SprintAttackData` for its sprint attack. The hit is on `AttackData`: a `HitSoundData` with a sound for each surface, and it starts right at the impact. A surface that isn't listed is silent.
 - Online, whoever throws a punch hears it land right away on his own machine. Everyone else hears it when they see it.
+- `PlayerVoiceController` is his voice: hurt light, hurt heavy and dying. Each machine picks it from the hits it sees. `PlayerVoiceConfig` has the chances, the pauses and what counts as heavy. One mouth makes one sound, and without a head there's none. A `VoiceData` is one voice; his look decides who has which.
 - The files are in `Assets/Audio`, in a folder for each part of the game. Folders are made when something goes in them.
 - Files and folders are named like everything else: capitals and underscores, general to specific, numbered from `_00`. A sound has the same name as its `SoundData`: `Step_Stone_Run/Step_Stone_Run_00.wav`.
 
@@ -39,7 +40,9 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] Punches and kicks, made by the user: swings, and hits on cloth, flesh, stone and metal, 6 takes each
 - [x] Checked through Relay: in a brawl one player heard 28 hits and the other 27
 - [ ] Volumes of punches and kicks set by ear
-- [ ] Bullets hitting things, voices and the knife. The user has 167 sounds in another project (`websocket_test`)
+- [ ] Bullets hitting things. The user has 167 sounds in another project (`websocket_test`)
+- [x] A male voice: hurt light (4), hurt heavy (5) and dying (6)
+- [ ] The voice tested by the user, and a female one
 - [ ] The menu: title hit, rubble, chalk, lighter, dice
 - [ ] Music in fights
 
@@ -49,4 +52,10 @@ Whatever is still open is silent until the user makes it.
 - [ ] A gun and a magazine landing on stone and on metal
 - [ ] Picking a weapon up, and picking a magazine up
 - [ ] A thrown gun hitting someone
+- [x] Blades (katana, machete, fire axe, shiv), made by the user: one swing for all but the axe, and hits on cloth, flesh, stone and metal, 6 takes each
+- [ ] Blades tested by the user, and their volumes set by ear
+- [x] Blunt weapons (pipe, bat), made by the user: one swing, which the fire axe uses too, and hits on cloth, flesh, stone and metal, 6 takes each
+- [ ] Blunt ones tested by the user. Cloth, stone and metal sound almost the same
+- [x] Brass knuckles use the blunt hits, with the arm swing
+- [ ] Sprint attacks: being fully charged, a heavy whoosh, a big hit, landing on his back. They use their weapon's normal swings and hits for now
 - Throwing uses the arm swing that's already there.

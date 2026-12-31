@@ -17,12 +17,14 @@ MonoBehaviour:
   limb: 1
   reach: 27
   maxAngle: 55
+  fan: 0
   oneLimbSpeed: 1
   windupEnd: 0.1
   strikeStart: 0.16
   strikeEnd: 0.25
   duration: 0.38
   bufferTime: 0.1
+  sprintAttack: {fileID: 11400000, guid: db9d3a9761f86db4c9ff777f4927b947, type: 2}
   isKickingOff: 1
   wallBoost: 3
   wallLift: 8

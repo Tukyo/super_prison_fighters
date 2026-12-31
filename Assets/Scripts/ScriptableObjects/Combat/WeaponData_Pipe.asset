@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1df342444c82cef4b9dcd5bdd6555fbf, type: 3}
+  m_Name: WeaponData_Pipe
+  m_EditorClassIdentifier: 
+  weaponClass: 0
+  icon: {fileID: 11400000, guid: 85c2fb3340d6ed94a9ae72d71ec236d8, type: 2}
+  melee: {fileID: 11400000, guid: 1c6c465a152ad944f8d14d29b866566f, type: 2}
+  attack: {fileID: 0}
+  look: {fileID: 11400000, guid: 31cbe33443304f8478c047c77b76ddcd, type: 2}
+  magazine: {fileID: 0}
+  thrown: {fileID: 11400000, guid: 44359a6186b67ca43964d16bae681e93, type: 2}
+  isSticking: 0
+  handsNeeded: 1
+  fireMode: 1
+  fireInterval: 0.15
+  bulletsPerShot: 1
+  spread: 2
+  kick: 1.5
+  reloadTime: 1.2
+  burstCount: 3
+  burstInterval: 0.05

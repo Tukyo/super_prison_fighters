@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56657cc42705092438e57bff0419589b, type: 3}
+  m_Name: MeleeData_Machete
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: 46db8e03d43da40408c790ec06a87ea8, type: 2}
+  look: {fileID: 11400000, guid: 2b6bb4135f9e76742802fca3dc448df5, type: 2}
+  limb: 0
+  reach: 38
+  maxAngle: 90
+  fan: 12
+  oneLimbSpeed: 1
+  windupEnd: 0.1
+  strikeStart: 0.15
+  strikeEnd: 0.23
+  duration: 0.36
+  bufferTime: 0.1
+  sprintAttack: {fileID: 11400000, guid: dbfd1f4a7c667214ebfbc6413fbf8005, type: 2}
+  isKickingOff: 0
+  wallBoost: 3
+  wallLift: 8

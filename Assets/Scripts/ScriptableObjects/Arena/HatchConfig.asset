@@ -14,20 +14,48 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - item: 0
+    weapon: 2
+    magazine: 0
+    count: 2
+  - item: 0
+    weapon: 4
+    magazine: 0
+    count: 2
+  - item: 0
+    weapon: 3
+    magazine: 0
+    count: 2
+  - item: 0
+    weapon: 5
+    magazine: 0
+    count: 2
+  - item: 0
+    weapon: 6
+    magazine: 0
+    count: 2
+  - item: 0
+    weapon: 7
+    magazine: 0
+    count: 1
+  - item: 0
+    weapon: 8
+    magazine: 0
+    count: 1
+  - item: 0
     weapon: 0
     magazine: 0
-    weight: 3
+    count: 2
   - item: 1
     weapon: 0
     magazine: 0
-    weight: 2
+    count: 3
   - item: 1
     weapon: 0
     magazine: 1
-    weight: 0
+    count: 0
   interval:
-    Min: 10
-    Max: 20
+    Min: 7
+    Max: 14
   warningTime: 1.5
   slowFlash: 0.45
   fastFlash: 0.14
@@ -37,7 +65,6 @@ MonoBehaviour:
   closingTime: 0.56
   releasePoint: 0.6
   warningSound: 27
-  specialWarningSound: -1
   openSound: 28
   closeSound: 29
   dispenseSound: 30

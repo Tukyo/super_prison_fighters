@@ -13,6 +13,8 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         [HideInInspector] _Line ("Line", Float) = 0
         [HideInInspector] _Glint ("Glint", Float) = 0
+        [HideInInspector] _Gleam ("Gleam", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _Blade ("Blade", Vector) = (0, 0, 0, 0)
         [HideInInspector] _LineColor ("Line Color", Color) = (1, 0.89, 0.59, 1)
         _BackShade ("Back Side Shade", Range(0, 1)) = 0.73
         _LampReach ("Lamp Reach", Float) = 0.85
@@ -37,6 +39,7 @@ Shader "Custom/PixelBody_Shader"
             #define FEET_TO_CENTER 22.5
             #define SEGMENT_COUNT 16
             #define HEAD 4
+            #define WEAPON 3
             #define FIRST_BACK_LEG 10
 
             CBUFFER_START(UnityPerMaterial)
@@ -53,6 +56,8 @@ Shader "Custom/PixelBody_Shader"
                 float _Line; // Around something you can pick up
                 float _Glint;
                 float4 _LineColor;
+                float4 _Gleam; // How far down the blade, how many pixels to each side, how bright, and how far its star sticks out
+                float4 _Blade; // Its first row on the canvas, the one after its last, and its middle column
             CBUFFER_END
 
             float _Order[SEGMENT_COUNT]; // Segments, closest to you first; below 0 for none
@@ -165,6 +170,31 @@ Shader "Custom/PixelBody_Shader"
                 return saturate(1 - max(away.x, away.y) * 0.36) * _Glint;
             }
 
+            // Light running along the blade of what he holds
+            float GetGleam(float2 pixel, int segment)
+            {
+                if (_Gleam.z <= 0 || segment != WEAPON) return 0;
+
+                int row = GetCell(pixel, segment).y;
+                if (row < _Blade.x || row >= _Blade.y) return 0;
+
+                float away = abs(row - lerp(_Blade.x, _Blade.y - 1, _Gleam.x));
+                return saturate(1.5 - away / _Gleam.y) * _Gleam.z;
+            }
+
+            // The star on the glint, straight on the screen however he holds it
+            float GetStar(float2 pixel)
+            {
+                if (_Gleam.z <= 0 || _Gleam.w <= 0) return 0;
+
+                float4 pose = _Poses[WEAPON];
+                float2 drawn = float2(_Blade.z, lerp(_Blade.x, _Blade.y - 1, _Gleam.x) + 0.5) - CANVAS_CENTER - pose.zw;
+                float2 middle = float2(pose.x * drawn.x - pose.y * drawn.y, pose.y * drawn.x + pose.x * drawn.y);
+                float2 away = abs(floor(pixel) - floor(middle));
+                if (min(away.x, away.y) > 0.5) return 0;
+                return saturate(1.2 - max(away.x, away.y) / _Gleam.w) * _Gleam.z;
+            }
+
             float3 GetColor(int shade, int segment)
             {
                 float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
@@ -180,6 +210,8 @@ Shader "Custom/PixelBody_Shader"
 
                 float glint = GetGlint(input.positionWS);
                 if (glint > 0) return half4(1, 1, 1, glint);
+                float star = GetStar(pixel);
+                if (star > 0) return half4(1, 1, 1, star);
                 if (shade == 0 && _Line > 0 && IsNextToIt(pixel)) return half4(_LineColor.rgb, _Line);
 
                 int ghostSegment = 0;
@@ -189,18 +221,19 @@ Shader "Custom/PixelBody_Shader"
                 if (shade == 0 && IsSmoke(pixel)) return half4(0.2, 0.2, 0.23, 1);
                 clip(shade - 1);
 
+                float gleam = GetGleam(pixel, segment);
                 float3 color = GetColor(shade, segment);
                 if (ghost != 0 && ghost != shade) color = lerp(color, GetColor(ghost, ghostSegment), _Ghost);
                 float3 lit = SRGBToLinear(color);
                 if (shade == (int)_EmberShade) return half4(lit * (0.6 + 0.8 * abs(sin(_Time.y * 2.3))), 1);
 
                 float amount = LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r;
-                if (amount <= 0) return half4(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1);
+                if (amount <= 0) return half4(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), 1);
 
                 // Keeps the shading of what's under it
                 float3 blood = lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(dot(color, float3(0.3, 0.59, 0.11)) * 1.4));
                 lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
-                return half4(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1);
+                return half4(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), 1);
             }
 
             half4 MaskFragment(Varyings input) : SV_Target

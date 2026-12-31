@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerPoseController poseController;
     [SerializeField] private PlayerVitalsController vitalsController;
     [SerializeField] private PlayerSoundController soundController;
+    [SerializeField] private PlayerVoiceController voiceController;
     [SerializeField] private PlayerNameController nameController;
     [SerializeField] private PlayerMeleeController meleeController;
 
@@ -108,6 +109,7 @@ public class PlayerController : MonoBehaviour
         poseController.Initialize(lookConfig.shoulderHeight);
         vitalsController.Initialize();
         soundController.Initialize();
+        voiceController.Initialize();
         nameController.Initialize();
         meleeController.Initialize();
     }
@@ -196,6 +198,40 @@ public class PlayerController : MonoBehaviour
         move.flinch.isPushedRight = shove.x >= 0f;
     }
 
+    // Server only. Off his feet, and barely steering for a moment
+    public void TakeLaunch(Vector2 velocity, float time, float freeze)
+    {
+        if (IsDead()) return;
+
+        move.velocity = velocity;
+        move.push = 0f;
+        move.launchTimer = time;
+        move.freezeTimer = freeze;
+        move.isCrouched = false;
+        move.playerState = PlayerState.Jumping;
+        move.hasJumped = false;
+        move.coyoteTimer = 0f;
+        move.melee.Stop();
+    }
+
+    // Server only. Any hit does that
+    public void BreakCharge()
+    {
+        if (move.melee.isCharging) move.melee.Stop();
+    }
+
+    // Nothing he presses counts while he's in the middle of a sprint attack
+    private PlayerInputState Hold(PlayerInputState input)
+    {
+        input.move = 0f;
+        input.climb = 0f;
+        input.isJumpPressed = false;
+        input.isJumpHeld = true; // Otherwise he falls sooner
+        input.isCrouchHeld = false;
+        input.isSprintHeld = false;
+        return input;
+    }
+
     #region MOVEMENT
     public void SetMoveState(PlayerMoveState newState) { move = newState; }
 
@@ -215,10 +251,17 @@ public class PlayerController : MonoBehaviour
     /// </summary>
     public void Simulate(PlayerInputState input)
     {
-        move.aim = input.aim;
+        move.aim = move.melee.isSprintAttack ? GetSprintAim() : input.aim;
         if (IsDead()) return;
 
         float deltaTime = Time.fixedDeltaTime;
+        if (move.freezeTimer > 0f)
+        {
+            move.freezeTimer -= deltaTime;
+            return;
+        }
+
+        if (move.melee.isLocked) input = Hold(input);
         Vector2 position = move.position;
         PlayerState lastState = move.playerState;
         if (input.isJumpPressed) move.jumpBufferTimer = config.jumpBufferTime;
@@ -303,6 +346,13 @@ public class PlayerController : MonoBehaviour
     {
         if (move.wallJumpLockTimer > 0f) return;
 
+        if (move.launchTimer > 0f)
+        {
+            float steering = config.airAcceleration * config.launchSteering * Mathf.Abs(input.move);
+            move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * config.jogSpeed, steering * deltaTime);
+            return;
+        }
+
         if (move.isCrouched && move.playerState == PlayerState.Sliding)
         {
             move.velocity.x = Mathf.MoveTowards(move.velocity.x, 0f, config.slideFriction * deltaTime);
@@ -328,7 +378,10 @@ public class PlayerController : MonoBehaviour
         move.velocity.x = Mathf.MoveTowards(move.velocity.x, input.move * GetTopSpeed(input), acceleration * deltaTime);
     }
 
-    private bool CanSprint(PlayerInputState input) { return input.isSprintHeld && !move.isSpent && move.HasBothLegs(); }
+    // He faces where he's going
+    private Vector2 GetSprintAim() { return move.melee.isRight ? Vector2.right : Vector2.left; }
+
+    private bool CanSprint(PlayerInputState input) { return input.isSprintHeld && !move.isSpent && !move.melee.isSprintStopped && move.HasBothLegs(); }
 
     private float GetTopSpeed(PlayerInputState input)
     {
@@ -414,6 +467,7 @@ public class PlayerController : MonoBehaviour
         move.jumpBufferTimer -= deltaTime;
         move.wallJumpLockTimer -= deltaTime;
         move.ledgeCooldownTimer -= deltaTime;
+        move.launchTimer = move.IsGrounded() ? 0f : move.launchTimer - deltaTime;
         move.wallSpeedTimer -= deltaTime;
         if (move.wallSpeedTimer <= 0f) move.wallSpeed = 0f;
         move.flinch.timer = Mathf.Max(0f, move.flinch.timer - deltaTime);
@@ -425,7 +479,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryGrabLedge(PlayerInputState input, Vector2 position)
     {
-        bool isBusy = move.IsGrounded() || move.isCrouched || input.isCrouchHeld || input.climb < -LedgeInput;
+        bool isBusy = move.IsGrounded() || move.melee.isLocked || move.launchTimer > 0f || move.isCrouched || input.isCrouchHeld || input.climb < -LedgeInput;
         bool isWaiting = move.ledgeCooldownTimer > 0f || move.wallJumpLockTimer > 0f;
         if (isBusy || isWaiting) return;
 
@@ -703,11 +757,14 @@ public class PlayerController : MonoBehaviour
     public void UpdateLook(float correctionSmoothing)
     {
         shownOffset *= Mathf.Exp(-correctionSmoothing * Time.deltaTime);
+        Vector2 shownAim = move.melee.isSprintAttack ? GetSprintAim() : aim;
         pixelBody.transform.localPosition = shownOffset;
         vitalsController.UpdateVitals(move);
-        meleeController.UpdateLook(move, aim, poseController);
-        poseController.UpdatePose(move, aim, wallSide, vitalsController);
+        meleeController.UpdateLook(move, shownAim, poseController);
+        poseController.UpdatePose(move, shownAim, wallSide, vitalsController);
+        meleeController.ShowWallTouch(poseController);
         soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);
+        voiceController.UpdateVoice(move, look, pixelBody);
         pixelBody.SetVisible(!IsDead());
         nameController.UpdateName(pixelBody.transform.position, GetShapeSize(move.isCrouched).y / PixelScale.UnitsPerPixel, !IsDead());
         if (IsDead() && !wasDead) OnAnyoneDied?.Invoke();

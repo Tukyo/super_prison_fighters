@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Blade_Swing
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: b9be8efc88e6bbc4a98acc7edbdf66b1, type: 3}
+  - {fileID: 8300000, guid: 297717ff7f255b6449898de5d7d46244, type: 3}
+  - {fileID: 8300000, guid: d20538f25ab272a449b362846ad82388, type: 3}
+  - {fileID: 8300000, guid: cbf50dc7ebcab144da6ef20414bdfc37, type: 3}
+  - {fileID: 8300000, guid: 1c5b278f834d19c4f95712301f00bf7d, type: 3}
+  - {fileID: 8300000, guid: 47757b27682dd664c9bd557572a8f31c, type: 3}
+  category: 1
+  volume: 0.5
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

@@ -11,6 +11,8 @@ public class AttackData : ScriptableObject
     public IntRange woundSize = new(4, 6); // Pixels across
     public IntRange woundReach = new(0, 4); // Pixels it goes in before it tears
     public IntRange woundDepth = new(1, 2); // Layers torn at its middle; one less around the edge
+    public int sliceWidth; // For blades: a cut this thin and as long as the wound size, instead of a hole. 0 for a hole
+    public float sliceTilt = 18f; // Degrees it can go off to either side
     public float speed = 45f; // Units per second
     public float lifetime = 1.5f;
     public LayerMask solidLayers; // What stops it; players are always checked

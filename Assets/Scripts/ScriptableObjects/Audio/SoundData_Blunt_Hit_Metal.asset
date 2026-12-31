@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Blunt_Hit_Metal
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 958091935ee322347848d2c1ba8486ea, type: 3}
+  - {fileID: 8300000, guid: 7b4b422b6676c7145a5a4195d1205b59, type: 3}
+  - {fileID: 8300000, guid: 64b621d5f7da4f84fb73edc38c0ea751, type: 3}
+  - {fileID: 8300000, guid: c9f23aebe7c3fe74a8ebace763088757, type: 3}
+  - {fileID: 8300000, guid: 62491249366037b459fa8dc6fb848fe5, type: 3}
+  - {fileID: 8300000, guid: 44b8643680d84de4fb1e727f9ee81cc2, type: 3}
+  category: 1
+  volume: 0.6
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

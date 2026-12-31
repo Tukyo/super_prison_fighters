@@ -23,10 +23,14 @@ public class HatchManager : NetworkBehaviour
 
     // Server only
     private readonly List<Delivery> deliveries = new();
+    private readonly List<HatchEntry> pool = new(); // What's still to come, in order
+    private HatchEntry lastEntry;
+    private bool hasLastEntry;
     private float timeLeft;
     private bool isRunning;
 
     public int GetHatchCount() { return hatches.Length; }
+    public int GetPoolCount() { return pool.Count; }
     public string GetHatchName(int index) { return hatches[index].name; }
 
     public override void OnNetworkSpawn()
@@ -36,9 +40,12 @@ public class HatchManager : NetworkBehaviour
     }
 
     #region SERVER
+    // Every round gets a new pool
     public void StartTimer()
     {
         isRunning = true;
+        hasLastEntry = false;
+        FillPool();
         timeLeft = config.interval.GetRandom();
     }
 
@@ -75,12 +82,32 @@ public class HatchManager : NetworkBehaviour
 
     public void Open(int index)
     {
-        if (hatches[index].IsBusy()) return;
+        if (hatches[index].IsBusy() || pool.Count == 0) return;
 
-        HatchEntry entry = config.PickEntry();
+        HatchEntry entry = TakeFromPool();
         bool isSpecial = entry.item == HatchItem.Weapon && weapons.Get(entry.weapon).weaponClass == WeaponClass.Special;
         deliveries.Add(new Delivery { hatch = hatches[index], entry = entry, time = Time.time + config.GetReleaseTime() });
         OpenRpc(index, isSpecial);
+    }
+
+    private void FillPool()
+    {
+        pool.Clear();
+        foreach (HatchEntry entry in config.entries)
+        {
+            for (int i = 0; i < entry.count; i++) pool.Insert(Random.Range(0, pool.Count + 1), entry);
+        }
+    }
+
+    // The next one that isn't the same as the last, if there is any
+    private HatchEntry TakeFromPool()
+    {
+        int index = hasLastEntry ? pool.FindIndex(entry => !entry.IsSame(lastEntry)) : 0;
+        index = Mathf.Max(0, index);
+        lastEntry = pool[index];
+        hasLastEntry = true;
+        pool.RemoveAt(index);
+        return lastEntry;
     }
 
     private void Deliver(int index)

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Blunt_Swing
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c0f7f67624f67fd4ebdaac5660193652, type: 3}
+  - {fileID: 8300000, guid: 2aaec5da9ad9c3644963d8060f6ae4a7, type: 3}
+  - {fileID: 8300000, guid: c8c6d0fd51f63314e8aa1f720e706bd0, type: 3}
+  - {fileID: 8300000, guid: 7a6d545afa5659041afc4cbe8360c5a5, type: 3}
+  - {fileID: 8300000, guid: 93ce3fc9cab647e4db6058107c2697bb, type: 3}
+  - {fileID: 8300000, guid: affabdcdac61eea4c8b203c5c17b4c65, type: 3}
+  category: 1
+  volume: 0.45
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

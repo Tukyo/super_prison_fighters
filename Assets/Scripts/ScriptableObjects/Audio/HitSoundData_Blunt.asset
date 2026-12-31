@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93b5dcb9391b6474297803baf79a815f, type: 3}
+  m_Name: HitSoundData_Blunt
+  m_EditorClassIdentifier: 
+  entries:
+  - surface: 3
+    sound: 37
+  - surface: 4
+    sound: 38
+  - surface: 1
+    sound: 39
+  - surface: 0
+    sound: 40

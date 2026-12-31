@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54b4e77bac65e03478f8601b0b4ecb0e, type: 3}
+  m_Name: WeaponLookData_Fire_Axe
+  m_EditorClassIdentifier: 
+  parts:
+  - id: 4
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 13
+      y: 5
+      width: 13
+      height: 17
+    pixels: 0000000001010000000000000000000000010100000000000000000000000403000000000000000000000004030000000000000000000000040300000000000000000000000401000000000000000000000004030000000000000000000000040300000000000000000000000403000000000000000000000004010000000000000000000000040300000000000000000000000403000000000000000000000004030000000000000000000000040300000000000000000000000401000000000000000000000004030000000000000000000000040300000000000000
+  - id: 6
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 13
+      y: 22
+      width: 13
+      height: 9
+    pixels: 000000000403000000000a0c00000000000403000000060a0c0c000000000403000006060a0c0c000007070606060606060a0c0c0b0a07070606060606060a0c0c000007070606060606060a0c0c000000070606060706060a0c0c000000000403000007060a0c0c000000000000000000070b0c00
+  colors:
+  - dark: {r: 0.2901961, g: 0.14117648, b: 0.07058824, a: 1}
+    mid: {r: 0.2901961, g: 0.14117648, b: 0.07058824, a: 1}
+    light: {r: 0.47843137, g: 0.23921569, b: 0.10980392, a: 1}
+    bright: {r: 0.6509804, g: 0.3529412, b: 0.16470589, a: 1}
+  - dark: {r: 0.3529412, g: 0.05882353, b: 0.07058824, a: 1}
+    mid: {r: 0.6117647, g: 0.10980392, b: 0.10980392, a: 1}
+    light: {r: 0.78431374, g: 0.19607843, b: 0.16470589, a: 1}
+    bright: {r: 0.89411765, g: 0.3764706, b: 0.29803923, a: 1}
+  - dark: {r: 0.2784314, g: 0.3019608, b: 0.35686275, a: 1}
+    mid: {r: 0.49803922, g: 0.53333336, b: 0.6, a: 1}
+    light: {r: 0.6666667, g: 0.7058824, b: 0.76862746, a: 1}
+    bright: {r: 0.8862745, g: 0.9098039, b: 0.9411765, a: 1}
+  floorLook: {fileID: 0}
+  grip: {x: 17.5, y: 10.5}
+  restAngle: 112
+  runAngle: 42
+  guardAngle: 75
+  secondGrip: 5
+  slideTime: 0.07
+  muzzleDistance: 21
+  shotSound: -1
+  emptySound: -1
+  reloadStartSound: -1
+  reloadEndSound: -1
+  shell: {fileID: 0}
+  shellDistance: 15
+  shellSpeed:
+    Min: 5
+    Max: 12
+  shellTilt: 25
+  shellSpread: 35
+  recoilPush:
+    Min: 2
+    Max: 3
+  recoilRise:
+    Min: 6
+    Max: 11
+  recoilRecoverSpeed: 16
+  flashColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  flashLength:
+    Min: 8
+    Max: 12
+  flashHeight:
+    Min: 5
+    Max: 8
+  flashDuration: 0.05

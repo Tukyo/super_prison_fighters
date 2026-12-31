@@ -8,7 +8,7 @@ public struct LegPose
 
     public static LegPose Blend(LegPose from, LegPose to, float amount)
     {
-        return new LegPose { thigh = Mathf.Lerp(from.thigh, to.thigh, amount), knee = Mathf.Lerp(from.knee, to.knee, amount) };
+        return new LegPose { thigh = Mathf.LerpUnclamped(from.thigh, to.thigh, amount), knee = Mathf.LerpUnclamped(from.knee, to.knee, amount) };
     }
 }
 
@@ -20,7 +20,7 @@ public struct ArmPose
 
     public static ArmPose Blend(ArmPose from, ArmPose to, float amount)
     {
-        return new ArmPose { upperArm = Mathf.Lerp(from.upperArm, to.upperArm, amount), elbow = Mathf.Lerp(from.elbow, to.elbow, amount) };
+        return new ArmPose { upperArm = Mathf.LerpUnclamped(from.upperArm, to.upperArm, amount), elbow = Mathf.LerpUnclamped(from.elbow, to.elbow, amount) };
     }
 }
 
@@ -36,6 +36,29 @@ public struct BodyPose
     public int frontShift; // Pixels a shoulder goes forward
     public int backShift;
     public int headShift; // Pixels forward
+
+    public static BodyPose Blend(BodyPose from, BodyPose to, float amount)
+    {
+        return new BodyPose
+        {
+            lean = Mathf.LerpUnclamped(from.lean, to.lean, amount),
+            frontLeg = LegPose.Blend(from.frontLeg, to.frontLeg, amount),
+            backLeg = LegPose.Blend(from.backLeg, to.backLeg, amount),
+            frontArm = ArmPose.Blend(from.frontArm, to.frontArm, amount),
+            backArm = ArmPose.Blend(from.backArm, to.backArm, amount),
+            frontShift = Mathf.RoundToInt(Mathf.Lerp(from.frontShift, to.frontShift, amount)),
+            backShift = Mathf.RoundToInt(Mathf.Lerp(from.backShift, to.backShift, amount)),
+            headShift = Mathf.RoundToInt(Mathf.Lerp(from.headShift, to.headShift, amount))
+        };
+    }
+}
+
+// What a wall does to it
+public enum SwingState
+{
+    None,
+    Sliding, // Goes on along the wall
+    Stopping // Stays where it hit
 }
 
 // How much of a pose shows, from 0 to 1 for each part
@@ -50,6 +73,12 @@ public struct PoseLayer
     public float backHandTurn;
     public float frontSole; // 1 keeps the sole square to the shin, for a kick
     public float backSole;
+    public bool isMovingItem; // What he holds in his fist, too
+    public float itemAngle; // Degrees between his forearm and the item
+    public float turn; // Degrees his whole body turns back
+    public int sink; // Pixels lower, when he's turned and on the ground
+    public bool isTurnedAround; // Faces the other way for a moment
+    public SwingState swing; // Of what he holds
 }
 
 [CreateAssetMenu(fileName = "PlayerPoseConfig", menuName = "Scriptable Objects/Entity/Player/PlayerPoseConfig")]
@@ -144,6 +173,13 @@ public class PlayerPoseConfig : ScriptableObject
     public ArmPose airBackArm = new() { upperArm = 42f, elbow = 40f };
     public float armSwing = 42f; // Degrees each way, opposite to the legs
     public float runElbow = 80f;
+    [Range(0f, 1f)] public float twoHandedSwing = 0.35f; // Part of that with something heavy in both hands
+
+    [Header("Sprinting Like A Ninja")]
+    public ArmPose trailFrontArm = new() { upperArm = -96f, elbow = 4f };
+    public ArmPose trailBackArm = new() { upperArm = -84f, elbow = 4f };
+    public float trailLean = 24f; // Degrees further forward than he already leans
+    public float trailAngle = -8f; // Degrees between his forearm and the weapon
 
     [Header("Feel")]
     public float blendSpeed = 18f; // How fast one pose turns into the next; higher is faster
@@ -159,6 +195,19 @@ public class PlayerPoseConfig : ScriptableObject
         backLeg = new LegPose { thigh = -16f, knee = 16f },
         frontArm = new ArmPose { upperArm = 22f, elbow = 112f },
         backArm = new ArmPose { upperArm = 48f, elbow = 92f }
+    };
+
+    [Header("Sent Flying")]
+    public float flyingTurn = 30f; // Degrees he tips over, away from the hit
+    public float flyingSpin = 60f; // Degrees per second on top
+    public BodyPose flying = new()
+    {
+        lean = 34f, // Folded around the hit
+        frontLeg = new LegPose { thigh = 84f, knee = 40f },
+        backLeg = new LegPose { thigh = 52f, knee = 66f },
+        frontArm = new ArmPose { upperArm = 96f, elbow = 24f },
+        backArm = new ArmPose { upperArm = 70f, elbow = 40f },
+        headShift = 1
     };
 
     [Header("Getting Hit")]

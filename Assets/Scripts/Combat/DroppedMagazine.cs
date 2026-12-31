@@ -10,8 +10,9 @@ public class DroppedMagazine : DroppedObject
 
     private MagazineKind kind;
 
-    protected override PixelBodyData GetLook() { return inventory.Get(kind).floorBody; }
-    protected override PixelBodyData GetShape() { return GetLook(); }
+    protected override ItemLookData GetLook() { return inventory.Get(kind).floorLook; }
+    protected override ItemDrawing GetDrawing() { return GetLook().GetDrawing(false, true); }
+    protected override ItemDrawing GetShape() { return GetDrawing(); }
     protected override bool IsGlinting() { return true; }
 
     /// <summary>

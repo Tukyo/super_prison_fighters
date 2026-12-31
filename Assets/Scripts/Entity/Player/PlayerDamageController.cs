@@ -11,10 +11,12 @@ public struct WoundData : INetworkSerializable
     public byte size; // Pixels across
     public byte depth; // 0 only takes what sticks out past his body
     public ushort seed; // Its ragged edge
+    public byte sliceWidth; // 0 for a hole, otherwise it's a straight cut and the size is its length
+    public byte sliceAngle; // In the drawing: 256 steps for half a turn
 
     private const byte GrazeSize = 3;
 
-    public static WoundData Create(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack)
+    public static WoundData Create(PixelBody body, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, float power)
     {
         cell = body.PushCell(pose, cell, segment, direction, attack.woundReach.GetRandom());
 
@@ -23,11 +25,36 @@ public struct WoundData : INetworkSerializable
             segment = segment,
             x = (byte)cell.x,
             y = (byte)cell.y,
-            size = (byte)attack.woundSize.GetRandom(),
+            size = (byte)Mathf.Min(255f, attack.woundSize.GetRandom() * power),
             depth = (byte)attack.woundDepth.GetRandom(),
+            sliceWidth = (byte)Mathf.RoundToInt(attack.sliceWidth * power),
+            sliceAngle = GetSliceAngle(pose, segment, direction, attack.sliceTilt),
             seed = (ushort)Random.Range(0, ushort.MaxValue)
         };
     }
+
+    // Straight through him, the way it was swung
+    private static byte GetSliceAngle(PixelPose pose, BodySegment segment, Vector2 direction, float tilt)
+    {
+        Vector2 way = PixelBody.TurnIntoDrawing(pose, segment, direction);
+        float angle = Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg + Random.Range(-tilt, tilt);
+        return (byte)(Mathf.RoundToInt(Mathf.Repeat(angle, 180f) / 180f * 256f) % 256);
+    }
+
+    // From the middle of the wound to a pixel
+    public readonly float GetDistance(int pixelX, int pixelY)
+    {
+        Vector2 way = new(pixelX - x, pixelY - y);
+        if (sliceWidth == 0) return way.magnitude;
+
+        float angle = sliceAngle / 256f * Mathf.PI;
+        Vector2 line = new(Mathf.Cos(angle), Mathf.Sin(angle));
+        float beyond = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(way, line)) - size * 0.5f);
+        float across = way.x * line.y - way.y * line.x;
+        return new Vector2(beyond, across).magnitude;
+    }
+
+    public readonly float GetRadius() { return (sliceWidth == 0 ? size : sliceWidth) * 0.5f; }
 
     public static WoundData CreateGraze(BodySegment segment, Vector2Int cell)
     {
@@ -42,7 +69,18 @@ public struct WoundData : INetworkSerializable
         serializer.SerializeValue(ref size);
         serializer.SerializeValue(ref depth);
         serializer.SerializeValue(ref seed);
+        serializer.SerializeValue(ref sliceWidth);
+        if (sliceWidth > 0) serializer.SerializeValue(ref sliceAngle);
     }
+}
+
+// What a bigger hit adds to an attack
+public struct HitForce
+{
+    public float power; // Times the damage
+    public Vector2 launch; // Speed he flies off with. Zero leaves it to the attack
+
+    public static readonly HitForce Normal = new() { power = 1f };
 }
 
 // What a body has lost for good, until it respawns
@@ -76,6 +114,7 @@ public class PlayerDamageController : NetworkBehaviour
     private HealthController healthController;
     private PlayerController playerController;
     private PlayerWeaponController weaponController; // Null when unarmed
+    private PlayerVoiceController voiceController;
     private Vector2 lastThrow;
     private BodyBlood blood; // Server only
     private byte[] stainsOnJoin; // The blood on him, until his wounds are torn
@@ -87,6 +126,7 @@ public class PlayerDamageController : NetworkBehaviour
     {
         healthController = GetComponent<HealthController>();
         playerController = GetComponent<PlayerController>();
+        voiceController = GetComponent<PlayerVoiceController>();
         bool isUnarmed = TryGetComponent(out PlayerDummyController dummy) && !dummy.IsArmed();
         if (!isUnarmed) weaponController = GetComponent<PlayerWeaponController>();
 
@@ -138,22 +178,25 @@ public class PlayerDamageController : NetworkBehaviour
     /// <summary>
     /// Tears the body at the pixel a bullet hit. Only the server's copy counts.
     /// </summary>
-    public void HitBody(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack)
+    public void HitBody(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, HitForce force)
     {
         if (!IsServer) return;
 
+        playerController.BreakCharge();
+        lastThrow = force.launch != Vector2.zero ? force.launch / config.deathThrow : direction * attack.pieceThrow.GetRandom();
+
         if (attack.isBlunt)
         {
-            Bruise(pose, segment, cell, direction, attack);
+            Bruise(pose, segment, cell, direction, attack, force);
             return;
         }
 
-        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
+        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force.power);
         List<PiecePixel[]> loose = AddWound(wound, out TornPixels torn);
         SendWoundRpc(wound);
+        voiceController.TakeWound(wound);
         MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction);
 
-        lastThrow = direction * attack.pieceThrow.GetRandom();
         bool isCutInHalf = false;
         Vector2 velocity = playerController.GetMoveState().velocity;
         int rest = pixelBody.CountAllShown();
@@ -182,13 +225,13 @@ public class PlayerDamageController : NetworkBehaviour
     }
 
     // Nothing comes off but his hat and mask. He spits out blood, or loses it where he was already open
-    private void Bruise(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack)
+    private void Bruise(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, HitForce force)
     {
         bool isHead = segment == BodySegment.Head;
         bool isOpen = pixelBody.IsOpenNear(segment, cell, OpenWoundReach);
         if (isHead && !pixelBody.IsHeadgearOff()) Graze(segment, cell, direction);
 
-        float volume = attack.bluntBleeding;
+        float volume = attack.bluntBleeding * force.power;
         if (isHead) volume *= attack.headBleeding;
         if (isOpen) volume *= attack.woundBleeding;
 
@@ -197,7 +240,6 @@ public class PlayerDamageController : NetworkBehaviour
         Vector2 velocity = playerController.GetMoveState().velocity;
         blood.Spit(pixelBody, pixelBody.GetPose(), from, isOpen ? cell : Mouth, isOpen ? -direction : ahead, volume, pixelBody.transform.position, velocity);
 
-        lastThrow = direction * attack.pieceThrow.GetRandom();
         playerController.TakeHit(direction * attack.push, !isHead && attack.isFoldingOver);
         UpdateHealth();
     }
@@ -284,8 +326,7 @@ public class PlayerDamageController : NetworkBehaviour
         if (IsUseless(BodySegment.Thigh_Back) || IsUseless(BodySegment.Shin_Back) || IsUseless(BodySegment.Foot_Back)) losses |= BodyLoss.Back_Leg;
 
         playerController.SetLosses(losses);
-        bool hasNoHands = (losses & (BodyLoss.Front_Hand | BodyLoss.Back_Hand)) == (BodyLoss.Front_Hand | BodyLoss.Back_Hand);
-        if (hasNoHands && weaponController != null) weaponController.Drop(Vector2.zero);
+        if (weaponController != null) weaponController.DropWithoutHands();
     }
 
     // Server only. The whole body, limbs included
@@ -305,7 +346,11 @@ public class PlayerDamageController : NetworkBehaviour
 
     // Everyone's body loses the same pixels; the pieces themselves come from the server
     [Rpc(SendTo.NotServer)]
-    private void SendWoundRpc(WoundData wound) { AddWound(wound, out _); }
+    private void SendWoundRpc(WoundData wound)
+    {
+        AddWound(wound, out _);
+        voiceController.TakeWound(wound);
+    }
 
     [Rpc(SendTo.NotServer)]
     private void SendHealRpc() { ClearWounds(); }

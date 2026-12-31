@@ -46,12 +46,13 @@
 - [x] **15.** Dummies for testing alone, from the Inspector or with F1 to F5 (standing, moving, fighting, you can't die, clear)
 - [x] **16.** shell-casings
 - [x] **17.** blood should drip from ledges once it seaps all the way through a platform
-- [x] **18.** Customization, with its own screen in the menu
+- [x] **18.** Customization, with its own  screen in the menu
 - [x] **19.** Prison arena, real light and time of day
 - [x] **20.** Start screen: title, your cell as the menu, joining with a code, and a lobby
 - [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc)
 - [x] **22.** Names above the players, gone while they are dead
 - [ ] **23.** grebling / detail pass like we did for the hatch
+- [ ] **24.** need a "customize weapons" section on steam, with a gif grid of every weapon cycling through its customization
 
 ## Bugs
 

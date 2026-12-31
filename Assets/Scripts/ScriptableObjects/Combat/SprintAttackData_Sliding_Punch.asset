@@ -1,0 +1,253 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d549926546f8184188019590501d83e, type: 3}
+  m_Name: SprintAttackData_Sliding_Punch
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: 545d2fd6c17b665489189a822dc674a9, type: 2}
+  minTime: 0.2
+  chargeTime: 0.35
+  holdTime: 0.6
+  chargeExertion: 0.12
+  releaseExertion: 0.1
+  power:
+    Min: 1.2
+    Max: 2.3
+  launchSpeed:
+    Min: 9
+    Max: 20
+  launchAngle: 28
+  launchTime: 0.5
+  freezeTime:
+    Min: 0.05
+    Max: 0.12
+  lunge:
+    Min: 9
+    Max: 13
+  lift:
+    Min: 0
+    Max: 0
+  lungeTime: 0.12
+  friction: 60
+  isPassingThrough: 0
+  recoil: {x: 1, y: 0}
+  reach: 30
+  heights: 0700000001000000
+  strikeStart: 0.07
+  strikeEnd: 0.22
+  duration: 0.45
+  missTime: 0.35
+  charge:
+    time: 0
+    pose:
+      lean: 20
+      frontLeg:
+        thigh: 0
+        knee: 0
+      backLeg:
+        thigh: 0
+        knee: 0
+      frontArm:
+        upperArm: -78
+        elbow: 112
+      backArm:
+        upperArm: 70
+        elbow: 70
+      frontShift: -2
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  poses:
+  - time: 0
+    pose:
+      lean: 10
+      frontLeg:
+        thigh: 80
+        knee: 92
+      backLeg:
+        thigh: -26
+        knee: 40
+      frontArm:
+        upperArm: -88
+        elbow: 118
+      backArm:
+        upperArm: 78
+        elbow: 56
+      frontShift: -3
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.045
+    pose:
+      lean: 16
+      frontLeg:
+        thigh: 66
+        knee: 62
+      backLeg:
+        thigh: -38
+        knee: 26
+      frontArm:
+        upperArm: -50
+        elbow: 116
+      backArm:
+        upperArm: 50
+        elbow: 60
+      frontShift: -1
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.08
+    pose:
+      lean: 32
+      frontLeg:
+        thigh: 58
+        knee: 66
+      backLeg:
+        thigh: -48
+        knee: 14
+      frontArm:
+        upperArm: 92
+        elbow: 2
+      backArm:
+        upperArm: -50
+        elbow: 60
+      frontShift: 6
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.16
+    pose:
+      lean: 36
+      frontLeg:
+        thigh: 64
+        knee: 72
+      backLeg:
+        thigh: -52
+        knee: 12
+      frontArm:
+        upperArm: 96
+        elbow: 0
+      backArm:
+        upperArm: -62
+        elbow: 50
+      frontShift: 7
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.3
+    pose:
+      lean: 33
+      frontLeg:
+        thigh: 62
+        knee: 70
+      backLeg:
+        thigh: -50
+        knee: 14
+      frontArm:
+        upperArm: 94
+        elbow: 0
+      backArm:
+        upperArm: -56
+        elbow: 52
+      frontShift: 6
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.45
+    pose:
+      lean: 26
+      frontLeg:
+        thigh: 56
+        knee: 64
+      backLeg:
+        thigh: -42
+        knee: 20
+      frontArm:
+        upperArm: 72
+        elbow: 36
+      backArm:
+        upperArm: -10
+        elbow: 60
+      frontShift: 3
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.62
+    pose:
+      lean: 17
+      frontLeg:
+        thigh: 44
+        knee: 52
+      backLeg:
+        thigh: -30
+        knee: 22
+      frontArm:
+        upperArm: 42
+        elbow: 66
+      backArm:
+        upperArm: 36
+        elbow: 76
+      frontShift: 1
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  - time: 0.8
+    pose:
+      lean: 8
+      frontLeg:
+        thigh: 30
+        knee: 36
+      backLeg:
+        thigh: -18
+        knee: 20
+      frontArm:
+        upperArm: 16
+        elbow: 50
+      backArm:
+        upperArm: 24
+        elbow: 60
+      frontShift: 0
+      backShift: 0
+      headShift: 0
+    turn: 0
+    sink: 0
+    itemAngle: 0
+    isTurnedAround: 0
+  hitPoses: []
+  isTrailOnFeet: 0
+  trailColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  isGleaming: 0

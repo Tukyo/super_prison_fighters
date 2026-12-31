@@ -17,6 +17,7 @@ public class WeaponHandlingConfig : ScriptableObject
     public float dangerousSpeed = 8f; // It only hurts while it's faster than this
     public float bounceOff = 0.25f; // Speed it keeps after hitting someone
     public float bounceLift = 6f;
+    public int stickDepth = 4; // Pixels a blade goes into him
 
     [Header("Dropping")]
     public float dropLift = 3f;

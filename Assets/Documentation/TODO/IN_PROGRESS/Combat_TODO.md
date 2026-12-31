@@ -37,7 +37,7 @@ Everyone starts with empty hands now, dummies too. The pistol is still there: se
 - `PlayerMeleeController` runs punches and kicks as part of the tick, so they are predicted. The server decides the hits, on the exact pixel, rewound to what the attacker saw. One swing hits everyone once.
 - One punch or kick per click. Only the newest press counts, and only if it comes at most 0.1 seconds before he's ready (`Buffer Time` on `MeleeData`), so nothing goes off late. Limbs take turns, and only the ones he still has. With one hand he punches slower.
 - **Blunt attacks never cut.** He loses blood out of his mouth, or out of an open wound if that's where he's hit, which costs more. The head costs more too, and loses hat and mask. Cutting is what weapons are for.
-- Hits shove him and show for a moment, but never take control away.
+- Hits shove him and show for a moment, but never take control away. Only a sprint attack does: he flies, and barely steers for half a second.
 - The kick works with anything in his hands: right mouse button or left trigger.
 - Kicking a wall turns his speed around and adds 3. He can be up to 0.1 seconds late. Speed above sprinting fades by 1 a second while he keeps going that way, so going from wall to wall gets faster and faster. There's no limit yet.
 - His fists stay up for a moment after a punch. Otherwise his arms hang, and swing while he runs.
@@ -78,22 +78,53 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [x] Sign and belt drawn first and approved: "love all of that" (`Tools/Art/Inventory`)
 - [x] Hatches and the gun on the floor drawn first and approved: "10x better"
 - [x] Picking up, swapping, dropping and throwing: E or Y picks up, Q or the right bumper throws. The settings are in `WeaponHandlingConfig`
-- [x] Hatches: `HatchManager` decides, `ArenaHatch` shows it, `HatchConfig` has the timing and what comes out. Its Inspector opens any of them right away
+- [x] Hatches: `HatchManager` decides, `ArenaHatch` shows it, `HatchConfig` has the timing and what comes out. Its Inspector opens any of them right away and gives you any item; F6 and F7 go through all weapons
 - [x] Checked: a gun keeps its bullets, its missing magazine and its blood, whoever has it. A thrown one hurts, and never ends up in a wall
 - [x] Checked through Relay: both fight over the same guns and see the same, also after joining again. No gun ever disappears, also when someone leaves
 - [ ] Tested by the user
-- [ ] The timer stops between rounds, once there are rounds
+- [x] What comes out is a shuffled pool with a set number of everything, not dice. When it's empty, the drops stop: there are always other ways to kill
+- [ ] The timer stops between rounds, once there are rounds, and each round has its own pool: from shivs and pipes to AKs and a special weapon in the last one
 - [x] Magazines, the sign and the belt. `InventoryConfig` has how many he starts with and can carry, `PlayerSignConfig` how the sign looks
 - [x] Tools have a window on the sign, empty until there are any
 - [x] Checked: reloading takes one, does nothing without one, they stop at 5, and dying goes back to 2 and 2
 - [x] Checked through Relay: guns, magazines, belts, bodies and blood the same on both, also after joining again
 - [ ] Heavy magazines out of the hatches: their weight in `HatchConfig` is 0 until a gun takes them
 - [x] Eight melee weapons drawn (`Tools/Art/Weapons/melee.py`): shiv, brass knuckles, pipe, baseball bat, machete, fire axe, katana, chainsaw
-- [ ] Shiv and pipe
-- [ ] Brass knuckles, baseball bat, machete, fire axe, katana
+- [x] Shiv: a stab every 0.2 seconds that cuts. Pipe: a slow swing over the shoulder that bruises hard and shoves
+  - [x] Checked: 10 stabs or 7 hits with the pipe kill. The pipe takes no pixels off
+  - [x] Checked through Relay: weapons, blood on them and a shiv stuck in someone the same on both, also after joining again
+  - [x] Tested by the user: "they are good"
+- [x] Brass knuckles, baseball bat, machete, fire axe, katana. Blades slice: a thin straight cut instead of a hole
+  - [x] Checked, hits to kill: knuckles 9, bat 5, machete 3, katana 1 or 2, axe 1. All of them thrown, too
+  - [x] Checked through Relay: the same on both, also after joining again
+  - [ ] Tested by the user
+- [x] A swing also hits a bit above and below the aim (`fan` on `MeleeData`); the exact aim comes first
+- [x] Bat, axe and katana take both hands. Losing one drops them
+- [x] Nothing he holds goes into the level: `WeaponBlocker` pulls it in with his arms, then tilts it up. Only for show, so hits and online play don't change
+- [x] A swing stops where it touches a wall or the floor, with its sound and whatever flies off that surface. `impactStrength` on `MeleeLookData` is how much
+  - [x] Checked: no weapon in the wall in any frame, standing, walking and swinging, and where swings touch stone
+  - [ ] Tested by the user, also crouched and with the sprint attacks
+- [x] He sprints like a ninja with the katana (`isTrailing` on `WeaponLookData`), the user's idea
+- [x] Sprint attacks, one for each melee weapon, the fists and the kick (`SprintAttackData`, drawn as poses in `Tools/Art/Weapons/sprint_assets.cs`)
+  - Letting go too soon (`minTime`, 0.15 to 0.35 seconds per weapon) is just a normal attack, and he can't sprint until that's over
+  - Hold attack or kick while sprinting to charge, let go to do it. The slower the weapon, the longer it takes. Any hit breaks the charge
+  - After letting go he can't do anything until it's over, and much longer if he hit nobody
+  - A hit freezes both for a blink and sends the other one flying. No screen shake: "sounds jarring, people will be doing this constantly"
+  - Only from the ground, so wall kicks stay as they are
+  - Whole-body turns alone look like "turning on a wheel": he has to bend at the hips, and his head stays on the target
+  - [x] Checked: the rules above, no blood lost, and through Relay without a single correction
+  - [x] Played by the user: katana "the best by far", pipe and brass knuckles good
+  - [x] After that: the punch slides on a planted foot, the shiv is a weaker dash instead of a dive, the machete ends flat on the floor and the bat level, and nobody's legs go through the floor when he lies down
+  - [x] A star runs down the katana's blade while he charges, and the whole blade lights up when he lets go (`isGleaming` on `SprintAttackData`, for anything with a blade)
+  - [ ] Those changes, and the fire axe, tested by the user
+  - [x] A stronger hit with a blade also makes the cut wider, so charging pays off. Normal swings have the same cuts as before
+  - [x] Checked: early releases and charges, also through Relay without a correction
+  - [ ] The katana kills with nearly every sprint attack, charged long or short. Decide if that's too strong
 - [ ] Chainsaw: held down, runs on fuel, a special weapon
-- [ ] Thrown blades stick into people, blunt ones bounce off
-- [ ] Each weapon has its own colors, and each single one remembers its camo, next to its bullets
+- [x] A thrown shiv sticks in someone and goes where he goes, until anyone pulls it out, that part comes off, or he dies or leaves. Blunt ones bounce off
+- [x] A weapon is made of parts (`ItemLookData`): the pistol is a frame, slide, barrel and magazine. Each part has its place, and each weapon its own colors
+- [x] Each single one knows if someone had it before (`isClaimed`), which decides who gives it a camo
+- [ ] Upgrades between rounds go on a part and stay on the weapon: a laser sight sits on the frame
 - [ ] Later: camos as part of customizing, gold being the hardest to get. Whoever picks a weapon up first gives it his camo, and it keeps that whoever has it next
 - [ ] An AK, for the heavy magazines
 - [ ] Grenades and molotovs

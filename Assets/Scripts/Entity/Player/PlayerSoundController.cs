@@ -138,7 +138,7 @@ public class PlayerSoundController : MonoBehaviour
 
     private void StopSlide()
     {
-        if (slide != null) AudioManager.Instance.StopLoop(slide, config.slideFadeTime);
+        if (slide != null) AudioManager.Instance.StopOne(slide, config.slideFadeTime);
         slide = null;
         slideID = SoundID.None;
         slideLoudness = 0f;

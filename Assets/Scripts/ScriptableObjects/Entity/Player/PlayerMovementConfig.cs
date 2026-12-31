@@ -58,6 +58,7 @@ public class PlayerMovementConfig : ScriptableObject
 
     [Header("Collision")]
     public LayerMask solidLayers; // Everything that blocks the body
+    [Range(0f, 1f)] public float launchSteering = 0.2f; // How much he can still steer after a big hit sent him flying
     public LayerMask wallLayers; // What can be slid down and jumped off
     public float skinWidth = 0.03f;
 

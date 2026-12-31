@@ -15,6 +15,7 @@ public struct PlayerInputState : INetworkSerializable
     public bool isTriggerHeld;
     public bool isReloadPressed;
     public bool isKickPressed;
+    public bool isKickHeld;
     public bool isPickUpPressed;
     public bool isThrowPressed;
     public Vector2 aim;
@@ -33,6 +34,7 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isTriggerHeld);
         serializer.SerializeValue(ref isReloadPressed);
         serializer.SerializeValue(ref isKickPressed);
+        serializer.SerializeValue(ref isKickHeld);
         serializer.SerializeValue(ref isPickUpPressed);
         serializer.SerializeValue(ref isThrowPressed);
         serializer.SerializeValue(ref aim);
@@ -71,6 +73,8 @@ public struct PlayerMoveState : INetworkSerializable
     public FlinchState flinch;
     public InventoryState inventory;
     public float exertion; // 0 rested, 1 spent
+    public float freezeTimer; // Stopped for a blink by a big hit
+    public float launchTimer; // Flying from one, and barely steering
     public bool isSpent; // Can't sprint until he has caught some of his breath
 
     public readonly bool HasLost(BodyLoss part) { return (losses & part) == part; }
@@ -127,6 +131,8 @@ public struct PlayerMoveState : INetworkSerializable
         inventory.NetworkSerialize(serializer);
         serializer.SerializeValue(ref exertion);
         serializer.SerializeValue(ref isSpent);
+        serializer.SerializeValue(ref freezeTimer);
+        serializer.SerializeValue(ref launchTimer);
     }
 }
 
@@ -134,6 +140,7 @@ public struct WeaponState : INetworkSerializable
 {
     public WeaponID id;
     public byte changeCount; // Goes up each time he gets or loses one
+    public bool isClaimed; // Someone had it before. The first one gives it his camo, and it keeps that
     public float fireTimer;
     public float burstTimer;
     public int burstShotsLeft;
@@ -169,6 +176,7 @@ public struct WeaponState : INetworkSerializable
     {
         serializer.SerializeValue(ref id);
         serializer.SerializeValue(ref changeCount);
+        serializer.SerializeValue(ref isClaimed);
         serializer.SerializeValue(ref fireTimer);
         serializer.SerializeValue(ref burstTimer);
         serializer.SerializeValue(ref burstShotsLeft);
@@ -202,11 +210,25 @@ public struct MeleeState : INetworkSerializable
     public MeleeMove nextMove; // The newest press, kept for a moment in case he's almost ready
     public float nextMoveTimer;
     public bool hasKickedOff; // This kick already turned him around on a wall
+    public bool hasHit; // Someone, with a sprint attack
+    public bool isSprintStopped; // He let go of a sprint attack too soon, and can't sprint until this swing is over
+
+    // Sprint attacks
+    public bool isSprintAttack;
+    public bool isCharging; // Holding it, still running
+    public bool isLocked; // Let go: he can't do anything else until it's over
+    public bool isRight; // Where he goes
+    public float charge; // 0 to 1
+    public float hitTime; // When it hit someone
 
     public void Stop()
     {
         move = MeleeMove.None;
         nextMove = MeleeMove.None;
+        isSprintStopped = false;
+        isSprintAttack = false;
+        isCharging = false;
+        isLocked = false;
     }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -219,6 +241,16 @@ public struct MeleeState : INetworkSerializable
         serializer.SerializeValue(ref nextMove);
         serializer.SerializeValue(ref nextMoveTimer);
         serializer.SerializeValue(ref hasKickedOff);
+        serializer.SerializeValue(ref hasHit);
+        serializer.SerializeValue(ref isSprintStopped);
+        serializer.SerializeValue(ref isSprintAttack);
+        if (!isSprintAttack) return;
+
+        serializer.SerializeValue(ref isCharging);
+        serializer.SerializeValue(ref isLocked);
+        serializer.SerializeValue(ref isRight);
+        serializer.SerializeValue(ref charge);
+        serializer.SerializeValue(ref hitTime);
     }
 }
 

@@ -31,8 +31,9 @@ public abstract class DroppedObject : NetworkBehaviour
     private bool isReady;
     private float glintOffset;
 
-    protected abstract PixelBodyData GetLook();
-    protected abstract PixelBodyData GetShape(); // Where blood can go
+    protected abstract ItemLookData GetLook();
+    protected abstract ItemDrawing GetDrawing();
+    protected abstract ItemDrawing GetShape(); // Where blood can go
     protected abstract bool IsGlinting();
     protected virtual bool HasLine() { return false; }
 
@@ -68,7 +69,7 @@ public abstract class DroppedObject : NetworkBehaviour
         body.gravityScale = gravity / -Physics2D.gravity.y;
 
         pixelBody.Initialize(look);
-        pixelBody.SetWeapon(GetLook());
+        pixelBody.SetWeapon(GetLook(), GetDrawing());
         pixelBody.SetWeaponShape(GetShape());
         GetComponent<PolygonCollider2D>().SetPath(0, pixelBody.ShowWeaponAlone(facing));
 

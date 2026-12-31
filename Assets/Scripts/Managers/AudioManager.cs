@@ -46,8 +46,8 @@ public class AudioManager : MonoBehaviour
 
     public void Play(SoundID id) { StartVoice(id, 0f, 1f); }
 
-    // Comes from its side of the screen
-    public void PlayAt(SoundID id, Vector2 place, float loudness) { StartVoice(id, GetSide(place), loudness); }
+    // Comes from its side of the screen. Null when nothing plays
+    public AudioSource PlayAt(SoundID id, Vector2 place, float loudness) { return StartVoice(id, GetSide(place), loudness); }
 
     /// <summary>
     /// For anything that hits something. Without a sound of its own it stays silent.
@@ -112,9 +112,10 @@ public class AudioManager : MonoBehaviour
         loop.pitch = pitch;
     }
 
-    public void StopLoop(AudioSource loop, float fadeTime)
+    // Only this copy of the sound
+    public void StopOne(AudioSource source, float fadeTime)
     {
-        Voice voice = voices.Find(other => other.source == loop);
+        Voice voice = voices.Find(other => other.source == source);
         if (voice.source.isPlaying && !voice.isFading) StartCoroutine(FadeOut(voice, fadeTime));
     }
     #endregion

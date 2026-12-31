@@ -144,7 +144,7 @@ public class AttackHitbox : MonoBehaviour
         else if (nearestTarget != null)
         {
             isStopped = true;
-            nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack);
+            nearestTarget.GetDamageController().HitBody(nearestPose, nearestSegment, nearestCell, direction, attack, HitForce.Normal);
         }
         else if (wall.collider != null)
         {

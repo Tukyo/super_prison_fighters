@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2f485793eaf4ae498d8dc2300bf4a72, type: 3}
+  m_Name: MeleeLookData_Machete
+  m_EditorClassIdentifier: 
+  windup:
+    lean: -6
+    activeLeg:
+      thigh: 32
+      knee: 38
+    otherLeg:
+      thigh: -16
+      knee: 16
+    activeArm:
+      upperArm: 155
+      elbow: 60
+    otherArm:
+      upperArm: 50
+      elbow: 88
+    activeShift: -2
+    otherShift: 0
+  strike:
+    lean: 15
+    activeLeg:
+      thigh: 40
+      knee: 46
+    otherLeg:
+      thigh: -32
+      knee: 8
+    activeArm:
+      upperArm: 91
+      elbow: 0
+    otherArm:
+      upperArm: -10
+      elbow: 122
+    activeShift: 4
+    otherShift: -2
+  strikeUp:
+    lean: -4
+    activeLeg:
+      thigh: 26
+      knee: 28
+    otherLeg:
+      thigh: -14
+      knee: 8
+    activeArm:
+      upperArm: 91
+      elbow: 0
+    otherArm:
+      upperArm: -10
+      elbow: 122
+    activeShift: 2
+    otherShift: -2
+  strikeDown:
+    lean: 24
+    activeLeg:
+      thigh: 58
+      knee: 74
+    otherLeg:
+      thigh: -8
+      knee: 48
+    activeArm:
+      upperArm: 91
+      elbow: 0
+    otherArm:
+      upperArm: -10
+      elbow: 122
+    activeShift: 4
+    otherShift: -2
+  upAngle: 55
+  downAngle: 45
+  otherLegInAir:
+    thigh: 0
+    knee: 0
+  windupAngle: 55
+  strikeAngle: 5
+  swingSound: 31
+  swingSoundDelay: 0

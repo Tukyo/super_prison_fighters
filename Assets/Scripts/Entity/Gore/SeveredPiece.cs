@@ -310,7 +310,7 @@ public class SeveredPiece : NetworkBehaviour
             return;
         }
 
-        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack);
+        WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, 1f);
         List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config, out TornPixels torn);
         SendWoundRpc(wound);
 

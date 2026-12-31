@@ -13,13 +13,15 @@ public struct HatchEntry
     public HatchItem item;
     public WeaponID weapon; // For a weapon
     public MagazineKind magazine; // For a magazine
-    public float weight; // How often, next to the others
+    [Min(0)] public int count; // How many of it are in the pool
+
+    public readonly bool IsSame(HatchEntry other) { return item == other.item && (item == HatchItem.Weapon ? weapon == other.weapon : magazine == other.magazine); }
 }
 
 [CreateAssetMenu(fileName = "HatchConfig", menuName = "Scriptable Objects/Arena/HatchConfig")]
 public class HatchConfig : ScriptableObject
 {
-    public HatchEntry[] entries;
+    public HatchEntry[] entries; // One round's pool. It's shuffled and comes out one by one, and when it's empty nothing more comes
 
     [Header("Timing")]
     public FloatRange interval = new(10f, 20f); // Seconds between two
@@ -53,20 +55,5 @@ public class HatchConfig : ScriptableObject
         float slow = 1f / slowFlash;
         float fast = 1f / fastFlash;
         return slow * time + (fast - slow) * time * time / (2f * warningTime);
-    }
-
-    public HatchEntry PickEntry()
-    {
-        float total = 0f;
-        foreach (HatchEntry entry in entries) total += entry.weight;
-
-        float left = Random.Range(0f, total);
-        foreach (HatchEntry entry in entries)
-        {
-            left -= entry.weight;
-            if (left <= 0f && entry.weight > 0f) return entry;
-        }
-
-        return entries[0];
     }
 }

@@ -16,11 +16,20 @@ def pipe():
     p=Piece(20,5); p.rect(0,1,16,3,ST[2]).rect(0,1,16,1,ST[4]).rect(0,3,16,1,ST[1]).rect(15,0,5,5,ST[2]).rect(15,0,5,1,ST[4]).rect(15,4,5,1,ST[1]).rect(17,0,1,5,ST[1]).rect(19,1,1,3,ST[0])
     for x,y in ((5,2),(6,2),(9,3),(12,2),(13,1),(16,3),(18,2)): p.px(x,y,RUST[1+x%2])
     p.rect(0,1,4,3,DARK[2]).rect(0,1,4,1,DARK[3]).rect(0,3,4,1,DARK[1]); return p,(2,2)
+EDGE=(226,232,240)
+def plate(p,x,y,w,h,bolts,bolt=1):     # steel bolted over whatever is already drawn there
+    m=p.a[...,3]>0; old=p.a.copy(); p.rect(x,y,w,h,ST[3]); rows=[r for r in range(y,min(y+h,p.h)) if m[r,x:x+w].any()]; top=max(1,h//6)
+    for i in range(x,min(x+w,p.w)):
+        on=[r for r in rows if m[r,i]]
+        for r in on[:top]: p.px(i,r,ST[4])
+        for r in on[-top:]: p.px(i,r,ST[2])
+    for a,b in bolts: p.rect(a,b,bolt,bolt,ST[2]); bolt>1 and p.px(a,b,EDGE)
+    p.a[~m]=old[~m]
 def bat():
     p=Piece(25,5); p.rect(0,1,1,3,BAT[1]); p.rect(1,1,7,2,DARK[2]).rect(1,1,7,1,DARK[3]); [p.px(x,2,DARK[1]) for x in (2,4,6)]
     for x in range(8,25):
         t=2 if x<11 else 3 if x<15 else 4 if x<18 else 5; y0=2-t//2; p.rect(x,y0,1,t,BAT[1]).rect(x,y0,1,1,BAT[3]).rect(x,y0+1,1,max(1,t//3),BAT[2]).rect(x,y0+t-1,1,1,BAT[0])
-    p.cut(24,0,1,1).cut(24,4,1,1); p.px(20,2,BAT[0]); p.px(21,2,BAT[0]); return p,(4,2)
+    p.cut(24,0,1,1).cut(24,4,1,1); plate(p,12,0,2,5,[(12,2)]); plate(p,18,0,4,4,[(18,1),(21,1),(18,3),(21,3)]); return p,(4,2)
 def machete():
     p=Piece(23,5); p.rect(0,1,6,3,WOOD[0]).rect(0,1,6,1,WOOD[1]).rect(0,3,2,1,WOOD[1]); [p.px(x,2,ST[4]) for x in (1,4)]
     for x in range(6,22):

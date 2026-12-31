@@ -3,7 +3,14 @@ using UnityEngine;
 public enum WeaponID
 {
     Pistol,
-    Fists
+    Fists,
+    Shiv,
+    Pipe,
+    Brass_Knuckles,
+    Baseball_Bat,
+    Machete,
+    Fire_Axe,
+    Katana
 }
 
 public enum WeaponClass
@@ -33,6 +40,7 @@ public class WeaponData : ScriptableObject
     public WeaponLookData look;
     public MagazineData magazine;
     public AttackData thrown; // What it does to someone it's thrown at
+    public bool isSticking; // Then it stays in him
 
     [Header("Holding")]
     [Range(0, 2)] public int handsNeeded = 1; // Any hand it doesn't need can do something else

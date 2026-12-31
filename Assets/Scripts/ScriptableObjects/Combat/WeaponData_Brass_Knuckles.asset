@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1df342444c82cef4b9dcd5bdd6555fbf, type: 3}
+  m_Name: WeaponData_Brass_Knuckles
+  m_EditorClassIdentifier: 
+  weaponClass: 0
+  icon: {fileID: 11400000, guid: 01f68ee5a9fcdca41b0084347503bfd6, type: 2}
+  melee: {fileID: 11400000, guid: 689824226c5238046954ccbe1c0c4411, type: 2}
+  attack: {fileID: 0}
+  look: {fileID: 11400000, guid: 856c1757ad41426479fabd498b1842b7, type: 2}
+  magazine: {fileID: 0}
+  thrown: {fileID: 11400000, guid: a80147dc3a89ed744be5bb443c04ec65, type: 2}
+  isSticking: 0
+  handsNeeded: 1
+  fireMode: 1
+  fireInterval: 0.15
+  bulletsPerShot: 1
+  spread: 2
+  kick: 1.5
+  reloadTime: 1.2
+  burstCount: 3
+  burstInterval: 0.05

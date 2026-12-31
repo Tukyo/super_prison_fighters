@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56657cc42705092438e57bff0419589b, type: 3}
+  m_Name: MeleeData_Katana
+  m_EditorClassIdentifier: 
+  attack: {fileID: 11400000, guid: 3fe643d7c7240b6499a53a4bbb7ece50, type: 2}
+  look: {fileID: 11400000, guid: 76b0555c8f0558d4f9ec3de59b9b0449, type: 2}
+  limb: 0
+  reach: 50
+  maxAngle: 90
+  fan: 14
+  oneLimbSpeed: 1
+  windupEnd: 0.09
+  strikeStart: 0.14
+  strikeEnd: 0.22
+  duration: 0.34
+  bufferTime: 0.1
+  sprintAttack: {fileID: 11400000, guid: 2b13a403262f3224cabc235bc93eca38, type: 2}
+  isKickingOff: 0
+  wallBoost: 3
+  wallLift: 8

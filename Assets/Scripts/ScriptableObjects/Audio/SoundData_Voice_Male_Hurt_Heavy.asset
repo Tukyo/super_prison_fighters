@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Voice_Male_Hurt_Heavy
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: bff248cdf6c4cc148b17a5691bfbbc1b, type: 3}
+  - {fileID: 8300000, guid: fd77fa7b25cc92b4d98a7fd583fdca12, type: 3}
+  - {fileID: 8300000, guid: df01930366163354dbf7cfe703d3c05a, type: 3}
+  - {fileID: 8300000, guid: 2800aa95184359544a3703ce4a2439c6, type: 3}
+  - {fileID: 8300000, guid: b93b7a527501f9f46837c8ee683641c1, type: 3}
+  category: 1
+  volume: 0.25
+  pitch:
+    Min: 0.94
+    Max: 1.06
+  mostAtOnce: 3
+  isLooping: 0
+  isRecord: 0

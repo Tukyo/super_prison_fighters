@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Voice_Male_Hurt_Light
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: d99a69b6b1a438f4e97d39625bce8cdc, type: 3}
+  - {fileID: 8300000, guid: 817025d07a2bd6c4d9b07b9a57e6243e, type: 3}
+  - {fileID: 8300000, guid: f5fa5ad026d26d14dbff22c8f7dc9150, type: 3}
+  - {fileID: 8300000, guid: 03c3897672367db4c9f16e600cf5ccef, type: 3}
+  category: 1
+  volume: 0.2
+  pitch:
+    Min: 0.94
+    Max: 1.06
+  mostAtOnce: 3
+  isLooping: 0
+  isRecord: 0

@@ -38,7 +38,7 @@ public struct MagazineRules
     public int most;
 
     [Header("Looks")]
-    public PixelBodyData floorBody;
+    public ItemLookData floorLook;
     public LoosePieceData beltPiece;
     public ArenaPieceData icon; // On the sign
 }

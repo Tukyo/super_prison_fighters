@@ -97,8 +97,9 @@ public class PixelBody : MonoBehaviour
     public const int SegmentCount = 16;
     public const int ShadesPerRamp = 4;
     private const int PaletteSize = 256;
+    public const int FirstItemShade = 129; // The colors of what he holds, after everything of his own
     private const int CanvasPixels = CanvasWidth * CanvasHeight;
-    private static readonly Vector2 CanvasCenter = new(13f, 25.5f); // The body's centre on the canvas
+    public static readonly Vector2 CanvasCenter = new(13f, 25.5f); // The body's centre on the canvas
 
     public const int TotalPixels = SegmentCount * CanvasPixels;
 
@@ -161,7 +162,7 @@ public class PixelBody : MonoBehaviour
     private const int CoverSize = CoverReach * 2 + 1;
     private readonly bool[] cover = new bool[CoverSize * CoverSize]; // Where a body that lies still has anything, with a pixel to spare
     private bool hasCover;
-    private PixelBodyData weaponData;
+    private ItemDrawing weaponDrawing;
     private bool isWeaponShown;
     private readonly bool[] weaponShape = new bool[CanvasPixels]; // At rest
     private readonly uint[] stains = new uint[TotalPixels]; // Milliliters of blood that landed on each pixel, not his own
@@ -175,6 +176,8 @@ public class PixelBody : MonoBehaviour
     private static readonly int FacingID = Shader.PropertyToID("_Facing");
     private static readonly int LineID = Shader.PropertyToID("_Line");
     private static readonly int GlintID = Shader.PropertyToID("_Glint");
+    private static readonly int GleamID = Shader.PropertyToID("_Gleam");
+    private static readonly int BladeID = Shader.PropertyToID("_Blade");
     private static readonly int PosesID = Shader.PropertyToID("_Poses");
     private static readonly int GhostID = Shader.PropertyToID("_Ghost");
     private static readonly int GhostCanvasesID = Shader.PropertyToID("_GhostCanvases");
@@ -359,23 +362,27 @@ public class PixelBody : MonoBehaviour
         Destroy(palette);
     }
 
-    public void SetWeapon(PixelBodyData weapon)
+    public void SetWeapon(ItemLookData weapon, ItemDrawing drawing)
     {
-        weaponData = weapon;
+        weaponDrawing = drawing;
+        for (int i = 0; i < weapon.colors.Length; i++) SetShades(FirstItemShade + i * ShadesPerRamp, weapon.colors[i]);
+        UploadPalette();
+        RectInt blade = weapon.GetArea(ItemPartID.Blade);
+        material.SetVector(BladeID, new Vector3(blade.yMin, blade.yMax, blade.center.x));
         isWeaponShown = false;
         SetWeaponShown(true);
     }
 
     // The same weapon looking different, such as with its slide back. The blood on it stays
-    public void ChangeWeaponLook(PixelBodyData weapon)
+    public void ChangeWeaponLook(ItemDrawing drawing)
     {
-        if (weapon == weaponData) return;
+        if (drawing == weaponDrawing) return;
 
-        weaponData = weapon;
+        weaponDrawing = drawing;
         if (!isWeaponShown) return;
 
         ClearCanvas((int)BodySegment.Weapon);
-        DrawPart(weaponData, false, ShownClothes.All);
+        DrawWeapon();
         RefreshWeapon();
         Upload();
     }
@@ -387,7 +394,7 @@ public class PixelBody : MonoBehaviour
 
         isWeaponShown = isShown;
         ClearCanvas((int)BodySegment.Weapon);
-        if (isShown) DrawPart(weaponData, false, ShownClothes.All);
+        if (isShown) DrawWeapon();
         RefreshWeapon();
         Upload();
     }
@@ -465,6 +472,9 @@ public class PixelBody : MonoBehaviour
         material.SetFloat(LineID, line);
         material.SetFloat(GlintID, glint);
     }
+
+    // Light on the blade: how far down it (0 to 1), how many pixels to each side, how bright (0 to 1), and how many pixels its star sticks out
+    public void SetGleam(float place, float reach, float strength, float star) { material.SetVector(GleamID, new Vector4(place, reach, strength, star)); }
 
     public void SetFacing(float newFacing)
     {
@@ -694,8 +704,9 @@ public class PixelBody : MonoBehaviour
 
     private void WoundSegment(BodySegment segment, WoundData wound, GoreConfig config, BodyJoint? across, TornPixels torn)
     {
-        float radius = wound.size * 0.5f;
-        int reach = Mathf.CeilToInt(radius + ClothTear) + 1;
+        float radius = wound.GetRadius();
+        float raggedness = wound.sliceWidth == 0 ? 1f : 0.4f; // A blade leaves a cleaner edge
+        int reach = Mathf.CeilToInt(Mathf.Max(radius, wound.size * 0.5f) + ClothTear) + 1;
         bool isGraze = wound.depth == 0;
 
         for (int y = wound.y - reach; y <= wound.y + reach; y++)
@@ -707,7 +718,7 @@ public class PixelBody : MonoBehaviour
 
                 // The same on every machine, and in both segments where they overlap
                 float ragged = math.hash(new int3(x, y, wound.seed)) / (float)uint.MaxValue - 0.5f;
-                float distance = new Vector2(x - wound.x, y - wound.y).magnitude + ragged;
+                float distance = wound.GetDistance(x, y) + ragged * raggedness;
                 if (distance > radius + (isGraze ? 0f : ClothTear)) continue;
 
                 int number = GetNumber(segment, new Vector2Int(x, y));
@@ -862,19 +873,9 @@ public class PixelBody : MonoBehaviour
     }
 
     // Null for no weapon
-    public void SetWeaponShape(PixelBodyData weapon)
+    public void SetWeaponShape(ItemDrawing drawing)
     {
-        System.Array.Clear(weaponShape, 0, CanvasPixels);
-        if (weapon == null) return;
-
-        foreach (PixelBodyData.Piece piece in weapon.pieces)
-        {
-            for (int i = 0; i < piece.pixels.Length; i++)
-            {
-                Vector2Int cell = new(piece.area.x + i % piece.area.width, piece.area.y + i / piece.area.width);
-                if (piece.pixels[i] != 0) weaponShape[cell.y * CanvasWidth + cell.x] = true;
-            }
-        }
+        for (int i = 0; i < CanvasPixels; i++) weaponShape[i] = drawing != null && drawing.pixels[i] != 0;
     }
 
     public void SetWeaponStains(uint[] from)
@@ -1172,6 +1173,8 @@ public class PixelBody : MonoBehaviour
         System.Array.Clear(tuckedHair, segment * CanvasPixels, CanvasPixels);
     }
 
+    private void DrawWeapon() { weaponDrawing.pixels.CopyTo(layers[SkinDepth], (int)BodySegment.Weapon * CanvasPixels); }
+
     private void RefreshWeapon()
     {
         int first = (int)BodySegment.Weapon * CanvasPixels;
@@ -1236,10 +1239,10 @@ public class PixelBody : MonoBehaviour
         }
     }
 
-    private void SetRamp(PixelRamp ramp, PixelColors colors)
-    {
-        int first = 1 + (int)ramp * ShadesPerRamp;
+    private void SetRamp(PixelRamp ramp, PixelColors colors) { SetShades(1 + (int)ramp * ShadesPerRamp, colors); }
 
+    private void SetShades(int first, PixelColors colors)
+    {
         paletteColors[first] = colors.dark;
         paletteColors[first + 1] = colors.mid;
         paletteColors[first + 2] = colors.light;

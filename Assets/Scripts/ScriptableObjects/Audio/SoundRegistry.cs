@@ -34,7 +34,20 @@ public enum SoundID
     Hatch_Warning,
     Hatch_Open,
     Hatch_Close,
-    Hatch_Dispense
+    Hatch_Dispense,
+    Blade_Swing,
+    Blade_Hit_Cloth,
+    Blade_Hit_Flesh,
+    Blade_Hit_Stone,
+    Blade_Hit_Metal,
+    Blunt_Swing,
+    Blunt_Hit_Cloth,
+    Blunt_Hit_Flesh,
+    Blunt_Hit_Stone,
+    Blunt_Hit_Metal,
+    Voice_Male_Hurt_Light,
+    Voice_Male_Hurt_Heavy,
+    Voice_Male_Death
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

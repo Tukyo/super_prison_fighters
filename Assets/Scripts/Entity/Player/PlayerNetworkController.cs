@@ -222,7 +222,7 @@ public class PlayerNetworkController : NetworkBehaviour
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
         bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon) && predicted.inventory.IsSame(serverState.inventory);
-        bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.flinch.count == serverState.flinch.count;
+        bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.melee.isCharging == serverState.melee.isCharging && predicted.melee.isLocked == serverState.melee.isLocked && predicted.flinch.count == serverState.flinch.count;
         if (isPositionRight && isVelocityRight && isStateRight && isMeleeRight) return;
 
         CorrectionCount++;

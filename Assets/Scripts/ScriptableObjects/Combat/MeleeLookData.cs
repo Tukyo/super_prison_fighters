@@ -24,8 +24,16 @@ public class MeleeLookData : ScriptableObject
     public float downAngle = 45f;
     public LegPose otherLegInAir; // Only for kicks
 
+    [Header("What He Holds")]
+    // Degrees between his forearm and the weapon
+    public float windupAngle = 60f;
+    public float strikeAngle = 5f;
+
+    public float impactStrength = 0.7f; // How many pieces it knocks off a wall, and how hard
+
     [Header("Sound")]
-    public SoundID swingSound = SoundID.None; // Starts with the swing, so its loudest part should come when it hits
+    public SoundID swingSound = SoundID.None; // Its loudest part should come when it hits
+    public float swingSoundDelay; // Seconds after the press, for slow swings
 
     public MeleePose GetStrike(float angle)
     {

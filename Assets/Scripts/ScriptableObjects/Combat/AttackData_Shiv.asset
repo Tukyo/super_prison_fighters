@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 258979469360dc24cb02b76a5cde19a0, type: 3}
+  m_Name: AttackData_Shiv
+  m_EditorClassIdentifier: 
+  look: {fileID: 0}
+  hitSounds: {fileID: 11400000, guid: b4f716d5ba58bcc44b955bf397b05447, type: 2}
+  size: {x: 4, y: 3}
+  isBlunt: 0
+  pieceThrow:
+    Min: 1
+    Max: 3
+  woundSize:
+    Min: 2
+    Max: 3
+  woundReach:
+    Min: 1
+    Max: 3
+  woundDepth:
+    Min: 2
+    Max: 2
+  sliceWidth: 0
+  sliceTilt: 18
+  speed: 0
+  lifetime: 0
+  solidLayers:
+    serializedVersion: 2
+    m_Bits: 2880
+  bluntBleeding: 140
+  headBleeding: 1.5
+  woundBleeding: 1.5
+  push: 3.5
+  isFoldingOver: 0

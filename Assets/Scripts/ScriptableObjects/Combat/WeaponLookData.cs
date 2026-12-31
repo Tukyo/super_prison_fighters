@@ -1,13 +1,20 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "WeaponLookData", menuName = "Scriptable Objects/Combat/WeaponLookData")]
-public class WeaponLookData : ScriptableObject
+public class WeaponLookData : ItemLookData
 {
-    [Header("Weapon")]
-    public PixelBodyData body; // Its pixels, placed in the hands
-    public PixelBodyData openBody; // With the slide back
-    public PixelBodyData bodyWithoutMagazine;
-    public PixelBodyData openBodyWithoutMagazine;
+    public ItemLookData floorLook; // Only if it's drawn differently when nobody holds it
+
+    [Header("In His Fist")]
+    // Only for melee weapons. They are drawn pointing up; a gun is drawn where both hands hold it
+    public Vector2 grip = new(17f, 10f); // On the canvas, where his fist closes around it
+    public float restAngle = 40f; // Degrees between his forearm and the weapon, while his arm hangs
+    public float runAngle = 40f; // While he runs with his arms bent
+    public bool isTrailing; // Sprinting, he bends low with both arms straight back, like a ninja
+    public float guardAngle = 70f; // For a moment after a swing
+    public int secondGrip = 5; // Pixels from the first hand down to the second, if it takes two
+
+    [Header("Gun")]
     public float slideTime = 0.07f; // Seconds the slide stays back after a shot
     public int muzzleDistance = 21; // Pixels from the shoulder
 
@@ -36,10 +43,10 @@ public class WeaponLookData : ScriptableObject
     public float flashDuration = 0.05f;
 
     // The slide stays back when it's empty, and the grip is open without a magazine
-    public PixelBodyData GetBody(WeaponState state, bool isFiring)
+    public ItemDrawing GetStateDrawing(WeaponState state, bool isFiring)
     {
-        bool isOpen = isFiring || (state.isLoaded && !state.isChambered);
-        if (state.hasMagazine || !state.isLoaded) return isOpen ? openBody : body;
-        return isOpen ? openBodyWithoutMagazine : bodyWithoutMagazine;
+        return GetDrawing(isFiring || (state.isLoaded && !state.isChambered), state.hasMagazine || !state.isLoaded);
     }
+
+    public ItemDrawing GetShape() { return GetDrawing(false, true); }
 }

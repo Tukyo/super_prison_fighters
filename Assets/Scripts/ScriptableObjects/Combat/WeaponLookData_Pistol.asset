@@ -12,10 +12,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54b4e77bac65e03478f8601b0b4ecb0e, type: 3}
   m_Name: WeaponLookData_Pistol
   m_EditorClassIdentifier: 
-  body: {fileID: 11400000, guid: 5ebf759afc518634ab5127c99b74e3b3, type: 2}
-  openBody: {fileID: 11400000, guid: 96033f95dc4729041963c177db25c473, type: 2}
-  bodyWithoutMagazine: {fileID: 11400000, guid: 2593394e4e62733488d95e2725ee8bb8, type: 2}
-  openBodyWithoutMagazine: {fileID: 11400000, guid: 183ed7be4e1d73d42aabfa9564352c96, type: 2}
+  parts:
+  - id: 0
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 23
+      y: 29
+      width: 11
+      height: 6
+    pixels: 010101000000000000000005070805000000000000000005080500000000000000000507050000000000000000020202020202020200000003020203030303030303
+  - id: 3
+    shown: 1
+    openShift: {x: 0, y: 0}
+    area:
+      x: 23
+      y: 29
+      width: 3
+      height: 1
+    pixels: 050505
+  - id: 1
+    shown: 0
+    openShift: {x: -2, y: 0}
+    area:
+      x: 24
+      y: 35
+      width: 10
+      height: 2
+    pixels: 0404040404040404040102000000000000000002
+  - id: 2
+    shown: 2
+    openShift: {x: 0, y: 0}
+    area:
+      x: 31
+      y: 35
+      width: 2
+      height: 1
+    pixels: 0303
+  colors:
+  - dark: {r: 0.078431375, g: 0.08627451, b: 0.10980392, a: 1}
+    mid: {r: 0.16470589, g: 0.18039216, b: 0.21960784, a: 1}
+    light: {r: 0.2784314, g: 0.3019608, b: 0.35686275, a: 1}
+    bright: {r: 0.49803922, g: 0.53333336, b: 0.6, a: 1}
+  - dark: {r: 0.101960786, g: 0.08235294, b: 0.07058824, a: 1}
+    mid: {r: 0.16862746, g: 0.13725491, b: 0.11372549, a: 1}
+    light: {r: 0.24705882, g: 0.20392157, b: 0.16862746, a: 1}
+    bright: {r: 0.32941177, g: 0.27450982, b: 0.22352941, a: 1}
+  grip: {x: 17, y: 10}
+  restAngle: 40
+  guardAngle: 70
   slideTime: 0.07
   muzzleDistance: 21
   shotSound: 2

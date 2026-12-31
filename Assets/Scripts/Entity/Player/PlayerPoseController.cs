@@ -21,6 +21,7 @@ public class PlayerPoseController : MonoBehaviour
 
     private static readonly ArmJoints FrontArm = new(new Vector2(-0.6f, 9.9f), new Vector2(3.2f, 4.7f), new Vector2(11f, 8.1f));
     private static readonly ArmJoints BackArm = new(new Vector2(1.8f, 10.1f), new Vector2(6.4f, 6.8f), new Vector2(12.2f, 8.7f));
+    private static readonly Vector2 FistFromWrist = new(0.6f, -0.7f);
     private const float WallDistance = 11f; // From the body's centre to a wrist whose hand is on the wall
 
     private readonly struct ArmJoints
@@ -73,6 +74,31 @@ public class PlayerPoseController : MonoBehaviour
     private bool isSettling; // Just landed, and the body is still sinking to its feet
 
     private int heldHands; // The front hand holds first
+    private bool isHoldingItem; // In his fist, so it goes wherever his arm goes
+    private Vector2 itemGrip; // Pixels from the body's centre in the drawing
+    private float itemRestAngle;
+    private float itemRunAngle;
+    private bool isItemTrailing;
+    private float trailAmount; // 0 not, 1 sprinting like a ninja
+    private int secondGrip; // Pixels down the handle to his other hand, 0 for none
+    private Vector2 weaponJoint; // Where the weapon turns in the drawing, and where that is now
+    private Vector2 weaponPlace;
+    private float weaponTurn;
+    private Vector2 fistPlace;
+    private Vector2 solePlace;
+    private float itemLength; // Pixels past his fist, 0 for bare hands
+    private bool hasFrontHand;
+
+    // Against a wall
+    private const float MostGunPush = 11f; // Pixels his arms can pull a gun in
+    private readonly WeaponBlocker blocker = new();
+    private float gunLength; // Pixels from his shoulder
+    private float gunPush;
+    private HeldPlace lastHeld;
+    private bool wasHeldFreely;
+    private bool hasWallTouch;
+    private WallTouch wallTouch;
+
     private bool isFrontHandFree;
     private bool isBackHandFree;
     private ArmPose looseFront;
@@ -101,6 +127,8 @@ public class PlayerPoseController : MonoBehaviour
 
     private readonly List<PoseLayer> layers = new(); // Over everything else, for one frame
     private float shownLean; // With the layers
+    private float bodyTurn; // Degrees he's turned back as a whole, around his hips
+    private Vector2 turnMiddle;
     private float layerArms; // How much they have his arms
 
     private Vector2 shoulder;
@@ -126,6 +154,9 @@ public class PlayerPoseController : MonoBehaviour
         wasGrounded = true;
         isSettling = false;
         heldHands = 0;
+        isHoldingItem = false;
+        isItemTrailing = false;
+        trailAmount = 0f;
         looseFront = config.restFrontArm;
         looseBack = config.restBackArm;
         braceAmount = 0f;
@@ -139,6 +170,9 @@ public class PlayerPoseController : MonoBehaviour
         reloadTilt = 0f;
         shownAimAngle = 0f;
         shownFacing = 1f;
+        gunPush = 0f;
+        wasHeldFreely = false;
+        hasWallTouch = false;
         drawnShoulder = shoulder * PixelScale.UnitsPerPixel;
     }
 
@@ -154,6 +188,55 @@ public class PlayerPoseController : MonoBehaviour
 
     public float GetRunPhase() { return runPhase; }
     public void SetHeldHands(int hands) { heldHands = hands; }
+    public void SetGunLength(int pixels) { gunLength = pixels; }
+    public void SetSolidLayers(LayerMask layers) { blocker.SetLayers(layers); }
+
+    // Null for a gun or bare hands
+    public void SetHeldItem(WeaponLookData item, bool isTwoHanded)
+    {
+        isHoldingItem = item != null;
+        secondGrip = 0;
+        isItemTrailing = isHoldingItem && item.isTrailing;
+        itemLength = isHoldingItem ? item.GetShape().bounds.yMax - item.grip.y : 0f;
+        wasHeldFreely = false;
+        if (!isHoldingItem) return;
+
+        blocker.SetShape(item.GetShape().bounds, item.grip);
+        itemGrip = item.grip - PixelBody.CanvasCenter;
+        itemRestAngle = item.restAngle;
+        itemRunAngle = item.runAngle;
+        if (isTwoHanded) secondGrip = item.secondGrip;
+    }
+
+    // Where a point of the weapon's drawing is now, in units from the body's centre
+    public Vector2 GetWeaponPoint(Vector2 drawnPoint)
+    {
+        Vector2 point = TurnWhole(weaponPlace + Turn(drawnPoint - weaponJoint, weaponTurn));
+        return new Vector2(point.x * shownFacing, point.y) * PixelScale.UnitsPerPixel;
+    }
+
+    // Only in the frame it's against one, while he swings
+    public bool TryGetWallTouch(out WallTouch touch)
+    {
+        touch = wallTouch;
+        return hasWallTouch;
+    }
+
+    public float GetWeaponTurn() { return weaponTurn + bodyTurn; }
+
+    // Along what he hits with: 0 is his fist, 1 the tip. In units from the body's centre
+    public Vector2 GetReachPoint(float share)
+    {
+        Vector2 point = TurnWhole(fistPlace + Turn(Vector2.up * (itemLength * share), isHoldingItem ? weaponTurn : 0f));
+        return new Vector2(point.x * shownFacing, point.y) * PixelScale.UnitsPerPixel;
+    }
+
+    // The bottom of his front foot
+    public Vector2 GetSole() { return new Vector2(solePlace.x * shownFacing, solePlace.y) * PixelScale.UnitsPerPixel; }
+
+    private Vector2 TurnWhole(Vector2 point) { return bodyTurn == 0f ? point : turnMiddle + Turn(point - turnMiddle, bodyTurn); }
+    public float GetShownFacing() { return shownFacing; }
+
     public void AddLayer(PoseLayer layer) { layers.Add(layer); }
     public void SetReload(float progress) { reloadProgress = progress; }
 
@@ -181,6 +264,11 @@ public class PlayerPoseController : MonoBehaviour
     public void UpdatePose(PlayerMoveState move, Vector2 aim, int wallSide, PlayerVitalsController vitals)
     {
         float facing = aim.x < 0f ? -1f : 1f;
+        foreach (PoseLayer layer in layers)
+        {
+            if (layer.isTurnedAround) facing = -facing;
+        }
+
         float forwardSpeed = move.velocity.x * facing;
         float blend = 1f - Mathf.Exp(-config.blendSpeed * Time.deltaTime);
         bool isRunning = move.playerState == PlayerState.Jogging || move.playerState == PlayerState.Sprinting;
@@ -216,7 +304,9 @@ public class PlayerPoseController : MonoBehaviour
         if (isRunning) sprintAmount = Mathf.Lerp(sprintAmount, move.playerState == PlayerState.Sprinting ? 1f : 0f, blend);
         crouchWalkAmount = Mathf.Lerp(crouchWalkAmount, isCrouchWalking ? 1f : 0f, blend);
         duckAmount = Mathf.Lerp(duckAmount, move.isCrouched ? 1f : 0f, blend);
-        lean = Mathf.Lerp(lean, targetLean, blend);
+        bool isTrailing = isItemTrailing && move.playerState == PlayerState.Sprinting && forwardSpeed > 0f;
+        trailAmount = Mathf.Lerp(trailAmount, isTrailing ? 1f : 0f, blend);
+        lean = Mathf.Lerp(lean, targetLean + (isTrailing ? config.trailLean : 0f), blend);
         looseFront = ArmPose.Blend(looseFront, isGrounded ? config.restFrontArm : config.airFrontArm, blend);
         looseBack = ArmPose.Blend(looseBack, isGrounded ? config.restBackArm : config.airBackArm, blend);
         // Moves smoothly by itself, and drifts onto the shared phase so everyone's legs agree
@@ -240,8 +330,12 @@ public class PlayerPoseController : MonoBehaviour
         float backSole = config.footFollow;
         shownLean = lean;
         layerArms = 0f;
+        bodyTurn = 0f;
+        float sink = 0f;
         foreach (PoseLayer layer in layers)
         {
+            bodyTurn = Mathf.LerpAngle(bodyTurn, layer.turn, layer.body); // A full flip ends where it began
+            sink = Mathf.Lerp(sink, layer.sink, layer.body);
             shownFront = LegPose.Blend(shownFront, layer.pose.frontLeg, layer.frontLeg);
             shownBack = LegPose.Blend(shownBack, layer.pose.backLeg, layer.backLeg);
             frontSole = Mathf.Lerp(frontSole, 1f, layer.frontSole);
@@ -262,11 +356,16 @@ public class PlayerPoseController : MonoBehaviour
         if (!move.HasLost(BodyLoss.Back_Leg)) lowest = Mathf.Min(lowest, GetLowestPoint(BackLeg, standingBack, backSole));
         if (move.playerState == PlayerState.Climbing) drop = Mathf.Max(0f, GetLowestPoint(FrontLeg, shownFront, frontSole) - ledgePoint.y); // Foot on the ledge
         else UpdateDrop(isGrounded, lowest - GroundHeight, blend);
-        Vector2 bodyShift = Vector2.down * Mathf.Round(drop);
+        const float lyingTurn = 45f; // From here on he isn't standing on his feet anymore
+        float shownDrop = isGrounded ? Mathf.Lerp(drop, sink, Mathf.Abs(Mathf.DeltaAngle(0f, bodyTurn)) / lyingTurn) : drop;
+        if (isGrounded && bodyTurn != 0f) shownDrop = Mathf.Min(shownDrop, GetTurnedRoom(shownFront, frontSole, shownBack, backSole));
+        Vector2 bodyShift = Vector2.down * Mathf.Round(shownDrop);
+        turnMiddle = HipCenter + bodyShift;
 
         PoseLeg(FrontLeg, shownFront, frontSole, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
         PoseLeg(BackLeg, shownBack, backSole, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
-        isFrontHandFree = !move.HasLost(BodyLoss.Front_Hand) && heldHands < 1;
+        hasFrontHand = !move.HasLost(BodyLoss.Front_Hand);
+        isFrontHandFree = hasFrontHand && heldHands < 1;
         isBackHandFree = !move.HasLost(BodyLoss.Back_Hand) && heldHands < (move.HasLost(BodyLoss.Front_Hand) ? 1 : 2);
         PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle || move.playerState == PlayerState.Crouching ? vitals : null);
 
@@ -286,6 +385,21 @@ public class PlayerPoseController : MonoBehaviour
 
         float facing = move.aim.x < 0f ? -1f : 1f;
         return speed * facing * deltaTime / (cycleLength * PixelScale.UnitsPerPixel) * Mathf.PI * 2f;
+    }
+
+    // Everything goes through here, so his whole body can turn at once
+    private void Place(BodySegment segment, float degrees, Vector2 joint, Vector2 place)
+    {
+        if (bodyTurn == 0f)
+        {
+            pixelBody.SetSegment(segment, degrees, joint, place);
+            return;
+        }
+
+        // His head stays behind the rest, because he keeps looking where he goes
+        const float headLag = 38f;
+        float turn = segment == BodySegment.Head ? bodyTurn - headLag * Mathf.Sin(bodyTurn * Mathf.Deg2Rad) : bodyTurn;
+        pixelBody.SetSegment(segment, degrees + turn, joint, turnMiddle + Turn(place - turnMiddle, bodyTurn));
     }
 
     #region LEGS
@@ -426,13 +540,30 @@ public class PlayerPoseController : MonoBehaviour
         return ankle.y + Mathf.Min(Turn(HeelFromAnkle, footTurn).y, Turn(ToeFromAnkle, footTurn).y);
     }
 
+    // How far his body can go down while it's turned, before a leg goes into the ground
+    private float GetTurnedRoom(LegPose frontPose, float frontSole, LegPose backPose, float backSole)
+    {
+        float lowest = Mathf.Min(GetLowestTurnedPoint(FrontLeg, frontPose, frontSole), GetLowestTurnedPoint(BackLeg, backPose, backSole));
+        return HipCenter.y + lowest - GroundHeight;
+    }
+
+    // From his hips
+    private float GetLowestTurnedPoint(LegJoints leg, LegPose pose, float footFollow)
+    {
+        SolveLeg(leg, pose, out _, out float shinTurn, out Vector2 knee, out Vector2 ankle);
+        float heel = Turn(ankle + Turn(HeelFromAnkle, shinTurn * footFollow) - HipCenter, bodyTurn).y;
+        float toe = Turn(ankle + Turn(ToeFromAnkle, shinTurn * footFollow) - HipCenter, bodyTurn).y;
+        return Mathf.Min(Turn(knee - HipCenter, bodyTurn).y, Mathf.Min(heel, toe));
+    }
+
     private void PoseLeg(LegJoints leg, LegPose pose, float footFollow, Vector2 shift, BodySegment thigh, BodySegment shin, BodySegment foot)
     {
         SolveLeg(leg, pose, out float thighTurn, out float shinTurn, out Vector2 knee, out Vector2 ankle);
 
-        pixelBody.SetSegment(thigh, thighTurn, leg.hip, leg.hip + shift);
-        pixelBody.SetSegment(shin, shinTurn, leg.knee, knee + shift);
-        pixelBody.SetSegment(foot, shinTurn * footFollow, leg.ankle, ankle + shift);
+        Place(thigh, thighTurn, leg.hip, leg.hip + shift);
+        Place(shin, shinTurn, leg.knee, knee + shift);
+        Place(foot, shinTurn * footFollow, leg.ankle, ankle + shift);
+        if (foot == BodySegment.Foot_Front) solePlace = TurnWhole(ankle + shift + Turn((HeelFromAnkle + ToeFromAnkle) * 0.5f, shinTurn * footFollow));
     }
     #endregion
 
@@ -468,23 +599,67 @@ public class PlayerPoseController : MonoBehaviour
         foreach (PoseLayer layer in layers) headShift.x += Mathf.Round(layer.pose.headShift * layer.body);
 
         shownFacing = facing;
+        blocker.SetBody(pixelBody.transform.position, facing);
         reloadTilt = Mathf.Lerp(reloadTilt, reloadProgress >= 0f ? ReloadTilt : 0f, 1f - Mathf.Exp(-config.blendSpeed * Time.deltaTime));
         shownAimAngle = Mathf.Atan2(aim.y, Mathf.Abs(aim.x)) * Mathf.Rad2Deg + recoilRise + reloadTilt;
         Vector2 armShift = chestShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * recoilPush);
 
-        UpdateReload(armShift, chestShift);
+        bool isHoldingGun = heldHands > 0;
+        gunPush = isHoldingGun ? Mathf.Min(MostGunPush, blocker.GetOverlap(shoulder + armShift, shownAimAngle, gunLength)) : 0f;
+        Vector2 gunShift = armShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * gunPush);
 
-        pixelBody.SetSegment(BodySegment.Torso, -shownLean, HipCenter, HipCenter + chestShift - leanShift);
-        pixelBody.SetSegment(BodySegment.Neck, 0f, shoulder, shoulder + chestShift);
-        pixelBody.SetSegment(BodySegment.Head, 0f, shoulder, shoulder + headShift);
+        UpdateReload(gunShift, chestShift);
 
-        pixelBody.SetSegment(BodySegment.Weapon, shownAimAngle, shoulder, shoulder + armShift);
+        Place(BodySegment.Torso, -shownLean, HipCenter, HipCenter + chestShift - leanShift);
+        Place(BodySegment.Neck, 0f, shoulder, shoulder + chestShift);
+        Place(BodySegment.Head, 0f, shoulder, shoulder + headShift);
+
+        if (!isHoldingItem) PoseWeapon(shownAimAngle, shoulder, shoulder + gunShift);
         PoseArm(FrontArm, looseFront, runPhase + Mathf.PI, isFrontHandFree, armShift, chestShift, BodySegment.Upper_Arm_Front, BodySegment.Forearm_Front, BodySegment.Hand_Front);
         PoseArm(BackArm, looseBack, runPhase, isBackHandFree, armShift, chestShift, BodySegment.Upper_Arm_Back, BodySegment.Forearm_Back, BodySegment.Hand_Back);
 
         pixelBody.SetHeadInFront(heldHands > 0 && shownAimAngle > config.headInFrontAngle);
-        drawnShoulder = new Vector2(armShift.x * facing, shoulder.y + armShift.y) * PixelScale.UnitsPerPixel;
+        drawnShoulder = new Vector2(gunShift.x * facing, shoulder.y + gunShift.y) * PixelScale.UnitsPerPixel;
     }
+    #endregion
+
+    private void PoseWeapon(float turn, Vector2 joint, Vector2 place)
+    {
+        weaponTurn = turn;
+        weaponJoint = joint;
+        weaponPlace = place;
+        fistPlace = place;
+        Place(BodySegment.Weapon, turn, joint, place);
+    }
+
+    #region WALLS
+    // A swing stops at what it runs into. Otherwise he pulls it in, or holds it up
+    private HeldPlace KeepOutOfWalls(HeldPlace wanted, bool canPull)
+    {
+        SwingState swing = SwingState.None;
+        foreach (PoseLayer layer in layers)
+        {
+            if (layer.swing != SwingState.None) swing = layer.swing;
+        }
+
+        hasWallTouch = false;
+        if (swing == SwingState.Stopping && wasHeldFreely && blocker.IsFree(lastHeld))
+        {
+            hasWallTouch = blocker.TryStop(lastHeld, wanted, out lastHeld, out wallTouch);
+            return lastHeld;
+        }
+
+        lastHeld = blocker.Fit(wanted, canPull);
+        wasHeldFreely = lastHeld.fist == wanted.fist && lastHeld.turn == wanted.turn && blocker.IsFree(lastHeld);
+        if (wasHeldFreely || swing == SwingState.None) return lastHeld;
+
+        hasWallTouch = true;
+        wallTouch = blocker.FindTouch(lastHeld, wanted);
+        wallTouch.isPushed = true;
+        return lastHeld;
+    }
+
+    private Vector2 TurnBack(Vector2 point) { return bodyTurn == 0f ? point : turnMiddle + Turn(point - turnMiddle, -bodyTurn); }
     #endregion
 
     #region RELOADING
@@ -518,24 +693,34 @@ public class PlayerPoseController : MonoBehaviour
         float upperTurn = shownAimAngle;
         float lowerTurn = shownAimAngle;
         float handTurn = 0f;
+        float itemAngle = Mathf.LerpAngle(Mathf.LerpAngle(itemRestAngle, itemRunAngle, runAmount), config.trailAngle, trailAmount);
 
         if (heldHands == 0)
         {
-            ArmPose running = new() { upperArm = config.armSwing * Mathf.Sin(swingPhase), elbow = config.runElbow };
+            ArmPose running = new() { upperArm = config.armSwing * (secondGrip > 0 ? config.twoHandedSwing : 1f) * Mathf.Sin(swingPhase), elbow = config.runElbow };
             ArmPose shown = ArmPose.Blend(loose, running, runAmount);
 
             bool isFront = upperArm == BodySegment.Upper_Arm_Front;
+            shown = ArmPose.Blend(shown, isFront ? config.trailFrontArm : config.trailBackArm, trailAmount);
             float shift = 0f;
             foreach (PoseLayer layer in layers)
             {
                 shown = ArmPose.Blend(shown, isFront ? layer.pose.frontArm : layer.pose.backArm, layer.arms);
                 shift = Mathf.Lerp(shift, isFront ? layer.pose.frontShift : layer.pose.backShift, layer.arms);
                 handTurn = Mathf.Lerp(handTurn, 0f, layer.arms) + (isFront ? layer.frontHandTurn : layer.backHandTurn);
+                if (layer.isMovingItem) itemAngle = Mathf.LerpAngle(itemAngle, layer.itemAngle, layer.arms);
             }
 
             start = arm.shoulder + chestShift + Vector2.right * Mathf.Round(shift);
             upperTurn = shown.upperArm - AngleFromDown(arm.elbow - arm.shoulder);
             lowerTurn = shown.upperArm + shown.elbow - AngleFromDown(arm.wrist - arm.elbow);
+        }
+
+        if (heldHands > 0 && gunPush > 0f)
+        {
+            Vector2 pulledWrist = shoulder + Turn(arm.wrist - shoulder, shownAimAngle) + armShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * gunPush);
+            SolveArm(arm, start, pulledWrist, out upperTurn, out lowerTurn);
+            handTurn = shownAimAngle - lowerTurn;
         }
 
         float bracing = heldHands == 0 ? braceAmount * (1f - layerArms) : braceAmount;
@@ -555,12 +740,41 @@ public class PlayerPoseController : MonoBehaviour
             lowerTurn = Mathf.LerpAngle(lowerTurn, lowerReach, reloadAmount);
         }
 
+        // The front arm was posed first, so the handle is already where it goes
+        bool isSecondHand = isHoldingItem && secondGrip > 0 && trailAmount < 0.5f && upperArm == BodySegment.Upper_Arm_Back && isFree && hasFrontHand;
+        if (isSecondHand)
+        {
+            Vector2 handle = weaponPlace + Turn(Vector2.down * secondGrip, weaponTurn);
+            SolveArm(arm, start, handle - Turn(FistFromWrist, lowerTurn), out upperTurn, out lowerTurn);
+        }
+
         Vector2 elbow = start + Turn(arm.elbow - arm.shoulder, upperTurn);
         Vector2 wrist = elbow + Turn(arm.wrist - arm.elbow, lowerTurn);
 
-        pixelBody.SetSegment(upperArm, upperTurn, arm.shoulder, start);
-        pixelBody.SetSegment(forearm, lowerTurn, arm.elbow, elbow);
-        pixelBody.SetSegment(hand, lowerTurn + handTurn, arm.wrist, wrist);
+        bool isItemHand = isHoldingItem && hand == (hasFrontHand ? BodySegment.Hand_Front : BodySegment.Hand_Back);
+        float itemTurn = 0f;
+        if (isItemHand)
+        {
+            // The drawing points up, so that is its zero
+            Vector2 forearmWay = arm.wrist - arm.elbow;
+            itemTurn = Mathf.Atan2(forearmWay.y, forearmWay.x) * Mathf.Rad2Deg + lowerTurn + itemAngle - 90f;
+            Vector2 fist = TurnWhole(wrist + Turn(FistFromWrist, lowerTurn + handTurn));
+            HeldPlace kept = KeepOutOfWalls(new HeldPlace { fist = fist, turn = itemTurn + bodyTurn }, bracing < 0.5f);
+            itemTurn = kept.turn - bodyTurn;
+            if (kept.fist != fist)
+            {
+                SolveArm(arm, start, TurnBack(kept.fist) - Turn(FistFromWrist, lowerTurn + handTurn), out upperTurn, out lowerTurn);
+                elbow = start + Turn(arm.elbow - arm.shoulder, upperTurn);
+                wrist = elbow + Turn(arm.wrist - arm.elbow, lowerTurn);
+            }
+        }
+
+        Place(upperArm, upperTurn, arm.shoulder, start);
+        Place(forearm, lowerTurn, arm.elbow, elbow);
+        Place(hand, lowerTurn + handTurn, arm.wrist, wrist);
+
+        if (hand == BodySegment.Hand_Front && !isHoldingItem) fistPlace = wrist;
+        if (isItemHand) PoseWeapon(itemTurn, itemGrip, wrist + Turn(FistFromWrist, lowerTurn + handTurn));
     }
 
     private Vector2 GetBracePoint(ArmJoints arm)
