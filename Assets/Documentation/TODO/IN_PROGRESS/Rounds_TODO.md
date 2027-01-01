@@ -24,7 +24,7 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - Nobody shows in the arena until the first round materializes them. If the others never come, you can play around alone after 6 seconds (`aloneTime`).
 - Someone who joins during a match watches until the next round. Leaving counts as dying, and with one player left the match is over.
 - After the match everyone goes back to the lobby.
-- Alone there are no rounds, and you respawn.
+- Alone there are no rounds, and you respawn. The hatches only run during a round.
 - Two people hiding forever is their own problem.
 - Everyone for himself. Teams aren't the plan, but shouldn't be blocked: `GetSide` in `RoundManager` is the only place that would change.
 

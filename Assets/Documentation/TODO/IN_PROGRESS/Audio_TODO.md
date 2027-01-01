@@ -14,6 +14,8 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - `MovementSoundData` has the sounds for one kind of ground. `PlayerSoundConfig` links them to a `MaterialID`, and has the loudness: sneaking is almost silent, sprinting the loudest. Gore under his feet, or soaked ground, replaces the ground's own sounds.
 - `AudioManager.PlayCollision` is for anything that hits something. A `CollisionSoundData` has a hard and a soft sound, and the speeds it's heard at. What it hits decides which one: the soft surfaces are on `AudioConfig`. For loose matter it's set on its `MaterialData`.
 - Punches and kicks are two sounds. The swing is on `MeleeLookData` and starts with the press, so its loudest part has to come when it hits: 0.10 seconds in for a punch, 0.16 for a kick. A slow swing starts its sound later: `swingSoundDelay` on `MeleeLookData`, and on `SprintAttackData` for its sprint attack. The hit is on `AttackData`: a `HitSoundData` with a sound for each surface, and it starts right at the impact. A surface that isn't listed is silent.
+- `ChalkSound` is everything written in chalk, in the menu and on the board: a loop scratches for as long as he writes, and strokes start with a hit. Fast strokes don't all get one (`hitPause`), or you couldn't tell them apart. Only one thing sounds at a time, because the words on a wall all write themselves at once. Its settings are on `HandFontData`.
+- `EraserSound` is a loop that gets louder and higher the faster the eraser moves.
 - Online, whoever throws a punch hears it land right away on his own machine. Everyone else hears it when they see it.
 - `PlayerVoiceController` is his voice: hurt light, hurt heavy and dying. Each machine picks it from the hits it sees. `PlayerVoiceConfig` has the chances, the pauses and what counts as heavy. One mouth makes one sound, and without a head there's none. A `VoiceData` is one voice; his look decides who has which.
 - The files are in `Assets/Audio`, in a folder for each part of the game. Folders are made when something goes in them.
@@ -51,7 +53,11 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] The voice tested by the user: "seems good"
 - [ ] A dash
 - [ ] A female voice
-- [ ] The menu: title hit, rubble, chalk, lighter, dice
+- [x] The door of your cell, with the gate's sounds 1.4 times as fast. The door moves in time with their hits (`doorOpenTime` and `doorCloseTime` on `MenuConfig`)
+- [x] The prisoner in your cell: two steps when he walks, and a quiet body fall when he gets up and sits down (`MenuConfig`)
+  - [ ] Something softer than a body fall on stone, like cloth or a bed creaking
+- [x] Chalk on the wall of your cell and on the name board
+- [ ] The menu: title hit, rubble, lighter, dice, the plates
 - [ ] Gore: limbs coming off, pieces landing, blood dripping
 - [x] Ambience of the cell block: a loop of 14 seconds, made by the user, in `Assets/Audio/Arena/Ambience`. One file for each arena
 - [x] Its volume set by ear: 0.25
@@ -61,10 +67,10 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] Rounds: start, won, sudden death, match won
 - [ ] The gate between rounds, all stereo. The places for them are on `GateConfig`. In this order:
   - [x] Slamming shut and opening, made by the user, one take each. The gate moves in time with their hits (`closeTime` and `openTime` on `GateConfig`)
-  - [ ] The board dropping on its chains, and getting pulled up again
-  - [ ] Chalk strokes: about 6 short takes
-  - [ ] Wiping the board: one long wipe back and forth (0.85 s), and a short one (0.3 s)
-  - [ ] Writing a few words in chalk (0.5 s)
+  - [x] The board dropping on its chains, and getting pulled up again, made by the user. The jerk has to come at 0.4 seconds, like `dropTime`
+  - [x] Chalk: a loop and 8 hits, for titles, the score mark and crossing out names. CC0, found by the user
+  - [x] Wiping the board, CC0 by the same person
+  - [x] All of it tested by the user, with their volumes: "this is sounding great". F11 in play mode shows the whole gate without a round (`GateManagerEditor`)
   - [ ] A card thrown through the air, and slapping onto the board: a few takes each
   - [ ] Pointing at a card, picking one, and the others dropping off
   - [ ] The survivor un-materializing

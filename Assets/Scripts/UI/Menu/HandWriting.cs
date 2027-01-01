@@ -26,6 +26,7 @@ public class HandWriting : MenuOption
     private const int UnderlineSteps = 40;
 
     private readonly HandLettering lettering = new();
+    private readonly ChalkSound sound = new();
     private ChalkMesh chalk;
     protected int textWidth;
     private float written;
@@ -48,6 +49,7 @@ public class HandWriting : MenuOption
     void OnDisable()
     {
         isSelected = false;
+        sound.Stop(font);
         chalk.Remove();
         chalk = null;
     }
@@ -84,9 +86,21 @@ public class HandWriting : MenuOption
     {
         if (!Application.isPlaying) return;
 
-        if (written < lettering.TotalLength) written += Time.deltaTime * writingSpeed;
-        else if (isSelected && underline < 1f) underline = Mathf.MoveTowards(underline, 1f, Time.deltaTime / UnderlineTime);
-        else return;
+        if (written < lettering.TotalLength)
+        {
+            written += Time.deltaTime * writingSpeed;
+            sound.Follow(font, lettering.GetStroke(written), transform.position, size, 1f);
+        }
+        else if (isSelected && underline < 1f)
+        {
+            underline = Mathf.MoveTowards(underline, 1f, Time.deltaTime / UnderlineTime);
+            sound.Follow(font, -1, transform.position, size, font.underlineLoudness);
+        }
+        else
+        {
+            sound.Stop(font);
+            return;
+        }
 
         Rebuild();
     }

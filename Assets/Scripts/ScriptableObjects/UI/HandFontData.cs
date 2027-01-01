@@ -24,6 +24,15 @@ public class HandFontData : ScriptableObject
 
     public Letter[] letters;
 
+    [Header("Writing Sound")]
+    public SoundID writeSound = SoundID.Chalk_Loop;
+    public float writeFadeTime = 0.08f; // Seconds, when he stops
+    public SoundID hitSound = SoundID.Chalk_Hit; // When a stroke starts
+    public FloatRange hitLoudness = new(0.45f, 1f);
+    public FloatRange hitPause = new(0.12f, 0.18f); // Seconds, at least. Faster strokes don't all get one, or you couldn't tell them apart
+    public float sizePitch = 0.25f; // How much lower big letters sound. 0 for no difference
+    [Range(0f, 1f)] public float underlineLoudness = 0.5f; // Under the word you're on, because you hear it a lot
+
     // No strokes for a space, or anything that was never drawn
     public Stroke[] GetStrokes(char letter)
     {

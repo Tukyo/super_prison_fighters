@@ -33,7 +33,7 @@ public class ScoreBoard
     private const int RowsHeight = 212;
     private const int MostSpacing = 52;
     private const float MostLetterSize = 2.35f; // Of the letters as they were drawn
-    private const float TitleSize = 1.3f;
+    public const float TitleSize = 1.3f;
     private const int MarksInGroup = 5; // The last one goes across the others
 
     private readonly HandFontData font;
@@ -191,6 +191,8 @@ public class ScoreBoard
         canvas.Upload();
     }
 
+    public int GetTitleStroke(float share) { return lettering.GetStroke(titleLength * share); }
+
     // Everyone who still has to pick
     public void WriteNames(ScoreData[] names)
     {
@@ -210,11 +212,12 @@ public class ScoreBoard
         canvas.Upload();
     }
 
-    public void StrikeName(int place)
+    // From 0 to 1
+    public void StrikeName(int place, float share)
     {
         Vector4 line = nameLines[place];
         chalk.Clear();
-        chalk.DrawLine(new Vector2(line.x, line.y), new Vector2(line.z, line.w), 1f);
+        chalk.DrawLine(new Vector2(line.x, line.y), Vector2.Lerp(new Vector2(line.x, line.y), new Vector2(line.z, line.w), share), 1f);
         Show(BoardChalk.White);
         canvas.Upload();
     }

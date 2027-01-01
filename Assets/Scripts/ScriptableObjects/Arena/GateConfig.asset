@@ -24,8 +24,9 @@ MonoBehaviour:
   wipeSpeed: 1400
   wipeTime: 0.85
   eraserTime: 0.24
-  writeTime: 0.5
-  afterPickTime: 1.3
+  writeTime: 0.9
+  strikeTime: 0.16
+  afterPickTime: 1.7
   putAwayTime: 0.35
   liftTime: 0.35
   openTime: 2.27
@@ -33,9 +34,14 @@ MonoBehaviour:
   bounce: 8
   slamDust: {x: 9, y: 7}
   closeSound: 56
-  boardSound: -1
-  markSound: -1
-  wipeSound: -1
-  writeSound: -1
-  liftSound: -1
+  boardSound: 61
+  wipeSound: 60
+  wipeLoudness:
+    Min: 0.3
+    Max: 1
+  wipePitch:
+    Min: 0.9
+    Max: 1.08
+  wipeFadeTime: 0.1
+  liftSound: 62
   openSound: 57

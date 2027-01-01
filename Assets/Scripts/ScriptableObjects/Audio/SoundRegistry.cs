@@ -61,7 +61,12 @@ public enum SoundID
     Projectile_Hit_Stone,
     Projectile_Ricochet,
     Gate_Close,
-    Gate_Open
+    Gate_Open,
+    Chalk_Loop,
+    Chalk_Hit,
+    Chalk_Erase,
+    Board_Drop,
+    Board_Rise
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

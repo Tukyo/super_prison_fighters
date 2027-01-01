@@ -41,6 +41,7 @@ public class NameBoard : MonoBehaviour
     private readonly PixelMesh mesh = new();
     private readonly HandLettering lettering = new();
     private readonly BoardChalk chalk = new();
+    private readonly ChalkSound sound = new();
     private string shownName = "";
     private float written; // How far the chalk has come, in pixels
     private bool isTyping;
@@ -60,16 +61,26 @@ public class NameBoard : MonoBehaviour
         StartCoroutine(Arrive());
     }
 
-    void OnDisable() { mesh.Remove(); }
+    void OnDisable()
+    {
+        sound.Stop(font);
+        mesh.Remove();
+    }
 
     void Update()
     {
         bool isShown = isTyping && Mathf.Repeat(Time.time, BlinkTime * 2f) < BlinkTime;
         bool isWriting = written < lettering.TotalLength;
+        if (!isWriting) sound.Stop(font);
         if (isShown == isCursorShown && !isWriting) return;
 
         isCursorShown = isShown;
-        if (isWriting) written += Time.deltaTime * WritingSpeed;
+        if (isWriting)
+        {
+            written += Time.deltaTime * WritingSpeed;
+            sound.Follow(font, lettering.GetStroke(written), transform.position, LetterSize, 1f);
+        }
+
         Draw();
     }
 

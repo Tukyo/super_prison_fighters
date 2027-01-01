@@ -25,8 +25,9 @@ public class GateConfig : ScriptableObject
     public float wipeSpeed = 1400f; // Pixels per second
     public float wipeTime = 0.85f; // A lot to wipe just goes faster, so it never takes longer than this
     public float eraserTime = 0.24f; // To get it out of the tray, and to put it back
-    public float writeTime = 0.5f;
-    public float afterPickTime = 1.3f; // Once the last one has picked
+    public float writeTime = 0.9f;
+    public float strikeTime = 0.16f; // To cross out a name
+    public float afterPickTime = 1.7f; // Once the last one has picked. Long enough to wipe the title and write the next
     public float putAwayTime = 0.35f; // The cards, before the board goes up
 
     [Header("Opening")]
@@ -41,9 +42,10 @@ public class GateConfig : ScriptableObject
     [Header("Sounds")]
     public SoundID closeSound = SoundID.None;
     public SoundID boardSound = SoundID.None;
-    public SoundID markSound = SoundID.None;
-    public SoundID wipeSound = SoundID.None;
-    public SoundID writeSound = SoundID.None;
+    public SoundID wipeSound = SoundID.None; // A loop
+    public FloatRange wipeLoudness = new(0.3f, 1f); // Slow to fast
+    public FloatRange wipePitch = new(0.9f, 1.08f);
+    public float wipeFadeTime = 0.1f; // Seconds, when he stops
     public SoundID liftSound = SoundID.None;
     public SoundID openSound = SoundID.None;
 

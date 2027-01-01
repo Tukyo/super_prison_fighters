@@ -25,6 +25,15 @@ public class HandLettering
     // Where the chalk starts with that letter, or stops after the last one
     public float GetStart(int letter) { return letter < letterStarts.Count ? letterStarts[letter] : TotalLength; }
 
+    // Which one the chalk is at
+    public int GetStroke(float written)
+    {
+        int stroke = 0;
+        while (stroke < lines.Count - 1 && lines[stroke + 1].start <= written) stroke++;
+
+        return stroke;
+    }
+
     public void Plan(HandFontData font, string text, float size, float width, int gap)
     {
         lines.Clear();

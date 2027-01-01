@@ -336,7 +336,7 @@ public class RoundManager : MonoBehaviour
         isWon = false;
         round = 0;
         SetPhase(RoundPhase.Alone);
-        hatchManager.StartAlone();
+        hatchManager.StopTimer();
     }
 
     private void StartMatch()
@@ -382,8 +382,6 @@ public class RoundManager : MonoBehaviour
             health.SetRespawning(true);
             health.Revive(); // Also whoever disappeared
         }
-
-        hatchManager.StartAlone();
     }
     #endregion
 

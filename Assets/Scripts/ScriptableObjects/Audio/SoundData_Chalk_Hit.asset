@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Chalk_Hit
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 58b02d5e017913d4489d6498f19badff, type: 3}
+  - {fileID: 8300000, guid: ff2381da462ed2f4788a1d8190720ea2, type: 3}
+  - {fileID: 8300000, guid: 8c6ccb686bffcd340bb2a463a4194e15, type: 3}
+  - {fileID: 8300000, guid: 7d2eedc9ead348c409c08fa483470e0b, type: 3}
+  - {fileID: 8300000, guid: f1a81ccf4c3315c48b4054c817d86e6d, type: 3}
+  - {fileID: 8300000, guid: b3803ef5f0c06f44aa21f57b293b79f3, type: 3}
+  - {fileID: 8300000, guid: 10a740a392a5efd41ae28f8e69be56fe, type: 3}
+  - {fileID: 8300000, guid: 4cc598f36b6642b4c8df0dfaca56a025, type: 3}
+  category: 1
+  volume: 0.25
+  pitch:
+    Min: 0.92
+    Max: 1.08
+  mostAtOnce: 0
+  isLooping: 0
+  isRecord: 0

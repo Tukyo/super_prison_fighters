@@ -29,7 +29,7 @@ public struct HatchPool
 public class HatchConfig : ScriptableObject
 {
     // A pool is shuffled and comes out one by one, and when it's empty nothing more comes
-    public HatchEntry[] entries; // When there are no rounds
+    public HatchEntry[] entries; // For opening them from the Inspector before there was a round
     public HatchPool[] rounds; // One for each round. Any after that get the last one
 
     [Header("Timing")]

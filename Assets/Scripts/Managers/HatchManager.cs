@@ -3,7 +3,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Opens a random hatch every so often. The server decides which one and what comes out; everyone shows the lights and doors themselves.
+/// Opens a random hatch every so often, but only during a round. The server decides which one and what comes out; everyone shows the lights and doors themselves.
 /// </summary>
 public class HatchManager : NetworkBehaviour
 {
@@ -41,7 +41,7 @@ public class HatchManager : NetworkBehaviour
     {
         deliveries.Clear();
         entries = config.entries;
-        if (IsServer) StartTimer();
+        if (IsServer) FillPool();
     }
 
     #region SERVER
@@ -50,13 +50,6 @@ public class HatchManager : NetworkBehaviour
     {
         deliveries.Clear();
         entries = config.GetRound(round);
-        StartTimer();
-    }
-
-    // Without rounds
-    public void StartAlone()
-    {
-        entries = config.entries;
         StartTimer();
     }
 

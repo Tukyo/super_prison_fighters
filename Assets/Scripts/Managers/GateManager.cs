@@ -39,6 +39,8 @@ public class GateManager : NetworkBehaviour
     private readonly List<int> picked = new(); // Which of them are done
     private int struck; // How many of those the board shows
 
+    private readonly ChalkSound chalkSound = new();
+    private readonly EraserSound eraserSound = new();
     private readonly BoardEraser eraser = new();
     private float eraserAngle; // Degrees
 
@@ -61,6 +63,8 @@ public class GateManager : NetworkBehaviour
 
     public override void OnDestroy()
     {
+        chalkSound.Stop(font);
+        eraserSound.Stop(config);
         if (board != null)
         {
             board.Remove();
@@ -82,6 +86,8 @@ public class GateManager : NetworkBehaviour
 
     private void Hide()
     {
+        chalkSound.Stop(font);
+        eraserSound.Stop(config);
         meshRenderer.enabled = false;
         SetOpen(1f);
         SetBoard(HiddenDrop, 0f);
@@ -220,7 +226,6 @@ public class GateManager : NetworkBehaviour
     private IEnumerator Hang(float start, float time, float mark)
     {
         bool isMarking = mark > 0f && board.HasMark();
-        if (isMarking) AudioManager.Instance.Play(config.markSound);
 
         for (float passed = 0f; passed < time; passed += Time.deltaTime)
         {
@@ -232,7 +237,10 @@ public class GateManager : NetworkBehaviour
             yield return null;
         }
 
-        if (isMarking) DrawMark(1f);
+        if (!isMarking) yield break;
+
+        DrawMark(1f);
+        chalkSound.Stop(font);
     }
 
     private static float GetFlicker(float since)
@@ -245,8 +253,9 @@ public class GateManager : NetworkBehaviour
     private void DrawMark(float share)
     {
         board.DrawMark(share);
-        Vector2 point = board.GetMarkPoint(share);
-        dust.Puff(ToWorld(new Vector2(SlateLeft + point.x, SlateBottom - point.y)), 2, 28f);
+        Vector2 place = ToWorld(ToScreen(board.GetMarkPoint(share)));
+        dust.Puff(place, 2, 28f);
+        chalkSound.Follow(font, 0, place, ScoreBoard.TitleSize, 1f);
     }
 
     #region PICKING
@@ -270,15 +279,28 @@ public class GateManager : NetworkBehaviour
             board.WriteNames(pickers);
             while (!isOver)
             {
-                for (; struck < picked.Count; struck++) board.StrikeName(picked[struck]);
-                yield return null;
+                if (struck < picked.Count) yield return StrikeName(picked[struck++]);
+                else yield return null;
             }
 
-            for (; struck < picked.Count; struck++) board.StrikeName(picked[struck]);
+            for (; struck < picked.Count; struck++) board.StrikeName(picked[struck], 1f); // No time left
         }
 
         while (!isOver) yield return null;
         yield return picker.PutAway(config.putAwayTime);
+    }
+
+    private IEnumerator StrikeName(int place)
+    {
+        for (float passed = 0f; passed < config.strikeTime; passed += Time.deltaTime)
+        {
+            board.StrikeName(place, passed / config.strikeTime);
+            chalkSound.Follow(font, 0, transform.position, ScoreBoard.TitleSize, 1f);
+            yield return null;
+        }
+
+        board.StrikeName(place, 1f);
+        chalkSound.Stop(font);
     }
 
     private static PlayerCardController FindMine()
@@ -298,7 +320,7 @@ public class GateManager : NetworkBehaviour
 
         eraser.Plan(writing, board);
         yield return CarryEraser(Tray, ToScreen(eraser.GetStart()), eraser.GetAngle(0f), true);
-        AudioManager.Instance.Play(config.wipeSound);
+        eraserSound.Start(config, ToWorld(ToScreen(eraser.GetStart())));
         yield return FollowEraser(Mathf.Min(config.wipeTime, eraser.GetLength() / config.wipeSpeed));
         yield return CarryEraser(ToScreen(eraser.GetEnd()), Tray, 0f, false);
         PlaceEraser(Tray, 0f, 0f);
@@ -315,12 +337,14 @@ public class GateManager : NetworkBehaviour
         }
 
         RubBoard(last, eraser.GetEnd(), eraser.GetAngle(1f));
+        eraserSound.Stop(config);
     }
 
     private void RubBoard(Vector2 from, Vector2 to, float angle)
     {
         board.Wipe(from, to, angle);
         PlaceEraser(ToScreen(to), angle, 1f);
+        eraserSound.Follow(config, ToWorld(ToScreen(to)), Vector2.Distance(from, to));
         Vector2 felt = to + new Vector2(Random.Range(-20f, 20f), -8f);
         if (Random.value < Time.deltaTime * 40f) dust.Puff(ToWorld(ToScreen(felt)), 1, 22f);
     }
@@ -357,15 +381,17 @@ public class GateManager : NetworkBehaviour
 
     private IEnumerator WriteTitle(string title)
     {
-        AudioManager.Instance.Play(config.writeSound);
         board.PlanTitle(title);
         for (float passed = 0f; passed < config.writeTime; passed += Time.deltaTime)
         {
-            board.WriteTitle(passed / config.writeTime);
+            float share = passed / config.writeTime;
+            board.WriteTitle(share);
+            chalkSound.Follow(font, board.GetTitleStroke(share), transform.position, ScoreBoard.TitleSize, 1f);
             yield return null;
         }
 
         board.WriteTitle(1f);
+        chalkSound.Stop(font);
     }
     #endregion
 
