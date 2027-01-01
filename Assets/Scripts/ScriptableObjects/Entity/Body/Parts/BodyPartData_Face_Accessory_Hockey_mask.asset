@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 00004b5d4b5d0000004b5d4b5d4b4b004b4b4b5d4b4b4b4b4a4b4b4b4b4b4b4a4b5d5d4b4b5d5d4b4b4b4b4b4b4b4b4b004b4b6e6e4b4b0000004b6e6e4b0000
   slot: 12
   label: Hockey mask
+  price: 20
   material: 3
   hiddenHairRows:
     Min: 0

@@ -21,9 +21,14 @@ public class MenuConfig : ScriptableObject
     public FloatRange runSpeed = new(22f, 48f); // Pixels per second blood runs down the plate
     public FloatRange dripTime = new(0.5f, 1.2f); // Seconds between drops from one line
     public int dripSize = 4; // Pixels
-    public float promptBlinkTime = 0.6f; // Seconds it shows, then the same without it
+
+    public SoundID slamSound = SoundID.Title_Slam;
+    public float slamHitTime = 0.14f; // Seconds into the sound that it hits
+    public float slamFadeTime = 0.4f; // Seconds, when it's skipped or the wall comes down
 
     [Header("Collapse")]
+    public SoundID collapseSound = SoundID.Title_Collapse;
+    public float collapseSoundStart = 0.23f; // Seconds of it that are left out, so it cracks right away
     public float collapseTime = 1.7f; // Seconds, sets when the lamps let go and how long it rumbles
     public int collapseShake = 7; // Pixels, after the first hit
     public float breakForce = 1.6f; // Times as fast as the rubble of the hit

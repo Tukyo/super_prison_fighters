@@ -112,6 +112,7 @@ MonoBehaviour:
     pixels: 0101010001030100010301000104010001040301010303010103040100030400
   slot: 2
   label: Long sleeves
+  price: 2
   material: 3
   hiddenHairRows:
     Min: 0

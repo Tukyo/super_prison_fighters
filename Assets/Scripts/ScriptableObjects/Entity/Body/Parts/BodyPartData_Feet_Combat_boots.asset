@@ -80,6 +80,7 @@ MonoBehaviour:
     pixels: 5d5d5d5d5d1114141311111314131111111111111113141311
   slot: 7
   label: Combat boots
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

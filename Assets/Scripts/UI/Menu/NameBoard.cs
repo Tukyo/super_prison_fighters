@@ -23,6 +23,8 @@ public class NameBoard : MonoBehaviour
     private static readonly Vector2Int Size = new(42, 17); // Gets wider for a name that doesn't fit
     private const int Edge = 2; // Pixels of steel around the slate
     private const int Margin = 5; // Pixels beside the name
+    private const int MostNameWidth = 50; // Pixels. Any wider and the letters get a bit narrower, as long as they can still be read
+    private const int RightEnd = -109; // Pixels from the middle of the world. On the floor, a longer board grows to the left from here
     private const int NameHeight = 4; // Pixels from the bottom
     private const float LetterSize = 0.8f;
     private const float ChalkWidth = 0.5f; // Pixels to each side
@@ -96,7 +98,21 @@ public class NameBoard : MonoBehaviour
     }
 
     private bool IsEmpty() { return shownName.Length == 0 && !isTyping; }
-    private void PlanName() { lettering.Plan(font, IsEmpty() ? EmptyName : shownName, LetterSize, 1f, 2); }
+
+    private void PlanName()
+    {
+        const float narrowest = 0.8f;
+        const float step = 0.05f;
+
+        string text = IsEmpty() ? EmptyName : shownName;
+        float width = 1f;
+        lettering.Plan(font, text, LetterSize, width, 2);
+        while (lettering.Width > MostNameWidth && width > narrowest)
+        {
+            width -= step;
+            lettering.Plan(font, text, LetterSize, width, 2);
+        }
+    }
 
     public void SetHovered(bool newIsHovered)
     {
@@ -112,10 +128,13 @@ public class NameBoard : MonoBehaviour
         Draw();
     }
 
-    public IEnumerator Arrive() { return Move(floorPlace + Vector2Int.right * SlideDistance, floorPlace, SlideTime); }
-    public IEnumerator Leave() { return Move(floorPlace, floorPlace + Vector2Int.right * SlideDistance, SlideTime); }
-    public IEnumerator PickUp(float time) { return Move(floorPlace, heldPlace, time); }
-    public IEnumerator PutDown(float time) { return Move(heldPlace, floorPlace, time); }
+    public IEnumerator Arrive() { return Move(GetFloorPlace() + Vector2Int.right * SlideDistance, GetFloorPlace(), SlideTime); }
+    public IEnumerator Leave() { return Move(GetFloorPlace(), GetFloorPlace() + Vector2Int.right * SlideDistance, SlideTime); }
+    public IEnumerator PickUp(float time) { return Move(GetFloorPlace(), heldPlace, time); }
+    public IEnumerator PutDown(float time) { return Move(heldPlace, GetFloorPlace(), time); }
+
+    private int GetWidth() { return Mathf.Max(Size.x, lettering.Width + (Edge + Margin) * 2); }
+    private Vector2Int GetFloorPlace() { return new Vector2Int(Mathf.Min(floorPlace.x, RightEnd - GetWidth() / 2), floorPlace.y); }
 
     private IEnumerator Move(Vector2Int from, Vector2Int to, float time)
     {
@@ -133,7 +152,7 @@ public class NameBoard : MonoBehaviour
     private void Draw()
     {
         int nameWidth = lettering.Width;
-        Vector2Int size = new(Mathf.Max(Size.x, nameWidth + (Edge + Margin) * 2), Size.y);
+        Vector2Int size = new(GetWidth(), Size.y);
         Vector2Int corner = new(-size.x / 2, 0);
 
         mesh.Clear();

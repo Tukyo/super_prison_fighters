@@ -29,9 +29,10 @@ You only go online when you press Host or Join.
 - [x] `UI/AnyKey` input: any key, mouse button or gamepad button
 - [x] Title look, approved by the user as an animated drawing
 - [x] Title in the game: the plate slams into the wall, the rubble falls and piles up, and blood keeps dripping onto it
-- [x] A button during the blast skips to the end of it; "Press any button" blinks once everything lies still
+- [x] A button during the blast skips to the end of it; "Press any button" blinks to the beat once everything lies still
 - [x] Title tested by the user in the game
-- [ ] Sound for the hit, the rubble and the dripping, in the sound pass
+- [x] Sounds for the door of your cell, his steps, getting up and sitting down, and everything in chalk
+- [ ] Sounds for the title, lighter, dice and plates, see [Audio](Audio_TODO.md)
 - [x] The title collapses: the plate, every brick, the floor, the lamps and the rubble
 - [x] Outside, inside, joining with a code, and the lobby for 8 players
 - [x] Mouse, keyboard and gamepad. A code can only be typed or pasted, not entered with a gamepad
@@ -45,10 +46,10 @@ You only go online when you press Host or Join.
 - [x] Handwritten font and the new layout, approved as a picture: Host and Join over the radio, Customize over the bed
 - [x] The writing tested by the user in the game
 - [x] Customize redesigned: pick a part of him, photos and paint up close, turning, dice, and his name on a board
-- [x] The name board redone like the one between rounds: steel, slate, and his name in white chalk that writes itself while you type (`NameBoard`). Names have up to 6 letters or numbers (`LongestName` on `PlayerProfile`), because that's what fits on the placard in the lobby
+- [x] The name board redone like the one between rounds: steel, slate, and his name in white chalk that writes itself while you type (`NameBoard`). Names have up to 10 letters or numbers (`LongestName` on `ProfileManager`). The board stretches with the name, to the left once it's on the floor, and the placards in the lobby stretch too. Very wide names get narrower letters, here and on the board between rounds
 - [x] New Customize tested by the user: "incredible". Their notes are in: a card for more photos, asking before a random look, a small name board, a blurred room
 - [x] Those changes tested by the user
-- [x] The theme plays from the title until a fight starts, and starts and stops like a record
+- [x] The theme plays from the slam of the title until a fight starts, and starts and stops like a record
 - [ ] Later, says the user: this whole menu will probably change, with buying things and furnishing the cell
 - [ ] Going to and from the lobby still cuts
 - [ ] Settings does nothing yet
@@ -70,9 +71,9 @@ You only go online when you press Host or Join.
 - Cigarette butts stay on the floor until the scene loads again.
 - `LobbyCell` is one cell of the block. `LightWall` stops a lamp's light at the walls of its cell.
 - `LobbyPlayer` is someone who is connected: cell, name and look. It stays through every fight.
-- `PlayerProfile` keeps your own look and name. A new player starts with First Prisoner on `PlayerLookConfig`.
+- `ProfileManager` keeps your own look and name, in the save file (see [Currency](Currency_TODO.md)). A new player starts with First Prisoner on `PlayerLookConfig`.
 - `TitleCollapse` cuts every brick into pieces while the splash plays, shaded like the rubble on the floor. `Arena_Shader` moves them.
 - `CellPrisoner` smokes, gets up and sits down. From the side he uses the same `PlayerPoseController` as in a fight, with `PlayerPoseConfig_Cell` for a calm walk, and its crouch for sitting.
-- If he picked a cigarette himself, he keeps it instead of flicking it away.
+- If he picked a cigarette himself, he keeps it instead of flicking it away. Otherwise it lands in front of the bed, away from where he walks and from his money.
 - `SessionManager` hosts, joins and leaves. `ConnectionManager` gives out cells and takes everyone to a fight and back.
 - In the arena, pause twice (Escape or Start) goes back to the cells: everyone if you're the host, otherwise only you. The fight goes on meanwhile, so the question never takes your controls away.

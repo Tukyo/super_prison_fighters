@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// The close-up of one part of him: photos of what he could wear there, and paint for its color. Pointing at one puts it on, picking it keeps it.
+/// What he doesn't own has a price, and picking it asks before it buys.
 /// </summary>
 public class CustomizePart : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public class CustomizePart : MonoBehaviour
     [SerializeField] private PrisonerPhoto[] photos;
     [SerializeField] private PaintSmudge[] smudges;
 
+    private const int NoPhoto = -1;
     private const float OpenStrength = 1f; // The menu you're in
     private const float OtherStrength = 0.5f;
     private const float LeastShown = 0.5f; // Of what a menu can change. With less than that, something is in the way
@@ -32,6 +34,7 @@ public class CustomizePart : MonoBehaviour
     private PrisonerLook look;
     private int tab;
     private int firstPhoto;
+    private int asking = NoPhoto; // Whether you really want to buy this one
 
     void Awake()
     {
@@ -51,7 +54,13 @@ public class CustomizePart : MonoBehaviour
         page.OnChosen += HandleChosen;
     }
 
-    void OnEnable() { scrollAction = InputManager.Get("Menu/ScrollWheel"); }
+    void OnEnable()
+    {
+        scrollAction = InputManager.Get("Menu/ScrollWheel");
+        CigaretteManager.OnChanged += ShowAll;
+    }
+
+    void OnDisable() { CigaretteManager.OnChanged -= ShowAll; }
 
     void Update()
     {
@@ -66,6 +75,7 @@ public class CustomizePart : MonoBehaviour
         look = newLook;
         tab = 0;
         firstPhoto = 0;
+        asking = NoPhoto;
         for (int i = 0; i < tabs.Length; i++)
         {
             bool isUsed = i < zone.tabs.Length;
@@ -89,6 +99,7 @@ public class CustomizePart : MonoBehaviour
     private void ShowTab(int number)
     {
         tab = number;
+        asking = NoPhoto;
         TakeOffHeadgear();
         FindWornPage();
         ShowAll();
@@ -107,6 +118,7 @@ public class CustomizePart : MonoBehaviour
         int pages = CountPages();
         if (pages < 2) return;
 
+        asking = NoPhoto;
         firstPhoto = (firstPhoto / GetPageSize() + way + pages) % pages * GetPageSize();
         ShowAll();
         if (!page.IsOnEnabled()) page.Choose(photos[0]);
@@ -135,7 +147,7 @@ public class CustomizePart : MonoBehaviour
             PrisonerLook tried = Copy(look);
             tried.parts[(int)GetSlot()] = (byte)number;
             portrait.Paint(tried, GetShown(tried), zone.tabs[tab].clothes, zone.tabs[tab].photoCorner, photos[i].GetPicture());
-            photos[i].Show(number == GetWorn());
+            photos[i].Show(number == GetWorn(), GetPriceState(i), ProfileManager.Instance.GetPrice(GetSlot(), number));
         }
 
         ShowColors();
@@ -156,6 +168,14 @@ public class CustomizePart : MonoBehaviour
             if (i < choices.Count) smudges[i].Show(choices[i], IsSame(choices[i], look.colors[(int)zone.tabs[tab].color]));
             else smudges[i].Hide();
         }
+    }
+
+    private PriceState GetPriceState(int photo)
+    {
+        int number = GetNumber(photo);
+        if (ProfileManager.Instance.Owns(GetSlot(), number)) return PriceState.Owned;
+        if (ProfileManager.Instance.GetPrice(GetSlot(), number) > CigaretteManager.Instance.GetOwned()) return PriceState.Too_Expensive;
+        return photo == asking ? PriceState.Asking : PriceState.Affordable;
     }
 
     private int GetNumber(int photo) { return firstPhoto + photo + GetFirst(); }
@@ -213,17 +233,41 @@ public class CustomizePart : MonoBehaviour
     #region PICKING
     private void HandlePhoto(int photo)
     {
-        if (!IsMore(photo))
+        if (IsMore(photo))
         {
-            Keep();
+            ShowMore(1);
+            page.Choose(photos[CountOnPage()]); // So you can go on pressing
             return;
         }
 
-        ShowMore(1);
-        page.Choose(photos[CountOnPage()]); // So you can go on pressing
+        switch (GetPriceState(photo))
+        {
+            case PriceState.Owned:
+                Keep();
+                break;
+            case PriceState.Affordable:
+                asking = photo;
+                ShowAll();
+                break;
+            case PriceState.Asking:
+                asking = NoPhoto;
+                ProfileManager.Instance.Buy(GetSlot(), GetNumber(photo));
+                Keep();
+                break;
+        }
     }
 
-    private void HandleChosen(MenuOption option) { Try(GetTried(option)); }
+    private void HandleChosen(MenuOption option)
+    {
+        if (asking != NoPhoto)
+        {
+            asking = NoPhoto;
+            ShowAll();
+        }
+
+        Try(GetTried(option));
+    }
+
     private void Try(PrisonerLook tried) { OnTried?.Invoke(tried, GetShown(tried), zone.tabs[tab].clothes); }
 
     private PrisonerLook GetTried(MenuOption option)

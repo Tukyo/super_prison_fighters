@@ -96,6 +96,7 @@ MonoBehaviour:
     pixels: 010101010103040100030400
   slot: 2
   label: Zipped, sleeves rolled
+  price: 0
   material: 3
   hiddenHairRows:
     Min: 0

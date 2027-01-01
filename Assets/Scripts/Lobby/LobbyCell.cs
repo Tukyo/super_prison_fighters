@@ -11,13 +11,15 @@ public class LobbyCell : MonoBehaviour
     [SerializeField] private ArenaLight lamp;
     [SerializeField] private GameObject lampOn;
     [SerializeField] private GameObject lampOff;
-    [SerializeField] private GameObject placard;
+    [SerializeField] private ArenaPiece placard;
     [SerializeField] private PixelText placardText;
 
     [Header("In The Lobby")]
     [SerializeField] private PrisonerPoseData pose;
     [SerializeField] private int standsAt; // Pixels from the left of the cell
 
+    private const int PlacardMiddle = 36; // Pixels from the left of the cell, where the middle of the door is
+    private const int PlacardMargin = 3; // Pixels beside the name
     private const float BodyHeight = 22.5f; // Pixels from the floor to the middle of a body
     private static readonly float[] Flickers = { 0.05f, 0.12f, 0.04f, 0.3f, 0.09f, 0.06f }; // Seconds on, then off, and so on
 
@@ -32,8 +34,9 @@ public class LobbyCell : MonoBehaviour
     {
         prisoner.Show(look, pose, false);
         PlacePrisoner(standsAt);
-        placard.SetActive(true);
+        placard.gameObject.SetActive(true);
         placardText.SetText(playerName);
+        FitPlacard();
         placardText.SetColor(isMine ? MyColor : OtherColor);
         if (!isOccupied) LightUp();
 
@@ -45,8 +48,23 @@ public class LobbyCell : MonoBehaviour
         StopAllCoroutines();
         isOccupied = false;
         prisoner.gameObject.SetActive(false);
-        placard.SetActive(false);
+        placard.gameObject.SetActive(false);
         SetLamp(false);
+    }
+
+    // As wide as the name needs, but never smaller than it was drawn
+    private void FitPlacard()
+    {
+        ArenaPieceData drawn = placard.GetData();
+        int width = Mathf.Max(drawn.size.x, placardText.GetWidth() + PlacardMargin * 2);
+        Vector3 place = placard.transform.localPosition;
+        place.x = (PlacardMiddle - width / 2) * PixelScale.UnitsPerPixel;
+        placard.transform.localPosition = place;
+        placard.Set(drawn, new Vector2Int(width, drawn.size.y), false);
+
+        Vector3 textPlace = placardText.transform.localPosition;
+        textPlace.x = (width + 1) / 2 * PixelScale.UnitsPerPixel;
+        placardText.transform.localPosition = textPlace;
     }
 
     public void PlacePrisoner(int fromLeft)

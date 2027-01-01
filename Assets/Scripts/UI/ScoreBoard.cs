@@ -28,6 +28,7 @@ public class ScoreBoard
     public static readonly Vector2Int Size = new(442, 274); // Pixels of slate, as in the gate's shader
 
     private const int NameRight = 196; // Where names end
+    private const int MostNameWidth = 184;
     private const int MarksLeft = 230;
     private const int RowsTop = 224;
     private const int RowsHeight = 212;
@@ -75,17 +76,19 @@ public class ScoreBoard
         {
             int bottom = Mathf.RoundToInt(top - spacing * (i + 1) + (spacing - HandFontData.Height * letterSize) * 0.5f);
             Color32 color = BoardChalk.GetColor(scores[i].color);
-            WriteText(scores[i].name.ToString(), NameRight, bottom, letterSize, color, 1f);
+            WriteText(scores[i].name.ToString(), NameRight, bottom, letterSize, color, 1f, MostNameWidth);
             DrawMarks(scores[i], bottom, letterSize, color);
         }
 
         canvas.Upload();
     }
 
-    // Anchor 1 ends at that place, 0.5 is centered on it. Returns how wide it is
-    private int WriteText(string text, int place, int bottom, float size, Color32 color, float anchor)
+    // Anchor 1 ends at that place, 0.5 is centered on it. Too wide and the letters get narrower. Returns how wide it is
+    private int WriteText(string text, int place, int bottom, float size, Color32 color, float anchor, int most = int.MaxValue)
     {
-        lettering.Plan(font, text, size, 1f, Mathf.RoundToInt(2.2f * size));
+        int gap = Mathf.RoundToInt(2.2f * size);
+        lettering.Plan(font, text, size, 1f, gap);
+        if (lettering.Width > most) lettering.Plan(font, text, size, (most - gap * text.Length) / (float)(lettering.Width - gap * text.Length), gap);
         Vector2 start = new(place - Mathf.RoundToInt(lettering.Width * anchor), bottom);
         chalk.Clear();
         lettering.Draw(lettering.TotalLength, (from, to) => chalk.DrawLine(start + from, start + to, size * 0.52f));

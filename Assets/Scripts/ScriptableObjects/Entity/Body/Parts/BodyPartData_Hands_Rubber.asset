@@ -112,6 +112,7 @@ MonoBehaviour:
     pixels: 003d003d3f3d3d403d3d403d
   slot: 6
   label: Rubber
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

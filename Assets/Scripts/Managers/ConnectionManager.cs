@@ -179,6 +179,7 @@ public class ConnectionManager : MonoBehaviour
             return;
         }
 
+        RoundManager.Instance.CallOff();
         RemoveFightObjects();
         networkManager.SceneManager.LoadScene(config.menuScene, LoadSceneMode.Single);
     }

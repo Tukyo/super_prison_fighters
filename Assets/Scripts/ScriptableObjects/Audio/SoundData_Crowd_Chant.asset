@@ -14,11 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   clips:
   - {fileID: 8300000, guid: 70ca629b770c2444dbe4879e25af2662, type: 3}
-  category: 1
+  category: 2
   volume: 0.25
   pitch:
     Min: 1
     Max: 1
   mostAtOnce: 0
+  fadeInTime: 0
   isLooping: 1
   isRecord: 0

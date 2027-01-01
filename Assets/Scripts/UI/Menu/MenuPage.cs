@@ -141,7 +141,10 @@ public class MenuPage : MonoBehaviour
         bool isNew = index != selected;
         selected = index;
         for (int i = 0; i < options.Length; i++) options[i].SetSelected(i == selected && options[i].IsEnabled());
-        if (isNew && selected >= 0) OnChosen?.Invoke(options[selected]);
+        if (!isNew || selected < 0) return;
+
+        if (Time.frameCount != openedFrame) options[selected].SoundSelected();
+        OnChosen?.Invoke(options[selected]);
     }
 
     private void PressSelected()

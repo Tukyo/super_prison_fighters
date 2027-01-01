@@ -97,6 +97,21 @@ public class AudioManager : MonoBehaviour
         return false;
     }
 
+    // Which beat it's at, with how far into it after the dot. Follows the sound itself, so it's never out of time
+    public bool TryGetBeat(SoundID id, out float beat)
+    {
+        beat = 0f;
+        foreach (Voice voice in voices)
+        {
+            if (voice.id != id || !voice.source.isPlaying || voice.isFading) continue;
+
+            beat = voice.source.time * sounds.Get(id).beatsPerMinute / 60f;
+            return sounds.Get(id).beatsPerMinute > 0f;
+        }
+
+        return false;
+    }
+
     #region LOOPS
     /// <summary>
     /// For a sound that goes on and changes. Keep what it returns to change or stop it. Null when there's no sound.
@@ -155,12 +170,14 @@ public class AudioManager : MonoBehaviour
         Voice voice = GetFreeVoice();
         voice.id = id;
         voice.source.clip = clip;
+        voice.source.outputAudioMixerGroup = config.GetGroup(data.category);
         voice.source.volume = data.volume * loudness * config.GetVolume(data.category);
         voice.source.pitch = data.pitch.GetRandom() * pitch;
         voice.source.panStereo = side;
         voice.source.loop = data.isLooping;
         voice.isRecord = data.isRecord;
         if (voice.isRecord) StartCoroutine(SpinUp(voice));
+        if (data.fadeInTime > 0f) StartCoroutine(FadeIn(voice, data.fadeInTime));
         voice.source.Play();
         return voice.source;
     }

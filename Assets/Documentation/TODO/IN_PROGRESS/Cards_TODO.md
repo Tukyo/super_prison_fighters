@@ -184,7 +184,7 @@ So about 1 pick in 17 shows a Holofoil.
 - [x] Whoever is Not Guilty pulses when something goes through him
 - [x] Acid blood is green, in the four colors of SaltPeter's acid: flying, on the floor, on bodies and on loose bits
 - [ ] Snitch: maybe the marked one should pulse instead of having an arrow. The user looks at it first
-- [ ] Razor Dash takes 400 to 470 ml, 300 was the plan (`woundSize` on `AttackData_Razor`)
+- [x] Razor Dash takes 400 to 470 ml, 300 was the plan (`woundSize` on `AttackData_Razor`). Tested by the user: good as it is
 - [x] Checked with none, one and two copies: every number changes as it should, and without cards everything is as before
 - [x] Checked with two players through Relay, with all 13 at once: the same cards on both, and no corrections
 - [ ] Tested by the user

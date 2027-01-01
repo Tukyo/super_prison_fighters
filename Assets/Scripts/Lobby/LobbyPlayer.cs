@@ -73,8 +73,8 @@ public class LobbyPlayer : NetworkBehaviour
     // Your own only, also after changing it
     public void SendProfile()
     {
-        shownName.Value = PlayerProfile.Name;
-        SendLookToServerRpc(PlayerProfile.Look);
+        shownName.Value = ProfileManager.Instance.GetPlayerName();
+        SendLookToServerRpc(ProfileManager.Instance.GetLook());
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -87,6 +87,18 @@ public class LobbyPlayer : NetworkBehaviour
         hasLook = true;
         OnChanged?.Invoke();
     }
+
+    #region CIGARETTES
+    // The server decides, and everyone keeps their own
+    [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+    public void PutInRpc(int amount) { CigaretteManager.Instance.PutIn(amount); }
+
+    [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+    public void SettleRpc(int won) { CigaretteManager.Instance.Settle(won); }
+
+    [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
+    public void TakeBackRpc() { CigaretteManager.Instance.TakeBack(); }
+    #endregion
 
     private void HandleSeatChanged(int oldSeat, int newSeat) { OnChanged?.Invoke(); }
     private void HandleNameChanged(FixedString32Bytes oldName, FixedString32Bytes newName) { OnChanged?.Invoke(); }

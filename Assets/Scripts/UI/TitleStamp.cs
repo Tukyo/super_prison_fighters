@@ -28,6 +28,7 @@ public class TitleStamp : MonoBehaviour
     private bool isSkipped;
 
     public bool IsFinished { get; private set; }
+    public static event System.Action OnHit; // Also when it's skipped
 
     void Start()
     {
@@ -38,13 +39,27 @@ public class TitleStamp : MonoBehaviour
     }
 
     public void Play() { StartCoroutine(PlayRoutine()); }
-    public void Skip() { isSkipped = true; }
-    public void Stop() { StopAllCoroutines(); } // No more dripping
+
+    public void Skip()
+    {
+        isSkipped = true;
+        FadeSound();
+    }
+
+    // No more dripping
+    public void Stop()
+    {
+        StopAllCoroutines();
+        FadeSound();
+    }
+
+    private void FadeSound() { AudioManager.Instance.Stop(config.slamSound, config.slamFadeTime); }
 
     private IEnumerator PlayRoutine()
     {
         hitAt = Time.time + config.waitTime + config.flyTime;
         int launched = 0;
+        bool hasSounded = false;
 
         // Works out where every chunk will land, a few each frame, so the hit itself doesn't stutter
         while (Time.time < hitAt && !isSkipped)
@@ -54,6 +69,12 @@ public class TitleStamp : MonoBehaviour
             for (; launched < wanted; launched++) LaunchRubble(data.rubble[launched]);
 
             ShowFlight();
+            if (!hasSounded && Time.time >= hitAt - config.slamHitTime)
+            {
+                AudioManager.Instance.Play(config.slamSound);
+                hasSounded = true;
+            }
+
             yield return null;
         }
 
@@ -76,6 +97,7 @@ public class TitleStamp : MonoBehaviour
 
     private void Hit()
     {
+        OnHit?.Invoke();
         plate.gameObject.SetActive(true);
         plate.localScale = Vector3.one;
         hole.SetActive(true);

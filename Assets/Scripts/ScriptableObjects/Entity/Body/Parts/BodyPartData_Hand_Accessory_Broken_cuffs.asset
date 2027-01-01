@@ -40,6 +40,7 @@ MonoBehaviour:
     pixels: 5a000000005b5b5b005b5b5b
   slot: 11
   label: Broken cuffs
+  price: 5
   material: 0
   hiddenHairRows:
     Min: 0

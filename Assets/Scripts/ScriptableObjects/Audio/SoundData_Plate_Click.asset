@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Plate_Click
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 98f88b48fca34414b87a320cc48c3e8e, type: 3}
+  - {fileID: 8300000, guid: 1e088adbc6e31a44e9fb09b1b15c1b92, type: 3}
+  - {fileID: 8300000, guid: 8dc34ae69bd9538418c0adc2cf3b16b8, type: 3}
+  - {fileID: 8300000, guid: dd58d7b6def5db243a52a2b372a5776e, type: 3}
+  - {fileID: 8300000, guid: 4c98f689ea0bc584a96e5795c9bed1ad, type: 3}
+  - {fileID: 8300000, guid: 6739dcf9ff0e43343a7568d67b446f8c, type: 3}
+  category: 1
+  volume: 0.5
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

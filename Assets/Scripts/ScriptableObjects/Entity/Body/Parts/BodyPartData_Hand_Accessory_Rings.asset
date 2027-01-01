@@ -40,6 +40,7 @@ MonoBehaviour:
     pixels: 0c5c5c
   slot: 11
   label: Rings
+  price: 10
   material: 0
   hiddenHairRows:
     Min: 0

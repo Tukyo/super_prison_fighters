@@ -80,6 +80,7 @@ MonoBehaviour:
     pixels: 11111111
   slot: 7
   label: Boots
+  price: 0
   material: 3
   hiddenHairRows:
     Min: 0

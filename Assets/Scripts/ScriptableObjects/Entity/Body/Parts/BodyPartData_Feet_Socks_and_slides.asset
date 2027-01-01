@@ -80,6 +80,7 @@ MonoBehaviour:
     pixels: 5d5d5d5d5d1114141311111314131111111111000011141100
   slot: 7
   label: Socks and slides
+  price: 2
   material: 3
   hiddenHairRows:
     Min: 0

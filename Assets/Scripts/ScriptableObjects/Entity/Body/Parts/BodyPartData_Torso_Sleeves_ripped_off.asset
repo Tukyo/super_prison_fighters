@@ -72,6 +72,7 @@ MonoBehaviour:
     pixels: 010101010103040100010101
   slot: 2
   label: Sleeves ripped off
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

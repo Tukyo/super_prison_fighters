@@ -5,10 +5,18 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 ## How it works
 - `SoundData` is one sound: its clips, category, volume, pitch, and whether it loops. With `isRecord` it gets up to speed and slows down like a record. With more than one clip, a random one plays each time, never the same twice in a row. `SoundRegistry` links each `SoundID` to its data.
 - `AudioConfig` has the volumes: master, music and effects.
+- **Mixer:** `Assets/Audio/Audio_Mixer`. The category on a `SoundData` decides its bus, and `AudioConfig` links each category to a group. A new bus is a group in the mixer, a `SoundCategory` at the end of the list, and a line in `AudioConfig`.
+  - **Music** has a Duck Volume in front of its fader, so its meter shows the ducking
+  - **Ambience** is the cell block and the crowd
+  - **Effects** is everything else. Its send goes to Reverb, all the way down until there are reverbs
+  - **Impacts** is part of Effects, and its send ducks the music. Anything big enough for that goes here, without any code
+  - **Reverb** only returns what is sent to it, without the dry sound. The plan: one snapshot of the mixer for each place, with its own room
+- `beatsPerMinute` on `SoundData` is for music, and `AudioManager.TryGetBeat` tells which beat it's at. The menu theme has 90, and "Press any button" blinks to it.
+- `fadeInTime` on `SoundData` is for a sound that would start too suddenly.
 - `AudioManager.Play(id)` plays it, `PlayAt(id, place)` plays it from its side of the screen, `Stop(id, fadeTime)` fades it out. The same sound can play several times at once.
 - `ArenaAmbience` sits in each arena's scene and has that arena's own loop. It fades in when the arena loads and out when you leave (`ambienceFadeTime` on `AudioConfig`).
 - `CrowdManager` is the crowd: three loops that always play (idle, chant, riot), and one number for how excited they are, from 0 to 1. The server works it out from the round, and everyone who dies makes them surge. `CrowdConfig` has what makes them excited and which layer is heard when.
-- `MusicController` picks the music for what is showing. The theme starts with the title, goes on in your cell and the lobby, and slows to a stop when a fight starts.
+- `MusicController` picks the music for what is showing. The theme starts when the title slams into the wall (`TitleStamp.OnHit`), goes on in your cell and the lobby, and slows to a stop when a fight starts.
 - A gun's shot, empty click and reload are on its `WeaponLookData`. `None` means it has no sound, and then it's silent.
 - `PlayerSoundController` makes steps, jumps, landings and vaults from the movement each machine shows, so nothing is sent. A step sounds when a foot really comes down.
 - `MovementSoundData` has the sounds for one kind of ground. `PlayerSoundConfig` links them to a `MaterialID`, and has the loudness: sneaking is almost silent, sprinting the loudest. Gore under his feet, or soaked ground, replaces the ground's own sounds.
@@ -53,19 +61,25 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] The voice tested by the user: "seems good"
 - [ ] A dash
 - [ ] A female voice
+- [ ] Buying something in Customize
 - [x] The door of your cell, with the gate's sounds 1.4 times as fast. The door moves in time with their hits (`doorOpenTime` and `doorCloseTime` on `MenuConfig`)
 - [x] The prisoner in your cell: two steps when he walks, and a quiet body fall when he gets up and sits down (`MenuConfig`)
   - [ ] Something softer than a body fall on stone, like cloth or a bed creaking
 - [x] Chalk on the wall of your cell and on the name board
-- [ ] The menu: title hit, rubble, lighter, dice, the plates
+- [x] The title slamming into the wall, with its rubble, and the wall coming down, made by the user. The slam hits 0.14 seconds in (`slamHitTime` on `MenuConfig`)
+- [x] The music ducks when they hit, measured in play mode: 20 dB down, back after about 3 seconds
+- [ ] The menu: blood dripping, lighter and dice
+- [x] The plates in the menu, made by the user: moving to one (5) and pressing it (6). Which sounds they use is on `MenuPlate`
 - [ ] Gore: limbs coming off, pieces landing, blood dripping
+- [ ] Hitting bone. The user has sounds for it that aren't in the project yet. With Adamantium it sounds like metal
+- [ ] Reverb for every place: each arena, your cell, outside it (task 30 in [TODO](../TODO.md)). The bus and the send are there
 - [x] Ambience of the cell block: a loop of 14 seconds, made by the user, in `Assets/Audio/Arena/Ambience`. One file for each arena
 - [x] Its volume set by ear: 0.25
 - [x] The crowd, made by the user: idle, chant (clapping, "fight fight fight") and riot. It builds with every death, goes crazy for the last two and sudden death, and hushes when the rays come. With only two players it builds over 40 seconds. The layers aren't in time with each other, on purpose: real crowds aren't
 - [x] The crowd tested by the user: "this sounds so good". Idle 0.5, chant 0.25, riot 0.3. The riot nearly dies out at its loop point; a more even take would fix that if it ever stands out
 - [ ] Distant one-shots: pitched, not decided
-- [ ] Rounds: start, won, sudden death, match won
-- [ ] The gate between rounds, all stereo. The places for them are on `GateConfig`. In this order:
+- [ ] Rounds: start, won, sudden death, match won, and the flash that shows you where you are
+- [ ] The gate between rounds. Its sounds are on `GateConfig`, the ones for cards on `CardConfig`:
   - [x] Slamming shut and opening, made by the user, one take each. The gate moves in time with their hits (`closeTime` and `openTime` on `GateConfig`)
   - [x] The board dropping on its chains, and getting pulled up again, made by the user. The jerk has to come at 0.4 seconds, like `dropTime`
   - [x] Chalk: a loop and 8 hits, for titles, the score mark and crossing out names. CC0, found by the user

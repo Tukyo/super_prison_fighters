@@ -96,6 +96,7 @@ MonoBehaviour:
     pixels: 6b6b6b006b6b6b0015171500151815006b6b6b6b6b6b6b6b1517181500171800
   slot: 3
   label: Striped, long
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

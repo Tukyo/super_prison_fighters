@@ -48,6 +48,7 @@ MonoBehaviour:
     pixels: 424242000000424242
   slot: 17
   label: Band
+  price: 2
   material: 3
   hiddenHairRows:
     Min: 0

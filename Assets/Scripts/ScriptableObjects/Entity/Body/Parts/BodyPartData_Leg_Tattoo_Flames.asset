@@ -64,6 +64,7 @@ MonoBehaviour:
     pixels: 424242
   slot: 17
   label: Flames
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

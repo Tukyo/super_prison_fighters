@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 000b00000000567256565600007200000000007200000000747474565656005700000000005700000000
   slot: 10
   label: Knife
+  price: 10
   material: 0
   hiddenHairRows:
     Min: 0

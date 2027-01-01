@@ -167,21 +167,21 @@ public class CellPrisoner : MonoBehaviour
     {
         const float throwTime = 0.16f; // Seconds
 
-        view.MoveHand(true, AtMouth, HandTime);
+        view.MoveHand(false, AtMouth, HandTime);
         yield return new WaitForSeconds(HandTime + 0.14f);
 
         IsSmoking = false;
         view.SetLook(look);
-        view.MoveHand(true, ThrownOut, throwTime);
+        view.MoveHand(false, ThrownOut, throwTime);
         for (float time = 0f; time < throwTime; time += Time.deltaTime)
         {
-            floorCigarette.Hold(view.GetHand(true));
+            floorCigarette.Hold(view.GetHand(false));
             yield return null;
         }
 
-        floorCigarette.Flick(view.GetHand(true), landing);
+        floorCigarette.Flick(view.GetHand(false), landing);
         yield return new WaitForSeconds(0.12f);
-        view.RestHand(true, HandTime);
+        view.RestHand(false, HandTime);
         yield return new WaitForSeconds(HandTime);
     }
 

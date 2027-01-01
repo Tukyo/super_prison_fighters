@@ -31,6 +31,7 @@ public class BodyPartData : PixelBodyData
 {
     public LookSlot slot;
     public string label;
+    [Min(0)] public int price; // Cigarettes. 0 is free for everyone. A piece for the legs is bought once for both, by the price of the front one
     public MaterialID material = MaterialID.Cloth; // How it flies once it's shot off
     public IntRange hiddenHairRows; // For hats: rows of the canvas where hair is inside it, up to but not including the last
 

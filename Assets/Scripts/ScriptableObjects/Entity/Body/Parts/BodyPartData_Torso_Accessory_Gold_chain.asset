@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 0000504e000000005050000000004f4f0000004f00004f00004f00004f004f000000004f
   slot: 8
   label: Gold chain
+  price: 100
   material: 0
   hiddenHairRows:
     Min: 0

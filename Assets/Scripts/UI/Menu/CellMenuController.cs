@@ -48,7 +48,6 @@ public class CellMenuController : MonoBehaviour
 
     [Header("Settings")]
     [SerializeField] private MenuConfig config;
-    [SerializeField] private PlayerLookConfig looks;
     [SerializeField] private PrisonerPoseData sittingPose;
     [SerializeField] private PrisonerPoseData standingPose;
 
@@ -63,7 +62,7 @@ public class CellMenuController : MonoBehaviour
     private const int DoorSlide = 62; // Pixels
     private static readonly Vector2 RoomBed = new(-150f, 49.5f); // Where his body's middle is
     private static readonly Vector2 RoomFloor = new(-173f, 49.5f);
-    private static readonly Vector2 CigaretteLanding = new(-187f, 25f);
+    private static readonly Vector2 CigaretteLanding = new(-127f, 25f); // In front of the bed, away from where he goes
 
     private static readonly Vector2 Doorway = new(-198f, 70f); // Everything around it moves past you on the way in
     private const float Closest = 0.86f; // Of the way to the bars' own place, where they are far off screen
@@ -78,7 +77,6 @@ public class CellMenuController : MonoBehaviour
 
     void Start()
     {
-        PlayerProfile.Load(looks);
         session = ConnectionManager.Instance.GetSession();
         doorPlace = menuDoor.localPosition;
         blockWalls = block.GetComponentsInChildren<LightWall>(true);
@@ -185,7 +183,7 @@ public class CellMenuController : MonoBehaviour
         ShowFurniture(false);
         room.SetActive(true);
         roomLamp.enabled = false;
-        roomPrisoner.Show(PlayerProfile.Look, sittingPose, isSmoking);
+        roomPrisoner.Show(ProfileManager.Instance.GetLook(), sittingPose, isSmoking);
         roomPrisoner.SetPlace(RoomBed);
         menuDoor.gameObject.SetActive(true);
         lobbyDoor.SetActive(false);
@@ -199,7 +197,7 @@ public class CellMenuController : MonoBehaviour
         room.SetActive(true);
         roomLamp.enabled = true;
         CameraManager.Instance.GetCameraController().SetView(RoomView, RoomZoom);
-        roomPrisoner.Show(PlayerProfile.Look, standingPose, false);
+        roomPrisoner.Show(ProfileManager.Instance.GetLook(), standingPose, false);
         roomPrisoner.SetPlace(RoomFloor);
         ShowCustomizeWriting(true);
         roomPage.gameObject.SetActive(true);

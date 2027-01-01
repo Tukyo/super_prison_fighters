@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 000000004a490000004a4a4a0000004b4a00000049000000004900000000490000000000
   slot: 12
   label: Eye patch
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

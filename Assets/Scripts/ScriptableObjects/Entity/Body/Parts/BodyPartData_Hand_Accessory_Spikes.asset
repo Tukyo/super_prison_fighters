@@ -48,6 +48,7 @@ MonoBehaviour:
     pixels: 5c0000000000005b005c5c005b0000
   slot: 11
   label: Spikes
+  price: 10
   material: 0
   hiddenHairRows:
     Min: 0

@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 00000071007070006f000000
   slot: 12
   label: Cigarette
+  price: 1
   material: 3
   hiddenHairRows:
     Min: 0

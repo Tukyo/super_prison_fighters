@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 00000000004e4e4e00000000004e0b4e00000000004e4e4e736b7300000000006b736b000000000073737300007272006b6b6b0000000000
   slot: 8
   label: Patches
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

@@ -19,5 +19,8 @@ MonoBehaviour:
   pitch:
     Min: 1
     Max: 1
+  mostAtOnce: 0
+  fadeInTime: 0
   isLooping: 1
+  beatsPerMinute: 90
   isRecord: 1

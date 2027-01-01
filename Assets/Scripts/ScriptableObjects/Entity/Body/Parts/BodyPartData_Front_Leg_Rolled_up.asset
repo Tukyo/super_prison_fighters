@@ -48,6 +48,7 @@ MonoBehaviour:
     pixels: 0101010104040404040401030403010103010300
   slot: 4
   label: Rolled up
+  price: 2
   material: 3
   hiddenHairRows:
     Min: 0

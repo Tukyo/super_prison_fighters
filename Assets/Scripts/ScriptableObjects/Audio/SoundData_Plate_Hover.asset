@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Plate_Hover
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 5494ef70c74e5244295dab68915336f5, type: 3}
+  - {fileID: 8300000, guid: a07a6c3d8c4f5a84c94d5cf28373e24c, type: 3}
+  - {fileID: 8300000, guid: e97335910453ab94085f1935aaf6322e, type: 3}
+  - {fileID: 8300000, guid: 00f4c781ddc028a408a54647a60e029f, type: 3}
+  - {fileID: 8300000, guid: 71df7026492deee4eacdd8d7f9f52c25, type: 3}
+  category: 1
+  volume: 0.35
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

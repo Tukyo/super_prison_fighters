@@ -48,6 +48,7 @@ MonoBehaviour:
     pixels: 010001
   slot: 5
   label: Cut off
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

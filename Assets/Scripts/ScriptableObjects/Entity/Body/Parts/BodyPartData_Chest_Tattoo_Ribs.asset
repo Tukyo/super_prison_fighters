@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 42424200004242420000000000000000424242000042424200000000000000004242420000424242
   slot: 16
   label: Ribs
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

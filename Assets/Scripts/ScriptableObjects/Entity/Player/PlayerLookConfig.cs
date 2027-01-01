@@ -40,7 +40,7 @@ public class PlayerLookConfig : ScriptableObject
     // What was picked in the menu comes first. The settings above are for starting in an arena directly
     public PrisonerLook GetMyLook()
     {
-        if (PlayerProfile.IsLoaded) return PlayerProfile.Look;
+        if (ProfileManager.Instance != null) return ProfileManager.Instance.GetLook();
         return isRandom ? PrisonerLook.CreateRandom(this) : myLook;
     }
 

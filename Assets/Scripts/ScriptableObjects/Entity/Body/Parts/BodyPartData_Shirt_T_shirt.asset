@@ -72,6 +72,7 @@ MonoBehaviour:
     pixels: 1515151515181815151818151517181500151515
   slot: 3
   label: T-shirt
+  price: 2
   material: 3
   hiddenHairRows:
     Min: 0

@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 000042000042000000420000000042004242000000004242
   slot: 14
   label: Jaw
+  price: 10
   material: 3
   hiddenHairRows:
     Min: 0

@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// The save file: everything that stays between games. Settings aren't in it, they belong to the PC.
+/// </summary>
+[System.Serializable]
+public class GameData
+{
+    public long lastUpdated;
+    public ProfileData profileData = new();
+    public CigaretteData cigaretteData = new();
+}
+
+/// <summary>
+/// Your prisoner and name, and what he can wear.
+/// </summary>
+[System.Serializable]
+public class ProfileData
+{
+    public string name = "";
+    public byte[] parts; // By LookSlot. Empty until he was changed for the first time
+    public Color32[] colors; // By LookColor
+    public List<string> bought = new(); // Slot and number of every piece, like Hair_1
+}
+
+/// <summary>
+/// Your money.
+/// </summary>
+[System.Serializable]
+public class CigaretteData
+{
+    public bool hasStarted; // False until you got the ones everyone starts with
+    public int owned;
+    public int putIn; // In the pot of a match that isn't over. Still there on the next start if the game crashed
+}

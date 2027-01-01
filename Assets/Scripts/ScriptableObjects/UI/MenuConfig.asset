@@ -35,7 +35,11 @@ MonoBehaviour:
     Min: 0.5
     Max: 1.2
   dripSize: 4
-  promptBlinkTime: 0.6
+  slamSound: 63
+  slamHitTime: 0.14
+  slamFadeTime: 0.4
+  collapseSound: 64
+  collapseSoundStart: 0.23
   collapseTime: 1.7
   collapseShake: 7
   breakForce: 1.6

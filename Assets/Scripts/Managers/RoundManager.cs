@@ -28,6 +28,9 @@ public class RoundManager : MonoBehaviour
 
     private readonly Dictionary<ulong, int> wins = new(); // By side
     private readonly List<PlayerNetworkController> fighters = new();
+    private readonly HashSet<PlayerNetworkController> entrants = new(); // Who was there when the match started. Everyone else watches
+    private readonly CigarettePot pot = new();
+    private int wonCigarettes; // By whoever won the match
     private readonly HashSet<ulong> sides = new();
     private readonly HashSet<ulong> aliveSides = new();
     private readonly HashSet<ulong> lastAliveSides = new(); // One tick ago
@@ -86,7 +89,7 @@ public class RoundManager : MonoBehaviour
             }
 
             health.SetRespawning(phase == RoundPhase.Alone);
-            if (phase == RoundPhase.Alone) health.Revive(); // Otherwise he joins the next round
+            if (phase == RoundPhase.Alone) health.Revive(); // Otherwise he joins the next match
         }
     }
 
@@ -125,7 +128,7 @@ public class RoundManager : MonoBehaviour
     // Everyone for himself. This is the only place that would know about teams
     private static ulong GetSide(PlayerNetworkController fighter) { return fighter.NetworkObjectId; }
 
-    // The first round makes everyone appear. Someone who comes in the middle of a match watches until the next one
+    // The first round makes everyone appear. Someone who comes in the middle of a match watches until it is over
     public static bool HasToWait(Component player)
     {
         if (Instance == null) return false;
@@ -185,6 +188,7 @@ public class RoundManager : MonoBehaviour
             bool isDummy = player.TryGetComponent(out PlayerDummyController _);
             if (isDummy && !isCountingDummies) continue;
             if (isHostWatching && player.IsPlayedHere()) continue;
+            if (phase != RoundPhase.Alone && !entrants.Contains(player)) continue;
 
             fighters.Add(player);
             sides.Add(GetSide(player));
@@ -285,7 +289,7 @@ public class RoundManager : MonoBehaviour
         if (hasShownScore || phaseTime < startsAt + times.vanishTime + times.emptyTime) return;
 
         hasShownScore = true;
-        gate.ShowScore(ListScores(), round, phase == RoundPhase.Over);
+        gate.ShowScore(ListScores(), round, phase == RoundPhase.Over, wonCigarettes);
     }
 
     private ScoreData[] ListScores()
@@ -327,6 +331,7 @@ public class RoundManager : MonoBehaviour
     // Drops the match that's running. The next one starts when there are enough people
     public void StartOver()
     {
+        pot.GiveBack(false);
         tiedSides.Clear();
         wins.Clear();
         TakeCards();
@@ -339,8 +344,16 @@ public class RoundManager : MonoBehaviour
         hatchManager.StopTimer();
     }
 
+    // Whoever hosts takes everyone back to the cells. After the end of a match, nothing is left to give back
+    public void CallOff() { pot.GiveBack(true); }
+
     private void StartMatch()
     {
+        entrants.Clear();
+        entrants.UnionWith(fighters);
+        wonCigarettes = 0;
+        if (ConnectionManager.Instance.IsFromMenu()) pot.Open(fighters, CigaretteManager.Instance.GetConfig());
+
         wins.Clear();
         TakeCards();
         tiedSides.Clear();
@@ -361,8 +374,20 @@ public class RoundManager : MonoBehaviour
     private void EndMatch()
     {
         hatchManager.StopTimer();
+        wonCigarettes = pot.PayOut(FindMatchWinner());
         SetPhase(RoundPhase.Over);
         Debug.Log("Match over after round " + round);
+    }
+
+    // Or the last one who didn't leave
+    private PlayerNetworkController FindMatchWinner()
+    {
+        foreach (PlayerNetworkController fighter in fighters)
+        {
+            if (!isWon || winner == GetSide(fighter)) return fighter;
+        }
+
+        return null;
     }
 
     private void Leave()

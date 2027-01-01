@@ -41,14 +41,15 @@ public struct PrisonerLook : INetworkSerializable
 
     private static bool IsAccessory(LookSlot slot) { return slot >= LookSlot.Torso_Accessory && slot <= LookSlot.Hair_Accessory; }
 
-    public static PrisonerLook CreateRandom(PlayerLookConfig config)
+    // Out of everything there is, or only out of what he can wear
+    public static PrisonerLook CreateRandom(PlayerLookConfig config, System.Func<LookSlot, int, bool> canWear = null)
     {
         PrisonerLook look = new() { parts = new byte[SlotCount], colors = new Color32[ColorCount] };
         for (int i = 0; i < SlotCount; i++)
         {
             LookSlot slot = (LookSlot)i;
             float bareChance = IsRequired(slot) ? 0f : IsAccessory(slot) || slot >= LookSlot.Face_Tattoo ? config.bareChance : 0.12f;
-            look.parts[i] = Random.value < bareChance ? (byte)0 : (byte)Random.Range(1, config.parts.Count(slot) + 1);
+            look.parts[i] = Random.value < bareChance ? (byte)0 : PickPart(config.parts, slot, canWear);
         }
 
         for (int i = 0; i < ColorCount; i++) look.colors[i] = Pick(config.accessoryColors);
@@ -58,6 +59,24 @@ public struct PrisonerLook : INetworkSerializable
         look.colors[(int)LookColor.Undergarments] = Pick(config.undergarmentColors);
         look.colors[(int)LookColor.Tattoos] = Pick(config.tattooColors);
         return look;
+    }
+
+    private static byte PickPart(BodyPartRegistry parts, LookSlot slot, System.Func<LookSlot, int, bool> canWear)
+    {
+        int count = 0;
+        for (int number = 1; number <= parts.Count(slot); number++)
+        {
+            if (canWear == null || canWear(slot, number)) count++;
+        }
+
+        if (count == 0) return 0;
+
+        int left = Random.Range(1, count + 1);
+        for (int number = 1; ; number++)
+        {
+            if (canWear == null || canWear(slot, number)) left--;
+            if (left == 0) return (byte)number;
+        }
     }
 
     private static Color32 Pick(Color[] from) { return from[Random.Range(0, from.Length)]; }

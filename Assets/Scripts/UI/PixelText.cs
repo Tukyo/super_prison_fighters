@@ -54,6 +54,14 @@ public class PixelText : MonoBehaviour
         Rebuild();
     }
 
+    // Pixels, of the longest line
+    public int GetWidth()
+    {
+        int width = 0;
+        foreach (string line in text.Split('\n')) width = Mathf.Max(width, font.GetLineWidth(line) * size);
+        return width;
+    }
+
     public void SetColor(Color newColor)
     {
         if (newColor == color) return;

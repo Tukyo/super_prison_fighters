@@ -20,6 +20,10 @@ public class MenuPlate : MenuOption
     [SerializeField] private Color32 dimColor = new(168, 158, 132, 255);
     [SerializeField] private Color32 litColor = new(226, 211, 172, 255);
 
+    [Header("Sounds")]
+    [SerializeField] private SoundID hoverSound = SoundID.Plate_Hover;
+    [SerializeField] private SoundID clickSound = SoundID.Plate_Click;
+
     private const float SignAmbient = 2.6f; // Matches Sign_Shader
     private const float LightTime = 0.08f; // Seconds
     private const float PressTime = 0.14f;
@@ -60,7 +64,13 @@ public class MenuPlate : MenuOption
     }
 
     protected override void ShowSelected() { glow.enabled = isSelected; }
-    protected override void ShowPressed() { pressedUntil = Time.time + PressTime; }
+    public override void SoundSelected() { AudioManager.Instance.PlayAt(hoverSound, GetMiddle(), 1f); }
+
+    protected override void ShowPressed()
+    {
+        pressedUntil = Time.time + PressTime;
+        AudioManager.Instance.PlayAt(clickSound, GetMiddle(), 1f);
+    }
 
     void Update()
     {

@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 00585600560000585800000056000000
   slot: 10
   label: Chain
+  price: 5
   material: 0
   hiddenHairRows:
     Min: 0

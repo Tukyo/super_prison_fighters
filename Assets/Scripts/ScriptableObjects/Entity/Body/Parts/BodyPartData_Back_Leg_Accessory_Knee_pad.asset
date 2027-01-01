@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 00555555005557585755555758575500555755550000550000
   slot: 10
   label: Knee pad
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

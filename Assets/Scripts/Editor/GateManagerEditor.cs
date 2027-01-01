@@ -48,7 +48,7 @@ public class GateManagerEditor : Editor
         };
 
         GateConfig config = gate.GetConfig();
-        gate.ShowScore(scores, 7, false);
+        gate.ShowScore(scores, 7, false, 0);
         gate.StartPicking(scores);
         yield return new WaitForSeconds(config.GetScoreTime(false) + config.wipeTime + config.eraserTime * 2.6f + config.writeTime);
 

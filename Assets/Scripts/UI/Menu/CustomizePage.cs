@@ -46,7 +46,7 @@ public class CustomizePage : MonoBehaviour
 
     public event System.Action OnClosed;
 
-    private readonly TextEntry entry = new(PlayerProfile.LongestName);
+    private readonly TextEntry entry = new(ProfileManager.LongestName);
     private InputAction turnAction;
     private InputAction submitAction;
     private InputAction cancelAction;
@@ -84,8 +84,8 @@ public class CustomizePage : MonoBehaviour
         entry.OnChanged += HandleTyped;
 
         view = CameraManager.Instance.GetCameraController();
-        look = PlayerProfile.Look;
-        board.SetName(PlayerProfile.Name);
+        look = ProfileManager.Instance.GetLook();
+        board.SetName(ProfileManager.Instance.GetPlayerName());
         bodyPage.gameObject.SetActive(false);
         part.gameObject.SetActive(false);
         StartCoroutine(ShowBody(null));
@@ -113,7 +113,7 @@ public class CustomizePage : MonoBehaviour
         OnClosed?.Invoke();
     }
 
-    private void Save() { PlayerProfile.Save(look, PlayerProfile.Name); }
+    private void Save() { ProfileManager.Instance.Change(look, ProfileManager.Instance.GetPlayerName()); }
 
     #region ALL OF HIM
     private IEnumerator ShowBody(MenuOption chosen)
@@ -174,7 +174,7 @@ public class CustomizePage : MonoBehaviour
     {
         yield return dice.Roll();
 
-        look = PrisonerLook.CreateRandom(looks);
+        look = PrisonerLook.CreateRandom(looks, ProfileManager.Instance.Owns);
         prisoner.Wear(look);
         Save();
     }
@@ -225,7 +225,7 @@ public class CustomizePage : MonoBehaviour
         yield return new WaitForSeconds(Mathf.Max(0f, config.customizeMoveTime - config.boardTime));
 
         isTyping = true;
-        entry.Start(PlayerProfile.Name);
+        entry.Start(ProfileManager.Instance.GetPlayerName());
         board.SetTyping(true);
         yield return null;
 
@@ -241,7 +241,7 @@ public class CustomizePage : MonoBehaviour
     {
         isTyping = false;
         entry.Stop();
-        PlayerProfile.Save(look, entry.Text);
+        ProfileManager.Instance.Change(look, entry.Text);
         if (board.isActiveAndEnabled) board.SetTyping(false);
     }
 

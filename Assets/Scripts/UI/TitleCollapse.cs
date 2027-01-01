@@ -110,6 +110,9 @@ public class TitleCollapse : MonoBehaviour
 
         CameraController view = CameraManager.Instance.GetCameraController();
         view.Shake(config.shakeSize, config.shakeTime);
+        AudioSource sound = AudioManager.Instance.PlayAt(config.collapseSound, Vector2.zero, 1f);
+        if (sound != null) sound.time = config.collapseSoundStart;
+
         bool isRumbling = false;
         int flashes = 0;
 

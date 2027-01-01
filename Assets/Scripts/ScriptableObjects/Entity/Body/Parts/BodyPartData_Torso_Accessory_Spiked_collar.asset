@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 0b724e724e724e0b004e4e4e4e4e4e00
   slot: 8
   label: Spiked collar
+  price: 10
   material: 3
   hiddenHairRows:
     Min: 0

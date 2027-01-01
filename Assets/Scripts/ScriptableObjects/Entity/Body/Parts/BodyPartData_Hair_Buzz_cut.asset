@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 0d0000000000000d0d0e000000000e0d000d0e0e0e0e0d0000000d0d0d0d0000
   slot: 0
   label: Buzz cut
+  price: 0
   material: 3
   hiddenHairRows:
     Min: 0

@@ -64,6 +64,7 @@ MonoBehaviour:
     pixels: 0042420000424200424200004242420042004242424242420042420000424200
   slot: 15
   label: Sleeve
+  price: 10
   material: 3
   hiddenHairRows:
     Min: 0

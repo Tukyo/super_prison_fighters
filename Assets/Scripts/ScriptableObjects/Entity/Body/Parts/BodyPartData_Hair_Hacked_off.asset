@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 0d0000000000000d0d0000000000000d000e000e090e000000000e0d0e090e00
   slot: 0
   label: Hacked off
+  price: 2
   material: 3
   hiddenHairRows:
     Min: 0

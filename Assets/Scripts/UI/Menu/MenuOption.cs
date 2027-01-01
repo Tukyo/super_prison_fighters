@@ -17,6 +17,7 @@ public abstract class MenuOption : MonoBehaviour
     public abstract Vector2Int GetSize(); // Pixels
     protected abstract void ShowSelected();
     protected abstract void ShowPressed();
+    public virtual void SoundSelected() { } // Only when someone moves to it, not when its page opens on it
 
     public bool IsEnabled() { return isEnabled; }
 

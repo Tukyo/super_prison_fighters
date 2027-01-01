@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 0000000000000000004646000000000000000046460047484747474847474646004747474847474748460000
   slot: 13
   label: Bandana
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 45

@@ -54,6 +54,8 @@ public class HandWriting : MenuOption
         chalk = null;
     }
 
+    public int GetTextWidth() { return textWidth; }
+
     // Letters it already had in the same place stay
     public void SetText(string newText)
     {

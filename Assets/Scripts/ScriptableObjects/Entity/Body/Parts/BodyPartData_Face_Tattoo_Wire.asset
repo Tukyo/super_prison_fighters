@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 420042004200004200420042
   slot: 14
   label: Wire
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0

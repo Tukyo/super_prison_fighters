@@ -1,5 +1,8 @@
 using UnityEngine;
 
+// Whether what's on a photo is his
+public enum PriceState { Owned, Affordable, Too_Expensive, Asking }
+
 /// <summary>
 /// A photo taped to the wall: him with one of the things he could wear.
 /// </summary>
@@ -7,6 +10,8 @@ using UnityEngine;
 [RequireComponent(typeof(MeshRenderer))]
 public class PrisonerPhoto : MenuOption
 {
+    [SerializeField] private PixelFontData priceFont;
+
     public static readonly Vector2Int PictureSize = new(12, 15); // Pixels
     public static readonly Color32 Background = new(70, 78, 92, 255);
 
@@ -16,12 +21,17 @@ public class PrisonerPhoto : MenuOption
     private static readonly Color32 WornPaper = new(255, 146, 56, 255);
     private static readonly Color32 Shadow = new(14, 16, 20, 255);
     private static readonly Color32 Tape = new(196, 184, 140, 255);
+    private static readonly Color32 TagPaper = new(24, 23, 26, 255);
+    private static readonly Color32 BuyPaper = new(38, 92, 44, 255);
+    private static readonly Color32 ExpensiveInk = new(160, 34, 30, 255);
     private static readonly Vector4 Light = new(0.95f, 1.5f, 0f, 0f);
     private static readonly int LightID = Shader.PropertyToID("_Light");
 
     private readonly PixelMesh mesh = new();
     private readonly Color32[] picture = new Color32[PictureSize.x * PictureSize.y];
     private bool isWorn;
+    private PriceState priceState;
+    private int price;
     private bool isMore; // Not a photo, but the way to the next ones
     private int page;
     private int pages;
@@ -46,8 +56,10 @@ public class PrisonerPhoto : MenuOption
         mesh.Remove();
     }
 
-    public void Show(bool newIsWorn)
+    public void Show(bool newIsWorn, PriceState newPriceState, int newPrice)
     {
+        priceState = newPriceState;
+        price = newPrice;
         isWorn = newIsWorn;
         isMore = false;
         Appear();
@@ -104,7 +116,33 @@ public class PrisonerPhoto : MenuOption
         }
 
         mesh.AddBlock(new Vector2Int(5, Size.y - 1) + lift, new Vector2Int(4, 1), Tape, 1f);
+        if (priceState != PriceState.Owned) DrawPrice(lift);
         mesh.Upload();
+    }
+
+    // In the bottom right corner, and a bit over the edge. The question is as wide as the photo
+    private void DrawPrice(Vector2Int lift)
+    {
+        bool isAsking = priceState == PriceState.Asking;
+        string text = isAsking ? "BUY" : price.ToString();
+        int width = isAsking ? Size.x : priceFont.GetLineWidth(text) + 2;
+        Vector2Int corner = new Vector2Int(isAsking ? 0 : Size.x + 1 - width, -1) + lift;
+        mesh.AddBlock(corner + Vector2Int.down, new Vector2Int(width, 1), Shadow, 1f);
+        mesh.AddBlock(corner, new Vector2Int(width, priceFont.height + 2), isAsking ? BuyPaper : TagPaper, 1f);
+
+        Color32 ink = priceState == PriceState.Too_Expensive ? ExpensiveInk : isAsking ? HoveredPaper : Paper;
+        int left = corner.x + (width - priceFont.GetLineWidth(text)) / 2;
+        foreach (char character in text)
+        {
+            PixelFontData.Letter letter = priceFont.GetLetter(character);
+            for (int i = 0; i < letter.width * priceFont.height; i++)
+            {
+                Vector2Int pixel = new(i % letter.width, i / letter.width);
+                if (priceFont.IsFilled(letter, pixel.x, pixel.y)) mesh.AddBlock(new Vector2Int(left, corner.y + 1) + pixel, Vector2Int.one, ink, 1f);
+            }
+
+            left += letter.width + priceFont.letterSpacing;
+        }
     }
 
     // An arrow, and a dot for each page

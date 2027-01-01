@@ -12,6 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fc8454e936473345b3063959b0f8beb, type: 3}
   m_Name: AudioConfig
   m_EditorClassIdentifier: 
+  buses:
+  - category: 0
+    group: {fileID: -6714938756143843864, guid: 33d156db95fd44147975a2a9f5b4347d, type: 2}
+  - category: 1
+    group: {fileID: -7986503163533810830, guid: 33d156db95fd44147975a2a9f5b4347d, type: 2}
+  - category: 2
+    group: {fileID: 3433421107182555419, guid: 33d156db95fd44147975a2a9f5b4347d, type: 2}
+  - category: 3
+    group: {fileID: 5193672798428092891, guid: 33d156db95fd44147975a2a9f5b4347d, type: 2}
   master: 1
   music: 1
   effects: 1
+  softSurfaces: 030000000400000006000000
+  sideAmount: 0.6
+  musicStopTime: 2
+  ambienceFadeTime: 2
+  recordStartTime: 1.4

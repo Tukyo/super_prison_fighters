@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 004b4b4b4b4b4b00004c5d4c5d4c5d00004b4b4b4b4b4b006b0000000000006b
   slot: 12
   label: Muzzle
+  price: 10
   material: 0
   hiddenHairRows:
     Min: 0

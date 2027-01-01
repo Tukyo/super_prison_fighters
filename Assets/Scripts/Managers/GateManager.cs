@@ -107,7 +107,7 @@ public class GateManager : NetworkBehaviour
 
     #region SERVER
     // The best first
-    public void ShowScore(ScoreData[] scores, int round, bool isFinal) { ShowScoreRpc(scores, round, isFinal); }
+    public void ShowScore(ScoreData[] scores, int round, bool isFinal, int wonCigarettes) { ShowScoreRpc(scores, round, isFinal, wonCigarettes); }
 
     // Everyone wipes the board. Whoever got cards picks one, and the others see who is still picking
     public void StartPicking(ScoreData[] names) { StartPickingRpc(names); }
@@ -123,7 +123,7 @@ public class GateManager : NetworkBehaviour
 
     #region EVERY MACHINE
     [Rpc(SendTo.ClientsAndHost)]
-    private void ShowScoreRpc(ScoreData[] scores, int round, bool isFinal)
+    private void ShowScoreRpc(ScoreData[] scores, int round, bool isFinal, int wonCigarettes)
     {
         if (playing != null) StopCoroutine(playing);
 
@@ -131,7 +131,8 @@ public class GateManager : NetworkBehaviour
         isOver = false;
         picked.Clear();
         struck = 0;
-        board.Write(scores, isFinal ? scores[0].name + "  WINS!" : "ROUND " + round);
+        string prize = wonCigarettes > 0 ? " " + wonCigarettes + " CIGS!" : "!";
+        board.Write(scores, isFinal ? scores[0].name + "  WINS" + prize : "ROUND " + round);
         playing = StartCoroutine(Play(isFinal));
     }
 

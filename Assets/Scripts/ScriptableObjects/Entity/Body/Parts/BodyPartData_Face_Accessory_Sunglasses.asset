@@ -32,6 +32,7 @@ MonoBehaviour:
     pixels: 4a4a4a00004a4a4a4a4c4a49494a4c4a
   slot: 12
   label: Sunglasses
+  price: 10
   material: 3
   hiddenHairRows:
     Min: 0

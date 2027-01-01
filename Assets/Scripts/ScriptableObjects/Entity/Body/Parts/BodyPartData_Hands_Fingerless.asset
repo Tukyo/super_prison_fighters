@@ -80,6 +80,7 @@ MonoBehaviour:
     pixels: 3d3d3d3d403d3d403d
   slot: 6
   label: Fingerless
+  price: 5
   material: 3
   hiddenHairRows:
     Min: 0
