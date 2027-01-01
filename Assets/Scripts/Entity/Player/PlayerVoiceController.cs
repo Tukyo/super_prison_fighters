@@ -8,7 +8,7 @@ public class PlayerVoiceController : MonoBehaviour
     [Header("References")]
     [SerializeField] private PlayerVoiceConfig config;
 
-    private const float LeastHead = 0.4f; // Part of his head he needs for it
+    private const float LeastHead = 0.5f; // Part of his head that needs flesh on it. A bare skull doesn't scream
 
     private enum Hurt { None, Light, Heavy }
 
@@ -49,7 +49,7 @@ public class PlayerVoiceController : MonoBehaviour
 
         bool isDying = hasState && isDead && !wasDead;
         bool isSpeaking = speaking != null && Time.unscaledTime < speakingUntil;
-        bool hasMouth = (isDying || isSpeaking || hurt != Hurt.None) && body.GetShareLeft(BodySegment.Head) >= LeastHead;
+        bool hasMouth = (isDying || isSpeaking || hurt != Hurt.None) && body.GetFleshLeft(BodySegment.Head) >= LeastHead;
         if (!hasMouth) Stop();
         else if (isDying) Say(GetVoice(look).death, config.deathChance, 0f);
         else if (!isDead && hurt == Hurt.Heavy) Say(GetVoice(look).hurtHeavy, config.hurtHeavyChance, config.hurtHeavyPause);

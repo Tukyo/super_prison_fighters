@@ -14,6 +14,7 @@ public readonly struct MatterMotion
     public readonly int turnTicks;
     public readonly bool isLyingDown;
     public readonly int flowReach;
+    public readonly int blastShare; // Parts of 256. Of the speed a blast gives to water, what it gives to this
     private readonly int weight; // In Parts, like the next two
     private readonly int bloodWeight;
     private readonly int airResistance;
@@ -28,6 +29,7 @@ public readonly struct MatterMotion
         turnTicks = data.turnTicks;
         isLyingDown = data.isLyingDown;
         flowReach = Mathf.Max(1, data.flowReach);
+        blastShare = Mathf.RoundToInt(256f / Mathf.Sqrt(data.weight));
         weight = Mathf.Max(1, Mathf.RoundToInt(data.weight * Parts));
         bloodWeight = Mathf.RoundToInt(config.bloodWeight * Parts);
         airResistance = Mathf.Max(1, Mathf.RoundToInt(data.airResistance * Parts));
@@ -419,10 +421,32 @@ public class MatterGrid
     /// </summary>
     public List<MatterPixel> TakeOut(Vector2Int from, Vector2Int to, int radius, List<int> changed)
     {
-        buried.Clear();
         List<int> found = new();
         Find(from, to, radius, found, false);
+        return TakeCells(found, changed);
+    }
 
+    /// <summary>
+    /// The same with everything a blast gets to.
+    /// </summary>
+    public List<MatterPixel> TakeBlasted(BlastMap map, List<int> changed)
+    {
+        List<int> found = new();
+        RectInt area = map.GetArea();
+        for (int y = area.yMin; y < area.yMax; y++)
+        {
+            for (int x = area.xMin; x < area.xMax; x++)
+            {
+                if (level.TryGetCell(x, y, out int cell) && held[cell] != 0 && map.TryGetSteps(new Vector2Int(x, y), out _)) found.Add(cell);
+            }
+        }
+
+        return TakeCells(found, changed);
+    }
+
+    private List<MatterPixel> TakeCells(List<int> found, List<int> changed)
+    {
+        buried.Clear();
         List<MatterPixel> taken = new();
         foreach (int cell in found)
         {

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_AK_Shot
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c1ac26e56822d8d48803cee8461e488e, type: 3}
+  - {fileID: 8300000, guid: 517e2eb93f9f5384db434fa34e459f3c, type: 3}
+  - {fileID: 8300000, guid: 466b6f12e8b49314d8841945a7e0fed1, type: 3}
+  - {fileID: 8300000, guid: 578cc196a100e05488149058a8c21457, type: 3}
+  - {fileID: 8300000, guid: e6d31999495b6e64d8f1cbcda2a1fac4, type: 3}
+  - {fileID: 8300000, guid: f840ee39421b6ea4b88d265c303c0eda, type: 3}
+  - {fileID: 8300000, guid: 9c4a8f06e54fd1941a458b07f619d279, type: 3}
+  - {fileID: 8300000, guid: db890c63806a2b94b829d04016233a82, type: 3}
+  category: 1
+  volume: 0.9
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

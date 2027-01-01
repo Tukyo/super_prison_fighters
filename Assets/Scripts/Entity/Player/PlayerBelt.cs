@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -17,7 +18,11 @@ public class PlayerBelt : MonoBehaviour
     [SerializeField] private int width = 8; // Pixels
     [SerializeField] private int[] slots = { 2, -1, -4, -7 }; // Pixels forward from the middle: two light ones, then two heavy ones
 
+    [SerializeField] private int[] toolSlots = { -6, 3, -10, 7 }; // Clipped on above the belt
+
     private readonly PixelMesh mesh = new();
+    private readonly List<Vector2Int> cells = new();
+    private readonly List<Color32> colors = new();
     private MeshRenderer meshRenderer;
     private InventoryState shownState;
     private float shownFacing;
@@ -35,20 +40,20 @@ public class PlayerBelt : MonoBehaviour
         if (meshRenderer != null) mesh.Remove(); // Otherwise he never spawned
     }
 
-    public void UpdateLook(InventoryState state, InventoryConfig config, bool isDead)
+    public void UpdateLook(InventoryState state, InventoryConfig config, WeaponRegistry weapons, bool isDead)
     {
-        bool isEmpty = state.lightMagazines + state.heavyMagazines == 0;
+        bool isEmpty = state.lightMagazines + state.heavyMagazines + state.tools == 0;
         meshRenderer.enabled = !isDead && !isEmpty;
         if (!meshRenderer.enabled) return;
 
         PixelPose pose = pixelBody.GetPose();
-        if (!isDrawn || !state.IsSame(shownState) || pose.facing != shownFacing) Draw(state, config, pose.facing);
+        if (!isDrawn || !state.IsSame(shownState) || pose.facing != shownFacing) Draw(state, config, weapons, pose.facing);
 
         Vector2 place = (Vector2)pixelBody.transform.position + PixelBody.GetDrawnPoint(BodySegment.Torso, hip, pose);
         transform.position = (Vector2)Vector2Int.RoundToInt(place / PixelScale.UnitsPerPixel) * PixelScale.UnitsPerPixel;
     }
 
-    private void Draw(InventoryState state, InventoryConfig config, float facing)
+    private void Draw(InventoryState state, InventoryConfig config, WeaponRegistry weapons, float facing)
     {
         isDrawn = true;
         shownState = state;
@@ -59,6 +64,7 @@ public class PlayerBelt : MonoBehaviour
         mesh.AddBlock(new Vector2Int(-width / 2, 0), new Vector2Int(width, 1), topColor, 0f);
         Hang(MagazineKind.Light, 0, state, config);
         Hang(MagazineKind.Heavy, 2, state, config);
+        for (int i = 0; i < state.tools; i++) ClipTool(weapons.Get(state.tool).tool.look.belt, state.GetToolPaint(i), toolSlots[i]);
         mesh.Upload();
     }
 
@@ -68,6 +74,17 @@ public class PlayerBelt : MonoBehaviour
         LoosePieceData piece = config.Get(kind).beltPiece;
         if (count > 0) HangPiece(piece, slots[firstSlot]);
         if (count >= config.secondOnBelt) HangPiece(piece, slots[firstSlot + 1]);
+    }
+
+    private void ClipTool(ItemLookData look, uint paint, int forward)
+    {
+        look.ListPixels(false, true, paint, cells, colors);
+        for (int i = 0; i < cells.Count; i++)
+        {
+            int x = forward + cells[i].x;
+            if (shownFacing < 0f) x = -1 - x;
+            mesh.AddBlock(new Vector2Int(x, cells[i].y - 1), Vector2Int.one, colors[i], 0f);
+        }
     }
 
     // Its top is level with the belt

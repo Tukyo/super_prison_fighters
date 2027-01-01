@@ -11,6 +11,9 @@ The server owns everything it can: movement, shots, damage, deaths and gore. Cli
 Through Relay, a packet of the normal size (1296) sometimes ended up just too big to arrive, however often it was resent. Everything reliable after it then waited forever: no new bodies, blood or healing, while players kept moving. `Packet Size` on `NetworkConfigData` is 1000 because of that. Don't raise it.
 - [x] Checked with everyone dying over and over through Relay: 6 of 10 sessions got stuck before, 0 of 10 since
 
+One message holds 64 KB at most, and anything bigger isn't sent at all. Five people blown up at once were more than that, so `MatterManager` sends loose matter in parts of about 20 KB, in order.
+- [x] Checked: five people in one explosion, and everything they lose is still there
+
 ## Step 1: two players on one PC
 - [x] Netcode for GameObjects 2.14.0, and Multiplayer Play Mode 1.6.3 for extra players in the editor
 - [x] `ConnectionManager`: the main editor hosts, extra players join it; gives each player a spawn point

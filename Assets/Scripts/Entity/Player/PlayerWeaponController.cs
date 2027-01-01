@@ -28,6 +28,7 @@ public class PlayerWeaponController : MonoBehaviour
     private CameraController cameraController;
     private Material flashMaterial;
     private WeaponData weapon; // As it's shown. What he really holds is in his state
+    private bool isAside; // Only in his other hand, while he throws something from his belt
 
     private InputAction lookAction;
     private InputAction attackAction;
@@ -46,7 +47,7 @@ public class PlayerWeaponController : MonoBehaviour
     private bool isAbilityPressed;
 
     private float flashTimer;
-    private float slideTimer;
+    private float slideTimer; // Waits for the slide to go back first
     private WeaponState shownState; // To hear what changed
     private readonly PixelMesh handMagazine = new();
 
@@ -101,6 +102,7 @@ public class PlayerWeaponController : MonoBehaviour
         PlayerMoveState state = playerController.GetMoveState();
         state.weapon = state.weapon.ChangeTo(new WeaponState { id = startingWeapon });
         state.inventory = inventory.GetStart();
+        state.tool = default;
         playerController.SetMoveState(state);
     }
 
@@ -112,7 +114,7 @@ public class PlayerWeaponController : MonoBehaviour
     }
 
     // Before each tick, because it decides if he can hang on a ledge
-    public void CountHands() { playerController.SetHandsNeeded(GetHeld().handsNeeded); }
+    public void CountHands() { playerController.SetHandsNeeded(playerController.GetMoveState().tool.phase != ToolPhase.None ? 2 : GetHeld().handsNeeded); }
 
     private WeaponData GetHeld() { return weaponRegistry.Get(playerController.GetMoveState().weapon.id); }
 
@@ -122,14 +124,12 @@ public class PlayerWeaponController : MonoBehaviour
         weapon = weaponRegistry.Get(state.id);
         shownState = state;
         flashTimer = 0f;
+        slideTimer = 0f;
         flashRenderer.enabled = false;
         bool isGun = weapon.melee == null;
-        bool isInFist = !isGun && weapon.look != null;
         PlayerPoseController pose = playerController.GetPoseController();
-        pose.SetHeldHands(isGun ? weapon.handsNeeded : 0);
-        pose.SetGun(isGun ? weapon.look : null);
         pose.SetSolidLayers(handling.solidLayers);
-        pose.SetHeldItem(isInFist ? weapon.look : null, isInFist && weapon.handsNeeded > 1);
+        HoldAside(playerController.GetMoveState().tool.phase != ToolPhase.None);
 
         if (!isGun)
         {
@@ -148,6 +148,18 @@ public class PlayerWeaponController : MonoBehaviour
 
         flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
         DrawHandMagazine();
+    }
+
+    private void HoldAside(bool newIsAside)
+    {
+        isAside = newIsAside;
+        bool isGun = weapon.melee == null;
+        bool isInFist = !isGun && weapon.look != null;
+        PlayerPoseController pose = playerController.GetPoseController();
+        pose.SetHeldHands(isGun && !isAside ? weapon.handsNeeded : 0);
+        pose.SetGun(isGun && !isAside ? weapon.look : null);
+        if (isAside && weapon.look != null) pose.SetItemAside(weapon.look, isGun);
+        else pose.SetHeldItem(isInFist ? weapon.look : null, isInFist && weapon.handsNeeded > 1);
     }
 
     public float GetBulletFall() { return GetHeld().attack.fallShare * handling.matter.gravity; }
@@ -399,7 +411,8 @@ public class PlayerWeaponController : MonoBehaviour
 
         playerController.GetPoseController().Recoil(fired.look);
         flashTimer = fired.look.flashDuration;
-        slideTimer = fired.look.slideTime;
+        slideTimer = fired.look.slideDelay + fired.look.slideTime;
+        if (fired.look.slideDelay <= 0f) SoundPump(fired.look);
         if (networkController.IsServer && !shot.isBlood) ThrowShell(fired.look);
         LightManager.Instance.AddFlash((Vector2)transform.position + GetDrawnMuzzle(fired.look));
         AudioManager.Instance.PlayAt(fired.look.shotSound, transform.position, 1f);
@@ -643,10 +656,12 @@ public class PlayerWeaponController : MonoBehaviour
         if (networkController.IsPlayedHere()) DroppedWeapon.ShowLine(FindPickUp());
         else aim = playerController.GetAim();
 
-        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, playerController.IsDead() || playerController.IsHeld());
+        belt.UpdateLook(playerController.GetMoveState().inventory, inventory, weaponRegistry, playerController.IsDead() || playerController.IsHeld());
         WeaponState state = playerController.GetMoveState().weapon;
         if (!state.IsSameWeapon(shownState)) Equip(state);
-        playerController.GetPixelBody().SetWeaponShown(weapon.look != null && playerController.GetMoveState().CountHands() > 0);
+        bool isThrowing = playerController.GetMoveState().tool.phase != ToolPhase.None;
+        if (isThrowing != isAside) HoldAside(isThrowing);
+        playerController.GetPixelBody().SetWeaponShown(weapon.look != null && playerController.GetMoveState().CountHands() > (isAside ? 1 : 0));
         ShowLaser(state);
         if (weapon.melee != null) return;
 
@@ -664,7 +679,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     private void ShowLaser(WeaponState state)
     {
-        bool isShown = weapon.melee == null && cards.Count(CardID.Laser_Sight) > 0 && !state.isReloading && !playerController.IsDead() && !playerController.IsHeld() && !playerController.GetMoveState().IsOnLedge();
+        bool isShown = weapon.melee == null && cards.Count(CardID.Laser_Sight) > 0 && !isAside && !state.isReloading && !playerController.IsDead() && !playerController.IsHeld() && !playerController.GetMoveState().IsOnLedge();
         if (!isShown)
         {
             laserSight.Hide();
@@ -676,8 +691,11 @@ public class PlayerWeaponController : MonoBehaviour
 
     private void ShowParts(WeaponState state)
     {
+        bool wasWaiting = slideTimer > weapon.look.slideTime;
         slideTimer -= Time.deltaTime;
-        playerController.GetPixelBody().ChangeWeaponLook(weapon.look.GetStateDrawing(state, slideTimer > 0f));
+        bool isWaiting = slideTimer > weapon.look.slideTime;
+        if (wasWaiting && !isWaiting && !playerController.IsDead()) SoundPump(weapon.look);
+        playerController.GetPixelBody().ChangeWeaponLook(weapon.look.GetStateDrawing(state, slideTimer > 0f && !isWaiting));
 
         PlayerPoseController pose = playerController.GetPoseController();
         pose.SetReload(state.isReloading ? 1f - state.reloadTimer / weapon.reloadTime : -1f);
@@ -699,6 +717,8 @@ public class PlayerWeaponController : MonoBehaviour
         handMagazine.Upload();
     }
 
+    private void SoundPump(WeaponLookData look) { AudioManager.Instance.PlayAt(look.pumpSound, transform.position, 1f); }
+
     // Everyone hears it from the state, so nothing extra is sent
     private void Sound(WeaponState state)
     {
@@ -707,7 +727,11 @@ public class PlayerWeaponController : MonoBehaviour
         Vector2 place = transform.position;
         if (state.emptyCount != shownState.emptyCount) AudioManager.Instance.PlayAt(weapon.look.emptySound, place, 1f);
         if (state.isReloading && !shownState.isReloading) AudioManager.Instance.PlayAt(weapon.look.reloadStartSound, place, 1f);
-        if (!state.isReloading && shownState.isReloading && state.hasMagazine) AudioManager.Instance.PlayAt(weapon.look.reloadEndSound, place, 1f);
+
+        float early = weapon.look.reloadEndEarly;
+        bool wasEnding = shownState.isReloading && shownState.reloadTimer <= early;
+        bool isEnding = state.isReloading ? state.reloadTimer <= early : state.hasMagazine;
+        if (shownState.isReloading && isEnding && !wasEnding) AudioManager.Instance.PlayAt(weapon.look.reloadEndSound, place, 1f);
     }
     #endregion
 }

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Shotgun_Pump
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: db2b31410adb95a4c84bba0321b143d8, type: 3}
+  - {fileID: 8300000, guid: 295a4a2fabb30384caf9b6007cb1b609, type: 3}
+  - {fileID: 8300000, guid: ac948fb3f14fd8042adbc4dc7e779dbe, type: 3}
+  - {fileID: 8300000, guid: 122af85bdc634e547b1359c4316a434f, type: 3}
+  - {fileID: 8300000, guid: 5383fb89c755c57478c47a38b48e7b8c, type: 3}
+  category: 1
+  volume: 0.3
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

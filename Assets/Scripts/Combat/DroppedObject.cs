@@ -39,6 +39,8 @@ public abstract class DroppedObject : NetworkBehaviour
     protected abstract float GetDropPitch();
     protected virtual uint GetPaint() { return 0; }
     protected virtual bool HasLine() { return false; }
+    protected virtual bool IsStuckInSomeone() { return false; }
+    public virtual bool IsSmall() { return false; } // A kick finds it at his feet, without hitting it exactly
 
     public float GetGravity() { return handling.matter.gravity; }
     public uint[] ReadStains() { return pixelBody.ReadStains(); }
@@ -65,6 +67,23 @@ public abstract class DroppedObject : NetworkBehaviour
     {
         found.Clear();
         found.AddRange(All);
+    }
+
+    // Server only
+    public static void BlastAll(BlastMap map, ExplosionData data, PlayerNetworkController owner)
+    {
+        foreach (DroppedObject dropped in All)
+        {
+            float share = map.GetShare(Vector2Int.FloorToInt(dropped.body.position / PixelScale.UnitsPerPixel));
+            float weight = dropped.handling.matter.materials.Get(MaterialID.Metal).weight;
+            if (share > 0f) dropped.TakeBlast(map.GetPush(dropped.body.position, share, weight, data), data.spin.GetRandom() * share, owner);
+        }
+    }
+
+    protected virtual void TakeBlast(Vector2 velocity, float spin, PlayerNetworkController owner)
+    {
+        body.linearVelocity += velocity;
+        body.angularVelocity += spin;
     }
 
     public bool IsPartlyIn(RectInt area)
@@ -180,6 +199,32 @@ public abstract class DroppedObject : NetworkBehaviour
         float time = Mathf.Repeat(Time.time + glintOffset, handling.glintInterval) / handling.glintTime;
         float glint = IsGlinting() && !HasLine() && time < 1f ? Mathf.Sin(time * Mathf.PI) : 0f;
         pixelBody.SetPickUpLook(HasLine() ? 1f : 0f, glint);
+    }
+
+    // Server only. The closest one someone could kick. Null for none
+    public static DroppedObject FindAtFeet(Vector2 center, float reach)
+    {
+        DroppedObject nearest = null;
+        foreach (DroppedObject dropped in All)
+        {
+            float distance = dropped.GetDistance(center);
+            if (distance > reach || dropped.IsStuckInSomeone()) continue;
+
+            nearest = dropped;
+            reach = distance;
+        }
+
+        return nearest;
+    }
+
+    // Server only. Off the floor, by a kick that sends it flying
+    public virtual void KickAway(PlayerNetworkController kicker, Vector2 velocity, float momentum)
+    {
+        const float lift = 6f; // Pixels, so it doesn't scrape along
+
+        body.position += Vector2.up * (lift * PixelScale.UnitsPerPixel);
+        body.linearVelocity = velocity;
+        body.angularVelocity = -Mathf.Sign(velocity.x) * handling.throwSpin;
     }
 
     public void Hit(Vector2 point, Vector2 direction)

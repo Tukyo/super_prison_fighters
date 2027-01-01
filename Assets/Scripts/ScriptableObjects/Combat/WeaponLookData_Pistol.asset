@@ -112,6 +112,7 @@ MonoBehaviour:
   isTrailing: 0
   guardAngle: 70
   secondGrip: 5
+  slideDelay: 0
   slideTime: 0.07
   muzzleDistance: 21
   magazinePoint: {x: 24, y: 28}
@@ -119,6 +120,7 @@ MonoBehaviour:
   frontHold: {x: 0, y: 0}
   backHold: {x: 0, y: 0}
   shotSound: 2
+  pumpSound: -1
   emptySound: 3
   reloadStartSound: 4
   reloadEndSound: 5

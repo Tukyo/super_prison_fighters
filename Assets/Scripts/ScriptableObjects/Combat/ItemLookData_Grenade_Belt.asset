@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79004ccfd1823fe47b8a70e820cb0ba7, type: 3}
+  m_Name: ItemLookData_Grenade_Belt
+  m_EditorClassIdentifier: 
+  parts:
+  - id: 0
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 14
+      y: 26
+      width: 3
+      height: 4
+    pixels: 000200030302030302030402
+  - id: 6
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 15
+      y: 30
+      width: 2
+      height: 1
+    pixels: 0708
+  colors:
+  - dark: {r: 0.11372549, g: 0.16862746, b: 0.08627451, a: 1}
+    mid: {r: 0.20784314, g: 0.3137255, b: 0.16470589, a: 1}
+    light: {r: 0.33333334, g: 0.47058824, b: 0.23529412, a: 1}
+    bright: {r: 0.5254902, g: 0.65882355, b: 0.36078432, a: 1}
+  - dark: {r: 0.16470589, g: 0.18039216, b: 0.21960784, a: 1}
+    mid: {r: 0.2784314, g: 0.3019608, b: 0.35686275, a: 1}
+    light: {r: 0.49803922, g: 0.53333336, b: 0.6, a: 1}
+    bright: {r: 0.6666667, g: 0.7058824, b: 0.76862746, a: 1}
+  - dark: {r: 0.5019608, g: 0.10980392, b: 0.0627451, a: 1}
+    mid: {r: 0.7529412, g: 0.1882353, b: 0.09411765, a: 1}
+    light: {r: 1, g: 0.27450982, b: 0.15686275, a: 1}
+    bright: {r: 1, g: 0.8235294, b: 0.47058824, a: 1}
+  zones:
+  - label: BODY
+    covers:
+    - part: 0
+      color: 0
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: cc28b9289b050f5489230ceb98841d64, type: 2}
+    - {fileID: 11400000, guid: 35266b3c162462c4e96d154b0f2a7ce7, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: TOP
+    covers:
+    - part: 6
+      color: 1
+    - part: 9
+      color: 1
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}

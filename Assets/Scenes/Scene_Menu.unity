@@ -6158,7 +6158,7 @@ Transform:
   m_GameObject: {fileID: 366514447}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -5.6666665, y: 2.4444442, z: 0}
+  m_LocalPosition: {x: -5.888889, y: 2.4444442, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7206,7 +7206,7 @@ MonoBehaviour:
     weapons: 
     isLying: 1
   - word: THROWN
-    weapons: 
+    weapons: 0c000000
     isLying: 1
   shelfPage: {fileID: 565795810}
   words:
@@ -14934,7 +14934,7 @@ Transform:
   m_GameObject: {fileID: 716614066}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -4.8333335, y: 2.4444442, z: 0}
+  m_LocalPosition: {x: -5.055556, y: 2.4444442, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -26515,7 +26515,7 @@ Transform:
   m_GameObject: {fileID: 1311578947}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -4.1666665, y: 2.4444442, z: 0}
+  m_LocalPosition: {x: -4.388889, y: 2.4444442, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -40082,7 +40082,7 @@ Transform:
   m_GameObject: {fileID: 2111402169}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.7222223, y: 2.4444442, z: 0}
+  m_LocalPosition: {x: -3.9444447, y: 2.4444442, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

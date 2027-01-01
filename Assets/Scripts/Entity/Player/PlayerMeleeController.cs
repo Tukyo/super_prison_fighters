@@ -259,7 +259,7 @@ public class PlayerMeleeController : MonoBehaviour
         AttackData attack = data.attack;
         Vector2 start = GetStart(state, data);
         Vector2 direction = data.GetStrikeWay(aim, state.melee.time);
-        if (isReal && data == kick) KickWeapon(state, aim);
+        if (isReal && data == kick) KickWhatLies(state, aim);
         float reach = data.reach * PixelScale.UnitsPerPixel;
 
         RaycastHit2D wall = Physics2D.Raycast(start, direction, reach, attack.solidLayers);
@@ -285,14 +285,18 @@ public class PlayerMeleeController : MonoBehaviour
         SoundHit(attack, surface.GetID(), wall.point, isReal);
     }
 
-    // Off the floor and toward where he aims, with the Field Goal card
-    private void KickWeapon(PlayerMoveState state, Vector2 aim)
+    // Small things at his feet hop away. With the Field Goal card, anything flies off toward where he aims
+    private void KickWhatLies(PlayerMoveState state, Vector2 aim)
     {
+        DroppedObject found = DroppedObject.FindAtFeet(state.position, weaponController.GetHandling().pickUpReach * PixelScale.UnitsPerPixel);
         float speed = cards.GetStat(StatID.Kick_Launch, 0f) * weaponController.GetHandling().throwSpeed;
-        if (speed <= 0f) return;
+        if (found == null || speed <= 0f && !found.IsSmall() || !struck.Add(found)) return;
 
-        DroppedWeapon found = DroppedWeapon.FindNearest(state.position, weaponController.GetHandling().pickUpReach * PixelScale.UnitsPerPixel);
-        if (found == null || found.IsStuck() || !struck.Add(found)) return;
+        if (speed <= 0f)
+        {
+            found.Hit(found.transform.position, aim.x < 0f ? Vector2.left : Vector2.right);
+            return;
+        }
 
         Vector2 way = new Vector2(aim.x, Mathf.Max(aim.y, 0.05f)).normalized;
         found.KickAway(networkController, way * speed + Vector2.up * weaponController.GetHandling().throwLift, playerController.GetMomentum());

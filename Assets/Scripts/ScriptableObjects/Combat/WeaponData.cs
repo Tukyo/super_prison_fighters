@@ -13,7 +13,8 @@ public enum WeaponID
     Katana,
     AK,
     SMG,
-    Shotgun
+    Shotgun,
+    Grenade
 }
 
 public enum WeaponClass
@@ -21,7 +22,8 @@ public enum WeaponClass
     Melee,
     Light,
     Heavy,
-    Special
+    Special,
+    Tool // On his belt, and thrown
 }
 
 public enum FireMode
@@ -39,6 +41,7 @@ public class WeaponData : ScriptableObject
 
     [Header("Parts")]
     public MeleeData melee; // Hits with this instead of firing. The rest is only for guns then
+    public ToolData tool; // Goes on his belt, and never into his hands like a weapon. Nothing below but the look counts then
     public AttackData attack;
     public WeaponLookData look;
     public MagazineData magazine;

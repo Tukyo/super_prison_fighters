@@ -13,6 +13,8 @@ public class BurnMarks
         public float start; // How hot it was then, from 0 to 1
     }
 
+    public const float MostCharred = 1.3f; // Times its reach, where a blast burned farthest
+
     private const float RefreshTime = 0.05f; // Seconds between two steps of cooling down
 
     private readonly LevelPixels level;
@@ -92,6 +94,22 @@ public class BurnMarks
             float away = random.NextFloat(0.95f, 1.7f);
             int x = middle + Mathf.RoundToInt(random.NextBool() ? right * away : -left * away);
             BurnDown(ray, x, random.NextFloat(1f, 3.5f), random.NextFloat(0.3f, 0.8f), 0f);
+        }
+
+        isChanged = true;
+    }
+
+    // Everything a blast got to: floors, walls and ceilings, unevenly
+    public void Char(BlastMap map, int reach, int seed)
+    {
+        RectInt area = map.GetArea();
+        foreach (Vector2Int pixel in area.allPositionsWithin)
+        {
+            if (!level.TryGetCell(pixel.x, pixel.y, out int cell) || !level.solid[cell] || !map.TryGetSteps(pixel, out int steps)) continue;
+
+            float waves = GetWave(pixel.x, 7f, seed) * 0.6f + GetWave(pixel.y, 7f, seed + 1) * 0.4f;
+            float share = steps / (BlastMap.Steps * reach * Mathf.Lerp(0.6f, MostCharred, waves));
+            if (share < 1f) Darken(cell, (1f - share * share) * (0.75f + 0.4f * GetGrain(cell, seed)));
         }
 
         isChanged = true;

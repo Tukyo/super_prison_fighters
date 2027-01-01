@@ -12,6 +12,7 @@ public class HatchManager : NetworkBehaviour
     [SerializeField] private WeaponRegistry weapons;
     [SerializeField] private DroppedWeapon weaponPrefab;
     [SerializeField] private DroppedMagazine magazinePrefab;
+    [SerializeField] private DroppedTool toolPrefab;
     [SerializeField] private ArenaHatch[] hatches;
 
     private struct Delivery
@@ -192,6 +193,12 @@ public class HatchManager : NetworkBehaviour
         if (delivery.entry.item == HatchItem.Magazine)
         {
             DroppedMagazine.Spawn(magazinePrefab, delivery.entry.magazine, mouth, angle, facing, velocity, spin);
+            return;
+        }
+
+        if (delivery.entry.item == HatchItem.Tool)
+        {
+            DroppedTool.Spawn(toolPrefab, new ToolItem { id = delivery.entry.weapon }, mouth, angle, facing, velocity, spin, null);
             return;
         }
 

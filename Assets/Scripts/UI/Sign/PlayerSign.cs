@@ -15,12 +15,14 @@ public class PlayerSign : MonoBehaviour
     [SerializeField] private PixelText bulletText;
     [SerializeField] private PixelText lightText;
     [SerializeField] private PixelText heavyText;
+    [SerializeField] private PixelText toolText;
 
     // Pixels from the bottom left
     private static readonly RectInt WeaponWindow = new(6, 3, 72, 19);
     private const int GunMiddle = 29; // With a number next to it
     private static readonly Vector2Int LightPlace = new(85, 6);
     private static readonly Vector2Int HeavyPlace = new(113, 6);
+    private static readonly Vector2Int ToolPlace = new(147, 6);
     private static readonly Vector2Int TubePlace = new(182, 6);
     private static readonly Vector2Int BatteryPlace = new(251, 6);
 
@@ -72,6 +74,7 @@ public class PlayerSign : MonoBehaviour
         bulletText.gameObject.SetActive(isShown);
         lightText.gameObject.SetActive(isShown);
         heavyText.gameObject.SetActive(isShown);
+        toolText.gameObject.SetActive(isShown);
     }
 
     void Update()
@@ -89,6 +92,7 @@ public class PlayerSign : MonoBehaviour
         DrawWeapon(weapon, state.weapon);
         DrawMagazine(MagazineKind.Light, LightPlace, lightText, weapon, state.inventory);
         DrawMagazine(MagazineKind.Heavy, HeavyPlace, heavyText, weapon, state.inventory);
+        DrawTools(state.inventory);
         tube.Draw(canvas);
         battery.Draw(canvas);
         canvas.Upload();
@@ -105,6 +109,13 @@ public class PlayerSign : MonoBehaviour
         int bullets = state.isLoaded ? (state.isChambered ? 1 : 0) + (state.hasMagazine ? state.bullets : 0) : isGun ? weapon.magazine.size : 0;
         bulletText.SetText(isGun ? bullets.ToString() : "");
         bulletText.SetColor(bullets == 0 ? config.emptyTextColor : config.textColor);
+    }
+
+    // Its window is empty until he has any
+    private void DrawTools(InventoryState carried)
+    {
+        toolText.SetText(carried.tools > 0 ? carried.tools.ToString() : "");
+        if (carried.tools > 0) canvas.Draw(weapons.Get(carried.tool).icon, ToolPlace.x, ToolPlace.y, 1f);
     }
 
     private void DrawMagazine(MagazineKind kind, Vector2Int place, PixelText text, WeaponData weapon, InventoryState carried)

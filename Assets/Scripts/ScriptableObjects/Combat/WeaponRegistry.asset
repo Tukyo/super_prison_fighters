@@ -37,3 +37,5 @@ MonoBehaviour:
     data: {fileID: 11400000, guid: e443037407b22124c98c336e816b20e5, type: 2}
   - id: 11
     data: {fileID: 11400000, guid: 76e2a132f5df9f74699d92a825932a82, type: 2}
+  - id: 12
+    data: {fileID: 11400000, guid: 4c39f6163f2c8354d9f46197839de6af, type: 2}

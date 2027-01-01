@@ -179,9 +179,14 @@ public class BotBrain
     #endregion
 
     #region STAYING ALIVE
+    // Also from a grenade
     private bool TryEscapeRay(PlayerMoveState state, ref PlayerInputState input)
     {
-        if (MeltRayManager.Instance == null || !MeltRayManager.Instance.TryFindDanger(state.position, out float away)) return false;
+        const float grenadeDistance = 2.6f; // Units
+
+        float away = 0f;
+        bool isInRay = MeltRayManager.Instance != null && MeltRayManager.Instance.TryFindDanger(state.position, out away);
+        if (!isInRay && !DroppedTool.TryFindDanger(state.position, grenadeDistance, out away)) return false;
 
         input.move = away;
         input.isSprintHeld = true;

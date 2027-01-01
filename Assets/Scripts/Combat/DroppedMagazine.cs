@@ -10,6 +10,7 @@ public class DroppedMagazine : DroppedObject
 
     private MagazineKind kind;
 
+    public override bool IsSmall() { return true; }
     protected override ItemLookData GetLook() { return inventory.Get(kind).floorLook; }
     protected override ItemDrawing GetDrawing() { return GetLook().GetDrawing(false, true, 0); }
     protected override ItemDrawing GetShape() { return GetDrawing(); }

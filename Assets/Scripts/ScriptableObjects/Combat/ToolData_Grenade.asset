@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e093596287e43a4caf0e0fd67f08961, type: 3}
+  m_Name: ToolData_Grenade
+  m_EditorClassIdentifier: 
+  look: {fileID: 11400000, guid: 30cc2aec3d9f41e43ac95e2dd07c222d, type: 2}
+  most: 2
+  explosion: 0
+  fuse: 2.5
+  pullTime: 0.16
+  readyTime: 0.42
+  throwTime: 0.1
+  recoverTime: 0.3
+  throwSpeed: 18
+  throwLift: 4

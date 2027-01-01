@@ -29,6 +29,39 @@ public struct KnockData : INetworkSerializable
     }
 }
 
+// A blast throws everything around that it gets to
+public struct BlastData : INetworkSerializable
+{
+    public Vector2Int place; // Pixels from the middle of the world
+    public short reach; // Pixels
+    public short push; // What water right next to it gets, in MatterGrid.Steps per tick
+    public byte lift; // Parts of 256. How much of that also goes up
+    public ushort seed;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref place);
+        serializer.SerializeValue(ref reach);
+        serializer.SerializeValue(ref push);
+        serializer.SerializeValue(ref lift);
+        serializer.SerializeValue(ref seed);
+    }
+
+    // Whole numbers, so everyone gets the same. It lies on something, so what would push it down throws it up instead
+    public readonly Vector2Int GetVelocity(Vector2Int away, int steps, int blastShare, uint random)
+    {
+        int most = reach * BlastMap.Steps;
+        int strength = push * (most - steps) / most * blastShare / 256;
+        strength = strength * (150 + (int)(random & 127)) / 256;
+        int aside = (int)(random >> 8 & 127) - 64;
+
+        int length = math.max(16, (int)math.sqrt((away.x * away.x + away.y * away.y) * 256f)); // In sixteenths of a pixel
+        int velocityX = strength * 16 * away.x / length;
+        int velocityY = strength * 16 * math.abs(away.y) / length + strength * lift / 256;
+        return new Vector2Int(velocityX + velocityY * aside / 256, velocityY + math.abs(velocityX) * aside / 512);
+    }
+}
+
 // Everything lying there turns into slag
 public struct MeltData : INetworkSerializable
 {
@@ -70,6 +103,7 @@ public class MatterManager : NetworkBehaviour
         public List<ClumpImpact> impacts; // Null when it makes no sound
         public int heard; // How many of those already sounded
         public bool isHot; // Molten
+        public float glowTime; // Seconds until it has its own color, 0 when it's cold
     }
 
     private LevelPixels level;
@@ -82,6 +116,7 @@ public class MatterManager : NetworkBehaviour
     private readonly List<ClumpData> newClumps = new(); // Server only, until the end of the tick
     private readonly List<KnockData> newKnocks = new();
     private readonly List<MeltData> newMelts = new();
+    private readonly List<BlastData> newBlasts = new();
     private readonly List<Vector2Int> newEaten = new();
     private readonly List<Vector2Int> newSlag = new(); // Pixels that melted off a body or a weapon
     private readonly List<Flight> flights = new();
@@ -192,6 +227,24 @@ public class MatterManager : NetworkBehaviour
     }
 
     /// <summary>
+    /// Server only. Hot metal flies out in all directions, one pixel of each color. The speed is in units.
+    /// </summary>
+    public void Burst(Vector2 place, List<Color32> colors, FloatRange speed)
+    {
+        Vector2Int start = Vector2Int.FloorToInt(place / PixelScale.UnitsPerPixel);
+        foreach (Color32 color in colors)
+        {
+            Vector2 thrown = UnityEngine.Random.insideUnitCircle.normalized * speed.GetRandom();
+            thrown.y = Mathf.Abs(thrown.y); // Mostly off the floor anyway
+            ClumpData clump = CreateClump(start, 1, ToShort(MatterGrid.ToSteps(thrown.x)), ToShort(MatterGrid.ToSteps(thrown.y)), (uint)UnityEngine.Random.Range(0, 256));
+            clump.SetOffset(0, 0, 0);
+            clump.colors[0] = MatterColors.Pack(color, MaterialID.Metal);
+            clump.isHot = true;
+            newClumps.Add(clump);
+        }
+    }
+
+    /// <summary>
     /// Server only. Lets a whole drawing fall, such as a shell. The place is its middle.
     /// </summary>
     public void Eject(LoosePieceData piece, Vector2 place, Vector2 velocity)
@@ -227,6 +280,19 @@ public class MatterManager : NetworkBehaviour
 
     // Server only
     public void Melt(RectInt area, ushort seed) { newMelts.Add(new MeltData { area = area, seed = seed }); }
+
+    // Server only
+    public void Blast(BlastMap map, ExplosionData data)
+    {
+        newBlasts.Add(new BlastData
+        {
+            place = map.start,
+            reach = (short)map.reach,
+            push = ToShort(MatterGrid.ToSteps(data.push)),
+            lift = (byte)Mathf.RoundToInt(data.lift * 255f),
+            seed = (ushort)UnityEngine.Random.Range(0, ushort.MaxValue)
+        });
+    }
 
     // Server only. That part of them drips down from there as slag
     public void AddSlag(List<Vector2Int> pixels, float share)
@@ -395,27 +461,51 @@ public class MatterManager : NetworkBehaviour
     #region EVERY MACHINE
     void FixedUpdate()
     {
-        if (!IsSpawned || !IsServer || newClumps.Count + newKnocks.Count + newMelts.Count + newSlag.Count + newEaten.Count == 0) return;
+        if (!IsSpawned || !IsServer || newClumps.Count + newKnocks.Count + newMelts.Count + newBlasts.Count + newSlag.Count + newEaten.Count == 0) return;
 
         ClumpData[] clumps = newClumps.ToArray();
         KnockData[] knocks = newKnocks.ToArray();
         MeltData[] melts = newMelts.ToArray();
+        BlastData[] blasts = newBlasts.ToArray();
         Vector2Int[] slag = newSlag.ToArray();
         Vector2Int[] eaten = newEaten.ToArray();
         newEaten.Clear();
         newClumps.Clear();
         newKnocks.Clear();
         newMelts.Clear();
+        newBlasts.Clear();
         newSlag.Clear();
-        SendMatterRpc(clumps, knocks, melts, slag, eaten);
-        Apply(clumps, knocks, melts, slag, eaten);
+        SendInParts(clumps, knocks, melts, blasts, slag, eaten);
+        Apply(clumps, knocks, melts, blasts, slag, eaten);
+    }
+
+    // One message can't hold everything that comes off several people at once. The parts are applied in the same order as here
+    private void SendInParts(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, BlastData[] blasts, Vector2Int[] slag, Vector2Int[] eaten)
+    {
+        const int mostPixels = 2000; // About 20 KB
+
+        int first = 0;
+        int pixels = 0;
+        for (int i = 0; i < clumps.Length; i++)
+        {
+            pixels += clumps[i].colors.Length;
+            if (pixels < mostPixels || i == clumps.Length - 1) continue;
+
+            SendMatterRpc(clumps[first..(i + 1)], new KnockData[0], new MeltData[0], blasts, new Vector2Int[0], new Vector2Int[0]);
+            blasts = new BlastData[0];
+            first = i + 1;
+            pixels = 0;
+        }
+
+        SendMatterRpc(clumps[first..], knocks, melts, blasts, slag, eaten);
     }
 
     [Rpc(SendTo.NotServer)]
-    private void SendMatterRpc(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, Vector2Int[] slag, Vector2Int[] eaten) { Apply(clumps, knocks, melts, slag, eaten); }
+    private void SendMatterRpc(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, BlastData[] blasts, Vector2Int[] slag, Vector2Int[] eaten) { Apply(clumps, knocks, melts, blasts, slag, eaten); }
 
-    private void Apply(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, Vector2Int[] slag, Vector2Int[] eaten)
+    private void Apply(ClumpData[] clumps, KnockData[] knocks, MeltData[] melts, BlastData[] blasts, Vector2Int[] slag, Vector2Int[] eaten)
     {
+        foreach (BlastData blast in blasts) ThrowAround(blast); // Before anything new lands, because that already flies
         foreach (ClumpData clump in clumps) Fly(clump, Time.time);
         foreach (KnockData knock in knocks) Scatter(knock);
         foreach (MeltData melt in melts) MeltArea(melt);
@@ -427,12 +517,7 @@ public class MatterManager : NetworkBehaviour
     {
         cells.Clear();
         List<MatterPixel> pixels = grid.TakeArea(area, MaterialID.Slag, cells);
-        foreach (int cell in cells)
-        {
-            Show(cell);
-            BloodManager.Instance.GetStains().Refresh(cell);
-        }
-
+        ShowTaken();
         return pixels;
     }
 
@@ -464,18 +549,15 @@ public class MatterManager : NetworkBehaviour
         List<ClumpImpact> impacts = config.materials.Get(material).sound != null ? new List<ClumpImpact>() : null;
         List<ClumpStep> path = grid.Drop(clump, motions[(int)material], cells, impacts);
         foreach (int cell in cells) BloodManager.Instance.GetStains().Refresh(cell);
-        flights.Add(new Flight { clump = clump, path = path, cells = cells.ToArray(), bornAt = bornAt, impacts = impacts });
+        float glowTime = clump.isHot ? config.glowTime * (0.7f + clump.seed / 255f * 0.6f) : 0f;
+        flights.Add(new Flight { clump = clump, path = path, cells = cells.ToArray(), bornAt = bornAt, impacts = impacts, glowTime = glowTime });
     }
 
     private void Scatter(KnockData knock)
     {
         cells.Clear();
         List<MatterPixel> pixels = grid.TakeOut(new Vector2Int(knock.fromX, knock.fromY), new Vector2Int(knock.toX, knock.toY), knock.radius, cells);
-        foreach (int cell in cells)
-        {
-            Show(cell);
-            BloodManager.Instance.GetStains().Refresh(cell);
-        }
+        ShowTaken();
 
         uint number = 0;
         foreach (List<int> members in ClumpData.Divide(pixels, config.materials, knock.seed))
@@ -486,17 +568,50 @@ public class MatterManager : NetworkBehaviour
             int velocityX = (knock.velocityX * strength + knock.velocityY * aside) / 256;
             int velocityY = knock.velocityY * strength / 256;
 
-            ClumpData clump = CreateClump(pixels[members[0]].cell, members.Count, (short)velocityX, (short)velocityY, random >> 16 & 255);
-            for (int i = 0; i < members.Count; i++)
-            {
-                Vector2Int offset = pixels[members[i]].cell - pixels[members[0]].cell;
-                clump.SetOffset(i, offset.x, offset.y);
-                clump.colors[i] = pixels[members[i]].color;
-                clump.blood[i] = pixels[members[i]].blood;
-            }
-
-            Fly(clump, Time.time);
+            FlyOff(pixels, members, new Vector2Int(velocityX, velocityY), random >> 16 & 255);
         }
+    }
+
+    private void ThrowAround(BlastData blast)
+    {
+        cells.Clear();
+        BlastMap map = new(level, blast.place, blast.reach, true);
+        List<MatterPixel> pixels = grid.TakeBlasted(map, cells);
+        ShowTaken();
+
+        uint number = 0;
+        foreach (List<int> members in ClumpData.Divide(pixels, config.materials, blast.seed))
+        {
+            uint random = math.hash(new uint2(blast.seed, number++));
+            MatterPixel first = pixels[members[0]];
+            map.TryGetSteps(first.cell, out int steps);
+            int blastShare = motions[(int)MatterColors.GetMaterial(first.color)].blastShare;
+            FlyOff(pixels, members, blast.GetVelocity(first.cell - blast.place, steps, blastShare, random), random >> 16 & 255);
+        }
+    }
+
+    private void ShowTaken()
+    {
+        foreach (int cell in cells)
+        {
+            Show(cell);
+            BloodManager.Instance.GetStains().Refresh(cell);
+        }
+    }
+
+    // Some of what was just taken out, as one clump
+    private void FlyOff(List<MatterPixel> pixels, List<int> members, Vector2Int velocity, uint seed)
+    {
+        ClumpData clump = CreateClump(pixels[members[0]].cell, members.Count, ToShort(velocity.x), ToShort(velocity.y), seed);
+        for (int i = 0; i < members.Count; i++)
+        {
+            Vector2Int offset = pixels[members[i]].cell - pixels[members[0]].cell;
+            clump.SetOffset(i, offset.x, offset.y);
+            clump.colors[i] = pixels[members[i]].color;
+            clump.blood[i] = pixels[members[i]].blood;
+        }
+
+        Fly(clump, Time.time);
     }
 
     // Server only, or offline
@@ -505,6 +620,7 @@ public class MatterManager : NetworkBehaviour
         newClumps.Clear();
         newKnocks.Clear();
         newMelts.Clear();
+        newBlasts.Clear();
         newSlag.Clear();
         newEaten.Clear();
         if (IsSpawned) ClearRpc();
@@ -573,9 +689,29 @@ public class MatterManager : NetworkBehaviour
         int x = Mathf.RoundToInt(Mathf.Lerp(from.x, to.x, ticks - tick));
         int y = Mathf.RoundToInt(Mathf.Lerp(from.y, to.y, ticks - tick));
 
+        float glow = flight.glowTime > 0f ? 1f - ticks * Time.fixedDeltaTime / flight.glowTime : 0f;
+        if (glow > 0f)
+        {
+            DrawGlow(flight, tick, glow);
+            return;
+        }
+
         for (int i = 0; i < flight.clump.colors.Length; i++)
         {
             flying.AddBlock(new Vector2Int(x, y) + flight.clump.GetOffset(i, from.turn), Vector2Int.one, MatterColors.GetColor(flight.clump.colors[i]), flight.isHot ? 1f : BloodAmount.GetShare(flight.clump.blood[i], bloodConfig.matterCapacity) / 255f);
+        }
+    }
+
+    // With a short line behind it. Matter_Shader shows slag as hot as its number says
+    private void DrawGlow(Flight flight, int tick, float heat)
+    {
+        const int trail = 3; // Ticks
+
+        Color32 hot = new(0, 0, 0, (byte)(MaterialID.Slag + 1));
+        for (int i = Mathf.Max(0, tick - trail); i <= tick; i++)
+        {
+            float left = heat - (tick - i) * 0.14f;
+            if (left > 0.3f) flying.AddBlock(new Vector2Int(flight.path[i].x, flight.path[i].y), Vector2Int.one, hot, left);
         }
     }
 

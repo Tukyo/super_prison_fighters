@@ -203,6 +203,19 @@ public class RagdollBones
         }
     }
 
+    // All of it at once, on top of how it moves already
+    public void Fling(Vector2 velocity, FloatRange spin)
+    {
+        Wake();
+        foreach (Rigidbody2D bone in bones)
+        {
+            if (bone == null) continue;
+
+            bone.linearVelocity += velocity;
+            bone.angularVelocity += spin.GetRandom();
+        }
+    }
+
     public void Push(BodySegment segment, Vector2 point, Vector2 velocity)
     {
         Wake();

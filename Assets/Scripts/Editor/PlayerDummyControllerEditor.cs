@@ -193,6 +193,7 @@ public class PlayerDummyControllerEditor : Editor
         BloodManager.Instance.Clear();
         MatterManager.Instance.Clear();
         MeltRayManager.Instance.Clear();
+        ExplosionManager.Instance.Clear();
     }
     #endregion
 }

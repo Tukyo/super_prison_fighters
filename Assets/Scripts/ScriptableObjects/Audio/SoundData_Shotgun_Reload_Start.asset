@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Shotgun_Reload_Start
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: e439becc337e1a443aac80d76c5e3dd9, type: 3}
+  - {fileID: 8300000, guid: e74b18038e59c7544bc3b4d1d0a3a332, type: 3}
+  - {fileID: 8300000, guid: b096cedb2d0d67a46b45b9f1fec24be4, type: 3}
+  - {fileID: 8300000, guid: 6d2dcceff28111948b0e4e462fe3330d, type: 3}
+  category: 1
+  volume: 0.6
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

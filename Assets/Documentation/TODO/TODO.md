@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 10 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
+> **Open** 11 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
 > **Bugs** 0 open · 4 fixed
 
 ## Projects
@@ -60,6 +60,7 @@
 - [ ] **29.** Upgrade cards on that chalkboard (picking works, 45 of 47 do something), see [Cards](IN_PROGRESS/Cards_TODO.md)
 - [ ] **30.** Need arena reverb sends per arena
 - [ ] **31.** Steam integration
+- [ ] **32.** Play the whole game with a gamepad and fix what's wrong, much later. Nobody has tried it yet
 
 ## Bugs
 

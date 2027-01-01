@@ -12,7 +12,9 @@ public enum ItemPartID
     Blade,
     Head,
     Stock,
-    Fore_End // Where the front hand holds a long gun
+    Fore_End, // Where the front hand holds a long gun
+    Lever, // Of a grenade
+    Light
 }
 
 public enum ItemPartShown
@@ -122,6 +124,23 @@ public class ItemLookData : ScriptableObject
             bool isOnCanvas = cell.x >= 0 && cell.y >= 0 && cell.x < PixelBody.CanvasWidth && cell.y < PixelBody.CanvasHeight;
             byte shade = isOnCanvas ? drawing.pixels[cell.y * PixelBody.CanvasWidth + cell.x] : (byte)0;
             picture[i] = shade == 0 ? background : GetColor(shade - PixelBody.FirstItemShade, paint, cell);
+        }
+    }
+
+    // Every pixel of it, from its bottom left corner at rest, for whatever draws it without a body
+    public void ListPixels(bool isOpen, bool hasMagazine, uint paint, List<Vector2Int> cells, List<Color32> shown)
+    {
+        cells.Clear();
+        shown.Clear();
+        ItemDrawing drawing = GetDrawing(isOpen, hasMagazine, paint);
+        Vector2Int corner = GetShape().bounds.min;
+        for (int i = 0; i < drawing.pixels.Length; i++)
+        {
+            if (drawing.pixels[i] == 0) continue;
+
+            Vector2Int cell = new(i % PixelBody.CanvasWidth, i / PixelBody.CanvasWidth);
+            cells.Add(cell - corner);
+            shown.Add(GetColor(drawing.pixels[i] - PixelBody.FirstItemShade, paint, cell));
         }
     }
 

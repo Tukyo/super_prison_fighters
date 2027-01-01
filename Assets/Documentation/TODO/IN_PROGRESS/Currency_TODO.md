@@ -43,7 +43,7 @@ Agreed with the user:
 1. The eight weapons ready to be painted, see [Combat](Combat_TODO.md). Done
 2. Customize opens with four photos: LOOK, WEAPONS, CELL, CARDS. And the page for weapons: all of them stand on a shelf, you pick one, then a part and its paint, like with clothes. Built, not played by the user yet
 3. The bare cell (done: everything that will be bought is only switched off in the scene) and furniture, also in everyone's cell in the lobby
-4. New weapons. The AK, SMG and shotgun are done
+4. New weapons. The AK, SMG, shotgun and grenade are done. The RPG is next
 5. Buying cards
 6. The Rat and Cellmate, and maybe looks for companions
 

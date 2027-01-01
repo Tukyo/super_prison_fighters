@@ -137,16 +137,19 @@ MonoBehaviour:
   isTrailing: 0
   guardAngle: 70
   secondGrip: 5
+  slideDelay: 0
   slideTime: 0.07
   muzzleDistance: 21
   magazinePoint: {x: 22.5, y: 30}
   isLong: 1
   frontHold: {x: 24.8, y: 33}
   backHold: {x: 18, y: 31.5}
-  shotSound: -1
+  shotSound: 75
+  pumpSound: -1
   emptySound: 3
-  reloadStartSound: -1
-  reloadEndSound: -1
+  reloadStartSound: 76
+  reloadEndSound: 77
+  reloadEndEarly: 0.38
   dropSound: -1
   dropPitch: 1
   shell: {fileID: 11400000, guid: 1045f96ac2b1248439b6d0579fe6af9a, type: 2}

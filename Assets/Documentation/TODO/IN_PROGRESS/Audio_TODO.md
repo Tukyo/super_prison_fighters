@@ -59,12 +59,16 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
   - [ ] Tested by the user, with their volumes.
 - [x] A male voice: hurt light (4), hurt heavy (5) and dying (6)
 - [x] The voice tested by the user: "seems good"
+  - [x] No sound without half of his head, and only what still has flesh on it counts, so a bare skull is silent too. The user's idea
+  - [ ] That tested by the user
 - [ ] A dash
 - [ ] A female voice
 - [ ] Buying something in Customize
 - [ ] The new guns. They are silent except for the empty click, which is the pistol's. The places for all of it are on each `WeaponLookData`
-  - [ ] Shots of the AK, the SMG (25 a second, so very short ones) and the shotgun, about 6 takes each
-  - [ ] Magazine out and in for each, and the pump of the shotgun
+  - [x] The shotgun, made by the user: shots (4), the pump (5), magazine out (4) and in (4). The pump on the gun waits for its sound (`slideDelay` and `slideTime` on `WeaponLookData`)
+  - [x] The shotgun tested by the user: "it is perfect first try"
+  - [x] The AK and the SMG, made by the user: shots (8 each), magazine out (3 each) and in (4 and 3). The magazine goes in a bit early, so its clack comes when he can shoot again (`reloadEndEarly` on `WeaponLookData`)
+  - [ ] Both tested by the user, with their volumes
   - [ ] Long guns dropping
 - [x] The door of your cell, with the gate's sounds 1.4 times as fast. The door moves in time with their hits (`doorOpenTime` and `doorCloseTime` on `MenuConfig`)
 - [x] The prisoner in your cell: two steps when he walks, and a quiet body fall when he gets up and sits down (`MenuConfig`)
@@ -110,8 +114,13 @@ Whatever is still open is silent until the user makes it.
 - [x] The rays that clean up between rounds: one sound of 2.5 seconds each, from the warning to the slag (3 takes). Its blast has to come at 0.7 seconds, like `warningTime` on `MeltRayConfig`
 - [x] Blades and blunt weapons dropping: every time one hits the level, louder the harder it hits (`dropSpeeds` on `WeaponHandlingConfig`). One set of takes for each kind, with a pitch for each (`dropSound` and `dropPitch` on `WeaponLookData`)
 - [ ] The drops tested by the user, with the stronger difference between soft and hard ones
-- [x] The Glock dropping, made by the user (4)
-- [ ] The Glock dropping tested by the user
+- [x] Small guns dropping, made by the user (4): the Glock, and the SMG a bit lower
+- [ ] Medium guns dropping: AK, shotgun, later the sniper
+- [ ] Big guns dropping: RPG and minigun, once they exist
+- [x] The grenade exploding, made by the user (6). It goes through Impacts, so it pushes the music down
+- [ ] The explosion tested by the user
+- [ ] The grenade itself: pulling the pin and throwing it (`ToolLookData_Grenade`), and hitting the floor (`dropSound` on `WeaponLookData_Grenade`)
+- The RPG's explosion is made already (6, in `Assets/Audio/Combat/Explosion`) and waits for the RPG
 - [x] Full magazines dropping, made by the user: one set of 4 for both kinds, with a pitch for each on `InventoryConfig`. The empty ones use it too
 - [ ] Magazines tested by the user
 - [ ] Picking a weapon up, and picking a magazine up

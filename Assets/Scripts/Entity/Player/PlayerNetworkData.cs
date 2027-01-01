@@ -19,6 +19,8 @@ public struct PlayerInputState : INetworkSerializable
     public bool isKickHeld;
     public bool isPickUpPressed;
     public bool isThrowPressed;
+    public bool isToolPressed;
+    public bool isToolHeld;
     public bool isAbilityPressed; // What a card lets him do
     public Vector2 aim;
     public float aimDistance; // Units from his shoulder to what he points at
@@ -41,6 +43,8 @@ public struct PlayerInputState : INetworkSerializable
         serializer.SerializeValue(ref isKickHeld);
         serializer.SerializeValue(ref isPickUpPressed);
         serializer.SerializeValue(ref isThrowPressed);
+        serializer.SerializeValue(ref isToolPressed);
+        serializer.SerializeValue(ref isToolHeld);
         serializer.SerializeValue(ref isAbilityPressed);
         serializer.SerializeValue(ref aim);
         serializer.SerializeValue(ref aimDistance);
@@ -79,6 +83,7 @@ public struct PlayerMoveState : INetworkSerializable
     public MeleeState melee;
     public FlinchState flinch;
     public InventoryState inventory;
+    public ToolState tool; // What he's about to throw
     public float exertion; // 0 rested, 1 spent
     public float freezeTimer; // Stopped for a blink by a big hit
     public float launchTimer; // Flying from one, and barely steering
@@ -152,6 +157,7 @@ public struct PlayerMoveState : INetworkSerializable
         melee.NetworkSerialize(serializer);
         flinch.NetworkSerialize(serializer);
         inventory.NetworkSerialize(serializer);
+        tool.NetworkSerialize(serializer);
         serializer.SerializeValue(ref exertion);
         serializer.SerializeValue(ref isSpent);
         serializer.SerializeValue(ref adrenaline);
@@ -226,6 +232,45 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref reloadTimer);
         serializer.SerializeValue(ref emptyCount);
         serializer.SerializeValue(ref isBloodShot);
+    }
+}
+
+public enum ToolPhase : byte
+{
+    None,
+    Pulling, // The pin is still in
+    Holding,
+    Throwing, // Let go of the button, but it's still in his hand
+    Recovering
+}
+
+public struct ToolState : INetworkSerializable
+{
+    public ToolPhase phase;
+    public WeaponID id;
+    public bool isInBackHand; // Because he lost the other one
+    public byte paint;
+    public float time; // Seconds since this phase began
+    public float fuse; // Seconds left
+
+    public readonly bool HasPinOut() { return phase == ToolPhase.Holding || phase == ToolPhase.Throwing; }
+
+    public void Enter(ToolPhase next)
+    {
+        phase = next;
+        time = 0f;
+    }
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref phase);
+        if (phase == ToolPhase.None) return;
+
+        serializer.SerializeValue(ref id);
+        serializer.SerializeValue(ref isInBackHand);
+        serializer.SerializeValue(ref paint);
+        serializer.SerializeValue(ref time);
+        serializer.SerializeValue(ref fuse);
     }
 }
 

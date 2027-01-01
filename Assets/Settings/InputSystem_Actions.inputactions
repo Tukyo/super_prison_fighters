@@ -96,6 +96,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Tool",
+                    "type": "Button",
+                    "id": "8c1f5a35-90d2-4f0b-8a56-3b1f0c2d9e50",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Dash",
                     "type": "Button",
                     "id": "5d0b7c1e-3f64-4c8b-9a27-6e1d2f8b4a10",
@@ -525,11 +534,33 @@
                 {
                     "name": "",
                     "id": "8c1f5a34-90d2-4f0b-8a56-3b1f0c2d9e52",
-                    "path": "<Gamepad>/rightShoulder",
+                    "path": "<Gamepad>/dpad/down",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "Throw",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8c1f5a35-90d2-4f0b-8a56-3b1f0c2d9e51",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Tool",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8c1f5a35-90d2-4f0b-8a56-3b1f0c2d9e52",
+                    "path": "<Gamepad>/rightShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "Tool",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

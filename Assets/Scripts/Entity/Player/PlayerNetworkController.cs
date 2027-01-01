@@ -19,6 +19,7 @@ public class PlayerNetworkController : NetworkBehaviour
 
     private PlayerController playerController;
     private PlayerWeaponController weaponController; // Null on the dummy
+    private PlayerToolController toolController; // The same
     private PlayerMeleeController meleeController;
     private HealthController healthController;
     private PlayerDamageController damageController;
@@ -77,6 +78,7 @@ public class PlayerNetworkController : NetworkBehaviour
         {
             weaponController = GetComponent<PlayerWeaponController>();
             weaponController.Initialize();
+            toolController = GetComponent<PlayerToolController>();
             if (!IsServer) weaponController.ShowHeldShape(weaponOnJoin);
         }
 
@@ -103,6 +105,7 @@ public class PlayerNetworkController : NetworkBehaviour
         All.Remove(this);
         isLeaving = IsServer && !NetworkManager.ShutdownInProgress && gameObject.scene.isLoaded;
         if (isLeaving && weaponController != null) weaponController.Drop(Vector2.zero); // His weapon stays in the game
+        if (isLeaving && toolController != null) toolController.DropAll(Vector2.zero);
         hasLook = false;
     }
 
@@ -143,6 +146,7 @@ public class PlayerNetworkController : NetworkBehaviour
     }
 
     public PlayerWeaponController GetWeaponController() { return weaponController; }
+    public PlayerToolController GetToolController() { return toolController; }
     public HealthController GetHealthController() { return healthController; }
     public PlayerDamageController GetDamageController() { return damageController; }
     public PlayerCardController GetCardController() { return cardController; }
@@ -155,6 +159,7 @@ public class PlayerNetworkController : NetworkBehaviour
         if (IsPlayedHere()) playerController.ReadInput();
         if (IsPlayedHere() && weaponController != null) weaponController.ReadInput();
         if (IsPlayedHere()) meleeController.ReadInput();
+        if (IsPlayedHere() && toolController != null) toolController.ReadInput();
         if (!IsServer && !IsOwner) ShowSnapshots();
 
         playerController.UpdateLook(config.correctionSmoothing);
@@ -180,6 +185,7 @@ public class PlayerNetworkController : NetworkBehaviour
         input.viewedTick = viewedTick;
         if (weaponController != null) weaponController.AddInput(ref input);
         meleeController.AddInput(ref input);
+        if (toolController != null) toolController.AddInput(ref input);
 
         return input;
     }
@@ -197,6 +203,7 @@ public class PlayerNetworkController : NetworkBehaviour
         if (playerController.IsHeld()) input = new PlayerInputState { tick = input.tick, viewedTick = input.viewedTick, aim = input.aim };
         if (weaponController != null) weaponController.CountHands();
         playerController.Simulate(input);
+        if (toolController != null) toolController.Simulate(ref input);
         if (weaponController != null) weaponController.Simulate(input, out isShot);
         meleeController.Simulate(input);
 
@@ -239,7 +246,7 @@ public class PlayerNetworkController : NetworkBehaviour
         bool isPositionRight = (predicted.position - serverState.position).sqrMagnitude < 0.0001f;
         bool isVelocityRight = (predicted.velocity - serverState.velocity).sqrMagnitude < 0.0001f;
         bool isStateRight = predicted.playerState == serverState.playerState && predicted.isCrouched == serverState.isCrouched && predicted.losses == serverState.losses && predicted.arriveTimer > 0f == serverState.arriveTimer > 0f && predicted.IsLeaving() == serverState.IsLeaving() && predicted.IsDashing() == serverState.IsDashing() && predicted.weapon.shotCount == serverState.weapon.shotCount && predicted.weapon.IsSameWeapon(serverState.weapon) && predicted.weapon.HasSameAmmo(serverState.weapon) && predicted.inventory.IsSame(serverState.inventory);
-        bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.melee.isCharging == serverState.melee.isCharging && predicted.melee.isLocked == serverState.melee.isLocked && predicted.flinch.count == serverState.flinch.count;
+        bool isMeleeRight = predicted.melee.count == serverState.melee.count && predicted.melee.move == serverState.melee.move && predicted.melee.isCharging == serverState.melee.isCharging && predicted.melee.isLocked == serverState.melee.isLocked && predicted.tool.phase == serverState.tool.phase && predicted.flinch.count == serverState.flinch.count;
         if (isPositionRight && isVelocityRight && isStateRight && isMeleeRight) return;
 
         CorrectionCount++;
@@ -299,6 +306,7 @@ public class PlayerNetworkController : NetworkBehaviour
         if (playerController.TryTakeCrash(out float side)) damageController.Burst(Vector2.right * side);
         meleeController.Strike(input.aim, rewindTicks, true);
         meleeController.StrikeDash(rewindTicks);
+        if (toolController != null) toolController.FinishTick(input.aim);
         if (weaponController != null && input.isPickUpPressed && !playerController.IsHeld()) weaponController.PickUp();
         if (input.isAbilityPressed && !playerController.IsHeld() && !playerController.IsDead()) cardController.CallRay(playerController.GetAimPoint());
         if (!isShot) return;

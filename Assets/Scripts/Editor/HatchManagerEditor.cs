@@ -51,7 +51,7 @@ public class HatchManagerEditor : Editor
         EditorGUILayout.LabelField("Get An Item", EditorStyles.boldLabel);
         isIntoHands = EditorGUILayout.Toggle("Into My Hands (F6, F7)", isIntoHands);
 
-        List<WeaponID> weapons = ListWeapons(manager);
+        List<WeaponID> weapons = ListWeapons(manager, false);
         weapons.Remove(WeaponID.Fists);
         for (int i = 0; i < weapons.Count; i += ButtonsPerRow)
         {
@@ -74,6 +74,10 @@ public class HatchManagerEditor : Editor
         }
 
         EditorGUILayout.EndHorizontal();
+        foreach (WeaponID id in ListWeapons(manager, true))
+        {
+            if (GUILayout.Button(ObjectNames.NicifyVariableName(id.ToString()))) DropTool(manager, id);
+        }
     }
     #endregion
 
@@ -100,7 +104,7 @@ public class HatchManagerEditor : Editor
         PlayerController player = GetPlayer();
         if (manager == null || player == null) return;
 
-        List<WeaponID> weapons = ListWeapons(manager);
+        List<WeaponID> weapons = ListWeapons(manager, false);
         int current = weapons.IndexOf(player.GetMoveState().weapon.id);
         Hold(weapons[(current + step + weapons.Count) % weapons.Count]);
     }
@@ -139,6 +143,16 @@ public class HatchManagerEditor : Editor
         DroppedMagazine.Spawn(prefab, kind, player.transform.position, 0f, 1f, GetToss(), 0f);
     }
 
+    // The same
+    public static void DropTool(HatchManager manager, WeaponID id)
+    {
+        PlayerController player = GetPlayer();
+        if (player == null) return;
+
+        DroppedTool prefab = (DroppedTool)GetReference(manager, "toolPrefab");
+        DroppedTool.Spawn(prefab, new ToolItem { id = id }, player.transform.position, 0f, 1f, GetToss(), 0f, null);
+    }
+
     private static Vector2 GetToss() { return new Vector2(Random.Range(-2f, 2f), 5f); }
 
     private static PlayerController GetPlayer()
@@ -147,10 +161,14 @@ public class HatchManagerEditor : Editor
         return player == null ? null : player.GetComponent<PlayerController>();
     }
 
-    private static List<WeaponID> ListWeapons(HatchManager manager)
+    private static List<WeaponID> ListWeapons(HatchManager manager, bool isTools)
     {
         List<WeaponID> ids = new();
-        foreach (WeaponRegistry.Entry entry in ((WeaponRegistry)GetReference(manager, "weapons")).entries) ids.Add(entry.id);
+        foreach (WeaponRegistry.Entry entry in ((WeaponRegistry)GetReference(manager, "weapons")).entries)
+        {
+            if (entry.data.tool != null == isTools) ids.Add(entry.id);
+        }
+
         return ids;
     }
 

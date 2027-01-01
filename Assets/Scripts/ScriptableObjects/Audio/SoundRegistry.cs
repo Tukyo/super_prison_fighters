@@ -73,8 +73,19 @@ public enum SoundID
     Plate_Click,
     Card_Throw,
     Card_Hover_Loop,
-    Glock_Drop,
-    Magazine_Drop
+    Small_Gun_Drop,
+    Magazine_Drop,
+    Shotgun_Shot,
+    Shotgun_Pump,
+    Shotgun_Reload_Start,
+    Shotgun_Reload_End,
+    AK_Shot,
+    AK_Reload_Start,
+    AK_Reload_End,
+    SMG_Shot,
+    SMG_Reload_Start,
+    SMG_Reload_End,
+    Explosion_Grenade
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

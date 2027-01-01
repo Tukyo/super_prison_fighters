@@ -75,6 +75,9 @@ public class PlayerPoseController : MonoBehaviour
 
     private int heldHands; // The front hand holds first
     private bool isHoldingItem; // In his fist, so it goes wherever his arm goes
+    private bool isItemAside; // In his other hand, and never in the way
+    private Vector2 frontFist;
+    private Vector2 backFist;
     private Vector2 itemGrip; // Pixels from the body's centre in the drawing
     private float itemRestAngle;
     private float itemRunAngle;
@@ -159,6 +162,7 @@ public class PlayerPoseController : MonoBehaviour
         isSettling = false;
         heldHands = 0;
         isHoldingItem = false;
+        isItemAside = false;
         isItemTrailing = false;
         trailAmount = 0f;
         looseFront = config.restFrontArm;
@@ -211,6 +215,7 @@ public class PlayerPoseController : MonoBehaviour
     public void SetHeldItem(WeaponLookData item, bool isTwoHanded)
     {
         isHoldingItem = item != null;
+        isItemAside = false;
         secondGrip = 0;
         isItemTrailing = isHoldingItem && item.isTrailing;
         itemLength = isHoldingItem ? item.GetShape().bounds.yMax - item.grip.y : 0f;
@@ -222,6 +227,26 @@ public class PlayerPoseController : MonoBehaviour
         itemRestAngle = item.restAngle;
         itemRunAngle = item.runAngle;
         if (isTwoHanded) secondGrip = item.secondGrip;
+    }
+
+    // Whatever it is, he only carries it in his other hand for a moment
+    public void SetItemAside(WeaponLookData item, bool isGun)
+    {
+        const float straight = 90f; // A gun is drawn pointing ahead, everything else up
+
+        SetHeldItem(item, false);
+        isItemAside = true;
+        isItemTrailing = false;
+        itemRestAngle = isGun ? straight : 0f;
+        itemRunAngle = itemRestAngle;
+        if (isGun) itemGrip = item.isLong ? item.backHold - PixelBody.CanvasCenter : FrontArm.wrist + FistFromWrist;
+    }
+
+    // Where his fist is drawn, in units from the body's centre
+    public Vector2 GetHandPoint(bool isBack)
+    {
+        Vector2 fist = isBack ? backFist : frontFist;
+        return new Vector2(fist.x * shownFacing, fist.y) * PixelScale.UnitsPerPixel;
     }
 
     // Where a point of the weapon's drawing is now, in units from the body's centre
@@ -770,7 +795,7 @@ public class PlayerPoseController : MonoBehaviour
         Vector2 elbow = start + Turn(arm.elbow - arm.shoulder, upperTurn);
         Vector2 wrist = elbow + Turn(arm.wrist - arm.elbow, lowerTurn);
 
-        bool isItemHand = isHoldingItem && hand == (hasFrontHand ? BodySegment.Hand_Front : BodySegment.Hand_Back);
+        bool isItemHand = isHoldingItem && hand == (hasFrontHand && !isItemAside ? BodySegment.Hand_Front : BodySegment.Hand_Back);
         float itemTurn = 0f;
         if (isItemHand)
         {
@@ -778,7 +803,8 @@ public class PlayerPoseController : MonoBehaviour
             Vector2 forearmWay = arm.wrist - arm.elbow;
             itemTurn = Mathf.Atan2(forearmWay.y, forearmWay.x) * Mathf.Rad2Deg + lowerTurn + itemAngle - 90f;
             Vector2 fist = TurnWhole(wrist + Turn(FistFromWrist, lowerTurn + handTurn));
-            HeldPlace kept = KeepOutOfWalls(new HeldPlace { fist = fist, turn = itemTurn + bodyTurn }, bracing < 0.5f);
+            HeldPlace wanted = new() { fist = fist, turn = itemTurn + bodyTurn };
+            HeldPlace kept = isItemAside ? wanted : KeepOutOfWalls(wanted, bracing < 0.5f);
             itemTurn = kept.turn - bodyTurn;
             if (kept.fist != fist)
             {
@@ -793,6 +819,9 @@ public class PlayerPoseController : MonoBehaviour
         Place(hand, lowerTurn + handTurn, arm.wrist, wrist);
 
         if (hand == BodySegment.Hand_Front && !isHoldingItem) fistPlace = wrist;
+        Vector2 closed = TurnWhole(wrist + Turn(FistFromWrist * 2f, lowerTurn + handTurn));
+        if (hand == BodySegment.Hand_Front) frontFist = closed;
+        else backFist = closed;
         if (isItemHand) PoseWeapon(itemTurn, itemGrip, wrist + Turn(FistFromWrist, lowerTurn + handTurn));
     }
 

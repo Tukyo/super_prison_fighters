@@ -12,6 +12,9 @@ public class MatterConfig : ScriptableObject
     public float bodyEnergy = 24000f; // What it takes to get all the way through someone: speed times speed times weight
     public float bloodWeight = 2.5f; // What it adds to the weight of something soaked with it
 
+    [Header("Shrapnel")]
+    public float glowTime = 0.9f; // Seconds until hot metal has its own color again
+
     [Header("Torn Off")]
     public FloatRange lift = new(0f, 9f); // Speed up that comes on top, so bits fly in arcs
 

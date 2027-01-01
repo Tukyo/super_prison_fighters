@@ -312,15 +312,37 @@ public class SeveredPiece : NetworkBehaviour
 
         if (attack.isBlunt)
         {
-            Shove(segment, point, direction, attack);
+            Shove(segment, point, direction * attack.pieceThrow.GetRandom());
             return;
         }
 
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force);
+        if (TryTear(wound, point, direction, attack.pieceThrow)) Shove(segment, point, direction * attack.pieceThrow.GetRandom());
+    }
+
+    // Server only
+    public void TakeBlast(BlastMap map, ExplosionData data)
+    {
+        BlastWounds wounds = new(pixelBody, pose, map, data);
+        if (wounds.share <= 0f) return;
+
+        for (int i = 0; i < wounds.count && wounds.TryGetHole(out WoundData wound, out Vector2 velocity); i++)
+        {
+            float speed = velocity.magnitude;
+            if (!TryTear(wound, transform.position, velocity / speed, new FloatRange(speed * 0.6f, speed))) return;
+        }
+
+        ragdoll.Fling(wounds.push, data.spin);
+        StartMoving();
+    }
+
+    // False if that was the last of it
+    private bool TryTear(WoundData wound, Vector2 point, Vector2 direction, FloatRange thrownSpeed)
+    {
         List<PiecePixel[]> loose = pixelBody.WoundAndSplit(wound, config, out TornPixels torn);
         SendWoundRpc(wound);
 
-        Vector2 moving = ragdoll.GetVelocity(segment);
+        Vector2 moving = ragdoll.GetVelocity(wound.segment);
         float bleeding = blood.GetVolume(torn);
         float soaked = blood.SoakClothes(torn, bleeding);
         MatterManager.Instance.Throw(torn.pixels, pose, transform.position, moving, direction);
@@ -337,20 +359,20 @@ public class SeveredPiece : NetworkBehaviour
 
             BodyBlood share = blood.TakeShare(piece.Length, undivided);
             undivided -= piece.Length;
-            Vector2 thrown = moving + direction * attack.pieceThrow.GetRandom();
+            Vector2 thrown = moving + direction * thrownSpeed.GetRandom();
             Spawn(config.piecePrefab, piece, share, pose, prisoner, pixelBody.IsHeadgearOff(), transform.position, thrown, config.pieceSpin, hasMetalBones).OpenCut(wound, direction, cutVolume);
         }
 
         if (rest == 0)
         {
-            blood.SprayAll(point, moving + direction * attack.pieceThrow.GetRandom());
+            blood.SprayAll(point, moving + direction * thrownSpeed.GetRandom());
             NetworkObject.Despawn();
-            return;
+            return false;
         }
 
         blood.Open(pixelBody, pose, wound, direction, bleeding, soaked, transform.position, moving, false);
         ragdoll.UpdateShapes(pixelBody);
-        Shove(segment, point, direction, attack);
+        return true;
     }
 
     // Server only. What's in there turns into slag, and burned edges don't bleed
@@ -386,17 +408,20 @@ public class SeveredPiece : NetworkBehaviour
 
         const float jolt = 1.5f; // So it notices that something is missing
         ragdoll.Push(left, transform.position, Vector2.up * jolt);
-        hasSentRest = false;
-        moveCount++;
-        SetResting(false);
+        StartMoving();
     }
 
     [Rpc(SendTo.NotServer)]
     private void SendMeltRpc(ushort[] melted) { pixelBody.MeltAndSplit(melted, config, out _); }
 
-    private void Shove(BodySegment segment, Vector2 point, Vector2 direction, AttackData attack)
+    private void Shove(BodySegment segment, Vector2 point, Vector2 velocity)
     {
-        ragdoll.Push(segment, point, direction * attack.pieceThrow.GetRandom());
+        ragdoll.Push(segment, point, velocity);
+        StartMoving();
+    }
+
+    private void StartMoving()
+    {
         hasSentRest = false;
         moveCount++;
         SetResting(false);

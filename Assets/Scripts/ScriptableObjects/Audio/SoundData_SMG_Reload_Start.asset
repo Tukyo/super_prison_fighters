@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_SMG_Reload_Start
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 64dd1f07d470e21408e463a689174713, type: 3}
+  - {fileID: 8300000, guid: 18501026e8ac16a4b80dad556a0110e2, type: 3}
+  - {fileID: 8300000, guid: 9471a2bb91af3e7459a226c1fce8252d, type: 3}
+  category: 1
+  volume: 0.6
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

@@ -147,6 +147,8 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - AK: balanced, a bit inaccurate. SMG: weak bullets, 25 a second, wild. Shotgun: 6 pellets, slow, throws him back
   - A long gun is held in two places (`isLong`, `frontHold` and `backHold` on `WeaponLookData`), and his arm covers the stock, says the user
   - [x] Measured, shots and seconds to kill from 2, 8 and 16 units: pistol 5, 7, 10 (0.8 to 1.6 s). SMG 12, 26, 43 (0.6 to 2 s). AK 5, 5, 7 (0.7 to 1 s). Shotgun 1.6, 3, 7 (1.3 to 5.3 s)
+  - [x] A shotgun blast to the face didn't kill, the user noticed: every pellet hit, but only took skin. They go 3 layers deep now, so one stops at the bone, and only a second one in the same spot gets through. That's why it's deadly up close and not from far away
+  - [x] Measured, how many of 10 die from one blast to the face / the chest: 10 / 9 from 16 pixels, 6 / 9 from 40, 4 / 5 from 100, 1 / 1 from 200. The shotgun's numbers above are from before that
   - [x] Checked through Relay: the same shots, bullets and magazines on both, and no corrections from firing
   - [x] Guns don't queue shots: a press only counts up to 0.1 seconds before the gun is ready (`earlyPressTime` on `WeaponHandlingConfig`). The user noticed it on the shotgun
   - [x] In the hatches from round 3 on, with heavy magazines from round 4
@@ -156,8 +158,47 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [ ] RPG: quite accurate, slow, not much drop. Piercing does nothing for it. On his shoulder
 - [ ] Minigun: spins up, slows him down. At his hip
 - Special guns only have the ammo they come with
-- [ ] Grenades and molotovs
+- [x] Grenades, see above
+- [ ] Molotovs
 - [ ] Special weapons
+
+## Explosions
+One system for anything that explodes. `ExplosionManager.Explode` gets a kind, a place and who did it. A new kind is a new `ExplosionData` and `ExplosionLookData`, and a line in `ExplosionRegistry`.
+- The server works out how far the blast has to travel to every pixel around it (`BlastMap`): through the open, around corners, slower through loose matter, never through the level. Everything uses that, so a platform or a heap is cover.
+- It tears whoever is close, mostly on the side that faces it (`BlastWounds`), and throws bodies, pieces, weapons and loose matter. Heavy things get less speed. A weapon that gets thrown hurts like one that was thrown by hand.
+- The fire, the smoke and the burning drops are only for show (`Explosion`, `Explosion_Shader`). Fire that spreads will be a system of its own, for the molotov.
+- Scorch marks go on floors, walls and ceilings, next to those of the rays (`BurnMarks`).
+- To try it: F12 explodes where you aim, and `ExplosionManager` has buttons.
+- [x] The look drawn first and approved (`Tools/Art/Weapons/blast.py D`): a fireball and burning drops. Shrapnel drawn as spikes was turned down, it "looks like rays"
+- [x] Checked, from his middle: dead up to about 20 pixels, about half his health at 32, 75% at 40, and only thrown from 60 on
+- [x] Checked: nobody on top of a platform is hurt by one under it, and no matter or blood is lost
+- [x] Checked through Relay: matter, blood, bodies, weapons and scorch marks the same on both, also for someone who joins later
+- [x] Five people blown up at once were more than one message can hold, and all their matter was lost. It goes out in parts now
+- [ ] Five people at once take about 50 to 90 ms on the host, one frame
+- [x] Played by the user: "beyond perfect"
+- [x] A sound (`sound` on `ExplosionLookData_Grenade`)
+
+## Grenades
+- G on the keyboard, the right bumper on a gamepad. Throwing a weapon moved to down on the D-pad.
+- The pin comes out right away, and the fuse burns from then on, also in his hand. Letting go throws it, and waiting too long blows him up. Agreed with the user, so you can hit someone exactly.
+- A small red light blinks faster and faster, for everyone to see.
+- While he does it, his weapon is in his other hand, and he can't attack or hang on a ledge. He can run and jump.
+- If he dies or loses that hand, it falls down and still goes off. What's left on his belt lies there for anyone.
+- `ToolData` is everything about one kind: how many he can carry, the fuse, the throw and which explosion. `ToolLookData` has its poses, its light, and what falls off. A molotov is another one of these.
+- It has a `WeaponID` and a `WeaponData` like a weapon, so the shop, paint and the save work for it. `PlayerToolController` cooks and throws it, `DroppedTool` is one that nobody holds.
+- It breaks into its own pixels: they glow, cool down, and land in its paint.
+- [x] Poses and throwing filmed first and approved (`Tools/Art/Weapons/grenade_film.cs`)
+- [x] Pulling the pin, cooking, throwing and blowing himself up
+- [x] Picked up by himself while there's room, on his belt, and in the window of the sign
+- [x] Out of the hatches from round 3 on: 1, 2 and 2 of them
+- [x] BODY and TOP can be painted, on the THROWN shelf
+- [x] A kick finds small things at his feet, grenades and magazines, without hitting them exactly. Field Goal works on everything that lies around
+- [x] Bots run away from a lit one
+- [x] Checked through Relay: both cook and throw at once, and the client blows himself up. The same on both, and no corrections from throwing
+- [x] Played by the user: "works perfectly"
+- [ ] Sounds: the pin and the throw (`ToolLookData_Grenade`), and hitting the floor (`dropSound` on `WeaponLookData_Grenade`)
+- [ ] Bots throw them
+- [ ] Molotov, with fire that spreads
 
 ## Weapons
 - [x] Pistol: semi-automatic, fires 9mm

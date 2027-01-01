@@ -33,6 +33,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerMeleeController meleeController;
     [SerializeField] private PlayerArrivalController arrivalController;
     [SerializeField] private PlayerDashController dashController;
+    [SerializeField] private PlayerToolController toolController;
 
     private Rigidbody2D body;
     private BoxCollider2D bodyCollider;
@@ -141,6 +142,7 @@ public class PlayerController : MonoBehaviour
         nameController.Initialize();
         meleeController.Initialize();
         dashController.Initialize();
+        toolController.Initialize();
     }
 
     public void SetLook(PrisonerLook newLook)
@@ -959,7 +961,9 @@ public class PlayerController : MonoBehaviour
         vitalsController.UpdateVitals(move);
         meleeController.UpdateLook(move, shownAim, poseController);
         dashController.UpdateLook(move, shownAim, poseController);
+        toolController.AddPose(move, shownAim, poseController);
         poseController.UpdatePose(move, shownAim, wallSide, vitalsController);
+        toolController.ShowInHand(move, poseController);
         meleeController.ShowWallTouch(poseController);
         soundController.UpdateSounds(move, poseController.GetRunPhase(), wallSide);
         voiceController.UpdateVoice(move, look, pixelBody);

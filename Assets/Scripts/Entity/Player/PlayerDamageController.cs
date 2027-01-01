@@ -124,6 +124,7 @@ public class PlayerDamageController : NetworkBehaviour
     private HealthController healthController;
     private PlayerController playerController;
     private PlayerWeaponController weaponController; // Null when unarmed
+    private PlayerToolController toolController; // The same
     private PlayerVoiceController voiceController;
     private Vector2 lastThrow;
     private BodyBlood blood; // Server only
@@ -151,6 +152,7 @@ public class PlayerDamageController : NetworkBehaviour
         cards = GetComponent<PlayerCardController>();
         bool isUnarmed = TryGetComponent(out PlayerDummyController dummy) && !dummy.IsArmed();
         if (!isUnarmed) weaponController = GetComponent<PlayerWeaponController>();
+        if (!isUnarmed) toolController = GetComponent<PlayerToolController>();
 
         if (!IsServer) return;
 
@@ -246,6 +248,34 @@ public class PlayerDamageController : NetworkBehaviour
         }
 
         if (!TryCheatDeath()) healthController.Kill();
+    }
+
+    // Server only. An explosion tears whatever it gets to, and throws him
+    public void TakeBlast(BlastMap map, ExplosionData data, PlayerNetworkController owner)
+    {
+        if (IsSafe()) return;
+
+        BlastWounds blast = new(pixelBody, pixelBody.GetPose(), map, data);
+        if (blast.share <= 0f) return;
+
+        if (owner != null) lastAttacker = owner;
+        playerController.BreakCharge();
+        lastThrow = blast.push / config.deathThrow;
+        bool isEndless = owner != null && owner.GetCardController().Count(CardID.Blood_Moon) > 0;
+        bool isThick = cards.Count(CardID.Thick_Skin) > 0;
+        bool isCutInHalf = false;
+        for (int i = 0; i < blast.count && blast.TryGetHole(out WoundData wound, out Vector2 velocity); i++)
+        {
+            if (TryDodge(GetWoundDamage(wound))) continue;
+
+            if (isThick) wound.depth = (byte)Mathf.Max(1, wound.depth - 1);
+            float speed = velocity.magnitude;
+            Vector2 way = velocity / speed;
+            isCutInHalf |= Tear(wound, way, way, new FloatRange(speed * 0.6f, speed), velocity * Random.Range(0.3f, 1f), isEndless);
+        }
+
+        if (blast.count > 0) DieFromTear(isCutInHalf);
+        if (!healthController.IsDead()) playerController.TakeLaunch(playerController.GetMoveState().velocity + blast.push, data.launchTime * blast.share, 0f);
     }
 
     private void DieFromTear(bool isCutInHalf)
@@ -608,6 +638,7 @@ public class PlayerDamageController : NetworkBehaviour
         else if (isContagious) BurstBones(lastAttacker, 1);
 
         if (weaponController != null) weaponController.Drop(lastThrow * config.deathThrow);
+        if (toolController != null) toolController.DropAll(lastThrow * config.deathThrow);
 
         PiecePixel[] left = pixelBody.ReadPixels();
         pixelBody.SetVisible(false); // What was on it is on the one he leaves behind now
@@ -631,6 +662,7 @@ public class PlayerDamageController : NetworkBehaviour
 
         playerController.SetLosses(losses);
         if (weaponController != null) weaponController.DropWithoutHands();
+        if (toolController != null) toolController.DropWithoutHand();
     }
 
     // Server only. The whole body, limbs included

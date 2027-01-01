@@ -51,6 +51,7 @@ public class DroppedWeapon : DroppedObject
 
     public WeaponState GetState() { return state; }
     public bool IsStuck() { return stuck.Value.target != 0; }
+    protected override bool IsStuckInSomeone() { return IsStuck(); }
 
     protected override ItemDrawing GetDrawing() { return GetFloorLook() != null ? GetFloorLook().GetDrawing(false, true, state.paint) : weapons.Get(state.id).look.GetStateDrawing(state, false); }
     protected override uint GetPaint() { return state.paint; }
@@ -179,14 +180,19 @@ public class DroppedWeapon : DroppedObject
     }
 
     // Server only. Off the floor, by a kick
-    public void KickAway(PlayerNetworkController kicker, Vector2 velocity, float newMomentum)
+    public override void KickAway(PlayerNetworkController kicker, Vector2 velocity, float newMomentum)
     {
-        const float lift = 6f; // Pixels, so it doesn't scrape along
-
-        body.position += Vector2.up * (lift * PixelScale.UnitsPerPixel);
-        body.linearVelocity = velocity;
-        body.angularVelocity = -Mathf.Sign(velocity.x) * handling.throwSpin;
+        base.KickAway(kicker, velocity, newMomentum);
         BeDangerous(kicker, newMomentum);
+    }
+
+    // Flies at people like a thrown one
+    protected override void TakeBlast(Vector2 velocity, float spin, PlayerNetworkController owner)
+    {
+        if (IsStuck()) return;
+
+        base.TakeBlast(velocity, spin, owner);
+        if (owner != null) BeDangerous(owner, 1f);
     }
 
     // Toward what he points at now, until it's past that

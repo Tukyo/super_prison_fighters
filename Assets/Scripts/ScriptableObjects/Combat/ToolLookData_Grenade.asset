@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e966544c92c04a246b8794aa9cf362c2, type: 3}
+  m_Name: ToolLookData_Grenade
+  m_EditorClassIdentifier: 
+  belt: {fileID: 11400000, guid: 9cbd21d1e638d4f4fb26221780c2c649, type: 2}
+  pin: {fileID: 11400000, guid: e6f5e5dcb064d6848ba1501816bb9a06, type: 2}
+  lever: {fileID: 11400000, guid: 1c2203a25f7c5084db780232132707a3, type: 2}
+  grip:
+    lean: 8
+    frontLeg:
+      thigh: 18
+      knee: 24
+    backLeg:
+      thigh: -14
+      knee: 14
+    frontArm:
+      upperArm: 12
+      elbow: 104
+    backArm:
+      upperArm: 34
+      elbow: 92
+    frontShift: 0
+    backShift: 2
+    headShift: 0
+  pull:
+    lean: -4
+    frontLeg:
+      thigh: 18
+      knee: 24
+    backLeg:
+      thigh: -14
+      knee: 14
+    frontArm:
+      upperArm: -12
+      elbow: 122
+    backArm:
+      upperArm: 92
+      elbow: 14
+    frontShift: -2
+    backShift: 4
+    headShift: 0
+  aim:
+    lean: -14
+    frontLeg:
+      thigh: 34
+      knee: 30
+    backLeg:
+      thigh: -22
+      knee: 37
+    frontArm:
+      upperArm: 216
+      elbow: 41
+    backArm:
+      upperArm: 98
+      elbow: 6
+    frontShift: -2
+    backShift: 2
+    headShift: 0
+  whip:
+    lean: 6
+    frontLeg:
+      thigh: 46
+      knee: 34
+    backLeg:
+      thigh: -30
+      knee: 16
+    frontArm:
+      upperArm: 150
+      elbow: 40
+    backArm:
+      upperArm: 50
+      elbow: 50
+    frontShift: 2
+    backShift: 0
+    headShift: 0
+  release:
+    lean: 20
+    frontLeg:
+      thigh: 50
+      knee: 50
+    backLeg:
+      thigh: -40
+      knee: 12
+    frontArm:
+      upperArm: 104
+      elbow: 2
+    backArm:
+      upperArm: -30
+      elbow: 50
+    frontShift: 4
+    backShift: 0
+    headShift: 0
+  follow:
+    lean: 32
+    frontLeg:
+      thigh: 58
+      knee: 72
+    backLeg:
+      thigh: -44
+      knee: 22
+    frontArm:
+      upperArm: 34
+      elbow: 12
+    backArm:
+      upperArm: -52
+      elbow: 44
+    frontShift: 4
+    backShift: 0
+    headShift: 0
+  shake: 2.2
+  slowBlink: 0.55
+  fastBlink: 0.07
+  blinkShare: 0.35
+  lightRadius: 16
+  lightColor: {r: 0.4, g: 0.07, b: 0.03, a: 1}
+  pinSound: -1
+  throwSound: -1

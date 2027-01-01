@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Explosion_Grenade
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: 76e50626da9cf1f468d89c72c4168815, type: 3}
+  - {fileID: 8300000, guid: 11d8f41bb38724a42b8798d02add48b5, type: 3}
+  - {fileID: 8300000, guid: 7b423abbde1e60442a464572c01e801c, type: 3}
+  - {fileID: 8300000, guid: b95ca1fe2f64cf945ad390c5f8e3f511, type: 3}
+  - {fileID: 8300000, guid: ccbdacf07d6129f4daae9902494e7dfa, type: 3}
+  - {fileID: 8300000, guid: 346184fb7bdfcaf48ba4b5892dd5d8ac, type: 3}
+  category: 3
+  volume: 0.9
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

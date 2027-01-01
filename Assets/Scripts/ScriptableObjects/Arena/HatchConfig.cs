@@ -3,7 +3,8 @@ using UnityEngine;
 public enum HatchItem
 {
     Weapon,
-    Magazine
+    Magazine,
+    Tool
 }
 
 // One thing that can come out of a hatch
@@ -11,11 +12,11 @@ public enum HatchItem
 public struct HatchEntry
 {
     public HatchItem item;
-    public WeaponID weapon; // For a weapon
+    public WeaponID weapon; // For a weapon or a tool
     public MagazineKind magazine; // For a magazine
     [Min(0)] public int count; // How many of it are in the pool
 
-    public readonly bool IsSame(HatchEntry other) { return item == other.item && (item == HatchItem.Weapon ? weapon == other.weapon : magazine == other.magazine); }
+    public readonly bool IsSame(HatchEntry other) { return item == other.item && (item == HatchItem.Magazine ? magazine == other.magazine : weapon == other.weapon); }
 }
 
 // What comes out in one round

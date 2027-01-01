@@ -73,7 +73,7 @@ The user's own ideas, and cards made to combine with others.
 | [x] | [ ] | 33. **Kinetic Brain** | Green | Point at something and press interact to pick it up from a distance | None | Further | Medium |  |
 | [x] | [ ] | 34. **Blood Bullets** | Orange | An empty gun shoots your own blood | It's your blood | Costs less blood | Medium |  |
 | [x] | [ ] | 35. **Momentum** | Red | The faster you move, the harder you hit | None | Harder | Medium |  |
-| [x] | [ ] | 36. **Field Goal** | Green | Kicks launch weapons off the floor | None | Faster | Medium |  |
+| [x] | [ ] | 36. **Field Goal** | Green | Kicks launch whatever lies on the floor, also a lit grenade | None | Faster | Medium |  |
 | [x] | [ ] | 37. **Leaky** | Green | Your dash leaves a trail of yourself made of blood. It hangs in the air for about 1.5 seconds, then falls all at once and stains the floor. Bullets and throws that go into it lose nearly all their speed and drop, your own too. People run right through and come out bloody | About 2% of your health per dash. The rest of the blood is made up for the look | Hangs longer | Medium | The user's idea: "like they are in molasses" |
 | [x] | [ ] | 38. **Splinters** | Red | Bone you shoot out of someone flies on and cuts others | None | Cuts deeper | Medium |  |
 | [x] | [ ] | 39. **Blood Skates** | Green | You're faster on bloody floors | None | Faster | Medium |  |
@@ -183,6 +183,7 @@ So about 1 pick in 17 shows a Holofoil.
 - [ ] Snitch and Inside Man seen in a real match
 - [x] Buckshot multiplies the bullets of a gun now, so a shotgun fires 24 instead of 6. The user wants that
 - [x] Its bullets have 80% of the wound now, not 60%, or it did nothing for a shotgun. Measured, shots to kill from 2, 8 and 16 units: shotgun 1, 2.4 and 4 (without it 1.6, 3 and 6.6), pistol 3.6, 5.6 and 11 (without it 5.2, 6.6 and 9.8)
+- [ ] The shotgun's pellets go deeper since then, so Buckshot on a shotgun could be too strong now. Not measured again. Change the card then, not the gun
 - [x] Whoever is Not Guilty pulses when something goes through him
 - [x] Acid blood is green, in the four colors of SaltPeter's acid: flying, on the floor, on bodies and on loose bits
 - [ ] Snitch: maybe the marked one should pulse instead of having an arrow. The user looks at it first

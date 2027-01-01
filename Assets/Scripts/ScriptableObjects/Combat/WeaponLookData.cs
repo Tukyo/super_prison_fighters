@@ -15,7 +15,8 @@ public class WeaponLookData : ItemLookData
     public int secondGrip = 5; // Pixels from the first hand down to the second, if it takes two
 
     [Header("Gun")]
-    public float slideTime = 0.07f; // Seconds the slide stays back after a shot
+    public float slideDelay; // Seconds after a shot before the slide goes back. For a pump, which he works himself
+    public float slideTime = 0.07f; // Seconds it stays back
     public int muzzleDistance = 21; // Pixels from the shoulder
     public Vector2 magazinePoint = new(24f, 28f); // On the canvas, where a magazine goes in and falls out
     public bool isLong; // Held in two places, and not with both hands on the grip
@@ -24,9 +25,11 @@ public class WeaponLookData : ItemLookData
 
     [Header("Sound")]
     public SoundID shotSound = SoundID.None;
+    public SoundID pumpSound = SoundID.None; // Starts when the slide goes back
     public SoundID emptySound = SoundID.None; // Pulling the trigger with nothing in it
     public SoundID reloadStartSound = SoundID.None;
     public SoundID reloadEndSound = SoundID.None;
+    [Min(0f)] public float reloadEndEarly; // Seconds it starts before he can shoot again, so its clack comes right then
     public SoundID dropSound = SoundID.None; // Each time it hits the level
     [Range(0.5f, 2f)] public float dropPitch = 1f; // So a small one sounds smaller with the same takes
 

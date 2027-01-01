@@ -25,6 +25,10 @@ public struct ClumpData : INetworkSerializable
     public byte[] offsets; // From the first pixel, four bits each way
     public uint[] colors;
     public ushort[] blood;
+    public bool isHot; // Glows for a moment. Only for show
+
+    private const byte Bloody = 1; // What it says about itself, when it's sent
+    private const byte Hot = 2;
 
     public void SetOffset(int index, int offsetX, int offsetY) { offsets[index] = (byte)((offsetX + 8) * 16 + offsetY + 8); }
 
@@ -57,9 +61,10 @@ public struct ClumpData : INetworkSerializable
         serializer.SerializeValue(ref offsets);
         serializer.SerializeValue(ref colors);
 
-        bool isBloody = serializer.IsWriter && IsBloody();
-        serializer.SerializeValue(ref isBloody);
-        if (isBloody) serializer.SerializeValue(ref blood);
+        byte flags = (byte)((serializer.IsWriter && IsBloody() ? Bloody : 0) | (isHot ? Hot : 0));
+        serializer.SerializeValue(ref flags);
+        isHot = (flags & Hot) != 0;
+        if ((flags & Bloody) != 0) serializer.SerializeValue(ref blood);
         else if (serializer.IsReader) blood = new ushort[colors.Length];
     }
 

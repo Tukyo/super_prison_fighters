@@ -1268,6 +1268,18 @@ public class PixelBody : MonoBehaviour
     // How much of a segment's body is left, 0 to 1
     public float GetShareLeft(BodySegment segment) { return CountBody(segment) / (float)wholeSizes[(int)segment]; }
 
+    // The same, without what's only bone anymore
+    public float GetFleshLeft(BodySegment segment)
+    {
+        int count = 0;
+        foreach (int number in bodyPixels)
+        {
+            if (GetSegment(number) == segment && isBody[number] && gone[number] < LayerCount - 1) count++;
+        }
+
+        return count / (float)wholeSizes[(int)segment];
+    }
+
     private int CountBody(BodySegment segment)
     {
         int count = 0;

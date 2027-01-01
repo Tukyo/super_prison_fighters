@@ -12,6 +12,11 @@ public struct InventoryState : INetworkSerializable
 {
     public byte lightMagazines;
     public byte heavyMagazines;
+    public WeaponID tool; // Only one kind at a time
+    public byte tools; // How many of them, 4 at most
+    public uint toolPaints; // 8 bits for each of them
+
+    private const int PaintBits = 8;
 
     public readonly int Count(MagazineKind kind) { return kind == MagazineKind.Light ? lightMagazines : heavyMagazines; }
 
@@ -21,12 +26,35 @@ public struct InventoryState : INetworkSerializable
         else heavyMagazines = (byte)(heavyMagazines + amount);
     }
 
-    public readonly bool IsSame(InventoryState other) { return lightMagazines == other.lightMagazines && heavyMagazines == other.heavyMagazines; }
+    public void AddTool(WeaponID id, byte paint)
+    {
+        int shift = tools * PaintBits;
+        toolPaints = (toolPaints & ~(255u << shift)) | ((uint)paint << shift);
+        tool = id;
+        tools++;
+    }
+
+    // The last one he got. Returns its paint
+    public byte TakeTool()
+    {
+        tools--;
+        return GetToolPaint(tools);
+    }
+
+    public readonly byte GetToolPaint(int index) { return (byte)(toolPaints >> (index * PaintBits)); }
+
+    public readonly bool HasSameTools(InventoryState other) { return tools == other.tools && (tools == 0 || tool == other.tool && toolPaints == other.toolPaints); }
+    public readonly bool IsSame(InventoryState other) { return lightMagazines == other.lightMagazines && heavyMagazines == other.heavyMagazines && HasSameTools(other); }
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
         serializer.SerializeValue(ref lightMagazines);
         serializer.SerializeValue(ref heavyMagazines);
+        serializer.SerializeValue(ref tools);
+        if (tools == 0) return;
+
+        serializer.SerializeValue(ref tool);
+        serializer.SerializeValue(ref toolPaints);
     }
 }
 
