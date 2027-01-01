@@ -27,3 +27,18 @@ MonoBehaviour:
     mid: {r: 0.2784314, g: 0.3019608, b: 0.35686275, a: 1}
     light: {r: 0.5882353, g: 0.627451, b: 0.69803923, a: 1}
     bright: {r: 0.8862745, g: 0.9098039, b: 0.9411765, a: 1}
+  zones:
+  - label: METAL
+    covers:
+    - part: 0
+      color: 0
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 51ad9e5c7267f234bafa127a92083f9b, type: 2}
+    - {fileID: 11400000, guid: e433673700f492b4fa130011e4e019d6, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}

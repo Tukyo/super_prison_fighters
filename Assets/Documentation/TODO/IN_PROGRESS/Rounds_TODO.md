@@ -48,7 +48,7 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 ## Bots
 - `BotBrain` presses the same buttons as a person: goes for better weapons, dodges swings and charges, charges sprint attacks, throws, reloads, and runs out of the rays. `BotMap` is where he can stand and how to get there.
 - `BotConfig_Hard` is how good he is: reactions, aim, and how often he does what. An easier one is another asset.
-- In the editor: F8 watches bots fight each other, F9 fights them yourself, F10 goes back to normal. F11 shows the gate with made up scores, without a round. F8 and F9 also work before pressing play, from any scene (`BotMatchLauncher`). How many, and how fast time goes, is in the `RoundManager` Inspector.
+- In the editor: F8 watches bots fight each other, F9 fights them yourself, F10 goes back to normal. F11 shows the gate with made up scores and deals you real cards, without a round. Shift + F11 crosses out the others instead. F8 and F9 also work before pressing play, from any scene (`BotMatchLauncher`). How many, and how fast time goes, is in the `RoundManager` Inspector.
 - [x] Checked: two minutes of four bots. Rounds took 12 to 27 seconds, they were armed a quarter to a third of the time, and stood still 10%
 - [x] Hatches opened every 7 to 14 seconds, so only one or two things came out per round. The user made it 3 to 6
 - [x] The bots, the rays, materializing and the rounds played by the user

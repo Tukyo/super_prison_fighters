@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54b4e77bac65e03478f8601b0b4ecb0e, type: 3}
+  m_Name: WeaponLookData_Shotgun
+  m_EditorClassIdentifier: 
+  parts:
+  - id: 7
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 10
+      y: 31
+      width: 8
+      height: 4
+    pixels: 0505050000000009050506060606000906060606060600000707070707060000
+  - id: 0
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 16
+      y: 33
+      width: 18
+      height: 4
+    pixels: 020201010201000000000000010101010000020202020202020202020202020202020200040404040404030303030303030303030303000000000000000000000000000000000300
+  - id: 8
+    shown: 0
+    openShift: {x: -3, y: 0}
+    area:
+      x: 21
+      y: 32
+      width: 7
+      height: 2
+    pixels: 0606060606060000070707070707
+  colors:
+  - dark: {r: 0.16470589, g: 0.18039216, b: 0.21960784, a: 1}
+    mid: {r: 0.2784314, g: 0.3019608, b: 0.35686275, a: 1}
+    light: {r: 0.49803922, g: 0.53333336, b: 0.6, a: 1}
+    bright: {r: 0.6666667, g: 0.7058824, b: 0.76862746, a: 1}
+  - dark: {r: 0.2901961, g: 0.14117648, b: 0.07058824, a: 1}
+    mid: {r: 0.47843137, g: 0.23921569, b: 0.10980392, a: 1}
+    light: {r: 0.6509804, g: 0.3529412, b: 0.16470589, a: 1}
+    bright: {r: 0.78431374, g: 0.47843137, b: 0.26666668, a: 1}
+  - dark: {r: 0.101960786, g: 0.08235294, b: 0.07058824, a: 1}
+    mid: {r: 0.24705882, g: 0.20392157, b: 0.16862746, a: 1}
+    light: {r: 0.32941177, g: 0.27450982, b: 0.22352941, a: 1}
+    bright: {r: 0.43137255, g: 0.36078432, b: 0.2901961, a: 1}
+  zones:
+  - label: METAL
+    covers:
+    - part: 0
+      color: 0
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 51ad9e5c7267f234bafa127a92083f9b, type: 2}
+    - {fileID: 11400000, guid: e433673700f492b4fa130011e4e019d6, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: STOCK
+    covers:
+    - part: 7
+      color: 1
+    - part: 7
+      color: 2
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 364639437180b714483a42491c0a7771, type: 2}
+    - {fileID: 11400000, guid: 4ede49977eb521b48b80f18b8e2b5d7e, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: PUMP
+    covers:
+    - part: 8
+      color: 1
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 364639437180b714483a42491c0a7771, type: 2}
+    - {fileID: 11400000, guid: 4ede49977eb521b48b80f18b8e2b5d7e, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  floorLook: {fileID: 0}
+  grip: {x: 17, y: 10}
+  restAngle: 40
+  runAngle: 40
+  isTrailing: 0
+  guardAngle: 70
+  secondGrip: 5
+  slideTime: 0.3
+  muzzleDistance: 21
+  magazinePoint: {x: 20, y: 32}
+  isLong: 1
+  frontHold: {x: 23.5, y: 32.5}
+  backHold: {x: 17.5, y: 32}
+  shotSound: -1
+  emptySound: 3
+  reloadStartSound: -1
+  reloadEndSound: -1
+  dropSound: -1
+  dropPitch: 1
+  shell: {fileID: 11400000, guid: b4d6f3f479e28c845b2dca9c1025592e, type: 2}
+  shellDistance: 7
+  shellSpeed:
+    Min: 5
+    Max: 12
+  shellTilt: 25
+  shellSpread: 35
+  recoilPush:
+    Min: 4
+    Max: 5
+  recoilRise:
+    Min: 13
+    Max: 19
+  recoilRecoverSpeed: 10
+  flashColor: {r: 1, g: 0.6, b: 0.15, a: 1}
+  flashLength:
+    Min: 13
+    Max: 18
+  flashHeight:
+    Min: 8
+    Max: 11
+  flashDuration: 0.05

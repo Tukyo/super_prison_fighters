@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
 /// <summary>
-/// Plays the whole gate with made up scores, without a round. In play mode, for whoever hosts: F11, as often as you like.
+/// Plays the whole gate with made up scores, without a round. In play mode, for whoever hosts: F11 deals you real cards, and Shift + F11
+/// crosses out the others while they pick. As often as you like.
 /// </summary>
 [CustomEditor(typeof(GateManager))]
 public class GateManagerEditor : Editor
@@ -25,7 +26,8 @@ public class GateManagerEditor : Editor
         }
 
         EditorGUILayout.LabelField("Without A Round", EditorStyles.boldLabel);
-        if (GUILayout.Button("Show The Whole Gate (F11)")) Show((GateManager)target);
+        if (GUILayout.Button("Pick A Card (F11)")) Show((GateManager)target, true);
+        if (GUILayout.Button("Wait For The Others (Shift + F11)")) Show((GateManager)target, false);
     }
 
     // Not in the middle of a match, which uses it too
@@ -35,10 +37,10 @@ public class GateManagerEditor : Editor
         return isHosting && (RoundManager.Instance == null || RoundManager.Instance.GetPhase() == RoundPhase.Alone);
     }
 
-    private static void Show(GateManager gate) { gate.StartCoroutine(ShowRoutine(gate, ++run)); }
+    private static void Show(GateManager gate, bool isDealt) { gate.StartCoroutine(ShowRoutine(gate, isDealt, ++run)); }
 
-    // The score, a new mark, the title, and everyone crossed out one by one
-    private static IEnumerator ShowRoutine(GateManager gate, int thisRun)
+    // The score, a new mark, the title, and then cards to pick from or everyone crossed out one by one
+    private static IEnumerator ShowRoutine(GateManager gate, bool isDealt, int thisRun)
     {
         ScoreData[] scores =
         {
@@ -49,7 +51,18 @@ public class GateManagerEditor : Editor
 
         GateConfig config = gate.GetConfig();
         gate.ShowScore(scores, 7, false, 0);
+        PlayerCardController mine = isDealt ? FindMine() : null;
+        if (mine != null) mine.Deal();
         gate.StartPicking(scores);
+        if (mine != null)
+        {
+            while (mine != null && mine.HasToPick() && thisRun == run) yield return null;
+
+            yield return new WaitForSeconds(config.afterPickTime);
+            if (thisRun == run) gate.EndPicking();
+            yield break;
+        }
+
         yield return new WaitForSeconds(config.GetScoreTime(false) + config.wipeTime + config.eraserTime * 2.6f + config.writeTime);
 
         for (int i = 0; i < scores.Length; i++)
@@ -62,6 +75,12 @@ public class GateManagerEditor : Editor
 
         yield return new WaitForSeconds(1f);
         if (thisRun == run) gate.EndPicking();
+    }
+
+    private static PlayerCardController FindMine()
+    {
+        PlayerNetworkController player = PlayerNetworkController.All.Find(other => other.IsPlayedHere());
+        return player == null ? null : player.GetCardController();
     }
 
     [InitializeOnLoadMethod]
@@ -77,6 +96,6 @@ public class GateManagerEditor : Editor
         if (!Keyboard.current.f11Key.wasPressedThisFrame || !CanShow()) return;
 
         GateManager gate = FindFirstObjectByType<GateManager>();
-        if (gate != null) Show(gate);
+        if (gate != null) Show(gate, !Keyboard.current.shiftKey.isPressed);
     }
 }

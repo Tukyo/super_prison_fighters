@@ -53,6 +53,53 @@ MonoBehaviour:
     mid: {r: 0.22745098, g: 0.11764706, b: 0.078431375, a: 1}
     light: {r: 0.41568628, g: 0.20784314, b: 0.1254902, a: 1}
     bright: {r: 0.56078434, g: 0.2901961, b: 0.15686275, a: 1}
+  zones:
+  - label: PIPE
+    covers:
+    - part: 0
+      color: 1
+    - part: 0
+      color: 2
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 51ad9e5c7267f234bafa127a92083f9b, type: 2}
+    - {fileID: 11400000, guid: e433673700f492b4fa130011e4e019d6, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: JOINT
+    covers:
+    - part: 6
+      color: 1
+    - part: 6
+      color: 2
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 51ad9e5c7267f234bafa127a92083f9b, type: 2}
+    - {fileID: 11400000, guid: e433673700f492b4fa130011e4e019d6, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: TAPE
+    covers:
+    - part: 4
+      color: 0
+    paints:
+    - {fileID: 11400000, guid: cc28b9289b050f5489230ceb98841d64, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 0970aa4fd62c9d14fbf6f2f65ef1d213, type: 2}
+    - {fileID: 11400000, guid: 5f50ee0a192569e4a8c7952442c16781, type: 2}
+    - {fileID: 11400000, guid: 35266b3c162462c4e96d154b0f2a7ce7, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
   floorLook: {fileID: 0}
   grip: {x: 17.5, y: 10.5}
   restAngle: 30
@@ -62,6 +109,10 @@ MonoBehaviour:
   secondGrip: 5
   slideTime: 0.07
   muzzleDistance: 21
+  magazinePoint: {x: 24, y: 28}
+  isLong: 0
+  frontHold: {x: 0, y: 0}
+  backHold: {x: 0, y: 0}
   shotSound: -1
   emptySound: -1
   reloadStartSound: -1

@@ -37,7 +37,7 @@ MonoBehaviour:
   framesPerSecond: 0
   leftAndRight: {x: 0, y: 0}
   bottomAndTop: {x: 0, y: 0}
-  order: -52
+  order: -55
   isSolid: 0
   lampReach: 0.8
   ambient: 0.9

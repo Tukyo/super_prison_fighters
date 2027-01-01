@@ -16,8 +16,8 @@ MonoBehaviour:
   isUnique: 0
   changes:
   - stat: 18
-    add: 3
-    multiply: 1
+    add: 0
+    multiply: 4
     falloff: 1
     isOnlyOnce: 0
   - stat: 19
@@ -27,7 +27,7 @@ MonoBehaviour:
     isOnlyOnce: 1
   - stat: 21
     add: 0
-    multiply: 0.6
+    multiply: 0.8
     falloff: 1
     isOnlyOnce: 1
   colors:

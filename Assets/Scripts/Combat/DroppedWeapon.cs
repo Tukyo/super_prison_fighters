@@ -48,13 +48,15 @@ public class DroppedWeapon : DroppedObject
     private bool isEndless; // Its wounds never stop bleeding
     private Vector2 lastPosition;
     private Vector2 lastDry; // Where it was a tick ago, to notice blood in between
-    private float lastDropSound = float.NegativeInfinity;
 
     public WeaponState GetState() { return state; }
     public bool IsStuck() { return stuck.Value.target != 0; }
 
-    protected override ItemDrawing GetDrawing() { return GetFloorLook() != null ? GetShape() : weapons.Get(state.id).look.GetStateDrawing(state, false); }
-    protected override ItemDrawing GetShape() { return GetLook().GetDrawing(false, true); }
+    protected override ItemDrawing GetDrawing() { return GetFloorLook() != null ? GetFloorLook().GetDrawing(false, true, state.paint) : weapons.Get(state.id).look.GetStateDrawing(state, false); }
+    protected override uint GetPaint() { return state.paint; }
+    protected override ItemDrawing GetShape() { return GetLook().GetShape(); }
+    protected override SoundID GetDropSound() { return weapons.Get(state.id).look.dropSound; }
+    protected override float GetDropPitch() { return weapons.Get(state.id).look.dropPitch; }
     private ItemLookData GetFloorLook() { return weapons.Get(state.id).look.floorLook; }
 
     protected override ItemLookData GetLook()
@@ -343,8 +345,7 @@ public class DroppedWeapon : DroppedObject
     #region LANDING
     void OnCollisionEnter2D(Collision2D collision)
     {
-        bool isLevel = (handling.solidLayers & (1 << collision.gameObject.layer)) != 0;
-        if (!IsSpawned || !IsServer || !isLevel) return;
+        if (!IsSpawned || !IsServer || !IsLevel(collision)) return;
 
         if (isDangerous && IsBreaking())
         {
@@ -355,23 +356,7 @@ public class DroppedWeapon : DroppedObject
         }
 
         StopReturning();
-        if (Time.time - lastDropSound < handling.dropPause) return;
-
-        // Only toward what it hits, so sliding along the floor is silent
-        ContactPoint2D contact = collision.GetContact(0);
-        float speed = Mathf.Abs(Vector2.Dot(contact.relativeVelocity, contact.normal));
-        if (speed < handling.dropSpeeds.Min) return;
-
-        lastDropSound = Time.time;
-        float strength = Mathf.Pow(Mathf.InverseLerp(handling.dropSpeeds.Min, handling.dropSpeeds.Max, speed), handling.dropCurve);
-        SoundDropRpc(contact.point, Mathf.Lerp(handling.quietestDrop, 1f, strength));
-    }
-
-    [Rpc(SendTo.ClientsAndHost)]
-    private void SoundDropRpc(Vector2 place, float loudness)
-    {
-        WeaponLookData look = weapons.Get(state.id).look;
-        AudioManager.Instance.PlayPitched(look.dropSound, place, loudness, look.dropPitch);
+        SoundLanding(collision);
     }
     #endregion
 

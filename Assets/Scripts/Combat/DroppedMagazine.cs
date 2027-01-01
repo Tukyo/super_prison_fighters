@@ -11,9 +11,11 @@ public class DroppedMagazine : DroppedObject
     private MagazineKind kind;
 
     protected override ItemLookData GetLook() { return inventory.Get(kind).floorLook; }
-    protected override ItemDrawing GetDrawing() { return GetLook().GetDrawing(false, true); }
+    protected override ItemDrawing GetDrawing() { return GetLook().GetDrawing(false, true, 0); }
     protected override ItemDrawing GetShape() { return GetDrawing(); }
     protected override bool IsGlinting() { return true; }
+    protected override SoundID GetDropSound() { return inventory.Get(kind).dropSound; }
+    protected override float GetDropPitch() { return inventory.Get(kind).dropPitch; }
 
     /// <summary>
     /// Server only.
@@ -29,6 +31,11 @@ public class DroppedMagazine : DroppedObject
     {
         base.OnSynchronize(ref serializer);
         serializer.SerializeValue(ref kind);
+    }
+
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (IsSpawned && IsServer && IsLevel(collision)) SoundLanding(collision);
     }
 
     void FixedUpdate()

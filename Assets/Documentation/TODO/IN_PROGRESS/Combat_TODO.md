@@ -84,12 +84,13 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [ ] Tested by the user
 - [x] What comes out is a shuffled pool with a set number of everything, not dice. When it's empty, the drops stop: there are always other ways to kill
 - [x] The timer stops between rounds, and each round has its own pool, see [Rounds](Rounds_TODO.md)
-- [ ] AKs and a special weapon in the last pools, once they exist
+- [x] AKs in the last pool
+- [ ] A special weapon in the last pool, once one exists
 - [x] Magazines, the sign and the belt. `InventoryConfig` has how many he starts with and can carry, `PlayerSignConfig` how the sign looks
 - [x] Tools have a window on the sign, empty until there are any
 - [x] Checked: reloading takes one, does nothing without one, they stop at 5, and dying goes back to 2 and 2
 - [x] Checked through Relay: guns, magazines, belts, bodies and blood the same on both, also after joining again
-- [ ] Heavy magazines out of the hatches: their weight in `HatchConfig` is 0 until a gun takes them
+- [x] Heavy magazines out of the hatches
 - [x] Eight melee weapons drawn (`Tools/Art/Weapons/melee.py`): shiv, brass knuckles, pipe, baseball bat, machete, fire axe, katana, chainsaw
 - [x] Shiv: a stab every 0.2 seconds that cuts. Pipe: a slow swing over the shoulder that bruises hard and shoves
   - [x] Checked: 10 stabs or 7 hits with the pipe kill. The pipe takes no pixels off
@@ -130,15 +131,38 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [x] A weapon is made of parts (`ItemLookData`): the pistol is a frame, slide, barrel and magazine. Each part has its place, and each weapon its own colors
 - [x] Each single one knows if someone had it before (`isClaimed`), which decides who gives it a camo
 - [ ] The Laser Sight card belongs to the player, not the weapon: it sits on the frame of any gun they hold, and is gone when they drop it. See [Cards](Cards_TODO.md)
-- [ ] Later: camos as part of customizing, gold being the hardest to get. Whoever picks a weapon up first gives it his camo, and it keeps that whoever has it next
-- [ ] An AK, for the heavy magazines
+- [x] Weapons can be painted, part by part. Whoever picks a weapon up first gives it his paint, and it keeps that whoever has it next, also on the floor
+  - `zones` on `ItemLookData` says what gets painted in one go, and with which paints. New paints go at the end of a list, because weapons remember their place in it. `PaintData` is one color or camo, `WeaponPaint` packs a whole weapon into one number. All of it is made by `Tools/Art/Weapons/paint_assets.cs`
+  - [x] Checked through Relay: taken, dropped, stolen and given, drawn exactly the same on both
+  - [x] The colors and camos looked at by the user: "all look great honestly no notes you utterly killed it"
+  - [x] Holographic, the user's idea and the rarest of all, on every part. The same foil as on the cards (`Foil_Include`). It shifts when the weapon turns or moves. `finish` on `PaintData` makes a paint more than a color, and `PixelBody` marks it in the alpha of its palette for the shader
+  - [x] Holographic seen by the user: "that looks insane"
+  - [x] Gold shines: light sweeps over it, and small stars sparkle past its edge, so even 4 pixels of it look expensive
+  - [x] The gold seen by the user: "love how light affects it"
+  - [x] Buying and choosing them, see [Currency](Currency_TODO.md)
+  - [ ] The sign in the arena still shows plain weapons, because it has its own, finer drawings
+  - [ ] The magazine in his hand and the one that falls out stay plain
+- [x] The next guns drawn, and approved: "0 notes" (`Tools/Art/Weapons/guns.py`)
+- [x] AK, SMG and shotgun (`Tools/Art/Weapons/guns_assets.cs`, which leaves numbers tuned by hand alone)
+  - AK: balanced, a bit inaccurate. SMG: weak bullets, 25 a second, wild. Shotgun: 6 pellets, slow, throws him back
+  - A long gun is held in two places (`isLong`, `frontHold` and `backHold` on `WeaponLookData`), and his arm covers the stock, says the user
+  - [x] Measured, shots and seconds to kill from 2, 8 and 16 units: pistol 5, 7, 10 (0.8 to 1.6 s). SMG 12, 26, 43 (0.6 to 2 s). AK 5, 5, 7 (0.7 to 1 s). Shotgun 1.6, 3, 7 (1.3 to 5.3 s)
+  - [x] Checked through Relay: the same shots, bullets and magazines on both, and no corrections from firing
+  - [x] Guns don't queue shots: a press only counts up to 0.1 seconds before the gun is ready (`earlyPressTime` on `WeaponHandlingConfig`). The user noticed it on the shotgun
+  - [x] In the hatches from round 3 on, with heavy magazines from round 4
+  - [x] Played by the user: "all seems pretty good"
+  - [ ] Sounds, see [Audio](Audio_TODO.md)
+- [ ] Sniper: very accurate and fast, straight across the map, slow between shots. Goes through people by itself, and each Piercing card adds one more
+- [ ] RPG: quite accurate, slow, not much drop. Piercing does nothing for it. On his shoulder
+- [ ] Minigun: spins up, slows him down. At his hip
+- Special guns only have the ammo they come with
 - [ ] Grenades and molotovs
 - [ ] Special weapons
 
 ## Weapons
 - [x] Pistol: semi-automatic, fires 9mm
 - [x] Pistol tested by the user
-- [ ] Shotgun, as data only
+- [x] Shotgun
 
 ## How hard something hits
 - Damage comes from speed. How a bullet flies is the same as for everything else (`Flight`, see [Cards](Cards_TODO.md)), and its material decides what air takes from it. The hole gets smaller as it slows down, and it goes in less deep.

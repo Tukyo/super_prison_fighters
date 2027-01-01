@@ -19,10 +19,14 @@ MonoBehaviour:
     floorLook: {fileID: 11400000, guid: dd55898ee3f79ba4eb95b99085ff591a, type: 2}
     beltPiece: {fileID: 11400000, guid: ba541b4aeb25ee14f961fe3f3ba3982d, type: 2}
     icon: {fileID: 11400000, guid: 27b7de8fd05569b45b0caceb9b867bb9, type: 2}
+    dropSound: 70
+    dropPitch: 1
   - kind: 1
     start: 2
     most: 5
     floorLook: {fileID: 11400000, guid: 418f1c2ac28ed0b42b0cb07694b8903a, type: 2}
     beltPiece: {fileID: 11400000, guid: 7f0a69d29df13554aa51f6ee7109d774, type: 2}
     icon: {fileID: 11400000, guid: 5d51348fee607544990beefb198218e0, type: 2}
+    dropSound: 70
+    dropPitch: 1
   secondOnBelt: 3

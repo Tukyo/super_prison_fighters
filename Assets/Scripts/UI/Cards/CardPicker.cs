@@ -25,6 +25,8 @@ public class CardPicker : MonoBehaviour
     private Vector2 lastMouse;
     private bool wasSteering;
     private bool isLayerOpen;
+    private AudioSource moveLoop; // Null while nobody is choosing
+    private float moveLoudness;
 
     private InputAction navigateAction;
     private InputAction submitAction;
@@ -41,10 +43,15 @@ public class CardPicker : MonoBehaviour
         tiltAction = InputManager.Get("Cards/Tilt");
     }
 
-    void OnDestroy() { SetLayer(false); }
+    void OnDestroy()
+    {
+        StopMoveSound();
+        SetLayer(false);
+    }
 
     public void Clear()
     {
+        StopMoveSound();
         foreach (CardView card in cards) Destroy(card.gameObject);
         cards.Clear();
         rolls.Clear();
@@ -127,9 +134,13 @@ public class CardPicker : MonoBehaviour
         {
             while (!TryPick())
             {
-                for (int i = 0; i < cards.Count; i++) Turn(i);
+                float fastest = 0f;
+                for (int i = 0; i < cards.Count; i++) fastest = Mathf.Max(fastest, Turn(i));
+                FollowMovement(fastest);
                 yield return null;
             }
+
+            StopMoveSound();
 
             int picked = pointed;
             player.Choose(picked);
@@ -150,6 +161,7 @@ public class CardPicker : MonoBehaviour
     {
         AudioManager.Instance.Play(config.chooseSound);
         CardView taken = cards[picked];
+        PlayLeaving(taken);
         taken.SetOrder(Order + cards.Count);
         cards.RemoveAt(picked);
         rolls.RemoveAt(picked);
@@ -214,8 +226,8 @@ public class CardPicker : MonoBehaviour
         return -1;
     }
 
-    // The one he points at comes up and follows the mouse, or the right stick
-    private void Turn(int place)
+    // The one he points at comes up and follows the mouse, or the right stick. Returns how far it moved, where 1 is from flat to fully tilted
+    private float Turn(int place)
     {
         CardView card = cards[place];
         bool isPointed = place == pointed;
@@ -229,19 +241,54 @@ public class CardPicker : MonoBehaviour
             if (stick.sqrMagnitude > 0.02f) wanted = stick;
         }
 
+        Vector2 lastTilt = card.Tilt;
+        float lastLift = card.Lift;
         float share = 1f - Mathf.Exp(-config.tiltSpeed * Time.deltaTime);
         card.Tilt = Vector2.Lerp(card.Tilt, Vector2.ClampMagnitude(wanted, 1f) * config.mostTilt, share);
         card.Lift = Mathf.Lerp(card.Lift, isPointed ? config.liftHeight : 0f, share);
         card.Roll = Mathf.Lerp(card.Roll, isPointed ? 0f : rolls[place], share);
         card.Place = GetSpot(place) + Vector2.up * card.Lift;
         card.Show();
+
+        // Coming up counts too, because without a mouse that is all it does
+        return Vector2.Distance(lastTilt, card.Tilt) + Mathf.Abs(card.Lift - lastLift) / Mathf.Max(config.liftHeight, 1);
+    }
+
+    private void FollowMovement(float moved)
+    {
+        if (Time.deltaTime <= 0f) return;
+
+        Vector2 place = transform.position;
+        if (moveLoop == null)
+        {
+            moveLoop = AudioManager.Instance.StartLoop(config.moveSound, place);
+            if (moveLoop == null) return;
+
+            moveLoop.time = Random.Range(0f, moveLoop.clip.length * 0.9f);
+            moveLoudness = 0f;
+        }
+
+        float wanted = Mathf.Clamp01(moved / Time.deltaTime / config.fullMoveSpeed);
+        moveLoudness = Mathf.Lerp(moveLoudness, wanted, 1f - Mathf.Exp(-config.moveSoundSpeed * Time.deltaTime));
+        AudioManager.Instance.SetLoop(moveLoop, place, moveLoudness, Mathf.Lerp(config.movePitch.Min, config.movePitch.Max, moveLoudness));
+    }
+
+    private void StopMoveSound()
+    {
+        const float fadeTime = 0.1f;
+        if (moveLoop != null && AudioManager.Instance != null) AudioManager.Instance.StopOne(moveLoop, fadeTime);
+        moveLoop = null;
     }
 
     // The others drop off the board, and his goes to the middle
     private IEnumerator Keep(int picked)
     {
         AudioManager.Instance.Play(config.chooseSound);
-        AudioManager.Instance.Play(config.fallSound);
+        for (int i = 0; i < cards.Count; i++)
+        {
+            if (i != picked) PlayLeaving(cards[i]);
+        }
+
         cards[picked].SetOrder(Order + cards.Count);
         Vector2 from = cards[picked].Place;
         Vector2 middle = new(0f, config.height);
@@ -270,6 +317,9 @@ public class CardPicker : MonoBehaviour
         kept.Show();
     }
 
+    // From where it lies, so two at once are apart
+    private void PlayLeaving(CardView card) { AudioManager.Instance.PlayAt(config.leaveSound, card.transform.position, 1f); }
+
     private static void Fall(CardView card, Vector2 spot, float roll, float share)
     {
         card.Tilt = Vector2.zero;
@@ -282,6 +332,7 @@ public class CardPicker : MonoBehaviour
     // Into his pocket, below the screen
     public IEnumerator PutAway(float time)
     {
+        if (cards.Count > 0) PlayLeaving(cards[0]);
         for (float passed = 0f; passed < time && cards.Count > 0; passed += Time.deltaTime)
         {
             float share = passed / time;

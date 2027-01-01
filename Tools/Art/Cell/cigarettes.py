@@ -22,7 +22,8 @@ DRAWINGS = {
                          'WWYWWWWWg',
                          'rrrrrrrrd'],
 }
-ORDERS = {'Cigarette_Flat': -51, 'Cigarette_Shaded': -51, 'Cigarette_Slanted': -51, 'Cigarette_Pack': -52, 'Cigarette_Carton': -54}
+# In front of the furniture, but behind the blur of Customize (-53)
+ORDERS = {'Cigarette_Flat': -54, 'Cigarette_Shaded': -54, 'Cigarette_Slanted': -54, 'Cigarette_Pack': -55, 'Cigarette_Carton': -56}
 
 lines = []
 for name, rows in DRAWINGS.items():

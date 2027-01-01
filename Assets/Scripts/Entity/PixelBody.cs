@@ -180,6 +180,8 @@ public class PixelBody : MonoBehaviour
     private static readonly int FacingID = Shader.PropertyToID("_Facing");
     private static readonly int LineID = Shader.PropertyToID("_Line");
     private static readonly int GlintID = Shader.PropertyToID("_Glint");
+    private const byte GoldMark = 128;
+    private static readonly int GoldID = Shader.PropertyToID("_Gold");
     private static readonly int GleamID = Shader.PropertyToID("_Gleam");
     private static readonly int ArrivalID = Shader.PropertyToID("_Arrival");
     private static readonly int FlashID = Shader.PropertyToID("_Flash");
@@ -370,10 +372,22 @@ public class PixelBody : MonoBehaviour
         Destroy(palette);
     }
 
-    public void SetWeapon(ItemLookData weapon, ItemDrawing drawing)
+    public void SetWeapon(ItemLookData weapon, ItemDrawing drawing, uint paint)
     {
         weaponDrawing = drawing;
         for (int i = 0; i < weapon.colors.Length; i++) SetShades(FirstItemShade + i * ShadesPerRamp, weapon.colors[i]);
+        for (int i = 0; i < weapon.zones.Length; i++)
+        {
+            PaintData painted = weapon.GetPaint(paint, i);
+            if (painted == null) continue;
+
+            SetShades(FirstItemShade + weapon.GetPaintedColor(i, false) * ShadesPerRamp, painted.color);
+            SetShades(FirstItemShade + weapon.GetPaintedColor(i, true) * ShadesPerRamp, painted.accent);
+            MarkFinish(FirstItemShade + weapon.GetPaintedColor(i, false) * ShadesPerRamp, painted.finish);
+        }
+
+        material.SetFloat(GoldID, CountGold(drawing));
+
         UploadPalette();
         RectInt blade = weapon.GetArea(ItemPartID.Blade);
         material.SetVector(BladeID, new Vector3(blade.yMin, blade.yMax, blade.center.x));
@@ -1425,6 +1439,25 @@ public class PixelBody : MonoBehaviour
     }
 
     private void SetRamp(PixelRamp ramp, PixelColors colors) { SetShades(1 + (int)ramp * ShadesPerRamp, colors); }
+
+    // The shader finds it in the alpha of the palette
+    private void MarkFinish(int first, PaintFinish finish)
+    {
+        byte mark = finish == PaintFinish.Holographic ? (byte)0 : finish == PaintFinish.Gold ? GoldMark : byte.MaxValue;
+        for (int i = first; i < first + ShadesPerRamp; i++) paletteColors[i].a = mark;
+    }
+
+    // Pixels of it, so a little gold sparkles as often as a lot
+    private int CountGold(ItemDrawing drawing)
+    {
+        int count = 0;
+        foreach (byte shade in drawing.pixels)
+        {
+            if (shade != 0 && paletteColors[shade].a == GoldMark) count++;
+        }
+
+        return count;
+    }
 
     private void SetShades(int first, PixelColors colors)
     {

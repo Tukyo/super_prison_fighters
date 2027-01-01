@@ -38,6 +38,7 @@ public class CellMenuController : MonoBehaviour
     [SerializeField] private JoinPage joinPage;
     [SerializeField] private HandWriting joinBack;
     [SerializeField] private CustomizePage customizePage;
+    [SerializeField] private CustomizeMenu customizeMenu; // Comes before every page of it
 
     [Header("Lobby")]
     [SerializeField] private MenuPage lobbyPage;
@@ -91,7 +92,9 @@ public class CellMenuController : MonoBehaviour
         joinPage.OnEntered += HandleCodeEntered;
         joinBack.OnPressed += HandleJoinBack;
         joinBackPage.OnCancelled += HandleJoinBack;
-        customizePage.OnClosed += HandleCustomizeClosed;
+        customizePage.OnClosed += () => ShowLook(false);
+        customizeMenu.OnLookChosen += () => ShowLook(true);
+        customizeMenu.OnClosed += HandleCustomizeClosed;
         startPlate.OnPressed += HandleStart;
         invitePlate.OnPressed += HandleInvite;
         invitePlate.OnSelected += HandleInviteSelected;
@@ -149,6 +152,7 @@ public class CellMenuController : MonoBehaviour
         roomPage.gameObject.SetActive(false);
         joinPage.gameObject.SetActive(false);
         customizePage.gameObject.SetActive(false);
+        customizeMenu.gameObject.SetActive(false);
         lobbyPage.gameObject.SetActive(false);
     }
 
@@ -214,7 +218,14 @@ public class CellMenuController : MonoBehaviour
     {
         ShowRoom("");
         roomPage.gameObject.SetActive(false);
-        customizePage.gameObject.SetActive(true);
+        customizeMenu.gameObject.SetActive(true);
+    }
+
+    // Or back to the photos
+    private void ShowLook(bool isShown)
+    {
+        customizePage.gameObject.SetActive(isShown);
+        customizeMenu.gameObject.SetActive(!isShown);
     }
 
     private void ShowLobby()
@@ -425,7 +436,7 @@ public class CellMenuController : MonoBehaviour
 
     private void HandleCustomizeClosed()
     {
-        customizePage.gameObject.SetActive(false);
+        customizeMenu.gameObject.SetActive(false);
         LobbyPlayer mine = LobbyPlayer.GetMine();
         if (mine == null)
         {

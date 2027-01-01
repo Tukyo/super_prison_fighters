@@ -7,14 +7,14 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 9 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
+> **Open** 10 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
 > **Bugs** 0 open · 4 fixed
 
 ## Projects
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) · [Steam](IN_PROGRESS/Steam_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -59,6 +59,7 @@
 - [x] **28.** The gate between rounds, with the score on a chalkboard
 - [ ] **29.** Upgrade cards on that chalkboard (picking works, 45 of 47 do something), see [Cards](IN_PROGRESS/Cards_TODO.md)
 - [ ] **30.** Need arena reverb sends per arena
+- [ ] **31.** Steam integration
 
 ## Bugs
 

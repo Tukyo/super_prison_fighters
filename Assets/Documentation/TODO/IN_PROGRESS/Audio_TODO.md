@@ -46,7 +46,7 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] Volumes set by ear: theme 0.35, shots 0.5 and splash 1 are a first guess
 - [x] Glock empty, reload start and end
 - [x] Shells landing hard (15) or soft (9), for any gun
-- [ ] A magazine landing: no sound yet, so it's silent
+- [x] An empty magazine landing after a reload (`CollisionSoundData_Magazine`), silent on flesh and cloth
 - [x] Steps on stone, metal and gore, and vaulting. Jumping and landing are his feet making their step, as the user wants
 - [x] Bodies hitting the floor: `BodyFallSound`, on stone and metal
 - [ ] Sliding and wall sliding: silent until there's a real sound. Loops cut out of the steps were tried, and the user called them very bad. `MovementSoundData` has a place for a loop
@@ -62,6 +62,10 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] A dash
 - [ ] A female voice
 - [ ] Buying something in Customize
+- [ ] The new guns. They are silent except for the empty click, which is the pistol's. The places for all of it are on each `WeaponLookData`
+  - [ ] Shots of the AK, the SMG (25 a second, so very short ones) and the shotgun, about 6 takes each
+  - [ ] Magazine out and in for each, and the pump of the shotgun
+  - [ ] Long guns dropping
 - [x] The door of your cell, with the gate's sounds 1.4 times as fast. The door moves in time with their hits (`doorOpenTime` and `doorCloseTime` on `MenuConfig`)
 - [x] The prisoner in your cell: two steps when he walks, and a quiet body fall when he gets up and sits down (`MenuConfig`)
   - [ ] Something softer than a body fall on stone, like cloth or a bed creaking
@@ -85,8 +89,10 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
   - [x] Chalk: a loop and 8 hits, for titles, the score mark and crossing out names. CC0, found by the user
   - [x] Wiping the board, CC0 by the same person
   - [x] All of it tested by the user, with their volumes: "this is sounding great". F11 in play mode shows the whole gate without a round (`GateManagerEditor`)
-  - [ ] A card thrown through the air, and slapping onto the board: a few takes each
-  - [ ] Pointing at a card, picking one, and the others dropping off
+  - [x] A card thrown through the air (4), and paper that rustles as fast as the card you point at moves (a loop, `moveSound` on `CardConfig`), made by the user
+  - [x] Both tested by the user: "much better than anticipated". F11 in play mode deals you real cards, Shift + F11 crosses out the others
+  - [x] Every card that goes off the screen plays a throw too (`leaveSound`), which covers picking one
+  - [x] Cards on the board are done: "its perfect, no more sounds needed". Landing, pointing and choosing keep their empty slots on `CardConfig`
   - [ ] The survivor un-materializing
 - [ ] Music in fights
 - [ ] Cards. All of them are silent until the user makes the sounds:
@@ -104,7 +110,10 @@ Whatever is still open is silent until the user makes it.
 - [x] The rays that clean up between rounds: one sound of 2.5 seconds each, from the warning to the slag (3 takes). Its blast has to come at 0.7 seconds, like `warningTime` on `MeltRayConfig`
 - [x] Blades and blunt weapons dropping: every time one hits the level, louder the harder it hits (`dropSpeeds` on `WeaponHandlingConfig`). One set of takes for each kind, with a pitch for each (`dropSound` and `dropPitch` on `WeaponLookData`)
 - [ ] The drops tested by the user, with the stronger difference between soft and hard ones
-- [ ] The Glock and magazines dropping
+- [x] The Glock dropping, made by the user (4)
+- [ ] The Glock dropping tested by the user
+- [x] Full magazines dropping, made by the user: one set of 4 for both kinds, with a pitch for each on `InventoryConfig`. The empty ones use it too
+- [ ] Magazines tested by the user
 - [ ] Picking a weapon up, and picking a magazine up
 - [x] A thrown weapon hitting someone, with the blade or blunt hits
 - [x] Blades (katana, machete, fire axe, shiv), made by the user: one swing for all but the axe, and hits on cloth, flesh, stone and metal, 6 takes each

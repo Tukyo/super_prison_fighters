@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5325e63a86e8c47a5e6664a8f3c476, type: 3}
+  m_Name: PaintData_Holographic
+  m_EditorClassIdentifier: 
+  label: Holographic
+  price: 250
+  color:
+    dark: {r: 0.29803923, g: 0.29803923, b: 0.32156864, a: 1}
+    mid: {r: 0.45490196, g: 0.45490196, b: 0.47058824, a: 1}
+    light: {r: 0.627451, g: 0.627451, b: 0.6431373, a: 1}
+    bright: {r: 0.8235294, g: 0.8235294, b: 0.8392157, a: 1}
+  finish: 2
+  pattern: 0
+  accent:
+    dark: {r: 0, g: 0, b: 0, a: 1}
+    mid: {r: 0, g: 0, b: 0, a: 1}
+    light: {r: 0, g: 0, b: 0, a: 1}
+    bright: {r: 0, g: 0, b: 0, a: 1}

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5325e63a86e8c47a5e6664a8f3c476, type: 3}
+  m_Name: PaintData_Gold
+  m_EditorClassIdentifier: 
+  label: Gold
+  price: 100
+  color:
+    dark: {r: 0.30588236, g: 0.15686275, b: 0.015686275, a: 1}
+    mid: {r: 0.5411765, g: 0.29803923, b: 0.03137255, a: 1}
+    light: {r: 0.7372549, g: 0.47843137, b: 0.078431375, a: 1}
+    bright: {r: 0.8627451, g: 0.627451, b: 0.19607843, a: 1}
+  finish: 1
+  pattern: 0
+  accent:
+    dark: {r: 0, g: 0, b: 0, a: 1}
+    mid: {r: 0, g: 0, b: 0, a: 1}
+    light: {r: 0, g: 0, b: 0, a: 1}
+    bright: {r: 0, g: 0, b: 0, a: 1}

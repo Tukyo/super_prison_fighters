@@ -70,7 +70,11 @@ public enum SoundID
     Title_Slam,
     Title_Collapse,
     Plate_Hover,
-    Plate_Click
+    Plate_Click,
+    Card_Throw,
+    Card_Hover_Loop,
+    Glock_Drop,
+    Magazine_Drop
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

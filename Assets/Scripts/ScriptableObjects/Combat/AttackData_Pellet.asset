@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 258979469360dc24cb02b76a5cde19a0, type: 3}
+  m_Name: AttackData_Pellet
+  m_EditorClassIdentifier: 
+  look: {fileID: 11400000, guid: 03c59c7990ee63e4c8e6f1739da1bfc4, type: 2}
+  hitSounds: {fileID: 11400000, guid: eb6b000e213f1ba4db4280480135dd17, type: 2}
+  size: {x: 9, y: 2}
+  isBlunt: 0
+  pieceThrow:
+    Min: 3
+    Max: 7
+  woundSize:
+    Min: 3
+    Max: 5
+  woundReach:
+    Min: 0
+    Max: 3
+  woundDepth:
+    Min: 1
+    Max: 2
+  sliceWidth: 0
+  sliceTilt: 18
+  material: 10
+  fallShare: 0.15
+  speed: 60
+  solidLayers:
+    serializedVersion: 2
+    m_Bits: 2880
+  bluntBleeding: 140
+  headBleeding: 1.5
+  woundBleeding: 1.5
+  push: 4
+  isFoldingOver: 0

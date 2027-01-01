@@ -38,9 +38,21 @@ Approved by the user. An average player earns about 1 a match, so they are low. 
 | Chest tattoos | Cross 2, Ribs 5, Snake 10 |
 | Leg tattoos | Band 2, Flames 5 |
 
+## The order from here
+Agreed with the user:
+1. The eight weapons ready to be painted, see [Combat](Combat_TODO.md). Done
+2. Customize opens with four photos: LOOK, WEAPONS, CELL, CARDS. And the page for weapons: all of them stand on a shelf, you pick one, then a part and its paint, like with clothes. Built, not played by the user yet
+3. The bare cell (done: everything that will be bought is only switched off in the scene) and furniture, also in everyone's cell in the lobby
+4. New weapons. The AK, SMG and shotgun are done
+5. Buying cards
+6. The Rat and Cellmate, and maybe looks for companions
+
+- **Weapons:** every part of every weapon is bought on its own, so there's a reason to play for a long time. 1 to 5 colors at one price, 1 to 3 camos that cost more, like wraps and finishes. Only the plain look is free. Colors cost 5, camos 25, gold 100, holographic 250 (`price` on `PaintData`): all of it together was 8,350 for the first eight weapons, and each new one adds to it. The user is fine with how long that takes, and wants to add more ways to earn. Maybe some camos for doing something in a match.
+- **The cell** starts with a bed, toilet, toilet paper and sink, and the cigarettes on the floor. Everything else goes: window, posters, pictures, boots, radio, box, mirror, shelf, blanket and tally marks. Only the crack stays. Furniture goes into slots, picked like parts of the body. Which slots there are is decided later.
+
 ## Proposed, not agreed yet
 - Most cards are free from the start, and only the wildest are bought.
-- Never sold for real money.
+- Real money: not for cigarettes. Maybe a supporter pack, see [Steam](Steam_TODO.md).
 - Later, if matches need more tension: every kill adds a cigarette to the pot.
 - Later: the pot is a real pile in the arena that grows, and the winner picks it up.
 
@@ -59,6 +71,8 @@ Approved by the user. An average player earns about 1 a match, so they are low. 
 - To try amounts: select `CigaretteManager` in play mode and press its buttons. `ProfileManager` has one to lose everything you bought.
 - **Prices** are on each piece (`price` on its `BodyPartData`), 0 is free. `ProfileManager` knows what you own and buys it. A leg piece counts for both legs, by the price of the front one.
 - **Buying:** the photos in Customize have a price in the corner. Pressing one asks with a green BUY, pressing again buys it and puts it on. Going anywhere else takes the question back. Red is too expensive. RANDOM only picks what you own (`CustomizePart`, `PrisonerPhoto`).
+- **The four photos** (`CustomizeMenu`, `CustomizeCard`): Customize blurs the room and shows LOOK, WEAPONS, CELL and CARDS, and every shop is behind one of them. The user's idea, because words on top made LOOK too crammed. LOOK shows your own prisoner; the others are drawn by `Tools/Art/Cell/customize_cards.py`, with plain weapons, so everyone recognizes them. CELL and CARDS are dark and can't be picked until they exist.
+- **Weapons:** one shelf for each kind, and a word on top for each that has something on it. A new weapon only goes into the list of a shelf on `WeaponsPage`. `WeaponsPage` is the shelves, `WeaponPart` the close-up, `WeaponStand` one weapon, drawn like in a fight. The photos are painted by `ItemLookData.PaintPicture`. What's bought is saved like `Katana_BLADE_Gold`, so the words of a part or a paint can't change without losing it. Built by `Tools/Art/Cell/weapons_page_scene.cs`.
 - **The count** is `CigaretteCount`, on both pages of Customize: a lit cigarette and the number. Tried and turned down: an angled one, the Steam icon, one in chalk, and cigarettes on every price. Its zeros are the letter O, because the chalk zero has a line through it.
 
 ## To build
@@ -73,9 +87,11 @@ Approved by the user. An average player earns about 1 a match, so they are low. 
   - [x] Seen by the user in the game: "so good", after everything got smaller so the room stays free for things to buy
 - [x] Prices for everything he can wear, picked with the user
 - [x] Those prices in the game, and buying in Customize. Checked: buying, asking, too expensive, both legs, random looks, and the save
-  - [ ] Tested by the user
+  - [x] Played by the user: "all seems pretty good"
   - [ ] A sound for buying
-- [ ] A bare cell, with furniture and trinkets to buy
+- [x] A bare cell, also in the lobby
+- [ ] Furniture and trinkets to buy, in slots
 - [ ] Later: gambling, so betting more than 1
-- [ ] Looks for weapons, see [Combat](Combat_TODO.md)
+- [x] The four photos, and painting weapons. Checked: buying, asking, too expensive, and going back and forth
+  - [x] Played by the user
 - [ ] Buying upgrades

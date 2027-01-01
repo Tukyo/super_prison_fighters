@@ -6,6 +6,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "WeaponHandlingConfig", menuName = "Scriptable Objects/Combat/WeaponHandlingConfig")]
 public class WeaponHandlingConfig : ScriptableObject
 {
+    [Header("Trigger")]
+    public float earlyPressTime = 0.1f; // Seconds a press can come before the gun is ready and still fire it. Any earlier and it does nothing
+
     [Header("References")]
     public MatterConfig matter; // How everything flies
 

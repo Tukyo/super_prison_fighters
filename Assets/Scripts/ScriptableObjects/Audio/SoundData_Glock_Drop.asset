@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Glock_Drop
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c68b86359c4b55448a2bec9aabeaba75, type: 3}
+  - {fileID: 8300000, guid: 24013b59390e0b247843320074c89fc1, type: 3}
+  - {fileID: 8300000, guid: 7ce929c11b30b4a47ba09a20d87aff4b, type: 3}
+  - {fileID: 8300000, guid: e9d789d91465f45448a4f59d0fcb2e6b, type: 3}
+  category: 1
+  volume: 0.4
+  pitch:
+    Min: 0.95
+    Max: 1.05
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

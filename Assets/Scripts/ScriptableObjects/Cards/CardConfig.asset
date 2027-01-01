@@ -124,8 +124,14 @@ MonoBehaviour:
   tiltSpeed: 12
   liftHeight: 6
   chooseTime: 0.45
-  throwSound: -1
+  throwSound: 67
   landSound: -1
   pointSound: -1
   chooseSound: -1
-  fallSound: -1
+  leaveSound: 67
+  moveSound: 68
+  fullMoveSpeed: 6
+  moveSoundSpeed: 12
+  movePitch:
+    Min: 0.95
+    Max: 1.08

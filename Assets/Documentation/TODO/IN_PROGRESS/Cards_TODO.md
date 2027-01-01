@@ -48,7 +48,7 @@ The upgrade cards between rounds. Everyone who lost the round picks one, and the
 | Yes | No | Card | Rarity | What it does | Downside | Another copy | Work | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [x] | [ ] | 22. **Rubber Bullets** ⭐ | Green | Bullets bounce once | They can hit you too | One more bounce | Medium | Bullets bounce ONCE, every time you get this card it adds a bounce. |
-| [x] | [ ] | 23. **Buckshot** ⭐ | Red | Four light bullets per shot, with every gun there is. Brutal up close, harmless far away | Wide spread, short range | More bullets | Easy | This should just apply to everything, even if you have a bazooka or what the fuck ever lol! |
+| [x] | [ ] | 23. **Buckshot** ⭐ | Red | Four times the bullets, lighter ones, with every gun there is. Brutal up close, harmless far away | Wide spread, short range | More bullets | Easy | This should just apply to everything, even if you have a bazooka or what the fuck ever lol! |
 | [x] | [ ] | 24. **Hollow Points** | Green | Much bigger wounds | Each shot uses two bullets | Bigger wounds | Easy |  |
 | [ ] | [x] | 25. **Rocket Recoil** ⭐ |  | Shooting throws you back four times as hard | That's the point |  | Easy | I don't really understand the point of this one seems just negative |
 | [ ] | [x] | 26. **Hair Trigger** |  | Hold to keep firing | Less accurate |  | Easy | Some guns will just be automatic, this kinda conflicts |
@@ -181,6 +181,8 @@ So about 1 pick in 17 shows a Holofoil.
 - [ ] The 32 new ones played by the user. They tried many of them while tuning, but not one by one
 - [ ] Picking two cards on the board with Loaded Deck seen in a real match
 - [ ] Snitch and Inside Man seen in a real match
+- [x] Buckshot multiplies the bullets of a gun now, so a shotgun fires 24 instead of 6. The user wants that
+- [x] Its bullets have 80% of the wound now, not 60%, or it did nothing for a shotgun. Measured, shots to kill from 2, 8 and 16 units: shotgun 1, 2.4 and 4 (without it 1.6, 3 and 6.6), pistol 3.6, 5.6 and 11 (without it 5.2, 6.6 and 9.8)
 - [x] Whoever is Not Guilty pulses when something goes through him
 - [x] Acid blood is green, in the four colors of SaltPeter's acid: flying, on the floor, on bodies and on loose bits
 - [ ] Snitch: maybe the marked one should pulse instead of having an arrow. The user looks at it first

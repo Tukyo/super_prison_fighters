@@ -49,10 +49,22 @@ MonoBehaviour:
     weapon: 0
     magazine: 0
     count: 3
+  - item: 0
+    weapon: 10
+    magazine: 0
+    count: 1
+  - item: 0
+    weapon: 11
+    magazine: 0
+    count: 1
+  - item: 0
+    weapon: 9
+    magazine: 0
+    count: 1
   - item: 1
     weapon: 0
     magazine: 1
-    count: 0
+    count: 2
   rounds:
   - entries:
     - item: 0
@@ -109,6 +121,10 @@ MonoBehaviour:
       weapon: 0
       magazine: 0
       count: 1
+    - item: 0
+      weapon: 10
+      magazine: 0
+      count: 1
   - entries:
     - item: 0
       weapon: 5
@@ -130,6 +146,18 @@ MonoBehaviour:
       weapon: 0
       magazine: 0
       count: 2
+    - item: 0
+      weapon: 10
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 11
+      magazine: 0
+      count: 1
+    - item: 1
+      weapon: 0
+      magazine: 1
+      count: 1
   - entries:
     - item: 0
       weapon: 5
@@ -155,6 +183,22 @@ MonoBehaviour:
       weapon: 0
       magazine: 0
       count: 3
+    - item: 0
+      weapon: 10
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 11
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 9
+      magazine: 0
+      count: 1
+    - item: 1
+      weapon: 0
+      magazine: 1
+      count: 2
   interval:
     Min: 3
     Max: 6

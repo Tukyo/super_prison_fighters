@@ -127,7 +127,7 @@ public class PlayerWeaponController : MonoBehaviour
         bool isInFist = !isGun && weapon.look != null;
         PlayerPoseController pose = playerController.GetPoseController();
         pose.SetHeldHands(isGun ? weapon.handsNeeded : 0);
-        pose.SetGunLength(isGun ? weapon.look.muzzleDistance : 0);
+        pose.SetGun(isGun ? weapon.look : null);
         pose.SetSolidLayers(handling.solidLayers);
         pose.SetHeldItem(isInFist ? weapon.look : null, isInFist && weapon.handsNeeded > 1);
 
@@ -143,7 +143,7 @@ public class PlayerWeaponController : MonoBehaviour
             return;
         }
 
-        playerController.GetPixelBody().SetWeapon(weapon.look, weapon.look.GetStateDrawing(state, false));
+        playerController.GetPixelBody().SetWeapon(weapon.look, weapon.look.GetStateDrawing(state, false), state.paint);
         if (!isGun) return;
 
         flashMaterial.SetColor(FlashColorID, weapon.look.flashColor);
@@ -266,7 +266,7 @@ public class PlayerWeaponController : MonoBehaviour
     private bool UpdateTrigger(ref WeaponState state, PlayerInputState input, WeaponData held, bool canFire)
     {
         state.fireTimer -= Time.fixedDeltaTime;
-        if (input.isTriggerPressed) state.isTriggerPending = true;
+        if (input.isTriggerPressed && state.fireTimer <= handling.earlyPressTime) state.isTriggerPending = true;
         if (!canFire) return false; // Comes right after the dash
 
         if (!state.isChambered && !CanShootBlood())
@@ -524,11 +524,11 @@ public class PlayerWeaponController : MonoBehaviour
         return true;
     }
 
-    // Server only. New, out of nowhere
+    // Server only. New, out of nowhere, and painted like his
     public void Give(WeaponID id)
     {
         PlayerMoveState state = playerController.GetMoveState();
-        state.weapon = state.weapon.ChangeTo(new WeaponState { id = id });
+        state.weapon = state.weapon.ChangeTo(new WeaponState { id = id, isClaimed = true, paint = networkController.GetWeaponPaint(id) });
         playerController.SetMoveState(state);
         networkController.ShareWeaponStains(id, new uint[PixelBody.TotalPixels]);
     }
@@ -617,6 +617,7 @@ public class PlayerWeaponController : MonoBehaviour
     {
         PlayerMoveState state = playerController.GetMoveState();
         WeaponState taken = found.GetState();
+        if (!taken.isClaimed) taken.paint = networkController.GetWeaponPaint(taken.id);
         taken.isClaimed = true;
         if (HasWeapon()) Release(state.weapon, state.velocity + Vector2.up * handling.dropLift, GetDropSpin());
         state.weapon = state.weapon.ChangeTo(taken);

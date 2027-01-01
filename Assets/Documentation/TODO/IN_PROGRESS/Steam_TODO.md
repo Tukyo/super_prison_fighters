@@ -1,0 +1,18 @@
+# Steam
+
+Getting the game onto Steam, and what Steam can do for it. Nothing is built yet. The store images are in `Steamworks/`.
+
+## To build
+- [ ] The Steam API in the game, and a build that starts through Steam
+- [ ] Steam Cloud for the save. It's one file in a folder called `Saves`, so Auto-Cloud can sync it without any code, see [Currency](Currency_TODO.md)
+- [ ] Inviting friends through Steam, instead of only with a code
+- [ ] Names from Steam, if someone didn't type one
+- [ ] Achievements
+- [ ] The "customize weapons" section on the store page (task 24 in [TODO](../TODO.md))
+
+## To look into
+- [ ] Whether cigarettes can be kept on Steam's side without a server of our own (the Steam Inventory Service). Now they're on the player's PC, where anyone can edit them
+- [ ] `BLUESKY` A supporter pack as a DLC, with a few looks you can't get any other way
+
+## Decided
+- Cigarettes aren't sold, as long as there's betting: real money and bets together get close to gambling.

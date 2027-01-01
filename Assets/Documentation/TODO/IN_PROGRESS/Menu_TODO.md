@@ -50,6 +50,7 @@ You only go online when you press Host or Join.
 - [x] New Customize tested by the user: "incredible". Their notes are in: a card for more photos, asking before a random look, a small name board, a blurred room
 - [x] Those changes tested by the user
 - [x] The theme plays from the slam of the title until a fight starts, and starts and stops like a record
+- [x] Customize opens with four photos, see [Currency](Currency_TODO.md)
 - [ ] Later, says the user: this whole menu will probably change, with buying things and furnishing the cell
 - [ ] Going to and from the lobby still cuts
 - [ ] Settings does nothing yet

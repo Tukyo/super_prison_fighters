@@ -61,5 +61,11 @@ public class CardConfig : ScriptableObject
     public SoundID landSound = SoundID.None;
     public SoundID pointSound = SoundID.None;
     public SoundID chooseSound = SoundID.None;
-    public SoundID fallSound = SoundID.None;
+    public SoundID leaveSound = SoundID.None; // For each card that goes off the screen
+
+    [Header("Moving Sound")]
+    public SoundID moveSound = SoundID.None; // A loop, as loud as the cards move fast
+    [Min(0.1f)] public float fullMoveSpeed = 6f; // Where it's loudest. 1 is from flat to fully tilted in a second
+    [Min(0.1f)] public float moveSoundSpeed = 12f; // How quickly it follows. Lower is smoother
+    public FloatRange movePitch = new(0.95f, 1.08f); // From slow to fast
 }

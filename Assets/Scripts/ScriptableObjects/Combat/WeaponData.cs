@@ -10,7 +10,10 @@ public enum WeaponID
     Baseball_Bat,
     Machete,
     Fire_Axe,
-    Katana
+    Katana,
+    AK,
+    SMG,
+    Shotgun
 }
 
 public enum WeaponClass

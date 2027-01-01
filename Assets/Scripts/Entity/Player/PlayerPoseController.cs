@@ -117,13 +117,17 @@ public class PlayerPoseController : MonoBehaviour
     private float recoilRecoverSpeed;
 
     private static readonly Vector2 Waist = new(-1f, -3f); // Where he keeps his magazines
-    private static readonly Vector2 GripBottom = new(11f, 2.5f); // Of the gun, held straight ahead
     private const float ReloadTilt = 14f; // Degrees the gun points up meanwhile
     private float reloadProgress = -1f; // 0 to 1, below 0 when he isn't
     private float reloadAmount; // How much his free hand is busy with it
     private float reloadTilt;
     private Vector2 reloadPoint;
     private Vector2 gripPoint;
+    private Vector2 magazinePoint; // Of the gun, held straight ahead
+    private bool isLongGun;
+    private Vector2 frontHold;
+    private Vector2 backHold;
+    private bool hasBackHand;
 
     private readonly List<PoseLayer> layers = new(); // Over everything else, for one frame
     private float shownLean; // With the layers
@@ -188,7 +192,19 @@ public class PlayerPoseController : MonoBehaviour
 
     public float GetRunPhase() { return runPhase; }
     public void SetHeldHands(int hands) { heldHands = hands; }
-    public void SetGunLength(int pixels) { gunLength = pixels; }
+
+    // Null for anything that isn't a gun
+    public void SetGun(WeaponLookData gun)
+    {
+        gunLength = gun == null ? 0 : gun.muzzleDistance;
+        isLongGun = gun != null && gun.isLong;
+        if (gun == null) return;
+
+        magazinePoint = gun.magazinePoint - PixelBody.CanvasCenter;
+        frontHold = gun.frontHold - PixelBody.CanvasCenter;
+        backHold = gun.backHold - PixelBody.CanvasCenter;
+    }
+
     public void SetSolidLayers(LayerMask layers) { blocker.SetLayers(layers); }
 
     // Null for a gun or bare hands
@@ -365,8 +381,9 @@ public class PlayerPoseController : MonoBehaviour
         PoseLeg(FrontLeg, shownFront, frontSole, bodyShift, BodySegment.Thigh_Front, BodySegment.Shin_Front, BodySegment.Foot_Front);
         PoseLeg(BackLeg, shownBack, backSole, bodyShift, BodySegment.Thigh_Back, BodySegment.Shin_Back, BodySegment.Foot_Back);
         hasFrontHand = !move.HasLost(BodyLoss.Front_Hand);
+        hasBackHand = !move.HasLost(BodyLoss.Back_Hand);
         isFrontHandFree = hasFrontHand && heldHands < 1;
-        isBackHandFree = !move.HasLost(BodyLoss.Back_Hand) && heldHands < (move.HasLost(BodyLoss.Front_Hand) ? 1 : 2);
+        isBackHandFree = hasBackHand && heldHands < (move.HasLost(BodyLoss.Front_Hand) ? 1 : 2);
         PoseUpperBody(aim, bodyShift, facing, move.playerState == PlayerState.Idle || move.playerState == PlayerState.Crouching ? vitals : null);
 
         pixelBody.SetFacing(facing);
@@ -671,7 +688,7 @@ public class PlayerPoseController : MonoBehaviour
 
     private void UpdateReload(Vector2 armShift, Vector2 chestShift)
     {
-        gripPoint = shoulder + Turn(GripBottom - shoulder, shownAimAngle) + armShift;
+        gripPoint = shoulder + Turn(magazinePoint - shoulder, shownAimAngle) + armShift;
         float wanted = reloadProgress >= 0f && reloadProgress < InsertedAt ? 1f : 0f;
         reloadAmount = Mathf.MoveTowards(reloadAmount, wanted, Time.deltaTime * 9f);
         if (reloadProgress < 0f) return;
@@ -716,9 +733,11 @@ public class PlayerPoseController : MonoBehaviour
             lowerTurn = shown.upperArm + shown.elbow - AngleFromDown(arm.wrist - arm.elbow);
         }
 
-        if (heldHands > 0 && gunPush > 0f)
+        if (heldHands > 0 && (gunPush > 0f || isLongGun))
         {
-            Vector2 pulledWrist = shoulder + Turn(arm.wrist - shoulder, shownAimAngle) + armShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * gunPush);
+            Vector2 hold = upperArm == BodySegment.Upper_Arm_Front ? frontHold : backHold;
+            Vector2 straightWrist = isLongGun ? hold - FistFromWrist : arm.wrist;
+            Vector2 pulledWrist = shoulder + Turn(straightWrist - shoulder, shownAimAngle) + armShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * gunPush);
             SolveArm(arm, start, pulledWrist, out upperTurn, out lowerTurn);
             handTurn = shownAimAngle - lowerTurn;
         }
@@ -732,7 +751,7 @@ public class PlayerPoseController : MonoBehaviour
             lowerTurn = Mathf.LerpAngle(lowerTurn, lowerBrace, bracing);
         }
 
-        if (upperArm == BodySegment.Upper_Arm_Back && isFree && reloadAmount > 0.01f)
+        if (upperArm == BodySegment.Upper_Arm_Back && (isFree || isLongGun && hasBackHand) && reloadAmount > 0.01f)
         {
             start = Vector2.Lerp(start, arm.shoulder + chestShift, reloadAmount);
             SolveArm(arm, start, reloadPoint, out float upperReach, out float lowerReach);

@@ -27,6 +27,7 @@ public class PlayerNetworkController : NetworkBehaviour
     private PlayerDummyController dummy; // Null for people
     private PrisonerLook look; // Random until the person playing sends theirs
     private bool hasLook;
+    private uint[] weaponPaints = System.Array.Empty<uint>(); // By WeaponID. Only the server needs them, and dummies have none
     private WeaponID weaponOnJoin = WeaponID.Fists; // What he holds when someone joins
 
     // Owning client
@@ -70,6 +71,7 @@ public class PlayerNetworkController : NetworkBehaviour
         else if (!hasLook) TakeLook(PrisonerLook.CreateRandom(playerController.GetLookConfig()));
         playerController.Initialize(transform.position, look, IsServer || IsOwner);
         if (IsPlayedHere() && !IsServer) SendLookToServerRpc(look);
+        if (IsPlayedHere() && ProfileManager.Instance != null) SendWeaponPaintsRpc(ProfileManager.Instance.ListWeaponPaints());
 
         if (dummy == null || dummy.IsArmed())
         {
@@ -120,6 +122,12 @@ public class PlayerNetworkController : NetworkBehaviour
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
     private void SendLookToServerRpc(PrisonerLook newLook) { SendLookRpc(newLook); }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    private void SendWeaponPaintsRpc(uint[] paints) { weaponPaints = paints; }
+
+    // Server only. What a weapon gets when he's the first to have it
+    public uint GetWeaponPaint(WeaponID id) { return (int)id < weaponPaints.Length ? weaponPaints[(int)id] : 0; }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void SendLookRpc(PrisonerLook newLook)

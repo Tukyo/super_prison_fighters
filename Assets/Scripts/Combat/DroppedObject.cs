@@ -29,11 +29,15 @@ public abstract class DroppedObject : NetworkBehaviour
     private byte[] stains; // The blood on it when it was dropped, or when someone joined
     private bool isReady;
     private float glintOffset;
+    private float lastDropSound = float.NegativeInfinity;
 
     protected abstract ItemLookData GetLook();
     protected abstract ItemDrawing GetDrawing();
     protected abstract ItemDrawing GetShape(); // Where blood can go
     protected abstract bool IsGlinting();
+    protected abstract SoundID GetDropSound();
+    protected abstract float GetDropPitch();
+    protected virtual uint GetPaint() { return 0; }
     protected virtual bool HasLine() { return false; }
 
     public float GetGravity() { return handling.matter.gravity; }
@@ -114,7 +118,7 @@ public abstract class DroppedObject : NetworkBehaviour
         body.gravityScale = GetGravity() / -Physics2D.gravity.y;
 
         pixelBody.Initialize(look);
-        pixelBody.SetWeapon(GetLook(), GetDrawing());
+        pixelBody.SetWeapon(GetLook(), GetDrawing(), GetPaint());
         pixelBody.SetWeaponShape(GetShape());
         GetComponent<PolygonCollider2D>().SetPath(0, pixelBody.ShowWeaponAlone(facing));
 
@@ -148,6 +152,26 @@ public abstract class DroppedObject : NetworkBehaviour
         MaterialData metal = handling.matter.materials.Get(MaterialID.Metal);
         body.linearVelocity *= Flight.GetSpeedLeft(metal, density, body.linearVelocity.magnitude * Time.fixedDeltaTime);
     }
+
+    protected bool IsLevel(Collision2D collision) { return (handling.solidLayers & (1 << collision.gameObject.layer)) != 0; }
+
+    // Server only. Louder the harder it hits
+    protected void SoundLanding(Collision2D collision)
+    {
+        if (Time.time - lastDropSound < handling.dropPause) return;
+
+        // Only toward what it hits, so sliding along the floor is silent
+        ContactPoint2D contact = collision.GetContact(0);
+        float speed = Mathf.Abs(Vector2.Dot(contact.relativeVelocity, contact.normal));
+        if (speed < handling.dropSpeeds.Min) return;
+
+        lastDropSound = Time.time;
+        float strength = Mathf.Pow(Mathf.InverseLerp(handling.dropSpeeds.Min, handling.dropSpeeds.Max, speed), handling.dropCurve);
+        SoundDropRpc(contact.point, Mathf.Lerp(handling.quietestDrop, 1f, strength));
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void SoundDropRpc(Vector2 place, float loudness) { AudioManager.Instance.PlayPitched(GetDropSound(), place, loudness, GetDropPitch()); }
 
     void Update()
     {

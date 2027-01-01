@@ -17,6 +17,10 @@ public class WeaponLookData : ItemLookData
     [Header("Gun")]
     public float slideTime = 0.07f; // Seconds the slide stays back after a shot
     public int muzzleDistance = 21; // Pixels from the shoulder
+    public Vector2 magazinePoint = new(24f, 28f); // On the canvas, where a magazine goes in and falls out
+    public bool isLong; // Held in two places, and not with both hands on the grip
+    public Vector2 frontHold; // On the canvas, only for a long one
+    public Vector2 backHold;
 
     [Header("Sound")]
     public SoundID shotSound = SoundID.None;
@@ -47,8 +51,6 @@ public class WeaponLookData : ItemLookData
     // The slide stays back when it's empty, and the grip is open without a magazine
     public ItemDrawing GetStateDrawing(WeaponState state, bool isFiring)
     {
-        return GetDrawing(isFiring || (state.isLoaded && !state.isChambered), state.hasMagazine || !state.isLoaded);
+        return GetDrawing(isFiring || (state.isLoaded && !state.isChambered), state.hasMagazine || !state.isLoaded, state.paint);
     }
-
-    public ItemDrawing GetShape() { return GetDrawing(false, true); }
 }

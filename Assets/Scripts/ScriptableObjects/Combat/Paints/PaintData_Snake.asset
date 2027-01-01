@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea5325e63a86e8c47a5e6664a8f3c476, type: 3}
+  m_Name: PaintData_Snake
+  m_EditorClassIdentifier: 
+  label: Snake
+  price: 25
+  color:
+    dark: {r: 0.11764706, g: 0.22745098, b: 0.09411765, a: 1}
+    mid: {r: 0.23529412, g: 0.39215687, b: 0.15686275, a: 1}
+    light: {r: 0.42352942, g: 0.5803922, b: 0.2509804, a: 1}
+    bright: {r: 0.6431373, g: 0.76862746, b: 0.40784314, a: 1}
+  finish: 0
+  pattern: 4
+  accent:
+    dark: {r: 0.16470589, g: 0.1254902, b: 0.03137255, a: 1}
+    mid: {r: 0.2901961, g: 0.22745098, b: 0.078431375, a: 1}
+    light: {r: 0.43137255, g: 0.3529412, b: 0.13333334, a: 1}
+    bright: {r: 0.5647059, g: 0.47843137, b: 0.20392157, a: 1}

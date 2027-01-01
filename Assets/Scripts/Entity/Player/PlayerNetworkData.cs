@@ -173,7 +173,8 @@ public struct WeaponState : INetworkSerializable
 {
     public WeaponID id;
     public byte changeCount; // Goes up each time he gets or loses one
-    public bool isClaimed; // Someone had it before. The first one gives it his camo, and it keeps that
+    public bool isClaimed; // Someone had it before. The first one gives it his paint, and it keeps that
+    public uint paint; // See WeaponPaint
     public float fireTimer;
     public float burstTimer;
     public int burstShotsLeft;
@@ -211,6 +212,7 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref id);
         serializer.SerializeValue(ref changeCount);
         serializer.SerializeValue(ref isClaimed);
+        serializer.SerializeValue(ref paint);
         serializer.SerializeValue(ref fireTimer);
         serializer.SerializeValue(ref burstTimer);
         serializer.SerializeValue(ref burstShotsLeft);

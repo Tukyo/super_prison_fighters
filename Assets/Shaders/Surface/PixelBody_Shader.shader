@@ -13,6 +13,7 @@ Shader "Custom/PixelBody_Shader"
         [HideInInspector] [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         [HideInInspector] _Line ("Line", Float) = 0
         [HideInInspector] _Glint ("Glint", Float) = 0
+        [HideInInspector] _Gold ("Gold", Float) = 0
         [HideInInspector] _Gleam ("Gleam", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Blade ("Blade", Vector) = (0, 0, 0, 0)
         [HideInInspector] _LineColor ("Line Color", Color) = (1, 0.89, 0.59, 1)
@@ -35,6 +36,7 @@ Shader "Custom/PixelBody_Shader"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "../Include/Light_Include.hlsl"
+            #include "../Include/Foil_Include.hlsl"
 
             // These match PixelBody and BodySegment
             #define PIXELS_PER_UNIT 36
@@ -59,6 +61,7 @@ Shader "Custom/PixelBody_Shader"
                 float _Ghost; // How much you see of what he took off in the menu, 0 for nothing
                 float _Line; // Around something you can pick up
                 float _Glint;
+                float _Gold; // How many pixels of what he holds are
                 float4 _LineColor;
                 float4 _Gleam; // How far down the blade, how many pixels to each side, how bright, and how far its star sticks out
                 float4 _ArrivalColor;
@@ -200,9 +203,63 @@ Shader "Custom/PixelBody_Shader"
                 return saturate(1.2 - max(away.x, away.y) / _Gleam.w) * _Gleam.z;
             }
 
-            float3 GetColor(int shade, int segment)
+            // It shifts with every swing and every step, and a little by itself
+            float3 GetWeaponFoil(float2 pixel, int segment)
             {
-                float3 color = LinearToSRGB(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).rgb) * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
+                const float cardPixels = 4.5; // For each of a weapon's, so the folds are small enough
+                float2 right = normalize(unity_ObjectToWorld._m00_m10);
+                float2 turned = float2(right.x * _Poses[segment].x - right.y * _Poses[segment].y, right.x * _Poses[segment].y + right.y * _Poses[segment].x);
+                float2 turn = float2(turned.y * 0.5 + unity_ObjectToWorld._m03 * 0.12 + _Time.y * 0.1, turned.x * 0.35 + unity_ObjectToWorld._m13 * 0.12);
+                return GetFoil((GetCell(pixel, segment) + 0.5) * cardPixels, turn);
+            }
+
+            // A band of light that runs over it, sooner when it's swung
+            float GetSweep(float2 pixel, int segment)
+            {
+                const float every = 2.4; // Seconds
+                int2 cell = GetCell(pixel, segment);
+                float band = frac(_Time.y / every + _Poses[segment].y * 0.4) * 75 - 8;
+                return saturate(1.3 - abs(cell.x * 0.6 + cell.y - band) * 0.42) * 0.9;
+            }
+
+            // How bright a pixel of gold sparkles right now, 0 when it doesn't or isn't gold
+            float GetSparkle(float2 pixel)
+            {
+                const float speed = 1.5; // Per second
+                int2 cell = GetCell(pixel, WEAPON);
+                if (any(cell < 0) || any(cell >= CANVAS_SIZE)) return 0;
+
+                int shade = (int)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, WEAPON).r * 255);
+                if (shade == 0 || abs(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).a - 0.5) > 0.25) return 0;
+
+                float time = _Time.y * speed + frac(sin(dot(cell, float2(41.3, 17.9))) * 9173.7);
+                float luck = frac(sin(dot(float3(cell, floor(time)), float3(12.9898, 78.233, 37.719))) * 43758.5453);
+                return luck < 1.6 / _Gold ? sin(frac(time) * PI) : 0;
+            }
+
+            // A small star on top of it, which reaches past its edge
+            float GetGoldStar(float2 pixel)
+            {
+                if (_Gold <= 0) return 0;
+
+                float star = GetSparkle(pixel);
+                for (int i = 0; i < 4; i++)
+                {
+                    float2 way = float2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5);
+                    star = max(star, GetSparkle(pixel + way) * 1.5 - 0.6);
+                    star = max(star, GetSparkle(pixel + way * 2) * 2.5 - 2);
+                }
+
+                return saturate(star);
+            }
+
+            float3 GetColor(int shade, int segment, float2 pixel)
+            {
+                float4 painted = LOAD_TEXTURE2D(_Palette, int2(shade, 0));
+                float3 plain = LinearToSRGB(painted.rgb);
+                if (painted.a < 0.25) plain *= GetWeaponFoil(pixel, segment); // Its own color is only how dark it is there
+                else if (painted.a < 0.75) plain = lerp(plain, float3(1, 0.97, 0.78), GetSweep(pixel, segment));
+                float3 color = plain * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
                 float glow = _Glows[segment] * (0.7 + 0.3 * sin(_Time.y * 6));
                 return saturate(color * (1 + 0.35 * glow) + 0.1 * glow);
             }
@@ -230,25 +287,27 @@ Shader "Custom/PixelBody_Shader"
                 if (glint > 0) return half4(1, 1, 1, glint);
                 float star = GetStar(pixel);
                 if (star > 0) return half4(1, 1, 1, star);
+                float goldStar = _Fade > 0 || _Arrival < 1 ? 0 : GetGoldStar(pixel);
+                if (shade == 0 && goldStar > 0) return half4(1, 0.93, 0.62, goldStar);
                 if (shade == 0 && _Flash > 0 && IsNextToIt(pixel)) return half4(_ArrivalColor.rgb, _Flash);
                 if (shade == 0 && _Line > 0 && IsNextToIt(pixel)) return half4(_LineColor.rgb, _Line);
 
                 int ghostSegment = 0;
                 int ghost = _Ghost > 0 ? FindShade(pixel, true, ghostSegment) : 0;
-                if (shade == 0 && ghost != 0) return half4(ApplyLight(SRGBToLinear(GetColor(ghost, ghostSegment)), input.positionWS, _LampReach, _Ambient, false), _Ghost);
+                if (shade == 0 && ghost != 0) return half4(ApplyLight(SRGBToLinear(GetColor(ghost, ghostSegment, pixel)), input.positionWS, _LampReach, _Ambient, false), _Ghost);
 
                 if (shade == 0 && IsSmoke(pixel)) return half4(0.2, 0.2, 0.23, 1);
                 clip(shade - 1);
 
-                float gleam = GetGleam(pixel, segment);
-                float3 color = GetColor(shade, segment);
+                float gleam = max(GetGleam(pixel, segment), goldStar);
+                float3 color = GetColor(shade, segment, pixel);
                 if (_Fade > 0) // Crumbles away one pixel after the other
                 {
                     clip(_Fade - GetNoise(floor(pixel)));
                     return half4(SRGBToLinear(color), 0.25 + 0.5 * _Fade);
                 }
 
-                if (ghost != 0 && ghost != shade) color = lerp(color, GetColor(ghost, ghostSegment), _Ghost);
+                if (ghost != 0 && ghost != shade) color = lerp(color, GetColor(ghost, ghostSegment, pixel), _Ghost);
                 float isNew = _Arrival < 1 ? saturate(1.4 - GetArrival(pixel) / 8) : 0; // Each pixel lights up first, then turns into its real color
                 float3 lit = SRGBToLinear(color);
                 if (shade == (int)_EmberShade) return half4(lit * (0.6 + 0.8 * abs(sin(_Time.y * 2.3))), 1);

@@ -7,6 +7,9 @@ public struct PixelColors
     public Color mid;
     public Color light;
     public Color bright;
+
+    // 0 is the darkest
+    public readonly Color Get(int shade) { return shade == 0 ? dark : shade == 1 ? mid : shade == 2 ? light : bright; }
 }
 
 [CreateAssetMenu(fileName = "PlayerLookConfig", menuName = "Scriptable Objects/Entity/Player/PlayerLookConfig")]

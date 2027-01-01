@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Paints a prisoner pixel by pixel, for the photos in Customize. Goes by the same rules as PixelBody.
+/// Paints a prisoner pixel by pixel, for every photo in Customize. Goes by the same rules as PixelBody.
 /// </summary>
 public class PrisonerPortrait
 {
@@ -25,19 +25,19 @@ public class PrisonerPortrait
     }
 
     // From the front, with what he doesn't wear see-through. The corner is on the body's canvas
-    public void Paint(PrisonerLook whole, PrisonerLook worn, ShownClothes clothes, Vector2Int corner, Color32[] picture)
+    public void Paint(PrisonerLook whole, PrisonerLook worn, ShownClothes clothes, Vector2Int corner, Vector2Int size, Color32[] picture)
     {
         Compose(worn, clothes, true);
-        for (int i = 0; i < picture.Length; i++) picture[i] = GetColor(GetPlace(i, corner), PrisonerPhoto.Background);
+        for (int i = 0; i < picture.Length; i++) picture[i] = GetColor(GetPlace(i, corner, size), PrisonerPhoto.Background);
 
         Compose(whole, ShownClothes.All, true);
-        for (int i = 0; i < picture.Length; i++) picture[i] = Color32.Lerp(picture[i], GetColor(GetPlace(i, corner), PrisonerPhoto.Background), GhostAmount);
+        for (int i = 0; i < picture.Length; i++) picture[i] = Color32.Lerp(picture[i], GetColor(GetPlace(i, corner, size), PrisonerPhoto.Background), GhostAmount);
     }
 
     // Every photo is well within the canvas
-    private static int GetPlace(int pixel, Vector2Int corner)
+    private static int GetPlace(int pixel, Vector2Int corner, Vector2Int size)
     {
-        return (corner.y + pixel / PrisonerPhoto.PictureSize.x) * PixelBody.CanvasWidth + corner.x + pixel % PrisonerPhoto.PictureSize.x;
+        return (corner.y + pixel / size.x) * PixelBody.CanvasWidth + corner.x + pixel % size.x;
     }
 
     // To compare others with, from the front and from the side

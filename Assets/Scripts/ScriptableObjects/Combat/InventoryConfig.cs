@@ -41,6 +41,10 @@ public struct MagazineRules
     public ItemLookData floorLook;
     public LoosePieceData beltPiece;
     public ArenaPieceData icon; // On the sign
+
+    [Header("Sound")]
+    public SoundID dropSound; // Each time a full one hits the level
+    [Range(0.5f, 2f)] public float dropPitch; // So a heavy one can sound heavier with the same takes
 }
 
 /// <summary>
