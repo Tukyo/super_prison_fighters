@@ -45,6 +45,13 @@ public class ArenaPieceData : ScriptableObject
 
     void OnValidate() { material = null; }
 
+    // Unity forgets them when it compiles, but nothing else would ever remove them
+    void OnDisable()
+    {
+        DestroyImmediate(material);
+        DestroyImmediate(texture);
+    }
+
     // Shared by every copy of the piece
     public Material GetMaterial(Shader shader)
     {

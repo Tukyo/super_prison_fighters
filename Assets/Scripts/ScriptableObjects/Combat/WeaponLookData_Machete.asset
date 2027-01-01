@@ -87,6 +87,7 @@ MonoBehaviour:
   muzzleDistance: 21
   magazinePoint: {x: 24, y: 28}
   isLong: 0
+  heldShift: {x: 0, y: 0}
   frontHold: {x: 0, y: 0}
   backHold: {x: 0, y: 0}
   shotSound: -1
@@ -94,6 +95,7 @@ MonoBehaviour:
   emptySound: -1
   reloadStartSound: -1
   reloadEndSound: -1
+  reloadEndEarly: 0
   dropSound: 44
   dropPitch: 1.05
   shell: {fileID: 0}

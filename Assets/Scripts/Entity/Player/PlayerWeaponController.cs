@@ -48,6 +48,7 @@ public class PlayerWeaponController : MonoBehaviour
 
     private float flashTimer;
     private float slideTimer; // Waits for the slide to go back first
+    private float spinTurns;
     private WeaponState shownState; // To hear what changed
     private readonly PixelMesh handMagazine = new();
 
@@ -113,8 +114,14 @@ public class PlayerWeaponController : MonoBehaviour
         playerController.GetPixelBody().SetWeaponShape(data.look == null ? null : data.look.GetShape());
     }
 
-    // Before each tick, because it decides if he can hang on a ledge
-    public void CountHands() { playerController.SetHandsNeeded(playerController.GetMoveState().tool.phase != ToolPhase.None ? 2 : GetHeld().handsNeeded); }
+    // Before each tick, because it decides if he can hang on a ledge, and how fast he runs
+    public void CountHands()
+    {
+        WeaponData held = GetHeld();
+        PlayerMoveState state = playerController.GetMoveState();
+        playerController.SetHandsNeeded(state.tool.phase != ToolPhase.None ? 2 : held.handsNeeded);
+        playerController.SetWeaponSpeed(held.carriedSpeed);
+    }
 
     private WeaponData GetHeld() { return weaponRegistry.Get(playerController.GetMoveState().weapon.id); }
 
@@ -164,6 +171,9 @@ public class PlayerWeaponController : MonoBehaviour
 
     public float GetBulletFall() { return GetHeld().attack.fallShare * handling.matter.gravity; }
     public float GetBulletSpeed() { return GetHeld().attack.speed; } // Only with a gun in his hands
+    public bool IsReloadable() { return GetHeld().IsReloadable(); }
+    public bool IsAutomatic() { return GetHeld().fireMode == FireMode.Automatic; }
+    public int CountHandsNeeded(WeaponID id) { return weaponRegistry.Get(id).handsNeeded; }
     public WeaponHandlingConfig GetHandling() { return handling; }
     public bool IsGun() { return GetHeld().melee == null; }
     public bool HasWeapon() { return GetHeld().look != null; } // Anything but his fists
@@ -249,6 +259,7 @@ public class PlayerWeaponController : MonoBehaviour
         if (state.playerState == PlayerState.Dead || state.CountHands() < Mathf.Max(1, held.handsNeeded))
         {
             state.weapon.burstShotsLeft = 0;
+            state.weapon.spin = 0;
             state.weapon.isTriggerPending = false;
             state.weapon.isReloading = false;
         }
@@ -267,9 +278,19 @@ public class PlayerWeaponController : MonoBehaviour
             state.weapon.bullets = (byte)Mathf.Max(0, state.weapon.bullets - extraBullets);
             FeedNext(ref state.weapon);
             state.velocity -= input.aim * held.kick;
+            if (held.steadyPush > 0f) PushBack(ref state, -input.aim.x * held.steadyPush);
         }
 
         playerController.SetMoveState(state);
+    }
+
+    // Builds up over a few shots. Being hit harder than that stays as it is
+    private static void PushBack(ref PlayerMoveState state, float wanted)
+    {
+        const float perShot = 1.8f; // More than his feet stop between two shots
+
+        bool isPushedHarder = state.push * wanted > 0f && Mathf.Abs(state.push) > Mathf.Abs(wanted);
+        if (!isPushedHarder) state.push = Mathf.MoveTowards(state.push, wanted, perShot);
     }
 
     // Not with the last of it. By what the server says he has left, so a client knows it too
@@ -279,6 +300,7 @@ public class PlayerWeaponController : MonoBehaviour
     {
         state.fireTimer -= Time.fixedDeltaTime;
         if (input.isTriggerPressed && state.fireTimer <= handling.earlyPressTime) state.isTriggerPending = true;
+        if (held.spinUpTime > 0f && !UpdateSpin(ref state, input, held)) return false;
         if (!canFire) return false; // Comes right after the dash
 
         if (!state.isChambered && !CanShootBlood())
@@ -304,6 +326,17 @@ public class PlayerWeaponController : MonoBehaviour
         }
 
         return true;
+    }
+
+    // True at full speed, and only then it fires. Letting go slows it down just as fast
+    private static bool UpdateSpin(ref WeaponState state, PlayerInputState input, WeaponData held)
+    {
+        int needed = Mathf.RoundToInt(held.spinUpTime / Time.fixedDeltaTime);
+        bool isSpeedingUp = input.isTriggerHeld && state.isChambered;
+        state.spin = (byte)Mathf.Clamp(state.spin + (isSpeedingUp ? 1 : -1), 0, needed);
+        bool isReady = state.spin == needed || !state.isChambered;
+        if (!isReady) state.isTriggerPending = false;
+        return isReady;
     }
 
     #region RELOADING
@@ -347,7 +380,7 @@ public class PlayerWeaponController : MonoBehaviour
         }
 
         bool isFull = state.weapon.hasMagazine && state.weapon.bullets == held.magazine.size;
-        if (!input.isReloadPressed || isFull || state.inventory.Count(held.magazine.kind) == 0) return;
+        if (!input.isReloadPressed || isFull || !held.IsReloadable() || state.inventory.Count(held.magazine.kind) == 0) return;
 
         if (state.weapon.hasMagazine && networkController.IsServer) DropMagazine(held.magazine.GetLook(state.weapon.bullets));
         state.weapon.hasMagazine = false;
@@ -648,7 +681,8 @@ public class PlayerWeaponController : MonoBehaviour
     {
         PlayerPoseController pose = playerController.GetPoseController();
         Vector2 drawnShoulder = playerController.GetShownOffset() + pose.GetDrawnShoulder();
-        return drawnShoulder + pose.GetShownAim() * (look.muzzleDistance * PixelScale.UnitsPerPixel);
+        Vector2 shownAim = pose.GetShownAim();
+        return drawnShoulder + shownAim * (look.muzzleDistance * PixelScale.UnitsPerPixel);
     }
 
     public void UpdateLook()
@@ -695,13 +729,24 @@ public class PlayerWeaponController : MonoBehaviour
         slideTimer -= Time.deltaTime;
         bool isWaiting = slideTimer > weapon.look.slideTime;
         if (wasWaiting && !isWaiting && !playerController.IsDead()) SoundPump(weapon.look);
-        playerController.GetPixelBody().ChangeWeaponLook(weapon.look.GetStateDrawing(state, slideTimer > 0f && !isWaiting));
+        bool isOpen = slideTimer > 0f && !isWaiting;
+        if (weapon.spinUpTime > 0f) isOpen = IsTurned(state);
+        playerController.GetPixelBody().ChangeWeaponLook(weapon.look.GetStateDrawing(state, isOpen));
 
         PlayerPoseController pose = playerController.GetPoseController();
         pose.SetReload(state.isReloading ? 1f - state.reloadTimer / weapon.reloadTime : -1f);
         bool isInHand = pose.TryGetNewMagazine(out Vector2 place) && !playerController.IsDead();
         magazineMesh.GetComponent<MeshRenderer>().enabled = isInHand;
         if (isInHand) magazineMesh.transform.position = (Vector2)Vector2Int.RoundToInt(((Vector2)transform.position + playerController.GetShownOffset() + place) / PixelScale.UnitsPerPixel) * PixelScale.UnitsPerPixel;
+    }
+
+    // Spinning barrels switch between two drawings, faster the faster they turn
+    private bool IsTurned(WeaponState state)
+    {
+        const float fastest = 15f; // Times a second
+
+        spinTurns += state.spin * Time.fixedDeltaTime / weapon.spinUpTime * fastest * Time.deltaTime;
+        return Mathf.Repeat(spinTurns, 1f) > 0.5f;
     }
 
     private void DrawHandMagazine()

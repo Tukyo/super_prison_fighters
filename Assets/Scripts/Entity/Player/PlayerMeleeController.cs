@@ -48,6 +48,9 @@ public class PlayerMeleeController : MonoBehaviour
     private bool hasTouchedWall;
     private float shownFlinch;
     private int shownFlinchCount;
+    private float woundFlinch; // Seconds left of one from a bullet or a blade. Every machine shows its own
+    private float woundFlinchStrength;
+    private bool isWoundFromLeft;
     private float guardAmount;
     private float flyingAmount;
     private float flyingTime;
@@ -72,6 +75,7 @@ public class PlayerMeleeController : MonoBehaviour
         hasTouchedWall = false;
         shownFlinch = 0f;
         shownFlinchCount = 0;
+        woundFlinch = 0f;
         guardAmount = 0f;
         flyingAmount = 0f;
         flyingTime = 0f;
@@ -432,6 +436,19 @@ public class PlayerMeleeController : MonoBehaviour
         bool isNewFlinch = shownFlinchCount != state.flinch.count;
         shownFlinch = isNewFlinch ? state.flinch.timer : Mathf.Clamp(shownFlinch - Time.deltaTime, state.flinch.timer - tick, state.flinch.timer + tick);
         shownFlinchCount = state.flinch.count;
+        woundFlinch = Mathf.Max(0f, woundFlinch - Time.deltaTime);
+    }
+
+    // Only once he's halfway back from the last one, or an automatic gun would keep him shaking
+    public void FlinchFromWound(int size, bool isFromLeft)
+    {
+        float time = playerController.GetMovementConfig().flinchTime;
+        float strength = Mathf.Clamp01(size / (float)poseConfig.fullFlinchWound);
+        if (woundFlinch > time * 0.5f && strength <= woundFlinchStrength) return;
+
+        woundFlinch = time;
+        woundFlinchStrength = strength;
+        isWoundFromLeft = isFromLeft;
     }
 
     // Every machine makes it from what it shows. Someone who joins in the middle of one doesn't hear it
@@ -540,18 +557,28 @@ public class PlayerMeleeController : MonoBehaviour
         });
     }
 
-    // Only for show. It never stops him from doing anything
-    private void AddFlinch(PlayerMoveState state, Vector2 aim, PlayerPoseController poseController)
+    private float GetFlinchAmount(float timeLeft)
     {
         const float hitShare = 0.2f; // Of the time, until he's thrown back all the way
 
-        if (shownFlinch <= 0f) return;
+        if (timeLeft <= 0f) return 0f;
 
-        float passed = 1f - shownFlinch / playerController.GetMovementConfig().flinchTime;
-        float amount = passed < hitShare ? passed / hitShare : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hitShare, 1f, passed));
-        BodyPose pose = state.flinch.isFoldedOver ? poseConfig.foldOver : poseConfig.snapBack;
+        float passed = 1f - timeLeft / playerController.GetMovementConfig().flinchTime;
+        return passed < hitShare ? passed / hitShare : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hitShare, 1f, passed));
+    }
 
-        bool isFromBehind = state.flinch.isPushedRight == aim.x >= 0f;
+    // Only for show. It never stops him from doing anything
+    private void AddFlinch(PlayerMoveState state, Vector2 aim, PlayerPoseController poseController)
+    {
+        float blunt = GetFlinchAmount(shownFlinch);
+        float wounded = GetFlinchAmount(woundFlinch) * woundFlinchStrength;
+        float amount = Mathf.Max(blunt, wounded);
+        if (amount <= 0f) return;
+
+        bool isBlunt = blunt >= wounded;
+        BodyPose pose = isBlunt && state.flinch.isFoldedOver ? poseConfig.foldOver : poseConfig.snapBack;
+        bool isPushedRight = isBlunt ? state.flinch.isPushedRight : isWoundFromLeft;
+        bool isFromBehind = isPushedRight == aim.x >= 0f;
         if (isFromBehind)
         {
             pose.lean = -pose.lean;

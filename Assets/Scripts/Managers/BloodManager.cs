@@ -99,6 +99,7 @@ public class BloodManager : NetworkBehaviour
         public PixelBody body;
         public Vector2 center; // Pixels
         public Vector2 right;
+        public float reach;
     }
 
     // A pixel under the level that lets go of a drop now and then
@@ -303,7 +304,7 @@ public class BloodManager : NetworkBehaviour
         foreach (PixelBody body in PixelBody.All)
         {
             if (!body.IsVisible() || body.Owner == null || !body.Owner.IsSpawned) continue;
-            catchers.Add(new Catcher { body = body, center = body.transform.position / PixelScale.UnitsPerPixel, right = body.transform.right });
+            catchers.Add(new Catcher { body = body, center = body.transform.position / PixelScale.UnitsPerPixel, right = body.transform.right, reach = body.GetCatchReach() });
         }
 
         for (int i = drops.Count - 1; i >= 0; i--)
@@ -320,8 +321,6 @@ public class BloodManager : NetworkBehaviour
     // One tick further
     private bool TryHit(ref Drop drop, out LandingData landing)
     {
-        const float reach = 62f; // Nothing on a body is farther from its middle
-
         int startCheck = drop.ticks == 0 ? 0 : 1;
         drop.ticks++;
         drop.velocityY -= gravity;
@@ -331,7 +330,7 @@ public class BloodManager : NetworkBehaviour
         Vector2 from = new Vector2(drop.x, drop.y) / BloodStains.Steps;
         foreach (Catcher catcher in catchers)
         {
-            float farthest = reach + checks * 1.5f;
+            float farthest = catcher.reach + checks * 1.5f;
             if ((catcher.center - from).sqrMagnitude < farthest * farthest) nearby.Add(catcher);
         }
 

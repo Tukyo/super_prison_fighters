@@ -8,7 +8,7 @@
 | `- [ ]` `BLUESKY`         | Still considering      |
 
 > **Open** 11 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
-> **Bugs** 0 open · 4 fixed
+> **Bugs** 0 open · 6 fixed
 
 ## Projects
 
@@ -68,3 +68,5 @@
 - [x] What slid off an edge fell in slow motion, like slag after a ray
 - [x] Ground hit by two rays went dark and lit up again
 - [x] Playing online, someone could stop getting bodies, blood and healing until they left. See [Networking](IN_PROGRESS/Networking_TODO.md)
+- [x] Bots get stuck on a platform mantling forever. They walked off the edge toward someone below, and grabbed the ledge they had just left
+- [x] Bots without a weapon should try to get one, bots with a bad weapon should try to get a better one. See [Rounds](IN_PROGRESS/Rounds_TODO.md)

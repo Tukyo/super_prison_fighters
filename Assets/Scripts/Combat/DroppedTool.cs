@@ -30,6 +30,7 @@ public class DroppedTool : DroppedObject
     private PlayerNetworkController thrower; // Server only. Whoever touched it last
 
     private bool IsLit() { return item.fuse > 0f; }
+    public bool IsFreeFor(PlayerNetworkController player) { return !IsLit() && player.GetToolController().CanTake(item.id); } // Server only
     private WeaponData GetData() { return weapons.Get(item.id); }
 
     public override bool IsSmall() { return true; }

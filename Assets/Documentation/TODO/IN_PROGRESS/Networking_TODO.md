@@ -57,4 +57,6 @@ One message holds 64 KB at most, and anything bigger isn't sent at all. Five peo
 - [x] The host leaving takes everyone else back to their own cell
 - [ ] If the connection to Relay drops for a moment, the match ends. Seen once; there's no way back into it yet
 - [x] Checked with two players through Relay: a fight with every weapon, throws, drops and voices. Bodies, weapons, blood and matter the same on both, and nearly every sound heard on both
-- [ ] Players dropping out during a fight: only checked when they leave themselves
+- [x] Players dropping out during a fight, cut off by the host while cooking a grenade, while dead, and when a round ends: the match ends, the host is back in the cells, and the other one can join again and fight. What he was cooking falls down
+- [x] Checked with fake lag and 2% of all packets lost: sniper and minigun without a correction from firing, and bodies, blood and matter the same on both
+- [ ] The same with three or more players, where the match should go on

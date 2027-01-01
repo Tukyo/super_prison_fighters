@@ -37,6 +37,8 @@ const ItemPartID Stock = ItemPartID.Stock, ForeEnd = ItemPartID.Fore_End;
 Weapon("WeaponLookData_AK", Zone("METAL", metal, (Frame, 0)), Zone("WOOD", wood, (Stock, 1), (ForeEnd, 1)), Zone("MAG", metal, (Magazine, 0)), Zone("GRIP", grip, (Handle, 2)));
 Weapon("WeaponLookData_SMG", Zone("METAL", metal, (Frame, 0)), Zone("MAG", metal, (Magazine, 0)), Zone("GRIP", grip, (Handle, 2)));
 Weapon("WeaponLookData_Shotgun", Zone("METAL", metal, (Frame, 0)), Zone("STOCK", wood, (Stock, 1), (Stock, 2)), Zone("PUMP", wood, (ForeEnd, 1)));
+Weapon("WeaponLookData_Sniper", Zone("METAL", metal, (Frame, 0), (Slide, 0), (Magazine, 0)), Zone("WOOD", wood, (Stock, 1), (ForeEnd, 1)), Zone("SCOPE", metal, (ItemPartID.Scope, 0)), Zone("GRIP", grip, (Handle, 2)));
+Weapon("WeaponLookData_Minigun", Zone("METAL", metal, (Frame, 0), (Handle, 0)), Zone("BARRELS", metal, (Barrel, 0)), Zone("AMMO", small, (Magazine, 4)));
 // A camo turns into a few spots on something this small. Its belt version has the same zones, so the same paints
 foreach (string grenade in new[] { "WeaponLookData_Grenade", "ItemLookData_Grenade_Belt" }) Weapon(grenade, Zone("BODY", Swap(List("Hazard", "Gold"), "Green", "Purple"), (Frame, 0)), Zone("TOP", small, (Head, 1), (ItemPartID.Lever, 1)));
 AssetDatabase.SaveAssets(); return paints.Count + " paints";

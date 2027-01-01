@@ -63,6 +63,13 @@ public class PlayerToolController : MonoBehaviour
 
     private ToolData GetData(WeaponID id) { return weapons.Get(id).tool; }
 
+    // What he's throwing, or would throw next
+    public ToolData GetThrowable()
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        return GetData(state.tool.phase != ToolPhase.None ? state.tool.id : state.inventory.tool);
+    }
+
     #region INPUT
     public void ReadInput()
     {

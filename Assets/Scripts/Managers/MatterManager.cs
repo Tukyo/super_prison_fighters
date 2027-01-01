@@ -97,7 +97,7 @@ public class MatterManager : NetworkBehaviour
     private class Flight
     {
         public ClumpData clump;
-        public List<ClumpStep> path;
+        public ClumpStep[] path;
         public int[] cells; // Where it ends up
         public float bornAt;
         public List<ClumpImpact> impacts; // Null when it makes no sound
@@ -547,7 +547,7 @@ public class MatterManager : NetworkBehaviour
         cells.Clear();
         MaterialID material = MatterColors.GetMaterial(clump.colors[0]);
         List<ClumpImpact> impacts = config.materials.Get(material).sound != null ? new List<ClumpImpact>() : null;
-        List<ClumpStep> path = grid.Drop(clump, motions[(int)material], cells, impacts);
+        ClumpStep[] path = grid.Drop(clump, motions[(int)material], cells, impacts);
         foreach (int cell in cells) BloodManager.Instance.GetStains().Refresh(cell);
         float glowTime = clump.isHot ? config.glowTime * (0.7f + clump.seed / 255f * 0.6f) : 0f;
         flights.Add(new Flight { clump = clump, path = path, cells = cells.ToArray(), bornAt = bornAt, impacts = impacts, glowTime = glowTime });
@@ -653,7 +653,7 @@ public class MatterManager : NetworkBehaviour
             if (ticks < 0f) continue; // Hasn't come off yet
 
             Sound(flight, ticks);
-            if (ticks < flight.path.Count - 1)
+            if (ticks < flight.path.Length - 1)
             {
                 DrawFlight(flight, ticks);
                 continue;

@@ -183,7 +183,7 @@ So about 1 pick in 17 shows a Holofoil.
 - [ ] Snitch and Inside Man seen in a real match
 - [x] Buckshot multiplies the bullets of a gun now, so a shotgun fires 24 instead of 6. The user wants that
 - [x] Its bullets have 80% of the wound now, not 60%, or it did nothing for a shotgun. Measured, shots to kill from 2, 8 and 16 units: shotgun 1, 2.4 and 4 (without it 1.6, 3 and 6.6), pistol 3.6, 5.6 and 11 (without it 5.2, 6.6 and 9.8)
-- [ ] The shotgun's pellets go deeper since then, so Buckshot on a shotgun could be too strong now. Not measured again. Change the card then, not the gun
+- [x] Buckshot on a shotgun measured again with the deeper pellets, shots to kill from 2, 8 and 16 units: 1.0, 1.8 and 3.0, and without the card 1.2, 2.4 and 3.6. Not too strong
 - [x] Whoever is Not Guilty pulses when something goes through him
 - [x] Acid blood is green, in the four colors of SaltPeter's acid: flying, on the floor, on bodies and on loose bits
 - [ ] Snitch: maybe the marked one should pulse instead of having an arrow. The user looks at it first

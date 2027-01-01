@@ -85,7 +85,7 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
 - [x] What comes out is a shuffled pool with a set number of everything, not dice. When it's empty, the drops stop: there are always other ways to kill
 - [x] The timer stops between rounds, and each round has its own pool, see [Rounds](Rounds_TODO.md)
 - [x] AKs in the last pool
-- [ ] A special weapon in the last pool, once one exists
+- [x] A special weapon in the last pool: the minigun
 - [x] Magazines, the sign and the belt. `InventoryConfig` has how many he starts with and can carry, `PlayerSignConfig` how the sign looks
 - [x] Tools have a window on the sign, empty until there are any
 - [x] Checked: reloading takes one, does nothing without one, they stop at 5, and dying goes back to 2 and 2
@@ -154,9 +154,28 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - [x] In the hatches from round 3 on, with heavy magazines from round 4
   - [x] Played by the user: "all seems pretty good"
   - [ ] Sounds, see [Audio](Audio_TODO.md)
-- [ ] Sniper: very accurate and fast, straight across the map, slow between shots. Goes through people by itself, and each Piercing card adds one more
+- [x] Sniper: very accurate and fast, straight across the map, 1.4 seconds between shots, 5 bullets, heavy magazines (`Tools/Art/Weapons/sniper_assets.cs`)
+  - Goes through one person by itself (`pierces` on `AttackData`), and each Piercing card adds one more. The bolt goes back by itself after a shot
+  - [x] Measured, how many of 10 die from one shot to the chest / the head: 10 / 8 from 2 units, 8 / 9 from 8, 6 / 9 from 20. Never from one to the leg
+  - [x] Drawn bigger, because the user couldn't tell it from the shotgun: 31 by 8 pixels instead of 24 by 6, with a scope (made smaller after the user saw it) and a long bare barrel. It sticks out 29 pixels from his shoulder, the shotgun 21. `heldForward` on `WeaponLookData` holds a gun further out than the canvas allows
+  - [x] One in the hatches of round 5, on the shelf GUNS, and METAL, WOOD, SCOPE and GRIP can be painted
+  - [ ] Its icon on the sign is new and wasn't seen by the user yet
+  - [ ] Tested by the user
+  - [ ] Sounds. It's silent except for the empty click
 - [ ] RPG: quite accurate, slow, not much drop. Piercing does nothing for it. On his shoulder
-- [ ] Minigun: spins up, slows him down. At his hip
+- [x] Minigun, the first special weapon (`Tools/Art/Weapons/minigun_assets.cs`): 200 bullets, 25 a second, never reloads
+  - Its barrels speed up for 0.7 seconds while the trigger is held, and only then it fires. Letting go slows them down just as fast (`spinUpTime`)
+  - He runs at 80% of his speed with it (`carriedSpeed` on `WeaponData`)
+  - While it fires, and not while it winds up, it shoves him away from where he aims (`steadyPush`). It comes on top of his walking, so his feet can't cancel it. The user's idea, instead of being slow in every direction
+  - [x] Measured: 3.4 units a second walking into the shots, 7.8 away from them, 2.2 backward standing still, 5.6 when it isn't firing. Aiming up it does nothing. Through Relay with lag: no corrections
+  - He holds it at his hip, one hand on the grip and the other on the handle on top. `hangShift` on `WeaponLookData` is where a gun hangs and turns, from his shoulder
+  - [x] Drawn bigger after the user's note: 31 by 13 pixels instead of 24 by 9
+  - Special weapons can't be reloaded (`IsReloadable`), and the hatches don't give magazines because of them
+  - [x] Measured, shots and seconds to kill: 8 (0.3 s) from 2 units, 11 (0.4 s) from 8, 18 (0.7 s) from 16
+  - [x] One in the last hatch pool, with the red light, on the shelf BIG, and METAL, BARRELS and AMMO can be painted
+  - [ ] Its icon on the sign is new and wasn't seen by the user yet
+  - [ ] Tested by the user
+  - [ ] Sounds: spinning up, the shots, slowing down. It's silent
 - Special guns only have the ammo they come with
 - [x] Grenades, see above
 - [ ] Molotovs
@@ -174,7 +193,11 @@ One system for anything that explodes. `ExplosionManager.Explode` gets a kind, a
 - [x] Checked: nobody on top of a platform is hurt by one under it, and no matter or blood is lost
 - [x] Checked through Relay: matter, blood, bodies, weapons and scorch marks the same on both, also for someone who joins later
 - [x] Five people blown up at once were more than one message can hold, and all their matter was lost. It goes out in parts now
-- [ ] Five people at once take about 50 to 90 ms on the host, one frame
+- [x] Five people at once took 46 ms for the blast, and the worst frame around it 61 ms. Now it's 30 and about 38, in the editor. The first blast of a session still takes about 75
+  - What comes loose is found three times as fast, because every pixel's neighbors are remembered (`PixelBody.GetNeighbors`)
+  - A body goes to the graphics card once per frame, however often it was torn (`PixelBody.UploadChanges`)
+  - Loose matter works out its flights 2.5 times as fast. Compared with the old code over 3,600 clumps: the same to the pixel
+  - Building the pieces that come off is the most expensive part now, about 0.8 ms each
 - [x] Played by the user: "beyond perfect"
 - [x] A sound (`sound` on `ExplosionLookData_Grenade`)
 
@@ -197,7 +220,7 @@ One system for anything that explodes. `ExplosionManager.Explode` gets a kind, a
 - [x] Checked through Relay: both cook and throw at once, and the client blows himself up. The same on both, and no corrections from throwing
 - [x] Played by the user: "works perfectly"
 - [ ] Sounds: the pin and the throw (`ToolLookData_Grenade`), and hitting the floor (`dropSound` on `WeaponLookData_Grenade`)
-- [ ] Bots throw them
+- [x] Bots throw them, cooked so they go off right after they land. Checked: 8 of 15 went off next to someone, none next to the thrower
 - [ ] Molotov, with fire that spreads
 
 ## Weapons

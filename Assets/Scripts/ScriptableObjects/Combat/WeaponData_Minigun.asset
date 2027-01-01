@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1df342444c82cef4b9dcd5bdd6555fbf, type: 3}
+  m_Name: WeaponData_Minigun
+  m_EditorClassIdentifier: 
+  weaponClass: 3
+  icon: {fileID: 11400000, guid: 585818278f8747d4bb4366d552d89f14, type: 2}
+  melee: {fileID: 0}
+  tool: {fileID: 0}
+  attack: {fileID: 11400000, guid: a86225e0ac822cd48bcb388951f383b9, type: 2}
+  look: {fileID: 11400000, guid: f2585e3eb33d97243a07bfa225ce5762, type: 2}
+  magazine: {fileID: 11400000, guid: 6d3a580be9a791d4fa14f63228f386a3, type: 2}
+  thrown: {fileID: 11400000, guid: 30cb633352d98844397aba88dcd237f0, type: 2}
+  isSticking: 0
+  stickAngle: 120
+  thrownHandle: {fileID: 0}
+  handsNeeded: 2
+  fireMode: 0
+  fireInterval: 0.035
+  bulletsPerShot: 1
+  spread: 8
+  kick: 0.3
+  steadyPush: 2.5
+  spinUpTime: 0.7
+  carriedSpeed: 0.8
+  reloadTime: 1.7
+  burstCount: 3
+  burstInterval: 0.05

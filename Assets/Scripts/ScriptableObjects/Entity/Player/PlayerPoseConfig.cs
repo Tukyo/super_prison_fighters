@@ -184,7 +184,7 @@ public class PlayerPoseConfig : ScriptableObject
     [Header("Feel")]
     public float blendSpeed = 18f; // How fast one pose turns into the next; higher is faster
     [Range(0f, 1f)] public float footFollow = 0.5f; // How much the foot tilts with the shin
-    [Range(0f, 90f)] public float headInFrontAngle = 55f; // Aiming up more than this puts the arms behind the head
+    [Range(0f, 180f)] public float headInFrontAngle = 180f; // Aiming up more than this puts his arms and gun behind his head. 180 for never, because they are on the shoulder closest to you
 
     [Header("Fists Up")]
     public float guardTime = 0.8f; // Seconds after a punch
@@ -234,6 +234,7 @@ public class PlayerPoseConfig : ScriptableObject
 
     [Header("Getting Hit")]
     // From the front; from behind he leans the other way
+    public int fullFlinchWound = 9; // Pixels across. A bullet or blade that tears less throws him back less
     public BodyPose snapBack = new()
     {
         lean = -16f,

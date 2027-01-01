@@ -73,7 +73,7 @@ public class PlayerDummyController : NetworkBehaviour
     private static BotMap GetMap()
     {
         int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
-        if (map == null || mapScene != scene) map = new BotMap(LayerMask.GetMask("Ground"));
+        if (map == null || mapScene != scene) map = new BotMap(LayerMask.GetMask("Ground", "Wall"));
         mapScene = scene;
         return map;
     }

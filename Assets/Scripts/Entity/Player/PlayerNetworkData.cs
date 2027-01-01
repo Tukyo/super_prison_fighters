@@ -184,6 +184,7 @@ public struct WeaponState : INetworkSerializable
     public float fireTimer;
     public float burstTimer;
     public int burstShotsLeft;
+    public byte spin; // Ticks its barrels have been speeding up
     public bool isTriggerPending; // Kept until the shot goes off, so a press just before the weapon is ready still counts
     public int shotCount; // Also seeds each shot's spread, so every machine draws the same one
     public bool isLoaded; // Got its first bullets
@@ -222,6 +223,7 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref fireTimer);
         serializer.SerializeValue(ref burstTimer);
         serializer.SerializeValue(ref burstShotsLeft);
+        serializer.SerializeValue(ref spin);
         serializer.SerializeValue(ref isTriggerPending);
         serializer.SerializeValue(ref shotCount);
         serializer.SerializeValue(ref isLoaded);

@@ -141,7 +141,7 @@ MonoBehaviour:
   trailAngle: -8
   blendSpeed: 10
   footFollow: 0.5
-  headInFrontAngle: 55
+  headInFrontAngle: 180
   guardTime: 0.8
   guard:
     lean: 6

@@ -14,7 +14,9 @@ public enum WeaponID
     AK,
     SMG,
     Shotgun,
-    Grenade
+    Grenade,
+    Sniper,
+    Minigun
 }
 
 public enum WeaponClass
@@ -59,6 +61,13 @@ public class WeaponData : ScriptableObject
     public int bulletsPerShot = 1;
     public float spread = 2f; // Degrees, across the whole cone
     public float kick = 1.5f; // Speed the shooter is pushed back by
+    public float steadyPush; // Speed he is shoved back with for as long as it fires, whatever his feet do. For one that never stops
+
+    [Header("Spinning")]
+    public float spinUpTime; // Seconds of holding the trigger until the first shot. 0 for anything without spinning barrels
+
+    [Header("Weight")]
+    [Range(0.1f, 1f)] public float carriedSpeed = 1f; // How fast he still runs with it in his hands
 
     [Header("Reloading")]
     public float reloadTime = 1.2f; // Seconds
@@ -66,4 +75,6 @@ public class WeaponData : ScriptableObject
     [Header("Burst Only")]
     public int burstCount = 3;
     public float burstInterval = 0.05f;
+
+    public bool IsReloadable() { return weaponClass != WeaponClass.Special; } // Those only have what they come with
 }

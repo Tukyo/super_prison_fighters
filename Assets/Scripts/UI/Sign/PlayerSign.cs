@@ -121,7 +121,7 @@ public class PlayerSign : MonoBehaviour
     private void DrawMagazine(MagazineKind kind, Vector2Int place, PixelText text, WeaponData weapon, InventoryState carried)
     {
         int count = carried.Count(kind);
-        bool isUsable = count > 0 && weapon.melee == null && weapon.magazine.kind == kind;
+        bool isUsable = count > 0 && weapon.melee == null && weapon.IsReloadable() && weapon.magazine.kind == kind;
         canvas.Draw(inventory.Get(kind).icon, place.x, place.y, isUsable ? 1f : config.dimmed);
         text.SetText(count.ToString());
         text.SetColor(isUsable ? config.textColor : config.dimmedTextColor);

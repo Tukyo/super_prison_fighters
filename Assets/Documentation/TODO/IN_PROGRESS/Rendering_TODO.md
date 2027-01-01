@@ -24,6 +24,9 @@ Shapes are defined in world units. The low-res render turns them into pixels, so
 - [x] Final level look, approved as a drawing first
 - [x] Lighting: `Light_Include` lights players, matter, blood and the arena
 - [ ] Glow
+- [x] Measured, eight bots with the big guns and grenades, in the editor: 5.3 ms a frame, 1 in 100 over 13 ms, the worst 30 ms
+- [x] Every compile left the arena's textures and materials behind in the editor, over 26,000 of them. They clean up now (`ArenaPieceData`, `PixelFontData`). What's left from before goes away when Unity restarts
+- [ ] The same for the small meshes of `ArenaPiece`, `PixelText` and `PixelMesh`: about 4,000, and only in the editor too
 
 ## Font
 - [x] `PixelFontData_Main`: our own font, approved by the user. All 95 characters of a US keyboard; capitals are 10 pixels tall

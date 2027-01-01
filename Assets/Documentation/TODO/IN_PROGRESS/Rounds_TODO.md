@@ -55,7 +55,12 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 
 ## Later
 - [x] Upgrade cards, see [Cards](Cards_TODO.md). The break waits until everyone has picked
-- [ ] Bots that use every movement. They dash now: out of the way of swings, charges and shots, at someone, and out of the rays. Missing: slides, wall jumps, wall kicks and a second jump
+- [x] Bots that use every movement: dashes, slides, wall jumps, wall kicks, and a second jump with a card for it. They also get onto the top platform and the pillars
+- [x] Without a weapon they go anywhere for one, and with a bad one further the better the new one is (`detour` and `detourPerRank` on `BotConfig`). They skip empty guns and what they can't reach
+- [x] Every gun has its own distance, reach and bursts (`guns` on `BotConfig`), and they shoot at people on other floors
+- [x] A bot with an empty gun, or after a weapon that was just gone, threw an error every tick and did nothing
+- [x] Checked: 400 seconds of four bots, without a loop on a ledge or a bot that got stuck
+- [ ] The new bots tested by the user
 - [x] Sounds for materializing, the rays, and the gate with everything on its board
 - [ ] Sounds: your own flash, un-materializing, a round starting, winning it, sudden death, the match. See [Audio](Audio_TODO.md)
 - [ ] Fighting bots in the real game, without the editor (PVE). The bots themselves are there

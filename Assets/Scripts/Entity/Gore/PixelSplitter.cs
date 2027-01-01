@@ -11,7 +11,6 @@ public class PixelSplitter
 
     private readonly int[] labels = new int[PixelBody.TotalPixels];
     private readonly Queue<int> open = new();
-    private readonly List<int> neighbors = new();
 
     /// <summary>
     /// Every loose piece, as lists of pixel numbers. Empty when the body still holds together.
@@ -87,9 +86,7 @@ public class PixelSplitter
         while (open.Count > 0)
         {
             int pixel = open.Dequeue();
-            PixelBody.GetNeighbors(pixel, neighbors);
-
-            foreach (int neighbor in neighbors)
+            foreach (int neighbor in PixelBody.GetNeighbors(pixel))
             {
                 if (labels[neighbor] != 0 || !body.IsShown(neighbor)) continue;
 
@@ -120,9 +117,7 @@ public class PixelSplitter
 
         for (int i = 0; i < filled.Count; i++)
         {
-            PixelBody.GetNeighbors(filled[i], neighbors);
-
-            foreach (int neighbor in neighbors)
+            foreach (int neighbor in PixelBody.GetNeighbors(filled[i]))
             {
                 bool isPart = isBoneOnly ? body.IsBone(neighbor) : body.IsShown(neighbor);
                 if (labels[neighbor] != 0 || !isPart) continue;

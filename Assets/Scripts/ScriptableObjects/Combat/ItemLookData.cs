@@ -14,7 +14,8 @@ public enum ItemPartID
     Stock,
     Fore_End, // Where the front hand holds a long gun
     Lever, // Of a grenade
-    Light
+    Light,
+    Scope
 }
 
 public enum ItemPartShown

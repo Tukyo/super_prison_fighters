@@ -82,6 +82,7 @@ public readonly struct BodyJoint
 /// Puts a body together from its parts and draws it. The shader reads one canvas per segment, so a segment can turn without redrawing.
 /// </summary>
 [RequireComponent(typeof(MeshRenderer))]
+[DefaultExecutionOrder(1000)] // After everything that changes it
 public class PixelBody : MonoBehaviour
 {
     [Header("References")]
@@ -156,6 +157,11 @@ public class PixelBody : MonoBehaviour
     private bool isHeadgearOff;
     private readonly List<int> bodyPixels = new(); // The numbers of those that have something on them, without the weapon
     private MaterialPropertyBlock properties;
+    private static readonly int[][] knownNeighbors = new int[TotalPixels][];
+    private const float MostReach = 62f; // Pixels. Nothing on a body is farther from its middle
+    private bool hasWeaponShape;
+    private bool isCanvasOld; // Not on the graphics card yet
+    private bool areStainsOld;
     private readonly float[] order = new float[SegmentCount]; // Closest to you first, -1 for none
     private readonly float[] closeOrder = new float[SegmentCount];
     private readonly PixelPose pose = new();
@@ -931,6 +937,19 @@ public class PixelBody : MonoBehaviour
         Dress(look);
     }
 
+    /// <summary>
+    /// How far from its middle a drop can still hit it, as it's posed right now. Most pieces are small.
+    /// </summary>
+    public float GetCatchReach()
+    {
+        if (hasWeaponShape) return MostReach;
+
+        Rect bounds = FindBounds(pose, 1f);
+        float farX = Mathf.Max(Mathf.Abs(bounds.xMin), Mathf.Abs(bounds.xMax));
+        float farY = Mathf.Max(Mathf.Abs(bounds.yMin), Mathf.Abs(bounds.yMax));
+        return Mathf.Min(MostReach, new Vector2(farX, farY).magnitude + origin.magnitude);
+    }
+
     private static bool IsOnCanvas(Vector2Int cell) { return cell.x >= 0 && cell.x < CanvasWidth && cell.y >= 0 && cell.y < CanvasHeight; }
 
     #endregion
@@ -942,8 +961,7 @@ public class PixelBody : MonoBehaviour
     public bool TryCatch(Vector2 away, out int number)
     {
         number = 0;
-        const float reach = 62f;
-        if (away.sqrMagnitude > reach * reach) return false;
+        if (away.sqrMagnitude > MostReach * MostReach) return false;
 
         Vector2 spot = new((away.x + origin.x) * pose.facing, away.y + origin.y);
         if (hasCover && !IsCovered(spot)) return false;
@@ -990,6 +1008,23 @@ public class PixelBody : MonoBehaviour
 
     public void UploadStains()
     {
+        areStainsOld = true;
+        if (!Application.isPlaying) UploadChanges();
+    }
+
+    // Once before it's drawn, however often it was torn or stained in this frame
+    void LateUpdate() { UploadChanges(); }
+
+    private void UploadChanges()
+    {
+        if (isCanvasOld) SendCanvas();
+        if (areStainsOld) SendStains();
+        isCanvasOld = false;
+        areStainsOld = false;
+    }
+
+    private void SendStains()
+    {
         BloodConfig config = BloodManager.Instance.GetConfig();
         for (int i = 0; i < TotalPixels; i++) stainShares[i] = BloodAmount.GetShare(stains[i], config.bodyCapacity);
         for (int i = 0; i < SegmentCount; i++) stainCanvases.SetPixelData(stainShares, 0, i, i * CanvasPixels);
@@ -1008,6 +1043,7 @@ public class PixelBody : MonoBehaviour
     // Null for no weapon
     public void SetWeaponShape(ItemDrawing drawing)
     {
+        hasWeaponShape = drawing != null;
         for (int i = 0; i < CanvasPixels; i++) weaponShape[i] = drawing != null && drawing.pixels[i] != 0;
     }
 
@@ -1059,10 +1095,12 @@ public class PixelBody : MonoBehaviour
     private static int GetNumber(BodySegment segment, Vector2Int cell) { return (int)segment * CanvasPixels + cell.y * CanvasWidth + cell.x; }
     public List<int> GetBodyPixels() { return bodyPixels; }
 
-    // The eight around it, and the same nine across any joint it is near
-    public static void GetNeighbors(int number, List<int> neighbors)
+    // The eight around it, and the same nine across any joint it is near. Worked out once for each pixel, because it never changes
+    public static int[] GetNeighbors(int number) { return knownNeighbors[number] ??= FindNeighbors(number); }
+
+    private static int[] FindNeighbors(int number)
     {
-        neighbors.Clear();
+        List<int> neighbors = new();
         int segment = number / CanvasPixels;
         int x = number % CanvasPixels % CanvasWidth;
         int y = number % CanvasPixels / CanvasWidth;
@@ -1072,6 +1110,8 @@ public class PixelBody : MonoBehaviour
         {
             if (joint.TryGetOther((BodySegment)segment, out BodySegment other) && joint.IsNear(x, y)) AddAround((int)other, x, y, neighbors);
         }
+
+        return neighbors.ToArray();
     }
 
     private static void AddAround(int segment, int x, int y, List<int> neighbors)
@@ -1404,6 +1444,8 @@ public class PixelBody : MonoBehaviour
             if (hasAny) bodyPixels.Add(i);
             if (layers[0][i] == config.emberShade) emberNumber = i;
         }
+
+        foreach (int number in bodyPixels) GetNeighbors(number); // Now, and not in the middle of the first fight
     }
 
     // As if he had no wounds
@@ -1420,6 +1462,12 @@ public class PixelBody : MonoBehaviour
     private void Upload()
     {
         areAreasOld = true;
+        isCanvasOld = true;
+        if (!Application.isPlaying) UploadChanges();
+    }
+
+    private void SendCanvas()
+    {
         for (int i = 0; i < SegmentCount; i++) canvases.SetPixelData(shown, 0, i, i * CanvasPixels);
         canvases.Apply(false);
     }

@@ -175,7 +175,7 @@ public class HatchManager : NetworkBehaviour
     private void AddMagazineOf(WeaponID id)
     {
         WeaponData weapon = weapons.Get(id);
-        if (weapon.melee == null && weapon.magazine != null) usedMagazines.Add(weapon.magazine.kind);
+        if (weapon.melee == null && weapon.magazine != null && weapon.IsReloadable()) usedMagazines.Add(weapon.magazine.kind);
     }
 
     private void Deliver(int index)

@@ -85,7 +85,11 @@ public enum SoundID
     SMG_Shot,
     SMG_Reload_Start,
     SMG_Reload_End,
-    Explosion_Grenade
+    Explosion_Grenade,
+    Sniper_Shot,
+    Sniper_Bolt,
+    Sniper_Reload_Start,
+    Sniper_Reload_End
 }
 
 [CreateAssetMenu(fileName = "SoundRegistry", menuName = "Scriptable Objects/Audio/SoundRegistry")]

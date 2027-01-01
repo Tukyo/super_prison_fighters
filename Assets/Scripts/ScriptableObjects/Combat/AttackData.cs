@@ -16,6 +16,7 @@ public class AttackData : ScriptableObject
     public MaterialID material = MaterialID.Lead; // What flies. It decides how air slows it down and how it bounces
     [Range(0f, 1f)] public float fallShare = 1f; // Bullets fly in slow motion, or nobody could dodge them, so they fall in slow motion too. 0.15 curves like one at 180 units per second
     public float speed = 70f; // Units per second, when it leaves the gun. It hits harder when it's faster than this, and softer once it's slower
+    [Min(0)] public int pierces; // Bodies it goes through by itself. Each Piercing card adds one
     public LayerMask solidLayers; // What stops it; players are always checked
 
     [Header("Blunt Only")]

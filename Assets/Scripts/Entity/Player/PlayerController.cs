@@ -60,6 +60,7 @@ public class PlayerController : MonoBehaviour
     private Vector2 aim;
     private int wallSide; // -1 left, 1 right, 0 none
     private int handsNeeded; // By the weapon
+    private float weaponSpeed = 1f; // How fast he still runs with it
     private PrisonerLook look;
     private bool wasDead;
     private bool wasGlowing;
@@ -80,6 +81,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 GetAim() { return aim; }
     public void SetAim(Vector2 newAim) { aim = newAim; }
     public void SetHandsNeeded(int hands) { handsNeeded = hands; }
+    public void SetWeaponSpeed(float share) { weaponSpeed = share; }
     public PrisonerLook GetLook() { return look; }
     public void SetLosses(BodyLoss losses) { move.losses = losses; }
     private bool CanHang() { return move.CountHands() > handsNeeded; }
@@ -381,8 +383,8 @@ public class PlayerController : MonoBehaviour
         if (shown.playerState == PlayerState.Wall_Sliding) UpdateWallSide(shown.position); // Isn't sent, but the pose needs it
     }
 
-    private float GetSprintSpeed() { return cards.GetStat(StatID.Run_Speed, config.sprintSpeed) * GetRush(); }
-    private float GetJogSpeed() { return cards.GetStat(StatID.Run_Speed, config.jogSpeed) * GetRush(); }
+    private float GetSprintSpeed() { return cards.GetStat(StatID.Run_Speed, config.sprintSpeed) * GetRush() * weaponSpeed; }
+    private float GetJogSpeed() { return cards.GetStat(StatID.Run_Speed, config.jogSpeed) * GetRush() * weaponSpeed; }
     private float GetRush()
     {
         float rush = 1f + cards.GetStat(StatID.Adrenaline, 0f) * move.adrenaline / PlayerMoveState.AdrenalineSteps;

@@ -22,6 +22,8 @@ public class ArenaPiece : MonoBehaviour
     {
         if (Application.isPlaying) Destroy(mesh);
         else DestroyImmediate(mesh);
+
+        mesh = null; // It's only gone at the end of the frame, and the piece could be back before that
     }
 
 #if UNITY_EDITOR

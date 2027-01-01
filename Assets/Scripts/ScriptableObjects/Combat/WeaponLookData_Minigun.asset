@@ -1,0 +1,169 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54b4e77bac65e03478f8601b0b4ecb0e, type: 3}
+  m_Name: WeaponLookData_Minigun
+  m_EditorClassIdentifier: 
+  parts:
+  - id: 3
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 13
+      y: 29
+      width: 8
+      height: 3
+    pixels: 0d0d0d0d0d0d00000f0e0e0e0e0e11120f0e0e0e0e0e1213
+  - id: 2
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 22
+      y: 32
+      width: 12
+      height: 7
+    pixels: 000000000000000004020000020202020202020204020202010101010101010104020101030303030303030304020303010101010101010104020101040404040404040404020404000000000000000004020000
+  - id: 2
+    shown: 2
+    openShift: {x: 0, y: 0}
+    area:
+      x: 22
+      y: 33
+      width: 12
+      height: 5
+    pixels: 030303030303030300000303010101010101010100000101020202020202020200000202010101010101010100000101030303030303030300000303
+  - id: 0
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 4
+      y: 32
+      width: 18
+      height: 7
+    pixels: 000001010101010101010101010101020402000102020202020202020202020202020402010102030101020202020202020202020402010102030101020201020102010202020402010102030302020202020202020202020402000102020202020202020202020202020402000000010303030303030303030303020402
+  - id: 4
+    shown: 0
+    openShift: {x: 0, y: 0}
+    area:
+      x: 9
+      y: 29
+      width: 10
+      height: 13
+    pixels: 0b0a09000000000000000b0a09000000000000000b0a090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000300000000000000030003000000000000000300040404040404040404
+  colors:
+  - dark: {r: 0.16470589, g: 0.18039216, b: 0.21960784, a: 1}
+    mid: {r: 0.2784314, g: 0.3019608, b: 0.35686275, a: 1}
+    light: {r: 0.49803922, g: 0.53333336, b: 0.6, a: 1}
+    bright: {r: 0.6666667, g: 0.7058824, b: 0.76862746, a: 1}
+  - dark: {r: 0.2901961, g: 0.14117648, b: 0.07058824, a: 1}
+    mid: {r: 0.47843137, g: 0.23921569, b: 0.10980392, a: 1}
+    light: {r: 0.6509804, g: 0.3529412, b: 0.16470589, a: 1}
+    bright: {r: 0.78431374, g: 0.47843137, b: 0.26666668, a: 1}
+  - dark: {r: 0.101960786, g: 0.08235294, b: 0.07058824, a: 1}
+    mid: {r: 0.24705882, g: 0.20392157, b: 0.16862746, a: 1}
+    light: {r: 0.32941177, g: 0.27450982, b: 0.22352941, a: 1}
+    bright: {r: 0.43137255, g: 0.36078432, b: 0.2901961, a: 1}
+  - dark: {r: 0.11372549, g: 0.16862746, b: 0.08627451, a: 1}
+    mid: {r: 0.20784314, g: 0.3137255, b: 0.16470589, a: 1}
+    light: {r: 0.33333334, g: 0.47058824, b: 0.23529412, a: 1}
+    bright: {r: 0.5254902, g: 0.65882355, b: 0.36078432, a: 1}
+  - dark: {r: 0.43137255, g: 0.2784314, b: 0.08627451, a: 1}
+    mid: {r: 0.7529412, g: 0.5411765, b: 0.1882353, a: 1}
+    light: {r: 0.9490196, g: 0.78039217, b: 0.36078432, a: 1}
+    bright: {r: 1, g: 0.8784314, b: 0.5411765, a: 1}
+  zones:
+  - label: METAL
+    covers:
+    - part: 0
+      color: 0
+    - part: 4
+      color: 0
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 51ad9e5c7267f234bafa127a92083f9b, type: 2}
+    - {fileID: 11400000, guid: e433673700f492b4fa130011e4e019d6, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: BARRELS
+    covers:
+    - part: 2
+      color: 0
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 51ad9e5c7267f234bafa127a92083f9b, type: 2}
+    - {fileID: 11400000, guid: e433673700f492b4fa130011e4e019d6, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  - label: AMMO
+    covers:
+    - part: 3
+      color: 4
+    paints:
+    - {fileID: 11400000, guid: 4765dde8b2f20f647ac4353965e84d48, type: 2}
+    - {fileID: 11400000, guid: 2339c83a9d367fe43b77ab9d04cab8c0, type: 2}
+    - {fileID: 11400000, guid: 77bb7d10b8dc28f41858a5d34b050e0c, type: 2}
+    - {fileID: 11400000, guid: bf6d75b0c03f8334599ed219458043e4, type: 2}
+    - {fileID: 11400000, guid: 05bcd0e5796e7b949a4ccce967795726, type: 2}
+    - {fileID: 11400000, guid: 8e1c5c17fce66744eb22fa9ed4857ae0, type: 2}
+    - {fileID: 11400000, guid: 32bf828386144dd43871256411c1fb62, type: 2}
+  floorLook: {fileID: 0}
+  grip: {x: 17, y: 10}
+  restAngle: 40
+  runAngle: 40
+  isTrailing: 0
+  guardAngle: 70
+  secondGrip: 5
+  slideDelay: 0
+  slideTime: 0.07
+  muzzleDistance: 21
+  magazinePoint: {x: 22.5, y: 30}
+  isLong: 1
+  hangShift: {x: 4, y: -9}
+  frontHold: {x: 10.5, y: 30.5}
+  backHold: {x: 16.5, y: 41}
+  shotSound: -1
+  pumpSound: -1
+  emptySound: 3
+  reloadStartSound: -1
+  reloadEndSound: -1
+  reloadEndEarly: 0.38
+  dropSound: -1
+  dropPitch: 1
+  shell: {fileID: 11400000, guid: 1045f96ac2b1248439b6d0579fe6af9a, type: 2}
+  shellDistance: 3
+  shellSpeed:
+    Min: 5
+    Max: 12
+  shellTilt: 25
+  shellSpread: 35
+  recoilPush:
+    Min: 0
+    Max: 1
+  recoilRise:
+    Min: 0
+    Max: 1.5
+  recoilRecoverSpeed: 26
+  flashColor: {r: 1, g: 0.6, b: 0.15, a: 1}
+  flashLength:
+    Min: 8
+    Max: 13
+  flashHeight:
+    Min: 5
+    Max: 9
+  flashDuration: 0.05

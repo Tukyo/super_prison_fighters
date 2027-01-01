@@ -7200,10 +7200,10 @@ MonoBehaviour:
     weapons: 02000000040000000300000005000000060000000700000008000000
     isLying: 0
   - word: GUNS
-    weapons: 000000000a0000000b00000009000000
+    weapons: 000000000a0000000b000000090000000d000000
     isLying: 1
   - word: BIG
-    weapons: 
+    weapons: 0e000000
     isLying: 1
   - word: THROWN
     weapons: 0c000000
@@ -37596,7 +37596,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1987270247
 Transform:
   m_ObjectHideFlags: 0

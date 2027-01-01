@@ -41,6 +41,13 @@ public class PixelFontData : ScriptableObject
         material = null;
     }
 
+    // Unity forgets them when it compiles, but nothing else would ever remove them
+    void OnDisable()
+    {
+        DestroyImmediate(material);
+        DestroyImmediate(texture);
+    }
+
     public Letter GetLetter(char character)
     {
         if (lookup == null) BuildLookup();

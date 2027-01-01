@@ -126,6 +126,7 @@ public class PlayerDamageController : NetworkBehaviour
     private PlayerWeaponController weaponController; // Null when unarmed
     private PlayerToolController toolController; // The same
     private PlayerVoiceController voiceController;
+    private PlayerMeleeController meleeController;
     private Vector2 lastThrow;
     private BodyBlood blood; // Server only
     private float drunk; // Milliliters, not enough for a whole one yet
@@ -134,6 +135,7 @@ public class PlayerDamageController : NetworkBehaviour
     private float safeUntil; // After a second wind
     private float dodged; // Milliliters of damage in this round, with the Not Guilty card
     private int bonesTorn; // By the last hit
+    private sbyte hitSide; // The way the one right now pushes him. 0 when it isn't a hit
     private PlayerNetworkController lastAttacker;
     private readonly NetworkVariable<bool> isOnDeathRow = new(); // Dead, but fighting on
     private float rowEnds;
@@ -149,6 +151,7 @@ public class PlayerDamageController : NetworkBehaviour
         healthController = GetComponent<HealthController>();
         playerController = GetComponent<PlayerController>();
         voiceController = GetComponent<PlayerVoiceController>();
+        meleeController = GetComponent<PlayerMeleeController>();
         cards = GetComponent<PlayerCardController>();
         bool isUnarmed = TryGetComponent(out PlayerDummyController dummy) && !dummy.IsArmed();
         if (!isUnarmed) weaponController = GetComponent<PlayerWeaponController>();
@@ -221,7 +224,9 @@ public class PlayerDamageController : NetworkBehaviour
         bool isThick = cards.Count(CardID.Thick_Skin) > 0 && force.launch == Vector2.zero; // Sprint attacks still get through
         if (isThick) wound.depth = (byte)Mathf.Max(1, wound.depth - 1);
         bonesTorn = 0;
+        hitSide = (sbyte)(direction.x < 0f ? -1 : 1);
         bool isCutInHalf = Tear(wound, direction, direction, attack.pieceThrow, Vector2.zero, force.isEndless);
+        hitSide = 0;
         if (bonesTorn > 0 && force.attacker != null) Splinter(force.attacker, pose, segment, cell, direction);
         DieFromTear(isCutInHalf);
         return true;
@@ -458,8 +463,8 @@ public class PlayerDamageController : NetworkBehaviour
     private bool Tear(WoundData wound, Vector2 direction, Vector2 thrownWay, FloatRange thrown, Vector2 bounce, bool isEndless)
     {
         List<PiecePixel[]> loose = AddWound(wound, out TornPixels torn);
-        SendWoundRpc(wound);
-        voiceController.TakeWound(wound);
+        SendWoundRpc(wound, hitSide);
+        ShowWound(wound, hitSide);
         foreach (MatterPixel pixel in torn.pixels)
         {
             if (MatterColors.GetMaterial(pixel.color) == MaterialID.Bone) bonesTorn++;
@@ -599,7 +604,7 @@ public class PlayerDamageController : NetworkBehaviour
 
         WoundData wound = WoundData.CreateGraze(segment, cell);
         AddWound(wound, out TornPixels torn);
-        SendWoundRpc(wound);
+        SendWoundRpc(wound, 0);
         MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity, direction);
     }
 
@@ -690,10 +695,16 @@ public class PlayerDamageController : NetworkBehaviour
 
     // Everyone's body loses the same pixels; the pieces themselves come from the server
     [Rpc(SendTo.NotServer)]
-    private void SendWoundRpc(WoundData wound)
+    private void SendWoundRpc(WoundData wound, sbyte side)
     {
         AddWound(wound, out _);
+        ShowWound(wound, side);
+    }
+
+    private void ShowWound(WoundData wound, sbyte side)
+    {
         voiceController.TakeWound(wound);
+        if (side != 0 && wound.depth > 0) meleeController.FlinchFromWound(wound.size, side > 0);
     }
 
     [Rpc(SendTo.NotServer)]

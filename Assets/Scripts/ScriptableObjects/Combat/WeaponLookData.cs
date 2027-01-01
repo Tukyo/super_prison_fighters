@@ -20,6 +20,8 @@ public class WeaponLookData : ItemLookData
     public int muzzleDistance = 21; // Pixels from the shoulder
     public Vector2 magazinePoint = new(24f, 28f); // On the canvas, where a magazine goes in and falls out
     public bool isLong; // Held in two places, and not with both hands on the grip
+    public Vector2 hangShift; // Pixels from his shoulder to where it turns, for one he holds at his hip
+    public int heldForward; // Pixels he holds it further out than it's drawn, for one that's longer than the canvas allows
     public Vector2 frontHold; // On the canvas, only for a long one
     public Vector2 backHold;
 

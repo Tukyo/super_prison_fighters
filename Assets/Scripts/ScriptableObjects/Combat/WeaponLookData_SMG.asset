@@ -108,6 +108,7 @@ MonoBehaviour:
   muzzleDistance: 20
   magazinePoint: {x: 24, y: 28}
   isLong: 0
+  heldShift: {x: 0, y: 0}
   frontHold: {x: 0, y: 0}
   backHold: {x: 0, y: 0}
   shotSound: 78

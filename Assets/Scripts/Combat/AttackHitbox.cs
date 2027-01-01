@@ -74,7 +74,7 @@ public class AttackHitbox : MonoBehaviour
         wound = cards.GetStat(StatID.Bullet_Wound, 1f);
         speed = cards.GetStat(StatID.Bullet_Speed, attack.speed);
         bouncesLeft = Mathf.RoundToInt(cards.GetStat(StatID.Bullet_Bounces, 0f));
-        piercesLeft = Mathf.RoundToInt(cards.GetStat(StatID.Bullet_Pierces, 0f));
+        piercesLeft = Mathf.RoundToInt(cards.GetStat(StatID.Bullet_Pierces, attack.pierces));
         momentum = owner.GetPlayerController().GetMomentum();
         homing = cards.GetStat(StatID.Homing, 0f);
         shards = Mathf.RoundToInt(cards.GetStat(StatID.Shards, 0f));

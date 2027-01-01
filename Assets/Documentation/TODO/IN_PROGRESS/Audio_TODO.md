@@ -69,6 +69,8 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
   - [x] The shotgun tested by the user: "it is perfect first try"
   - [x] The AK and the SMG, made by the user: shots (8 each), magazine out (3 each) and in (4 and 3). The magazine goes in a bit early, so its clack comes when he can shoot again (`reloadEndEarly` on `WeaponLookData`)
   - [ ] Both tested by the user, with their volumes
+  - [x] The sniper, made by the user: shots (4), the bolt (4), magazine out (3) and in (4). The bolt closes on its last clack, 0.42 seconds in (`slideTime`)
+  - [ ] The sniper tested by the user, with its volumes
   - [ ] Long guns dropping
 - [x] The door of your cell, with the gate's sounds 1.4 times as fast. The door moves in time with their hits (`doorOpenTime` and `doorCloseTime` on `MenuConfig`)
 - [x] The prisoner in your cell: two steps when he walks, and a quiet body fall when he gets up and sits down (`MenuConfig`)

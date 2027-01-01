@@ -130,6 +130,8 @@ public class PlayerPoseController : MonoBehaviour
     private bool isLongGun;
     private Vector2 frontHold;
     private Vector2 backHold;
+    private Vector2 gunHang;
+    private int gunForward;
     private bool hasBackHand;
 
     private readonly List<PoseLayer> layers = new(); // Over everything else, for one frame
@@ -184,7 +186,7 @@ public class PlayerPoseController : MonoBehaviour
         drawnShoulder = shoulder * PixelScale.UnitsPerPixel;
     }
 
-    // Where the shoulder is drawn, in units from the body's centre
+    // Where the shoulder is drawn, or what his gun turns around, in units from the body's centre
     public Vector2 GetDrawnShoulder() { return drawnShoulder; }
 
     // Where the gun is drawn pointing, which recoil moves away from the real aim
@@ -200,8 +202,10 @@ public class PlayerPoseController : MonoBehaviour
     // Null for anything that isn't a gun
     public void SetGun(WeaponLookData gun)
     {
-        gunLength = gun == null ? 0 : gun.muzzleDistance;
+        gunForward = gun == null ? 0 : gun.heldForward;
+        gunLength = gun == null ? 0 : gun.muzzleDistance + gunForward;
         isLongGun = gun != null && gun.isLong;
+        gunHang = gun == null ? Vector2.zero : gun.hangShift;
         if (gun == null) return;
 
         magazinePoint = gun.magazinePoint - PixelBody.CanvasCenter;
@@ -647,8 +651,8 @@ public class PlayerPoseController : MonoBehaviour
         Vector2 armShift = chestShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * recoilPush);
 
         bool isHoldingGun = heldHands > 0;
-        gunPush = isHoldingGun ? Mathf.Min(MostGunPush, blocker.GetOverlap(shoulder + armShift, shownAimAngle, gunLength)) : 0f;
-        Vector2 gunShift = armShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * gunPush);
+        gunPush = isHoldingGun ? Mathf.Min(MostGunPush + gunForward, blocker.GetOverlap(shoulder + armShift + gunHang, shownAimAngle, gunLength)) : 0f;
+        Vector2 gunShift = armShift + gunHang + RoundToPixels(Turn(Vector2.right, shownAimAngle) * (gunForward - gunPush));
 
         UpdateReload(gunShift, chestShift);
 
@@ -762,7 +766,7 @@ public class PlayerPoseController : MonoBehaviour
         {
             Vector2 hold = upperArm == BodySegment.Upper_Arm_Front ? frontHold : backHold;
             Vector2 straightWrist = isLongGun ? hold - FistFromWrist : arm.wrist;
-            Vector2 pulledWrist = shoulder + Turn(straightWrist - shoulder, shownAimAngle) + armShift - RoundToPixels(Turn(Vector2.right, shownAimAngle) * gunPush);
+            Vector2 pulledWrist = shoulder + Turn(straightWrist - shoulder, shownAimAngle) + armShift + gunHang + RoundToPixels(Turn(Vector2.right, shownAimAngle) * (gunForward - gunPush));
             SolveArm(arm, start, pulledWrist, out upperTurn, out lowerTurn);
             handTurn = shownAimAngle - lowerTurn;
         }

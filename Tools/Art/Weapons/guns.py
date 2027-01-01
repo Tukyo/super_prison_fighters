@@ -40,21 +40,27 @@ GUNS = {
                 'bbbbbbmmddmdccccccdddd..',
                 'aabbbb.g...bbbbbb.......',
                 'aaa....g................'],
-    'Sniper': ['......kddmddk...........',
-               '.......l...l............',
-               '......hhhhhhhlllllllllll',
-               'cccccbmmmmhmmcccccc.....',
-               'bbbbbb.Gmm.bbbb.........',
-               'aaa...qg.lm.............'],
-    'Minigun': ['.....hhhhhh.............',
-                '.....h....h.............',
-                '..ddmmmmmmlhhhhhhhhhhhh.',
-                '.dmmmmmmmmlmlmlmlmlmlmlk',
-                'kdmmlmmmmmldddddddddddd.',
-                '.dmmmmmmmmlmlmlmlmlmlmlk',
-                '..ddmmmmmmldddddddddddd.',
-                '...NNNNYZ...............',
-                '...nnnnyY...............'],
+    'Sniper': ['........ll....lll..............',
+               '........mmllllmmm..............',
+               '..........mmmm..............hhh',
+               '.ccccccbhhhhhhhhhhlllllllllllll',
+               'cccccccbmmmhmmmmccccccc.....ddd',
+               'bbbbbbbbGGdh.lm.bbbbbb.........',
+               'aaabbb..Gg...lm................',
+               'aaa....qGg...lm................'],
+    'Minigun': ['.......hhhhhhhhh...............',
+                '.......l.......l...............',
+                '.......l.......l...............',
+                '....dlllllllllllmhm........hm..',
+                '..dmmmmmmmmmmmmmmhmhhhhhhhhhmhh',
+                '.kdmllmmmmmmmmmmmhmddddddddhmdd',
+                '.kdmlddmmdmdmdmmmhmllllllllhmll',
+                '.kdmlddmmmmmmmmmmhmddddddddhmdd',
+                '..dmmmmmmmmmmmmmmhmmmmmmmmmhmmm',
+                '...dddddddddddddmhm........hm..',
+                '......qGg.eNNNNNYZ.............',
+                '......qGg.eNNNNNyY.............',
+                '......qGg.nnnnnn...............'],
     'RPG': ['........d.........N.....',
             'kl......l.......nNEENn..',
             'kllhhbbbbhhhllllNEEeeeNk',
@@ -83,13 +89,16 @@ def art(name, paints=()):
 
 
 # For the game: where each gun lies on a body's canvas (its first column), the row that is the barrel, and which part a pixel belongs to
-STEEL, WOODS, GRIPS = 'kdmlh', 'abc', 'gGq'
-SHADES = dict(k=0, d=0, m=1, l=2, h=3, a=0, b=1, c=2, g=0, G=1, q=2)
+STEEL, WOODS, GRIPS, GREENS, BRASSES = 'kdmlh', 'abc', 'gGq', 'nNeE', 'yYZ'
+SHADES = dict(k=0, d=0, m=1, l=2, h=3, a=0, b=1, c=2, g=0, G=1, q=2, n=0, N=1, e=2, E=3, y=0, Y=1, Z=2)
 BUILT = {
     'AK': (10, 1, lambda x, y, c: 'Handle' if c in GRIPS else ('Stock' if x < 7 else 'Fore_End') if c in WOODS else 'Magazine' if y >= 4 else 'Frame'),
     'SMG': (18, 2, lambda x, y, c: 'Handle' if c in GRIPS else 'Magazine' if y >= 6 else 'Frame'),
     'Shotgun': (10, 1, lambda x, y, c: 'Stock' if c in GRIPS else ('Stock' if x < 7 else 'Fore_End') if c in WOODS else 'Frame'),
+    'Sniper': (2, 3, lambda x, y, c: 'Scope' if y < 2 or y == 2 and x < 20 else 'Handle' if c in GRIPS else ('Stock' if x < 9 else 'Fore_End') if c in WOODS else 'Slide' if x == 11 and y > 3 else 'Magazine' if y > 4 and 12 < x < 16 else 'Frame'),
+    'Minigun': (3, 6, lambda x, y, c: 'Handle' if y < 3 or c in GRIPS else 'Magazine' if y >= 10 else 'Barrel' if x > 18 else 'Frame'),
 }
+BEHIND = {'Sniper': {(11, 4): 'm'}}  # What shows once a part moved away
 
 
 def icons():
@@ -99,7 +108,14 @@ def icons():
     s.rect(12, 3, 5, 2, ST[0]).rect(0, 2, 1, 8, ST[0]).rect(0, 2, 3, 1, ST[1]).rect(10, 7, 5, 5, GRIP[1]).rect(11, 7, 1, 5, GRIP[2]).rect(14, 7, 1, 5, GRIP[0]).rect(11, 12, 3, 4, ST[2]).rect(11, 12, 1, 4, ST[3]).rect(15, 7, 3, 1, ST[1]).rect(17, 7, 1, 2, ST[1])
     g = Piece(44, 11); g.rect(13, 1, 31, 2, ST[3]).rect(13, 1, 31, 1, ST[4]).rect(13, 3, 29, 2, ST[2]).rect(13, 4, 29, 1, ST[1]).rect(11, 1, 11, 5, ST[2]).rect(11, 1, 11, 1, ST[4]).rect(14, 3, 5, 1, ST[0]).rect(42, 0, 1, 1, ST[3])
     g.rect(0, 4, 8, 5, WOOD[1]).rect(0, 4, 11, 1, WOOD[2]).rect(8, 4, 4, 3, WOOD[1]).rect(0, 8, 6, 2, WOOD[0]).rect(12, 6, 2, 3, WOOD[0]).rect(14, 6, 3, 1, ST[1]).rect(16, 6, 1, 2, ST[1]).rect(23, 4, 12, 4, WOOD[1]).rect(23, 4, 12, 1, WOOD[2]); [g.rect(x, 5, 1, 3, WOOD[0]) for x in (25, 28, 31, 34)]
-    return {'AK': ak().a, 'SMG': s.a, 'Shotgun': g.a}
+    n = Piece(46, 14); n.rect(24, 4, 22, 2, ST[3]).rect(24, 4, 22, 1, ST[4]).rect(12, 4, 13, 4, ST[2]).rect(12, 4, 13, 1, ST[4]).rect(12, 7, 13, 1, ST[1]).rect(44, 3, 2, 4, ST[2])
+    n.rect(10, 0, 14, 3, ST[1]).rect(10, 0, 14, 1, ST[3]).rect(9, 0, 2, 3, ST[0]).rect(23, 0, 2, 3, ST[0]).rect(13, 3, 2, 1, ST[2]).rect(20, 3, 2, 1, ST[2]).rect(18, 6, 4, 1, ST[4]).rect(21, 6, 1, 3, ST[3])
+    n.rect(0, 6, 12, 1, WOOD[2]).rect(0, 7, 12, 2, WOOD[1]).rect(0, 9, 8, 2, WOOD[1]).rect(0, 11, 6, 2, WOOD[0]).rect(23, 6, 14, 3, WOOD[1]).rect(23, 6, 14, 1, WOOD[2]).rect(23, 9, 9, 1, WOOD[0]).rect(13, 8, 3, 5, GRIP[1]).rect(13, 8, 1, 5, GRIP[2]).rect(17, 8, 4, 4, ST[2]).rect(17, 8, 1, 4, ST[3])
+    m = Piece(46, 17); GREEN, SHINE = (H('1d2b16'), H('35502a'), H('55783c')), (H('6e4716'), H('c08a30'), H('f2c75c'))
+    m.rect(9, 0, 12, 2, ST[3]).rect(9, 0, 12, 1, ST[4]).rect(9, 2, 2, 2, ST[2]).rect(19, 2, 2, 2, ST[2]).rect(2, 4, 18, 10, ST[2]).rect(4, 4, 15, 1, ST[4]).rect(4, 13, 15, 1, ST[1]).rect(1, 6, 1, 6, ST[1]).rect(0, 8, 2, 2, ST[0]).rect(7, 8, 3, 3, ST[3]).rect(7, 10, 3, 1, ST[1]).rect(20, 3, 2, 12, ST[3]).rect(21, 3, 1, 12, ST[1])
+    for y in (4, 8, 12): m.rect(22, y, 23, 2, ST[3]).rect(22, y, 23, 1, ST[4]).rect(22, y + 2, 21, 1, ST[1]).rect(45, y, 1, 2, ST[0])
+    m.rect(41, 3, 2, 12, ST[2]).rect(5, 14, 9, 3, GREEN[1]).rect(5, 14, 9, 1, GREEN[2]).rect(5, 16, 9, 1, GREEN[0]).rect(14, 14, 3, 3, SHINE[1]).rect(14, 14, 3, 1, SHINE[2]).rect(14, 16, 3, 1, SHINE[0])
+    return {'Minigun': m.a, 'Sniper': n.a, 'AK': ak().a, 'SMG': s.a, 'Shotgun': g.a}
 
 
 def export(path):
@@ -110,13 +126,19 @@ def export(path):
         for y, row in enumerate(rows):
             for x, letter in enumerate(row):
                 if letter == '.': continue
-                color = 0 if letter in STEEL else 1 if letter in WOODS else 2
+                color = next(i for i, kind in enumerate((STEEL, WOODS, GRIPS, GREENS, BRASSES)) if letter in kind)
                 parts.setdefault(find(x, y, letter), []).append((left + x, 35 + barrel - y, 1 + color * 4 + SHADES[letter]))
+                if (x, y) in BEHIND.get(name, {}): parts['Frame'].append((left + x, 35 + barrel - y, 1 + SHADES[BEHIND[name][x, y]]))
         for part, cells in parts.items():
             x0, y0 = min(c[0] for c in cells), min(c[1] for c in cells); w, h = max(c[0] for c in cells) - x0 + 1, max(c[1] for c in cells) - y0 + 1
             grid = np.zeros((h, w), np.uint8)
             for x, y, value in cells: grid[y - y0, x - x0] = value
             lines.append('|'.join(map(str, ('PART', name, part, x0, y0, w, h, grid.tobytes().hex()))))
+        if name == 'Minigun':  # The barrels half a turn later
+            swap = {4: 3, 3: 2, 2: 3}; cells = [(x, y, swap.get(v, v)) for x, y, v in parts['Barrel'] if 33 <= y <= 37 and x not in (30, 31)]; x0 = min(c[0] for c in cells); w = max(c[0] for c in cells) - x0 + 1
+            grid = np.zeros((5, w), np.uint8)
+            for x, y, v in cells: grid[y - 33, x - x0] = v
+            lines.append('|'.join(map(str, ('PART', name, 'Barrel_Open', x0, 33, w, 5, grid.tobytes().hex()))))
     for name, a in icons().items():
         flat = a[::-1].reshape(-1, 4); there = flat[:, 3] > 0; colors, index = np.unique(flat[there][:, :3], axis=0, return_inverse=True)
         pixels = np.zeros(len(flat), np.uint8); pixels[there] = index.reshape(-1) + 1

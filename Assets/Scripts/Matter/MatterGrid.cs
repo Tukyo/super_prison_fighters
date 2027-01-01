@@ -74,6 +74,7 @@ public class MatterGrid
     public const int Steps = 256; // Positions and speeds count in this many steps per pixel
 
     private const int MostTicks = 500;
+    private const int MostPixels = 256; // In one clump, as many places as its offsets can tell apart
 
     private readonly LevelPixels level;
     private readonly uint[] held; // The level's
@@ -90,6 +91,12 @@ public class MatterGrid
     private const int MostBuried = 32;
     private readonly List<Buried> buried = new();
     private int nextBuried;
+
+    // Of the clump that's flying right now
+    private readonly int[][] turnedX = { new int[MostPixels], new int[MostPixels], new int[MostPixels], new int[MostPixels] };
+    private readonly int[][] turnedY = { new int[MostPixels], new int[MostPixels], new int[MostPixels], new int[MostPixels] };
+    private readonly List<ClumpStep> path = new();
+    private int pixelCount;
 
     public static float ToSteps(float unitsPerSecond) { return unitsPerSecond * Time.fixedDeltaTime / PixelScale.UnitsPerPixel * Steps; }
     public uint Get(int cell) { return held[cell]; }
@@ -118,9 +125,10 @@ public class MatterGrid
     /// Follows a clump until it lies still and leaves it there. Returns where it was after each tick, the pixels it ended up in, and what
     /// it hit. Impacts can be null when nobody listens.
     /// </summary>
-    public List<ClumpStep> Drop(ClumpData clump, MatterMotion motion, List<int> cells, List<ClumpImpact> impacts)
+    public ClumpStep[] Drop(ClumpData clump, MatterMotion motion, List<int> cells, List<ClumpImpact> impacts)
     {
-        List<ClumpStep> path = new();
+        ReadShape(clump);
+        path.Clear();
         int x = clump.x;
         int y = clump.y;
         int turn = 0;
@@ -140,7 +148,7 @@ public class MatterGrid
             SlowByAir(airLimit, ref velocityX, ref velocityY);
 
             bool isTurning = motion.turnTicks > 0 && (tick + clump.seed) % motion.turnTicks == 0;
-            if (isTurning && restTicks == 0 && Fits(clump, x, y, turn + turnWay)) turn = (turn + turnWay) & 3;
+            if (isTurning && restTicks == 0 && Fits(x, y, turn + turnWay)) turn = (turn + turnWay) & 3;
 
             partX += velocityX;
             partY += velocityY;
@@ -151,26 +159,26 @@ public class MatterGrid
 
             int startX = velocityX;
             int startY = velocityY;
-            Move(clump, motion, turn, moveX, moveY, ref x, ref y, ref velocityX, ref velocityY, out bool isBlockedX, out bool isBlockedY);
+            Move(motion, turn, moveX, moveY, ref x, ref y, ref velocityX, ref velocityY, out bool isBlockedX, out bool isBlockedY);
             if (impacts != null && (isBlockedX || isBlockedY)) impacts.Add(DescribeImpact(clump, x, y, turn, tick, isBlockedX ? startX : 0, isBlockedY ? startY : 0));
 
             // Falling too slowly to reach the next pixel in one tick still counts as lying there
-            bool isLying = velocityY <= 0 && velocityY > -motion.gravity * 3 && !Fits(clump, x, y - 1, turn);
+            bool isLying = velocityY <= 0 && velocityY > -motion.gravity * 3 && !Fits(x, y - 1, turn);
             if (isLying) velocityY = 0;
             if (isLying) velocityX = velocityX * motion.slide / 256;
             restTicks = isLying && math.abs(velocityX) < Steps ? restTicks + 1 : 0;
             path.Add(new ClumpStep { x = (short)x, y = (short)y, turn = (byte)turn });
         }
 
-        Slump(clump, motion, turn, motion.flowReach, ref x, ref y, path);
+        Slump(clump, motion, turn, motion.flowReach, ref x, ref y);
         if (motion.isLyingDown)
         {
-            FallOver(clump, ref x, ref y, ref turn, path);
-            Slump(clump, motion, turn, GetWidth(clump, turn), ref x, ref y, path);
+            FallOver(clump, ref x, ref y, ref turn);
+            Slump(clump, motion, turn, GetWidth(clump, turn), ref x, ref y);
         }
 
         Lay(clump, x, y, turn, cells);
-        return path;
+        return path.ToArray();
     }
 
     // Twice as fast is slowed down four times as much, both ways alike. That's also what ends up holding it when it falls
@@ -184,7 +192,7 @@ public class MatterGrid
     }
 
     // One pixel at a time, so nothing is skipped
-    private void Move(ClumpData clump, MatterMotion motion, int turn, int moveX, int moveY, ref int x, ref int y, ref int velocityX, ref int velocityY, out bool isBlockedX, out bool isBlockedY)
+    private void Move(MatterMotion motion, int turn, int moveX, int moveY, ref int x, ref int y, ref int velocityX, ref int velocityY, out bool isBlockedX, out bool isBlockedY)
     {
         isBlockedX = false;
         isBlockedY = false;
@@ -197,13 +205,13 @@ public class MatterGrid
 
             if (stepX != 0 && !isBlockedX)
             {
-                if (Fits(clump, x + stepX, y, turn)) x += stepX;
+                if (Fits(x + stepX, y, turn)) x += stepX;
                 else isBlockedX = true;
             }
 
             if (stepY != 0 && !isBlockedY)
             {
-                if (Fits(clump, x, y + stepY, turn)) y += stepY;
+                if (Fits(x, y + stepY, turn)) y += stepY;
                 else isBlockedY = true;
             }
         }
@@ -242,7 +250,7 @@ public class MatterGrid
     }
 
     // Slides off anything steep, so matter makes heaps and not towers. Something wide has to slide farther to get off
-    private void Slump(ClumpData clump, MatterMotion motion, int turn, int reach, ref int x, ref int y, List<ClumpStep> path)
+    private void Slump(ClumpData clump, MatterMotion motion, int turn, int reach, ref int x, ref int y)
     {
         int airLimit = motion.GetAirLimit(clump);
         int side = (clump.seed & 2) == 0 ? 1 : -1;
@@ -251,18 +259,18 @@ public class MatterGrid
 
         while (true)
         {
-            if (Fits(clump, x, y - 1, turn))
+            if (Fits(x, y - 1, turn))
             {
                 int none = 0;
                 speed += motion.gravity;
                 SlowByAir(airLimit, ref none, ref speed);
                 speed = math.max(Steps, speed);
-                for (part += speed; part >= Steps && Fits(clump, x, y - 1, turn); part -= Steps) y--;
+                for (part += speed; part >= Steps && Fits(x, y - 1, turn); part -= Steps) y--;
             }
             else
             {
-                if (FindWayDown(clump, x, y, turn, side, reach, out int steps)) x += side * steps;
-                else if (FindWayDown(clump, x, y, turn, -side, reach, out steps)) x -= side * steps;
+                if (FindWayDown(x, y, turn, side, reach, out int steps)) x += side * steps;
+                else if (FindWayDown(x, y, turn, -side, reach, out steps)) x -= side * steps;
                 else return;
 
                 speed = Steps;
@@ -273,12 +281,12 @@ public class MatterGrid
         }
     }
 
-    private bool FindWayDown(ClumpData clump, int x, int y, int turn, int side, int reach, out int steps)
+    private bool FindWayDown(int x, int y, int turn, int side, int reach, out int steps)
     {
         for (steps = 1; steps <= reach; steps++)
         {
-            if (Fits(clump, x + side * steps, y - 1, turn)) return true;
-            if (!Fits(clump, x + side * steps, y, turn)) return false;
+            if (Fits(x + side * steps, y - 1, turn)) return true;
+            if (!Fits(x + side * steps, y, turn)) return false;
         }
 
         return false;
@@ -299,7 +307,7 @@ public class MatterGrid
     }
 
     // Onto its long side, if there's room next to it
-    private void FallOver(ClumpData clump, ref int x, ref int y, ref int turn, List<ClumpStep> path)
+    private void FallOver(ClumpData clump, ref int x, ref int y, ref int turn)
     {
         Vector2Int min = Vector2Int.zero;
         Vector2Int max = Vector2Int.zero;
@@ -318,7 +326,7 @@ public class MatterGrid
             int newTurn = (turn + (side == 0 ? way : way ^ 2)) & 3;
             for (int up = 0; up <= max.y - min.y; up++)
             {
-                if (!Fits(clump, x, y + up, newTurn)) continue;
+                if (!Fits(x, y + up, newTurn)) continue;
 
                 y += up;
                 turn = newTurn;
@@ -346,7 +354,7 @@ public class MatterGrid
                     if (!isAnyOpen) RememberDepth(startX, startY, radius);
 
                     isAnyOpen = true;
-                    if (!Fits(clump, x + across, y + up, 0)) continue;
+                    if (!Fits(x + across, y + up, 0)) continue;
 
                     x += across;
                     y += up;
@@ -378,16 +386,42 @@ public class MatterGrid
         nextBuried = (nextBuried + 1) % MostBuried;
     }
 
-    private bool Fits(ClumpData clump, int x, int y, int turn)
+    // Asked for more often than anything else, so it only looks at numbers that are ready
+    private bool Fits(int x, int y, int turn)
     {
-        for (int i = 0; i < clump.colors.Length; i++)
+        int[] offsetsX = turnedX[turn & 3];
+        int[] offsetsY = turnedY[turn & 3];
+        int startX = x - level.origin.x;
+        int startY = y - level.origin.y;
+        int width = level.width;
+        int height = level.height;
+        bool[] solid = level.solid;
+        for (int i = 0; i < pixelCount; i++)
         {
-            Vector2Int offset = clump.GetOffset(i, turn);
-            if (!level.TryGetCell(x + offset.x, y + offset.y, out int cell)) return false;
-            if (level.solid[cell] || held[cell] != 0) return false;
+            int cellX = startX + offsetsX[i];
+            int cellY = startY + offsetsY[i];
+            if (cellX < 0 || cellX >= width || cellY < 0 || cellY >= height) return false;
+
+            int cell = cellY * width + cellX;
+            if (solid[cell] || held[cell] != 0) return false;
         }
 
         return true;
+    }
+
+    // Where its pixels are, turned all four ways
+    private void ReadShape(ClumpData clump)
+    {
+        pixelCount = clump.colors.Length;
+        for (int turn = 0; turn < 4; turn++)
+        {
+            for (int i = 0; i < pixelCount; i++)
+            {
+                Vector2Int offset = clump.GetOffset(i, turn);
+                turnedX[turn][i] = offset.x;
+                turnedY[turn][i] = offset.y;
+            }
+        }
     }
 
     private void Lay(ClumpData clump, int x, int y, int turn, List<int> cells)

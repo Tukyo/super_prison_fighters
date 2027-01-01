@@ -32,5 +32,66 @@ MonoBehaviour:
   kickChance: 0.2
   sprintAttackChance: 0.55
   throwChance: 0.12
-  ranking: 090000000b000000080000000a00000007000000060000000000000005000000030000000200000004000000
+  ranking: 0e000000090000000d0000000b000000080000000a00000007000000060000000000000005000000030000000200000004000000
   detour: 9
+  detourPerRank: 3
+  patience: 6
+  guns:
+  - weapon: 0
+    distance:
+      Min: 3
+      Max: 9
+    reach: 30
+    burst:
+      Min: 0
+      Max: 0
+  - weapon: 10
+    distance:
+      Min: 2
+      Max: 5
+    reach: 9
+    burst:
+      Min: 0.3
+      Max: 0.7
+  - weapon: 9
+    distance:
+      Min: 4
+      Max: 10
+    reach: 30
+    burst:
+      Min: 0.3
+      Max: 0.6
+  - weapon: 11
+    distance:
+      Min: 1
+      Max: 2.5
+    reach: 4.5
+    burst:
+      Min: 0
+      Max: 0
+  - weapon: 13
+    distance:
+      Min: 8
+      Max: 18
+    reach: 40
+    burst:
+      Min: 0
+      Max: 0
+  - weapon: 14
+    distance:
+      Min: 3
+      Max: 10
+    reach: 20
+    burst:
+      Min: 1.5
+      Max: 3
+  grenadeChance: 0.5
+  grenadeDistance:
+    Min: 5
+    Max: 14
+  grenadeLeft:
+    Min: 0.05
+    Max: 0.4
+  grenadeMiss: 1.3
+  slideChance: 0.5
+  longestHang: 1

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Sniper_Shot
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: c5e8d32024937b847b40791af02c1316, type: 3}
+  - {fileID: 8300000, guid: 7fcf1dfda197a2142ab3bba40b5845be, type: 3}
+  - {fileID: 8300000, guid: 3dd94cd5f3029ab4998d70febdd48af5, type: 3}
+  - {fileID: 8300000, guid: e191312e0a8d9e448a5297e87e73ab79, type: 3}
+  category: 1
+  volume: 0.7
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

@@ -38,7 +38,7 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [x] Losing both legs: sits on what's left and drags himself, can't jump, can still shoot
 - [x] Checked: after 972 random hits nothing was ever left floating; through Relay every body and piece matched on both machines, also after deaths and joining late
 - [x] Tested by the user
-- [ ] A real crawl for when both legs are gone
+- [ ] A real crawl, already from the first lost leg (the user's idea, later): no jumping and no movement tricks, only crawling. Shooting still works, maybe also swinging a one-handed weapon
 
 ## Step 3: ragdolls and dropped gear
 - [x] `RagdollBones`: ten bones with joints at the neck, shoulders, elbows, hips and knees; hands and feet move with the bone before them
@@ -116,5 +116,6 @@ Bullets tear the actual pixels they hit: jumpsuit or skin, then muscle, then bon
 - [ ] Players kicking it around
 
 ## Later
-- [ ] Flinching when hit: punches, kicks and blunt weapons do it, bullets and blades don't yet
+- [x] Flinching when hit, also by bullets and blades. The bigger the wound, the more he's thrown back (`fullFlinchWound` on `PlayerPoseConfig`). Automatic guns don't keep him shaking. Only for show, and every machine does it by itself
+  - [ ] Flinching from bullets and blades tested by the user
 - [x] `OMIT` ~~Extra damage for the brain and heart~~ → bleeding in step 4 takes care of it
