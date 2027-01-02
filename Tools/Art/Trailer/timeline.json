@@ -1,0 +1,53 @@
+{
+  "fps": 50,
+  "bpm": 90,
+  "gain_db": 1,
+  "music": { "file": "Assets/Audio/Music/Main_Menu_Theme.wav", "from_shot": 2, "to_shot": 30, "from_beat": 0, "gain_db": -9, "fade_out": 0.03 },
+  "stamp": { "file": "Assets/Audio/UI/Plate/Plate_Click_00.wav", "gain_db": 0 },
+  "sounds": [
+    { "file": "Assets/Audio/Arena/Ambience/Ambience_Cell_Block_00.wav", "shot": 0, "at": 0.0, "seconds": 4.0, "gain_db": 3 }
+  ],
+  "shots": [
+    { "clip": "Menu_Cell_Wake", "from": 1.9, "seconds": 2.2, "fade_in": 0.3, "caption": "Prisons", "caption_from": 0.5 },
+    { "clip": "Menu_Cell_Wake", "from": 4.1, "seconds": 1.8, "caption": "Kill", "caption_from": 0.1 },
+
+    { "clip": "Gore_Shotgun_Close", "from": 0.8, "beats": 4 },
+    { "clip": "Gore_AK", "from": 0.9, "beats": 4, "caption": "Pixel", "caption_seconds": 1.9 },
+    { "clip": "Weapon_Katana_Sprint_Close", "from": 0.7, "beats": 2 },
+    { "clip": "Gore_Shotgun", "from": 0.2, "beats": 2 },
+
+    { "clip": "Arena_Hatch_Close", "from": 1.5, "beats": 4, "caption": "Wall", "caption_from": 0.25 },
+    { "clip": "Weapon_Minigun", "from": 0.6, "beats": 2, "show": [320, 360, 1280, 720] },
+    { "clip": "Weapon_RPG", "from": 0.75, "beats": 2, "show": [320, 360, 1280, 720] },
+
+    { "clip": "Arena_Gate_Cards", "from": 0.1, "beats": 3, "caption": "Card", "caption_from": 0.35 },
+    { "clip": "Arena_Gate_Cards", "from": 2.5, "beats": 3, "show": [320, 100, 1280, 720] },
+    { "clip": "Arena_Gate_Cards", "from": 6.05, "beats": 4, "show": [320, 100, 1280, 720] },
+    { "clip": "Arena_Gate_Cards", "from": 8.75, "beats": 2, "show": [320, 100, 1280, 720] },
+
+    { "clip": "Synergy_Cluster", "from": 0.35, "beats": 3, "show": [240, 360, 1280, 720], "caption": "Break", "caption_seconds": 1.6 },
+    { "clip": "Synergy_Swarm", "from": 0.35, "beats": 2, "show": [400, 180, 1280, 720] },
+    { "clip": "Synergy_Donut", "from": 1.0, "beats": 2, "show": [320, 360, 1280, 720] },
+    { "clip": "Synergy_Terminator", "from": 0.45, "beats": 3, "show": [320, 360, 1280, 720] },
+    { "clip": "Synergy_Blood_Rocket", "from": 0.3, "beats": 2, "show": [240, 360, 1280, 720] },
+    { "clip": "Synergy_Dragged_Ray", "from": 1.25, "beats": 2, "show": [400, 360, 1280, 720] },
+    { "clip": "Synergy_Acid_Gun", "from": 0.25, "beats": 2, "show": [320, 360, 1280, 720] },
+
+    { "clip": "Menu_Cell", "from": 0.2, "beats": 3, "still": true, "gain_db": -99, "caption": "Yours", "caption_from": 0.1 },
+    { "clip": "Menu_Look", "from": 0.9, "beats": 4, "gain_db": -6 },
+    { "clip": "Menu_Weapons", "from": 5.6, "beats": 3, "gain_db": -6 },
+    { "clip": "Menu_Cell", "from": 0.5, "beats": 3, "gain_db": -6 },
+    { "clip": "Menu_Cell", "from": 3.8, "beats": 3, "gain_db": -6 },
+
+    { "clip": "Arena_Brawl", "from": 3.3, "beats": 4, "caption": "Friends", "caption_seconds": 1.8 },
+    { "clip": "Arena_Brawl", "from": 9.4, "beats": 4, "caption": "Players", "caption_seconds": 2.0 },
+
+    { "clip": "Arena_Rays", "from": 0.35, "beats": 4, "show": [320, 360, 1280, 720] },
+    { "clip": "Weapon_Katana_Sprint", "from": 1.0, "beats": 2, "show": [320, 360, 1280, 720] },
+    { "clip": "Synergy_Cluster", "from": 1.5, "beats": 1, "show": [240, 360, 1280, 720] },
+    { "clip": "Weapon_RPG", "from": 1.1, "beats": 1, "show": [320, 360, 1280, 720] },
+
+    { "clip": "Menu_Title_To_Cell", "from": 0.93, "seconds": 2.2, "tail": 0.0 },
+    { "clip": "Menu_Title_To_Cell", "from": 3.13, "seconds": 2.6, "caption": "Wishlist", "caption_from": 0.0, "fade_out": 0.5 }
+  ]
+}

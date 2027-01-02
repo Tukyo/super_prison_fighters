@@ -1,0 +1,5 @@
+ yield return new WaitForSeconds(.5f); Press("Customize"); yield return new WaitForSeconds(2f); Press("Card_Look"); yield return new WaitForSeconds(2f);
+ var pm = ProfileManager.Instance; var own = (HashSet<string>)typeof(ProfileManager).GetField("bought", F).GetValue(pm); foreach (LookSlot s in Enum.GetValues(typeof(LookSlot))) for (int n = 1; n < 40; n++) own.Add(s + "_" + n); Random.InitState(11);
+ yield return Clip("Menu_Look", 130, i => { if (i >= 8 && i < 110 && (i - 8) % 11 == 0) Press("Random"); });
+ Press("Head"); yield return new WaitForSeconds(1.2f); foreach (LookSlot s in Enum.GetValues(typeof(LookSlot))) own.RemoveWhere(k => k.StartsWith(s + "_")); Press("Tab_1"); Press("Tab_0"); Note(List());
+ yield return Clip("Menu_Look_Head", 110, i => { if (i % 7 != 3) return; int k = i / 7; if (k < 3) Point("Photo_" + k); else if (k == 3) Press("Paint_2"); else if (k == 4) Press("Tab_2"); else if (k < 8) Point("Photo_" + (k - 5)); else if (k == 8) Press("Tab_3"); else if (k < 12) Point("Photo_" + (k - 9)); else if (k == 12) Press("Tab_4"); else if (k < 16) Point("Photo_" + (k - 13)); });
