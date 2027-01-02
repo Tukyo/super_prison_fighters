@@ -29,7 +29,7 @@ public class Rocket : DroppedObject
     private Vector2 heardPlace;
     private float age; // On every machine
     private byte bloodSize; // Pixels from its middle to its edge. 0 when it's a real one
-    private bool isAcid;
+    private BloodKind kind;
     private BloodBlob blob;
 
     // Server only
@@ -88,7 +88,7 @@ public class Rocket : DroppedObject
         bleeder = owner;
         blood = owner.GetCardController().GetSynergies().bloodRocket;
         bloodSize = (byte)blood.size;
-        isAcid = BloodManager.IsAcid(bleeder);
+        kind = BloodManager.GetKind(bleeder);
     }
 
     private bool IsBlood() { return bloodSize > 0; }
@@ -114,7 +114,7 @@ public class Rocket : DroppedObject
         serializer.SerializeValue(ref paint);
         serializer.SerializeValue(ref age);
         serializer.SerializeValue(ref bloodSize);
-        serializer.SerializeValue(ref isAcid);
+        serializer.SerializeValue(ref kind);
     }
 
     public override void OnNetworkSpawn()
@@ -134,7 +134,7 @@ public class Rocket : DroppedObject
         if (IsBlood())
         {
             pixelBody.SetVisible(false);
-            blob = new BloodBlob { radius = bloodSize, isAcid = isAcid, place = transform.position, way = GetWay() };
+            blob = new BloodBlob { radius = bloodSize, kind = kind, place = transform.position, way = GetWay() };
             BloodManager.Instance.AddBlob(blob);
             bloodSound = AudioManager.Instance.StartSilentLoop(data.bloodSound);
             return;
@@ -299,7 +299,7 @@ public class Rocket : DroppedObject
         part.bleeder = bleeder;
         part.blood = blood;
         part.bloodSize = (byte)(bloodSize * 2 / 3);
-        part.isAcid = isAcid;
+        part.kind = kind;
         part.direction = way;
         part.speed = speed;
         part.age = age;

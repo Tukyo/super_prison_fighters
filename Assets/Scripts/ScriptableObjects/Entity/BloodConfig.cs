@@ -67,6 +67,7 @@ public class BloodConfig : ScriptableObject
     public Color darkColor = new(0.36f, 0.03f, 0.06f);
     public Color brightColor = new(0.62f, 0.06f, 0.09f);
     public Color[] acidColors = { new Color32(38, 179, 26, 255), new Color32(51, 199, 38, 255), new Color32(64, 217, 51, 255), new Color32(77, 230, 64, 255) }; // The four of SaltPeter's acid, from dark to bright
+    public Color[] poisonColors = { new Color32(74, 20, 110, 255), new Color32(108, 32, 158, 255), new Color32(146, 52, 204, 255), new Color32(186, 84, 238, 255) }; // Of someone with the plague
     [Range(0f, 1f)] public float thinStain = 0.5f; // How strong the color is in a pixel that holds almost nothing
 
     // What a pixel takes of the blood pushing into it. After the last step it takes everything

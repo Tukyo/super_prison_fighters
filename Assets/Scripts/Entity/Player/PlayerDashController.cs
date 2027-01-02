@@ -25,6 +25,7 @@ public class PlayerDashController : MonoBehaviour
     private Vector2 lastImage; // Where, in pixels
     private float amount;
     private bool wasDashing;
+    private bool isLeavingDouble; // Instead of a trail, in this dash
     private bool wasLunging;
     private float side = 1f; // Where the last one went
 
@@ -68,13 +69,15 @@ public class PlayerDashController : MonoBehaviour
         side = Mathf.Sign(state.dashExitSpeed);
         lastImage = GetPlace();
         bloodFallsAt = Time.time + cards.GetConfig().leaky.hangTime * cards.Count(CardID.Leaky);
-        if (IsLeaky()) LeaveBlood();
+        bool canDouble = cards.GetSynergyCount(SynergyID.Body_Double) > 0;
+        isLeavingDouble = canDouble && BloodManager.Instance.GetHanging().TryAddDouble(pixelBody, cards.GetComponent<PlayerNetworkController>());
+        if (IsLeaky() && !isLeavingDouble) LeaveBlood();
         trail.Kick(GetFeet(), -side, state.IsGrounded() ? burstDust : burstDust / 2, dustSpeed);
     }
 
     private void LeaveBehind(PlayerMoveState state)
     {
-        bool hasLeft = IsLeaky() ? TryLeaveBlood() : TryLeaveImage();
+        bool hasLeft = IsLeaky() && !isLeavingDouble ? TryLeaveBlood() : TryLeaveImage();
         if (hasLeft && state.IsGrounded()) trail.Kick(GetFeet(), -side, 3, dustSpeed * 0.5f);
     }
 

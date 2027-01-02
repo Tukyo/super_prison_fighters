@@ -169,6 +169,9 @@ public class PlayerDamageController : NetworkBehaviour
     private PlayerNetworkController lastAttacker;
     private readonly NetworkVariable<bool> isOnDeathRow = new(); // Dead, but fighting on
     private float rowEnds;
+    private readonly NetworkVariable<ulong> plague = new(); // Whoever's plague he has, 0 for nobody's. Everyone sees it in his blood
+    private float nextCough;
+    private int poison; // Pixels of someone's poisoned blood on him, not enough yet
     private bool isSkeleton; // Server only. Fights on without his flesh
     private float boneHealth; // 1 for a whole metal one
     private Vector2 skewerWay; // Only during the hit
@@ -276,6 +279,7 @@ public class PlayerDamageController : NetworkBehaviour
             return true;
         }
 
+        CatchPlague(force.attacker);
         WoundData wound = WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force);
         bool isThick = cards.Count(CardID.Thick_Skin) > 0 && force.launch == Vector2.zero; // Sprint attacks still get through
         if (isThick) wound.depth = (byte)Mathf.Max(1, wound.depth - 1);
@@ -329,6 +333,7 @@ public class PlayerDamageController : NetworkBehaviour
             return;
         }
 
+        CatchPlague(owner);
         playerController.BreakCharge();
         lastThrow = blast.push / config.deathThrow;
         bool isEndless = owner != null && owner.GetCardController().Count(CardID.Blood_Moon) > 0;
@@ -544,8 +549,9 @@ public class PlayerDamageController : NetworkBehaviour
         if (copies == 0) return;
 
         int count = Mathf.Min(Mathf.CeilToInt(bonesTorn / 3f), cards.GetConfig().splinters.most);
+        if (attacker.GetCardController().GetSynergyCount(SynergyID.Bone_Swarm) > 0) count = Mathf.CeilToInt(count * cards.GetSynergies().boneSwarm.more);
         Vector2 place = (Vector2)pixelBody.transform.position + PixelBody.GetDrawnPoint(segment, cell + new Vector2(0.5f, 0.5f), pose);
-        SpreadBonesRpc(attacker.NetworkObjectId, place, way, 25f, count, copies);
+        SpreadBonesRpc(attacker.NetworkObjectId, place, way, 25f, count, copies, 0);
     }
 
     // Server only. His bones tear out of him, for whoever that kills
@@ -562,18 +568,22 @@ public class PlayerDamageController : NetworkBehaviour
             Tear(WoundData.CreateHole(hit, nearest, config.crashSize.Min, config.crashDepth), way, way, new FloatRange(4f, 10f), way * 8f, false);
         }
 
-        SpreadBonesRpc(owner.NetworkObjectId, pixelBody.transform.position, Vector2.up, 180f, cardConfig.boneBomb.bones * copies, 1f);
+        float count = cardConfig.boneBomb.bones * copies;
+        ChainReactionSettings chain = cards.GetSynergies().chainReaction;
+        bool isChain = owner.GetCardController().GetSynergyCount(SynergyID.Chain_Reaction) > 0;
+        if (isChain) SpreadBonesRpc(owner.NetworkObjectId, pixelBody.transform.position, Vector2.up, 180f, Mathf.RoundToInt(count * chain.more), chain.power, chain.pierces);
+        else SpreadBonesRpc(owner.NetworkObjectId, pixelBody.transform.position, Vector2.up, 180f, Mathf.RoundToInt(count), 1f, 0);
     }
 
     // Everyone sees them, but only the server's hurt
     [Rpc(SendTo.ClientsAndHost)]
-    private void SpreadBonesRpc(ulong ownerNumber, Vector2 place, Vector2 way, float spread, int count, float power)
+    private void SpreadBonesRpc(ulong ownerNumber, Vector2 place, Vector2 way, float spread, int count, float power, int pierces)
     {
         PlayerNetworkController owner = PlayerNetworkController.All.Find(player => player.NetworkObjectId == ownerNumber);
         if (owner == null) return;
 
         CardConfig cardConfig = cards.GetConfig();
-        cardConfig.boneShards.prefab.SpreadBones(cardConfig.boneShards.attack, owner, place, way, spread, count, power, GetComponent<PlayerNetworkController>());
+        cardConfig.boneShards.prefab.SpreadBones(cardConfig.boneShards.attack, owner, place, way, spread, count, power, pierces, GetComponent<PlayerNetworkController>());
     }
 
     // Server only. Someone else's blood, or flesh
@@ -585,6 +595,51 @@ public class PlayerDamageController : NetworkBehaviour
         int whole = Mathf.FloorToInt(drunk);
         drunk -= whole;
         blood.Gain(whole);
+        UpdateHealth();
+    }
+
+    public bool HasPlague() { return plague.Value != 0; }
+    public ulong GetPlagueOwner() { return plague.Value; }
+
+    // Server only. Poisoned blood landed on him. It never hurts the one it belongs to
+    public void TouchPlague(ulong from, int pixels)
+    {
+        if (from == 0 || from == NetworkObjectId || HasPlague() || isSkeleton || healthController.IsDead() || IsSafe()) return;
+
+        PlayerNetworkController owner = PlayerNetworkController.All.Find(player => player.NetworkObjectId == from);
+        if (owner == null) return;
+
+        PlagueSettings settings = owner.GetCardController().GetSynergies().plague;
+        poison += pixels;
+        if (poison < settings.drops) return;
+
+        CatchPlague(owner);
+        Vector2Int spot = new(Random.Range(0, PixelBody.CanvasWidth), Random.Range(0, PixelBody.CanvasHeight));
+        if (!pixelBody.TryFindNearest(BodySegment.Torso, spot, out BodySegment hit, out Vector2Int cell)) return;
+
+        lastThrow = Vector2.zero;
+        DieFromTear(Tear(WoundData.CreateHole(hit, cell, settings.holeSize, settings.holeDepth), Vector2.down, Vector2.up, new FloatRange(0.5f, 1.5f), Vector2.zero, true));
+    }
+
+    private void CatchPlague(PlayerNetworkController owner)
+    {
+        bool isCatching = owner != null && owner.gameObject != gameObject && owner.GetCardController().GetSynergyCount(SynergyID.Plague) > 0;
+        if (!isCatching || HasPlague()) return;
+
+        plague.Value = owner.NetworkObjectId;
+        lastAttacker = owner;
+        nextCough = Time.time + owner.GetCardController().GetSynergies().plague.coughTime.GetRandom();
+    }
+
+    // Server only. His blood out of his mouth, at whoever is in front of him
+    private void Cough()
+    {
+        if (!HasPlague() || isSkeleton || Time.time < nextCough) return;
+
+        PlagueSettings settings = cards.GetSynergies().plague;
+        nextCough = Time.time + settings.coughTime.GetRandom();
+        PixelPose pose = pixelBody.GetPose();
+        blood.Spit(pixelBody, pose, BodySegment.Head, Mouth, new Vector2(pose.facing, 0.35f), settings.coughVolume, pixelBody.transform.position, playerController.GetMoveState().velocity);
         UpdateHealth();
     }
 
@@ -838,6 +893,7 @@ public class PlayerDamageController : NetworkBehaviour
         }
 
         if (IsSpawned && IsServer && !healthController.IsDead()) CloseWounds();
+        if (IsSpawned && IsServer && !healthController.IsDead() && !playerController.IsHeld()) Cough();
         if (!IsSpawned || !IsServer || healthController.IsDead() || playerController.GetMoveState().IsLeaving() || !blood.IsBleeding()) return;
 
         lastThrow = Vector2.zero; // Bleeding out just drops him
@@ -960,6 +1016,8 @@ public class PlayerDamageController : NetworkBehaviour
         lastAttacker = null;
         safeUntil = 0f;
         acid = 0;
+        poison = 0;
+        plague.Value = 0;
         ClearWounds();
         FillBlood();
         UpdateLosses();

@@ -8,7 +8,7 @@ public class BloodBlob
     public Vector2 place; // Units
     public Vector2 way = Vector2.right; // It's stretched along that
     public float radius; // Pixels. 0 hides it
-    public bool isAcid;
+    public BloodKind kind;
 
     // Blood running into it, while it grows
     public Vector2 source;
@@ -87,5 +87,5 @@ public class BloodBlob
     // The same number for the same drop, from 0 to 1
     private static float Spread(int drop, int kind) { return Mathf.Repeat(Mathf.Sin(drop * 12.99f + kind * 78.23f) * 4375.85f, 1f); }
 
-    private void AddPixel(PixelMesh mesh, Vector2Int pixel, float shade) { mesh.AddBlock(pixel, Vector2Int.one, default, BloodManager.GetShade(shade, isAcid)); }
+    private void AddPixel(PixelMesh mesh, Vector2Int pixel, float shade) { mesh.AddBlock(pixel, Vector2Int.one, default, BloodManager.GetShade(shade, kind)); }
 }

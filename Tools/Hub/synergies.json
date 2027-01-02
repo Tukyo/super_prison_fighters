@@ -42,6 +42,18 @@
   "text": "Each shot is a ring that flies out and comes back"
  },
  {
+  "number": "12",
+  "name": "Bent_Laser",
+  "cards": "Laser Sight + Spatial Targeting",
+  "text": "The line swings like a whip, and bullets ride it. The gun never lags behind your cursor"
+ },
+ {
+  "number": "12b",
+  "name": "Bent_Real_Laser",
+  "cards": "Laser Sight + Spatial Targeting + Switch",
+  "text": "The same with bolts of light"
+ },
+ {
   "number": "13",
   "name": "Donut",
   "cards": "Laser Sight + Boomerang + Spatial Targeting",
@@ -108,6 +120,12 @@
   "text": "Shots wait in the air until you let go"
  },
  {
+  "number": "24",
+  "name": "Body_Double",
+  "cards": "Leaky + Ghost",
+  "text": "A copy of you in blood does what you did a moment ago. Stand still and it catches up, and falls to the ground"
+ },
+ {
   "number": "26",
   "name": "Blood_Bag",
   "cards": "Vampire + Extra Pint",
@@ -124,6 +142,12 @@
   "name": "Crust",
   "cards": "Fast Clotting + Thick Skin",
   "text": "Wounds close into armor. Left: without. Right: with"
+ },
+ {
+  "number": "29",
+  "name": "Plague",
+  "cards": "Blood Moon + Contagious",
+  "text": "Purple blood. Whoever gets some on him gets sick too, and coughs it on"
  },
  {
   "number": "30",
@@ -156,6 +180,18 @@
   "text": "Your bullets are bones. Once the gun is empty, they are your own"
  },
  {
+  "number": "35",
+  "name": "Bone_Swarm",
+  "cards": "Splinters + Spatial Targeting",
+  "text": "Bones out of people circle your cursor, and you drag them through the next one"
+ },
+ {
+  "number": "36",
+  "name": "Chain_Reaction",
+  "cards": "Splinters + Contagious",
+  "text": "One kill goes through the whole room"
+ },
+ {
   "number": "37",
   "name": "Skewer",
   "cards": "Piercing Bullets + Splinters",
@@ -172,6 +208,18 @@
   "name": "Blade_Storm",
   "cards": "Boomerang + Kinetic Brain",
   "text": "Interact lifts every weapon, and they circle you"
+ },
+ {
+  "number": "40",
+  "name": "Reassembly",
+  "cards": "Boomerang + Shrapnel",
+  "text": "It breaks into pieces that fly back, and it is whole again in your hand"
+ },
+ {
+  "number": "40b",
+  "name": "Circling_Pieces",
+  "cards": "Boomerang + Shrapnel + Kinetic Brain",
+  "text": "The pieces circle you, and one flies along with everything you shoot"
  },
  {
   "number": "44",

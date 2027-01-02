@@ -172,6 +172,7 @@ public class PixelBody : MonoBehaviour
     private MaterialPropertyBlock properties;
     private static readonly int[][] knownNeighbors = new int[TotalPixels][];
     private const float MostReach = 62f; // Pixels. Nothing on a body is farther from its middle
+    private const float FarAway = CanvasWidth + CanvasHeight; // Pixels. More than that, however he's bent
     private bool hasWeaponShape;
     private bool isCanvasOld; // Not on the graphics card yet
     private bool areStainsOld;
@@ -893,7 +894,7 @@ public class PixelBody : MonoBehaviour
     }
 
     // Blood runs off bare metal, and his own off any bones. The server lets it fall on
-    public bool IsSlick(bool isAcid, bool isOwn) { return isStripped && (isOwn || hasMetalBones && !isAcid); }
+    public bool IsSlick(BloodKind kind, bool isOwn) { return isStripped && (isOwn || hasMetalBones && kind != BloodKind.Acid); }
 
     // With his brain gone there would be a hole, so he gets a whole skull. Metal ones turn to shiny silver
     private void ShowBones()
@@ -1286,12 +1287,12 @@ public class PixelBody : MonoBehaviour
     /// <summary>
     /// Like on the level: fills the pixel, then pushes on through the ones already full. The speed is as in the drawing.
     /// </summary>
-    public void Soak(int number, int velocityX, int velocityY, uint seed, int volume, bool isAcid, BloodConfig config)
+    public void Soak(int number, int velocityX, int velocityY, uint seed, int volume, BloodKind kind, BloodConfig config)
     {
         for (uint step = 0; volume > 0; step++)
         {
             int taken = config.GetTaken(BloodAmount.GetVolume(stains[number]), volume, step, config.bodyCapacity);
-            if (taken > 0) stains[number] = BloodAmount.Add(stains[number], taken, isAcid);
+            if (taken > 0) stains[number] = BloodAmount.Add(stains[number], taken, kind);
             volume -= taken;
 
             int place = number % CanvasPixels;
@@ -1536,8 +1537,12 @@ public class PixelBody : MonoBehaviour
     // Which of its pixels are in an area right now, and where, in pixels from the middle of the world
     public ushort[] FindInside(PixelPose from, RectInt area, List<Vector2Int> places)
     {
-        List<ushort> found = new();
         places.Clear();
+        Vector2 middle = transform.position / PixelScale.UnitsPerPixel;
+        bool isFarAway = middle.x < area.xMin - FarAway || middle.x > area.xMax + FarAway || middle.y < area.yMin - FarAway || middle.y > area.yMax + FarAway;
+        if (isFarAway) return System.Array.Empty<ushort>();
+
+        List<ushort> found = new();
         foreach (int number in bodyPixels)
         {
             if (!IsShown(number)) continue;
@@ -1557,8 +1562,13 @@ public class PixelBody : MonoBehaviour
     // The same for a beam at any angle. Everything in pixels
     public ushort[] FindAlong(PixelPose from, Vector2 start, Vector2 way, float length, float radius, List<Vector2Int> places)
     {
-        List<ushort> found = new();
         places.Clear();
+        Vector2 middle = (Vector2)transform.position / PixelScale.UnitsPerPixel - start;
+        float middleAlong = Vector2.Dot(middle, way);
+        bool isFarAway = middleAlong < -FarAway || middleAlong > length + FarAway || Mathf.Abs(Vector2.Dot(middle, Vector2.Perpendicular(way))) > radius + FarAway;
+        if (isFarAway) return System.Array.Empty<ushort>();
+
+        List<ushort> found = new();
         foreach (int number in bodyPixels)
         {
             if (!IsShown(number)) continue;

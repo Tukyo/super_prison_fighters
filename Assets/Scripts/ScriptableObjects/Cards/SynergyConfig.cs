@@ -43,11 +43,17 @@ public enum SynergyID
     Bone_Gun,
     Real_Laser,
     Laser_Ring,
-    Bent_Laser, // Not built. It only keeps the numbers of the ones after it
+    Bent_Laser,
     Donut,
     Bouncing_Laser,
     Handheld_Ray,
-    Blood_Bag
+    Blood_Bag,
+    Body_Double,
+    Plague,
+    Bone_Swarm,
+    Reassembly,
+    Circling_Pieces,
+    Chain_Reaction
 }
 
 [Serializable]
@@ -311,6 +317,74 @@ public class LaserSettings
     public int rayBullets = 4; // It takes, or what's left
 }
 
+[Serializable]
+public class BentLaserSettings
+{
+    // The line swings like a whip: only its far end is late, never the gun
+    public float pull = 260f; // How hard the end is pulled to the cursor
+    public float damping = 17f; // Lower swings past it more
+    [Range(0f, 1f)] public float stiffness = 0.6f; // How much of it stays straight in front of the gun
+}
+
+[Serializable]
+public class BodyDoubleSettings
+{
+    public float time = 60f; // Seconds it follows him, and every dash starts them over
+    public float lag = 0.8f; // Seconds it's behind him
+    public float catchUp = 2.5f; // Times as fast, while he stands still. When it gets to him it falls to the ground
+    public float standingSpeed = 1.5f; // Units per second that count as standing still
+}
+
+[Serializable]
+public class PlagueSettings
+{
+    public int drops = 3; // Pixels of someone's poisoned blood that have to land on him
+    public int holeSize = 3; // The wound that opens then, and never closes
+    public int holeDepth = 2;
+    public FloatRange coughTime = new(0.7f, 1.5f); // Seconds until the next one. He spits it at whoever is in front of him
+    public float coughVolume = 60f; // Milliliters
+}
+
+[Serializable]
+public class ChainReactionSettings
+{
+    // For the bones of whoever bursts
+    public float more = 1.6f; // Times as many
+    public float power = 1.8f; // Times the hole
+    public int pierces = 2; // People each of them goes through
+}
+
+[Serializable]
+public class BoneSwarmSettings
+{
+    public int most = 24; // Bones for one player
+    public float more = 2.5f; // Times as many come out of each hit
+    public float time = 9f; // Seconds, for each of them
+    public float radius = 1f; // Units around the cursor
+    public float speed = 17f; // Units per second at most
+    public float turnSpeed = 260f; // Degrees per second
+    public float power = 0.8f; // Times a normal bone's hole
+}
+
+[Serializable]
+public class ReassemblySettings
+{
+    public int pieceSize = 8; // Pixels
+    public float flyOffSpeed = 15f; // Units per second
+    public float flyOffTime = 0.35f; // Seconds
+    public float spread = 75f; // Degrees to either side
+    public float comeBackSpeed = 24f;
+    [Range(0f, 1f)] public float power = 0.35f; // Of the whole weapon's, for each piece
+    public float hitPause = 0.35f; // Seconds until they can cut the same one again
+
+    [Header("With Kinetic Brain")]
+    public float circleTime = 8f; // Seconds they circle him, and one is fired with each attack
+    public float radius = 1.6f; // Units
+    public float turnSpeed = 300f; // Degrees per second
+    public float firedSpeed = 38f;
+    public float firedTime = 0.3f; // Seconds until it comes back to him
+}
+
 /// <summary>
 /// Which cards make something new together, and what each of those can be tuned with. What it does is in the action it changes: shooting,
 /// kicking, dying and so on.
@@ -350,4 +424,10 @@ public class SynergyConfig : ScriptableObject
     public SkeletonSettings skeleton = new();
     public SkewerSettings skewer = new();
     public LaserSettings laser = new();
+    public BentLaserSettings bentLaser = new();
+    public BodyDoubleSettings bodyDouble = new();
+    public PlagueSettings plague = new();
+    public ChainReactionSettings chainReaction = new();
+    public BoneSwarmSettings boneSwarm = new();
+    public ReassemblySettings reassembly = new();
 }

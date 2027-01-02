@@ -5,20 +5,23 @@
 float4 _BloodDark;
 float4 _BloodBright;
 float4 _AcidColors[4]; // From dark to bright
+float4 _PoisonColors[4];
 float _BloodThin;
 
 // A stain as BloodAmount.GetShare writes it. Returns how full the pixel is, 0 to 1
-float ReadStain(float stored, out bool isAcid)
+float ReadStain(float stored, out int kind)
 {
     float number = round(stored * 255);
-    isAcid = number > 127.5;
-    return (isAcid ? number - 128 : number) / 127;
+    kind = number > 191.5 ? 2 : number > 127.5 ? 1 : 0;
+    return kind == 0 ? number / 127 : (number - (kind == 1 ? 128 : 192)) / 63;
 }
 
-// The shade goes from 0 to 1
-float3 GetBloodColor(float shade, bool isAcid)
+// The shade goes from 0 to 1, and the kind is a BloodKind
+float3 GetBloodColor(float shade, int kind)
 {
-    if (isAcid) return _AcidColors[(int)min(3, saturate(shade) * 4)].rgb;
+    int step = (int)min(3, saturate(shade) * 4);
+    if (kind == 1) return _AcidColors[step].rgb;
+    if (kind == 2) return _PoisonColors[step].rgb;
     return lerp(_BloodDark.rgb, _BloodBright.rgb, saturate(shade));
 }
 

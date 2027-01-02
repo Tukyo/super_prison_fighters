@@ -165,7 +165,7 @@ So about 1 pick in 17 shows a Holofoil.
 - **Second Wind and Death Row** make him whole again with one drop of blood. On death row nothing hurts him, and a kill in time gives him 30% back.
 - **Who killed him:** `HitForce.attacker`. Contagious and Death Row go by the last one who hit him.
 - **Metal bones** are a flag on `PixelBody`, set on every machine before any wound is torn. Only a melting ray takes them.
-- **Acid** is a mark on the amount of blood a pixel holds (`BloodAmount`), so it goes wherever the pixel goes. Whatever soaked in last decides the color. `Blood_Include` has the colors for every shader.
+- **Acid and poison** are kinds of blood (`BloodKind`), kept in the same number as the amount a pixel holds (`BloodAmount`), so it goes wherever the pixel goes. Whatever soaked in last decides the color. `Blood_Include` has the colors for every shader.
 - **The foil** is drawn by `Card_Shader`. A pixel of the drawing that's half see-through is foil, and its alpha says how dark it is there.
 - **To try cards:** select a player in play mode and press the buttons on `PlayerCardController`. Extra Pint and Fast Clotting count from the next heal or round.
 

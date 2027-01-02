@@ -15,6 +15,7 @@ public class BloodWave
     public const float Shine = 1.35f;
 
     private const int Reach = 3; // Pixels around a drop that fill up
+    private static readonly int[] Around = { 1, 2, 3, 4, 3, 2, 1 }; // Less the farther away, up to Reach to both sides
     private const int Thick = 19; // From here on it's one body. A pixel on its own gives its own place 16
     private const int Thin = 60;
     private const int Border = 4; // Pixels at the edge of the level that are left out
@@ -24,7 +25,7 @@ public class BloodWave
     private readonly List<Vector2Int> places = new(); // In the level
     private readonly List<float> shades = new();
     private RectInt area; // Everything that isn't 0
-    private bool isAcid;
+    private BloodKind kind;
 
     public BloodWave(LevelPixels newLevel)
     {
@@ -42,21 +43,19 @@ public class BloodWave
     }
 
     // One pixel of blood, from the middle of the world
-    public void Add(Vector2Int pixel, float shade, bool newIsAcid)
+    public void Add(Vector2Int pixel, float shade, BloodKind newKind)
     {
         Vector2Int place = pixel - level.origin;
         bool isOutside = place.x < Border || place.y < Border || place.x >= level.width - Border || place.y >= level.height - Border;
         if (isOutside) return;
 
-        isAcid = newIsAcid;
+        kind = newKind;
         places.Add(place);
         shades.Add(shade);
-        for (int y = -Reach; y <= Reach; y++)
+        for (int y = 0; y < Around.Length; y++)
         {
-            for (int x = -Reach; x <= Reach; x++)
-            {
-                amounts[(place.y + y) * level.width + place.x + x] += (Reach + 1 - Mathf.Abs(x)) * (Reach + 1 - Mathf.Abs(y));
-            }
+            int row = (place.y + y - Reach) * level.width + place.x - Reach;
+            for (int x = 0; x < Around.Length; x++) amounts[row + x] += Around[x] * Around[y];
         }
 
         RectInt around = new(place - Vector2Int.one * Reach, Vector2Int.one * (Reach * 2 + 1));
@@ -96,7 +95,7 @@ public class BloodWave
 
     private void AddRun(PixelMesh mesh, int x, int y, int width, float shade)
     {
-        mesh.AddBlock(level.origin + new Vector2Int(x, y), new Vector2Int(width, 1), default, BloodManager.GetShade(shade, isAcid));
+        mesh.AddBlock(level.origin + new Vector2Int(x, y), new Vector2Int(width, 1), default, BloodManager.GetShade(shade, kind));
     }
 
     private bool IsBody(int cell) { return amounts[cell] >= Thick && !level.solid[cell]; }

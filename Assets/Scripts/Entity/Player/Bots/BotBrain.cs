@@ -94,7 +94,7 @@ public class BotBrain
 
         if (Time.time >= nextThought) Think(state);
 
-        Vector2 toTarget = target != null ? (Vector2)target.transform.position - state.position : new Vector2(player.GetAim().x, 0f);
+        Vector2 toTarget = target != null ? GetTargetPlace(state) - state.position : new Vector2(player.GetAim().x, 0f);
         input.aim = Aim(toTarget);
         input.aimDistance = toTarget.magnitude;
         input.isAbilityPressed = target != null && Random.value < 0.004f; // Now and then, if he has a card for it
@@ -114,7 +114,7 @@ public class BotBrain
         if (wanted != null) GoFor(state, wanted.transform.position, ref input);
         else if (target != null && IsApart(state, toTarget))
         {
-            GoFor(state, target.transform.position, ref input);
+            GoFor(state, GetTargetPlace(state), ref input);
             if (weapon.IsGun() && HasAmmo(state)) Fire(state, toTarget, ref input);
         }
         else if (target != null) Fight(state, toTarget, ref input);
@@ -127,6 +127,9 @@ public class BotBrain
         Slide(state, ref input);
         GetUnstuck(state, ref input);
     }
+
+    // Or where his body double is
+    private Vector2 GetTargetPlace(PlayerMoveState state) { return BloodManager.Instance.GetHanging().GetSeenPlace(target, state.position); }
 
     private void Forget()
     {
@@ -194,7 +197,7 @@ public class BotBrain
         int hands = state.CountHands();
         DroppedObject best = null;
         float bestScore = 0f;
-        Vector2 toTarget = target != null ? (Vector2)target.transform.position - state.position : Vector2.positiveInfinity;
+        Vector2 toTarget = target != null ? GetTargetPlace(state) - state.position : Vector2.positiveInfinity;
         bool isInFight = Mathf.Abs(toTarget.x) < close && Mathf.Abs(toTarget.y) < SameFloor;
         DroppedObject.ListAll(items);
         foreach (DroppedObject item in items)
@@ -234,7 +237,7 @@ public class BotBrain
         const int toolGain = 3;
 
         if (item is DroppedTool tool) return tool.IsFreeFor(self) ? toolGain : 0;
-        if (item is not DroppedWeapon found || found.IsStuck()) return 0;
+        if (item is not DroppedWeapon found || found.IsStuck() || found.IsInPieces()) return 0;
 
         WeaponState held = found.GetState();
         bool isEmpty = held.isLoaded && !held.HasBullets();
@@ -257,7 +260,7 @@ public class BotBrain
         if (Mathf.Abs(toTarget.x) < near || weapon.IsGun() && HasAmmo(state)) return false;
 
         int here = map.FindUnder(state.position / PixelScale.UnitsPerPixel);
-        return here != map.FindUnder((Vector2)target.transform.position / PixelScale.UnitsPerPixel);
+        return here != map.FindUnder(GetTargetPlace(state) / PixelScale.UnitsPerPixel);
     }
 
     private Vector2 Aim(Vector2 toTarget)

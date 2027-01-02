@@ -147,11 +147,11 @@ Shader "Custom/Arena_Shader"
 
                 float2 cell = place - _StainArea.xy;
                 bool isInArea = all(cell >= 0) && all(cell < _StainArea.zw);
-                bool isAcid;
-                float amount = ReadStain(_IsSolid > 0.5 && isInArea ? LOAD_TEXTURE2D(_Stains, (int2)cell).r : 0, isAcid);
+                int bloodKind;
+                float amount = ReadStain(_IsSolid > 0.5 && isInArea ? LOAD_TEXTURE2D(_Stains, (int2)cell).r : 0, bloodKind);
                 if (amount > 0)
                 {
-                    float3 blood = GetBloodColor(SkyNoise(cell), isAcid);
+                    float3 blood = GetBloodColor(SkyNoise(cell), bloodKind);
                     color.rgb = lerp(color.rgb, blood, lerp(_BloodThin, 1, amount));
                 }
 

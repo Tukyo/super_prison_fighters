@@ -48,7 +48,7 @@ Agreed with the user:
 6. The Rat and Cellmate, and maybe looks for companions
 
 - **Weapons:** every part of every weapon is bought on its own, so there's a reason to play for a long time. 1 to 5 colors at one price, 1 to 3 camos that cost more, like wraps and finishes. Only the plain look is free. Colors cost 5, camos 25, gold 100, holographic 250 (`price` on `PaintData`): all of it together was 8,350 for the first eight weapons, and each new one adds to it. The user is fine with how long that takes, and wants to add more ways to earn. Maybe some camos for doing something in a match.
-- **The cell** starts with a bed, toilet, toilet paper and sink, and the cigarettes on the floor. Everything else goes: window, posters, pictures, boots, radio, box, mirror, shelf, blanket and tally marks. Only the crack stays. Furniture goes into slots, picked like parts of the body. Which slots there are is decided later.
+- **The cell** starts with a bed, toilet, toilet paper and sink, and the cigarettes on the floor. Everything else goes: window, posters, pictures, boots, radio, box, mirror, shelf, blanket and tally marks. Only the crack stays. Furniture goes into slots, picked like parts of the body. The proposal for the slots, items and variants is in [Cell](Cell_TODO.md), not approved yet.
 
 ## Proposed, not agreed yet
 - Most cards are free from the start, and only the wildest are bought.

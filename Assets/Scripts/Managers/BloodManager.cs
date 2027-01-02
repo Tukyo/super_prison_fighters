@@ -11,7 +11,7 @@ public struct SpurtData : INetworkSerializable
     public short velocityX; // BloodStains.Steps per tick
     public short velocityY;
     public byte length; // Pixels
-    public bool isAcid;
+    public BloodKind kind;
     public ushort seed;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -21,7 +21,7 @@ public struct SpurtData : INetworkSerializable
         serializer.SerializeValue(ref velocityX);
         serializer.SerializeValue(ref velocityY);
         serializer.SerializeValue(ref length);
-        serializer.SerializeValue(ref isAcid);
+        serializer.SerializeValue(ref kind);
         serializer.SerializeValue(ref seed);
     }
 }
@@ -35,7 +35,7 @@ public struct SplashData : INetworkSerializable
     public sbyte normalY;
     public ushort pixels; // Of blood
     public short speed; // BloodStains.Steps per tick
-    public bool isAcid;
+    public BloodKind kind;
     public ushort seed;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
@@ -46,7 +46,7 @@ public struct SplashData : INetworkSerializable
         serializer.SerializeValue(ref normalY);
         serializer.SerializeValue(ref pixels);
         serializer.SerializeValue(ref speed);
-        serializer.SerializeValue(ref isAcid);
+        serializer.SerializeValue(ref kind);
         serializer.SerializeValue(ref seed);
     }
 }
@@ -68,7 +68,7 @@ public struct LandingData : INetworkSerializable
     public short velocityX; // BloodStains.Steps per tick; on a body, as in its drawing
     public short velocityY;
     public byte size;
-    public bool isAcid;
+    public BloodKind kind;
 
     public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
     {
@@ -80,7 +80,7 @@ public struct LandingData : INetworkSerializable
         serializer.SerializeValue(ref velocityX);
         serializer.SerializeValue(ref velocityY);
         serializer.SerializeValue(ref size);
-        serializer.SerializeValue(ref isAcid);
+        serializer.SerializeValue(ref kind);
     }
 }
 
@@ -107,8 +107,9 @@ public class BloodManager : NetworkBehaviour
         public float landsAt; // On the level at the latest
         public int size;
         public float shade;
-        public bool isAcid;
+        public BloodKind kind;
         public bool isWave; // Looks like one liquid with the others around it
+        public bool hasLanded; // Gone once all landings of this tick are through
 
         // Server only
         public int x; // BloodStains.Steps
@@ -161,6 +162,7 @@ public class BloodManager : NetworkBehaviour
     private static readonly int DarkID = Shader.PropertyToID("_BloodDark");
     private static readonly int BrightID = Shader.PropertyToID("_BloodBright");
     private static readonly int AcidID = Shader.PropertyToID("_AcidColors");
+    private static readonly int PoisonID = Shader.PropertyToID("_PoisonColors");
     private static readonly int ThinID = Shader.PropertyToID("_BloodThin");
 
     public BloodConfig GetConfig() { return config; }
@@ -184,6 +186,7 @@ public class BloodManager : NetworkBehaviour
         Shader.SetGlobalVector(BrightID, config.brightColor.linear);
         Shader.SetGlobalFloat(ThinID, config.thinStain);
         Shader.SetGlobalVectorArray(AcidID, System.Array.ConvertAll(config.acidColors, color => (Vector4)color.linear));
+        Shader.SetGlobalVectorArray(PoisonID, System.Array.ConvertAll(config.poisonColors, color => (Vector4)color.linear));
     }
 
     public override void OnDestroy()
@@ -223,7 +226,7 @@ public class BloodManager : NetworkBehaviour
             velocityX = ToShort(perTick.x),
             velocityY = ToShort(perTick.y),
             length = (byte)length,
-            isAcid = IsAcid(origin.bleeder),
+            kind = GetKind(origin.bleeder),
             seed = (ushort)UnityEngine.Random.Range(0, ushort.MaxValue)
         });
         newOrigins.Add(origin);
@@ -244,24 +247,30 @@ public class BloodManager : NetworkBehaviour
             normalY = (sbyte)way.y,
             pixels = (ushort)pixels,
             speed = ToShort(Mathf.Sqrt(gravity * reach * BloodStains.Steps)), // Just enough to get that far at 45 degrees
-            isAcid = IsAcid(origin.bleeder),
+            kind = GetKind(origin.bleeder),
             seed = (ushort)UnityEngine.Random.Range(1, ushort.MaxValue)
         });
         splashOrigins.Add(origin);
     }
 
     // Server only. Out of one and into the other, see BloodStream
-    public void AddStream(Vector2 place, Vector2 way, PlayerNetworkController drinker, int count, float volume, bool isAcid) { StreamRpc(place, way, drinker.NetworkObjectId, count, volume, isAcid); }
+    public void AddStream(Vector2 place, Vector2 way, PlayerNetworkController drinker, int count, float volume, BloodKind kind) { StreamRpc(place, way, drinker.NetworkObjectId, count, volume, kind); }
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void StreamRpc(Vector2 place, Vector2 way, ulong drinker, int count, float volume, bool isAcid)
+    private void StreamRpc(Vector2 place, Vector2 way, ulong drinker, int count, float volume, BloodKind kind)
     {
         PlayerNetworkController player = PlayerNetworkController.All.Find(other => other.NetworkObjectId == drinker);
-        if (player != null) streams.Add(new BloodStream(place, way, player, count, volume, isAcid));
+        if (player != null) streams.Add(new BloodStream(place, way, player, count, volume, kind));
     }
 
     public void AddBlob(BloodBlob blob) { blobs.Add(blob); }
     public void RemoveBlob(BloodBlob blob) { blobs.Remove(blob); }
+
+    public static BloodKind GetKind(PlayerNetworkController bleeder)
+    {
+        if (IsAcid(bleeder)) return BloodKind.Acid;
+        return bleeder != null && bleeder.IsSpawned && bleeder.GetDamageController().HasPlague() ? BloodKind.Poison : BloodKind.Blood;
+    }
 
     // Nobody's never is
     public static bool IsAcid(PlayerNetworkController bleeder) { return bleeder != null && bleeder.IsSpawned && bleeder.GetCardController().Count(CardID.Acid_Blood) > 0; }
@@ -290,7 +299,7 @@ public class BloodManager : NetworkBehaviour
         int[] falling = newDrips.ToArray();
         int[] drunk = newDrinks.ToArray();
         if (IsSpawned) SendBloodRpc(spurts, splashes, landings, falling, drunk);
-        foreach (LandingData landing in landings) Land(landing);
+        LandAll(landings);
         for (int i = 0; i < spurts.Length; i++) Spill(spurts[i], newOrigins[i]);
         for (int i = 0; i < splashes.Length; i++) Splash(splashes[i], splashOrigins[i]);
         foreach (int cell in falling) LetGo(cell);
@@ -308,7 +317,7 @@ public class BloodManager : NetworkBehaviour
     [Rpc(SendTo.NotServer)]
     private void SendBloodRpc(SpurtData[] spurts, SplashData[] splashes, LandingData[] landings, int[] falling, int[] drunk)
     {
-        foreach (LandingData landing in landings) Land(landing);
+        LandAll(landings);
         foreach (SpurtData spurt in spurts) Spill(spurt, default);
         foreach (SplashData splash in splashes) Splash(splash, default);
         foreach (int cell in falling) LetGo(cell);
@@ -346,7 +355,7 @@ public class BloodManager : NetworkBehaviour
                 bornAt = bornAt,
                 landsAt = bornAt + stains.GetFlightTicks(x, y, velocityX, velocityY, gravity) * Time.fixedDeltaTime,
                 size = size,
-                isAcid = spurt.isAcid,
+                kind = spurt.kind,
                 shade = (random >> 17 & 255) / 255f,
                 x = x,
                 y = y,
@@ -403,7 +412,7 @@ public class BloodManager : NetworkBehaviour
                 bornAt = Time.time,
                 landsAt = Time.time + stains.GetFlightTicks(x, y, velocityX, velocityY, gravity) * Time.fixedDeltaTime,
                 size = size,
-                isAcid = splash.isAcid,
+                kind = splash.kind,
                 isWave = true,
                 shade = random.NextFloat(),
                 x = x,
@@ -483,7 +492,7 @@ public class BloodManager : NetworkBehaviour
                 if (!catcher.body.TryCatch(away, out int number)) continue;
 
                 bool isOwn = drop.origin.bleeder != null && drop.origin.bleeder.GetPlayerController().GetPixelBody() == catcher.body;
-                if (catcher.body.IsSlick(drop.isAcid, isOwn)) continue;
+                if (catcher.body.IsSlick(drop.kind, isOwn)) continue;
                 if (catcher.body == drop.origin.body)
                 {
                     isLeaving = true;
@@ -518,6 +527,7 @@ public class BloodManager : NetworkBehaviour
         if (share > 0f) hit.GetDamageController().Drink(drop.size * config.dropVolume * share);
 
         if (IsAcid(bleeder)) hit.GetDamageController().Corrode(number, drop.size, bleeder.GetCardController());
+        if (bleeder != null && bleeder.IsSpawned) hit.GetDamageController().TouchPlague(bleeder.GetDamageController().GetPlagueOwner(), drop.size);
     }
 
     // Server only
@@ -536,20 +546,50 @@ public class BloodManager : NetworkBehaviour
             velocityX = ToShort(velocityX),
             velocityY = ToShort(velocityY),
             size = (byte)drop.size,
-            isAcid = drop.isAcid
+            kind = drop.kind
         };
+    }
+
+    private void LandAll(LandingData[] landings)
+    {
+        if (landings.Length == 0) return;
+
+        foreach (LandingData landing in landings) Land(landing);
+        drops.RemoveAll(drop => drop.hasLanded); // All at once, because a big wave has thousands
+    }
+
+    // Their numbers only ever go up along the list. Less than 0 when it isn't there
+    private int FindDrop(int number)
+    {
+        int first = 0;
+        int last = drops.Count - 1;
+        while (first <= last)
+        {
+            int middle = (first + last) / 2;
+            int found = drops[middle].number;
+            if (found == number) return middle;
+            if (found < number) first = middle + 1;
+            else last = middle - 1;
+        }
+
+        return -1;
     }
 
     private void Land(LandingData landing)
     {
-        int index = drops.FindIndex(drop => drop.number == landing.drop);
-        if (index >= 0) drops.RemoveAt(index);
+        int index = FindDrop(landing.drop);
+        if (index >= 0)
+        {
+            Drop landed = drops[index];
+            landed.hasLanded = true;
+            drops[index] = landed;
+        }
 
         uint seed = math.hash(new uint2((uint)landing.drop, 7));
         int volume = landing.size * config.dropVolume;
         if (landing.target == 0)
         {
-            int last = stains.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume, landing.isAcid);
+            int last = stains.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume, landing.kind);
             if (!IsSpawned || IsServer) StartDripping(last);
             return;
         }
@@ -557,7 +597,7 @@ public class BloodManager : NetworkBehaviour
         if (!NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(landing.target, out NetworkObject target)) return;
 
         PixelBody body = target.GetComponentInChildren<PixelBody>();
-        body.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume, landing.isAcid, config);
+        body.Soak(landing.place, landing.velocityX, landing.velocityY, seed, volume, landing.kind, config);
         stained.Add(body);
     }
 
@@ -592,14 +632,14 @@ public class BloodManager : NetworkBehaviour
     // Takes one drop out of the pixel, and lets it fall from right under it
     private void LetGo(int cell)
     {
-        bool isAcid = stains.IsAcid(cell);
+        BloodKind kind = stains.GetKind(cell);
         stains.TakeDrop(cell);
         Spill(new SpurtData
         {
             x = (short)(level.origin.x + cell % level.width),
             y = (short)(level.origin.y + cell / level.width - 1),
             length = 1,
-            isAcid = isAcid,
+            kind = kind,
             seed = (ushort)math.hash(new uint2((uint)cell, (uint)nextDrop))
         }, default);
     }
@@ -653,7 +693,7 @@ public class BloodManager : NetworkBehaviour
         foreach (Drop drop in drops)
         {
             bool isFlying = Time.time >= drop.bornAt && Time.time < drop.landsAt;
-            if (isFlying) DrawDrop(drop, (Time.time - drop.bornAt) / Time.fixedDeltaTime);
+            if (isFlying) DrawDrop(in drop, (Time.time - drop.bornAt) / Time.fixedDeltaTime);
         }
 
         foreach (BloodStream stream in streams)
@@ -669,11 +709,11 @@ public class BloodManager : NetworkBehaviour
         flying.Upload();
     }
 
-    // For its shader. Above 1 it shines, and acid is 2 more
-    public static float GetShade(float shade, bool isAcid) { return isAcid ? shade + 2f : shade; }
+    // For its shader. Above 1 it shines, and every other kind is 2 more
+    public static float GetShade(float shade, BloodKind kind) { return shade + 2f * (int)kind; }
 
     // A line along its flight while it's still part of the strand, then a block. Always as many pixels as it holds
-    private void DrawDrop(Drop drop, float ticks)
+    private void DrawDrop(in Drop drop, float ticks)
     {
         float fall = gravity / (float)BloodStains.Steps;
         Vector2 middle = drop.start + drop.velocity * ticks + Vector2.down * (fall * ticks * (ticks + 1f) * 0.5f); // The same path the server follows
@@ -685,8 +725,8 @@ public class BloodManager : NetworkBehaviour
         {
             Vector2 offset = isLine ? way / longest * -i : new Vector2(i % 2, i / 2);
             Vector2Int pixel = Vector2Int.FloorToInt(middle + offset);
-            if (drop.isWave) wave.Add(pixel, drop.shade, drop.isAcid);
-            else flying.AddBlock(pixel, Vector2Int.one, default, GetShade(drop.shade, drop.isAcid));
+            if (drop.isWave) wave.Add(pixel, drop.shade, drop.kind);
+            else flying.AddBlock(pixel, Vector2Int.one, default, GetShade(drop.shade, drop.kind));
         }
     }
     #endregion

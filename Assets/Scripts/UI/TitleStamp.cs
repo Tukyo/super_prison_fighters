@@ -173,7 +173,7 @@ public class TitleStamp : MonoBehaviour
 
         int volume = size * BloodManager.Instance.GetConfig().dropVolume;
         Vector2Int steps = Vector2Int.RoundToInt(velocity * BloodStains.Steps);
-        BloodManager.Instance.GetStains().Soak(cell, steps.x, steps.y, (uint)Random.Range(0, int.MaxValue), volume, false);
+        BloodManager.Instance.GetStains().Soak(cell, steps.x, steps.y, (uint)Random.Range(0, int.MaxValue), volume, BloodKind.Blood);
     }
 
     // Real strands that fly off and land in the rubble

@@ -21,6 +21,7 @@ public class BlastMap
     private readonly LevelPixels level;
     private readonly bool isSlowedByMatter;
     private readonly int[] distances;
+    private static readonly List<int>[] waiting = CreateWaiting(); // By distance, over and over. Shared, because only one spreads at a time
 
     public RectInt GetArea() { return new RectInt(start.x - reach, start.y - reach, width, width); }
 
@@ -58,8 +59,7 @@ public class BlastMap
     // Always goes on from the closest pixels, so the first way to one is the shortest
     private void Spread()
     {
-        List<int>[] waiting = new List<int>[Diagonal * Thick + 1]; // By distance, over and over
-        for (int i = 0; i < waiting.Length; i++) waiting[i] = new List<int>();
+        foreach (List<int> left in waiting) left.Clear();
 
         int middle = reach * width + reach;
         distances[middle] = 0;
@@ -70,18 +70,32 @@ public class BlastMap
             List<int> ready = waiting[distance % waiting.Length];
             foreach (int index in ready)
             {
-                if (distances[index] == distance) SpreadFrom(index, distance, waiting);
+                if (distances[index] == distance) SpreadFrom(index, distance);
             }
 
             ready.Clear();
         }
     }
 
-    private void SpreadFrom(int index, int distance, List<int>[] waiting)
+    private static List<int>[] CreateWaiting()
+    {
+        List<int>[] lists = new List<int>[Diagonal * Thick + 1];
+        for (int i = 0; i < lists.Length; i++) lists[i] = new List<int>();
+        return lists;
+    }
+
+    // Runs for every pixel of every blast, so it works out places in the level by itself
+    private void SpreadFrom(int index, int distance)
     {
         int x = index % width;
         int y = index / width;
-        bool isInside = level.TryGetCell(start.x + x - reach, start.y + y - reach, out int from) && level.solid[from];
+        int levelWidth = level.width;
+        int levelHeight = level.height;
+        bool[] solid = level.solid;
+        int left = start.x - reach - level.origin.x;
+        int bottom = start.y - reach - level.origin.y;
+        bool isOnLevel = left + x >= 0 && left + x < levelWidth && bottom + y >= 0 && bottom + y < levelHeight;
+        bool isInside = isOnLevel && solid[(bottom + y) * levelWidth + left + x];
 
         for (int stepY = -1; stepY <= 1; stepY++)
         {
@@ -90,12 +104,17 @@ public class BlastMap
                 int nextX = x + stepX;
                 int nextY = y + stepY;
                 if (nextX < 0 || nextY < 0 || nextX >= width || nextY >= width) continue;
-                if (!level.TryGetCell(start.x + nextX - reach, start.y + nextY - reach, out int cell)) continue;
-                if (isInside && !level.solid[cell]) continue;
+
+                int cellX = left + nextX;
+                int cellY = bottom + nextY;
+                if (cellX < 0 || cellX >= levelWidth || cellY < 0 || cellY >= levelHeight) continue;
+
+                int cell = cellY * levelWidth + cellX;
+                if (isInside && !solid[cell]) continue;
 
                 int next = nextY * width + nextX;
                 int way = stepX != 0 && stepY != 0 ? Diagonal : Steps;
-                if (level.solid[cell] || isSlowedByMatter && level.matter[cell] != 0) way *= Thick;
+                if (solid[cell] || isSlowedByMatter && level.matter[cell] != 0) way *= Thick;
                 if (distance + way >= distances[next]) continue;
 
                 distances[next] = distance + way;

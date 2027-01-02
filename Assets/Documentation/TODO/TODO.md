@@ -14,7 +14,7 @@
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) · [Steam](IN_PROGRESS/Steam_TODO.md) · [Synergies](IN_PROGRESS/Synergies_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Cell](IN_PROGRESS/Cell_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) · [Steam](IN_PROGRESS/Steam_TODO.md) · [Synergies](IN_PROGRESS/Synergies_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -49,7 +49,7 @@
 - [x] **18.** Customization, with its own  screen in the menu
 - [x] **19.** Prison arena, real light and time of day
 - [x] **20.** Start screen: title, your cell as the menu, joining with a code, and a lobby
-- [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc)
+- [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc). Clothes and weapons work. Furniture is a proposal to pick from, see [Cell](IN_PROGRESS/Cell_TODO.md)
 - [x] **22.** Names above the players, gone while they are dead
 - [ ] **23.** grebling / detail pass like we did for the hatch
 - [ ] **24.** need a "customize weapons" section on steam, with a gif grid of every weapon cycling through its customization
@@ -58,7 +58,7 @@
 - [x] **27.** Ambience of the arena, and a crowd that follows the fight
 - [x] **28.** The gate between rounds, with the score on a chalkboard
 - [ ] **29.** Upgrade cards on that chalkboard (picking works, 45 of 47 do something), see [Cards](IN_PROGRESS/Cards_TODO.md)
-- [ ] **33.** Synergies: cards that turn into something new together (44 of 51 work), see [Synergies](IN_PROGRESS/Synergies_TODO.md)
+- [ ] **33.** Synergies: cards that turn into something new together (50 of 51 work), see [Synergies](IN_PROGRESS/Synergies_TODO.md)
 - [x] **34.** A page with all GIFs, videos and art to gather promo material from: `Tools/Promo_Hub.bat`
 - [ ] **30.** Need arena reverb sends per arena
 - [ ] **31.** Steam integration

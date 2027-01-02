@@ -313,12 +313,12 @@ Shader "Custom/PixelBody_Shader"
                 float3 lit = SRGBToLinear(color);
                 if (shade == (int)_EmberShade) return half4(lit * (0.6 + 0.8 * abs(sin(_Time.y * 2.3))), 1);
 
-                bool isAcid;
-                float amount = ReadStain(LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r, isAcid);
+                int bloodKind;
+                float amount = ReadStain(LOAD_TEXTURE2D_ARRAY(_StainCanvases, GetCell(pixel, segment), segment).r, bloodKind);
                 if (amount <= 0) return half4(lerp(lerp(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), _ArrivalColor.rgb, isNew), _ArrivalColor.rgb, _Flash), 1);
 
                 // Keeps the shading of what's under it
-                float3 blood = GetBloodColor(dot(color, float3(0.3, 0.59, 0.11)) * 1.4, isAcid);
+                float3 blood = GetBloodColor(dot(color, float3(0.3, 0.59, 0.11)) * 1.4, bloodKind);
                 lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
                 return half4(lerp(lerp(lerp(ApplyLight(lit, input.positionWS, _LampReach, _Ambient, _IsShadowed > 0.5), 1, gleam), _ArrivalColor.rgb, isNew), _ArrivalColor.rgb, _Flash), 1);
             }

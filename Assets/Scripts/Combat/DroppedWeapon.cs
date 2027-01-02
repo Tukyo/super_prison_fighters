@@ -53,12 +53,16 @@ public class DroppedWeapon : DroppedObject
     private bool isPet; // Floats at his shoulder
     private readonly Dictionary<PlayerNetworkController, float> cutUntil = new(); // When it can hit them again, while it stays in the air
     private bool isEndless; // Its wounds never stop bleeding
+    private WeaponPieces pieces; // While it's broken and on its way back together, on every machine
+    private int seenShots; // Of whoever threw it, to fire a piece along with each
+    private int seenSwings;
     private Vector2 lastPosition;
     private Vector2 lastDry; // Where it was a tick ago, to notice blood in between
 
     public WeaponState GetState() { return state; }
     public bool IsStuck() { return stuck.Value.target != 0; }
-    protected override bool IsStuckInSomeone() { return IsStuck(); }
+    public bool IsInPieces() { return pieces != null; }
+    protected override bool IsStuckInSomeone() { return IsStuck() || IsInPieces(); }
 
     protected override ItemDrawing GetDrawing() { return GetFloorLook() != null ? GetFloorLook().GetDrawing(false, true, state.paint) : weapons.Get(state.id).look.GetStateDrawing(state, false); }
     protected override uint GetPaint() { return state.paint; }
@@ -173,6 +177,12 @@ public class DroppedWeapon : DroppedObject
 
     void FixedUpdate()
     {
+        if (pieces != null)
+        {
+            MovePieces();
+            return;
+        }
+
         if (IsSpawned && IsServer && isAloft.Value != IsStayingUp()) isAloft.Value = IsStayingUp();
         if (IsSpawned && IsServer && body.simulated) FlyThrough();
         if (isReturning) body.linearVelocity += Vector2.up * (GetGravity() * Time.fixedDeltaTime); // The lift of its spin holds it up, like a real one
@@ -197,7 +207,7 @@ public class DroppedWeapon : DroppedObject
     // Flies at people like a thrown one
     protected override void TakeBlast(Vector2 velocity, float spin, PlayerNetworkController owner)
     {
-        if (IsStuck()) return;
+        if (IsStuck() || IsInPieces()) return;
 
         base.TakeBlast(velocity, spin, owner);
         if (owner != null) BeDangerous(owner, 1f);
@@ -295,7 +305,7 @@ public class DroppedWeapon : DroppedObject
         List<DroppedWeapon> lifted = new();
         foreach (DroppedObject dropped in All)
         {
-            if (dropped is DroppedWeapon weapon && !weapon.IsStuck() && !weapon.isPet) lifted.Add(weapon);
+            if (dropped is DroppedWeapon weapon && !weapon.IsStuck() && !weapon.isPet && !weapon.IsInPieces()) lifted.Add(weapon);
         }
 
         for (int i = 0; i < lifted.Count; i++) lifted[i].JoinStorm(owner, 360f * i / lifted.Count);
@@ -386,11 +396,125 @@ public class DroppedWeapon : DroppedObject
 
     private void Break(Vector2 place, Vector2 way, bool isBody, ulong struck)
     {
+        if (thrower.GetCardController().GetSynergyCount(SynergyID.Reassembly) > 0)
+        {
+            BreakRpc(thrower.NetworkObjectId, place, way, isBody, struck);
+            FallApart(way);
+            return;
+        }
+
         List<Vector2Int> places = new();
         ListPixels(places);
         MatterManager.Instance.Shatter(places, way * 4f + Vector2.up * 3f, 4f);
         BreakRpc(thrower.NetworkObjectId, place, way, isBody, struck);
         NetworkObject.Despawn();
+    }
+
+    // Server only. Nothing of it gets lost
+    private void FallApart(Vector2 way)
+    {
+        isAloft.Value = true;
+        isDangerous = false;
+        StopReturning();
+        PlayerMoveState state = thrower.GetPlayerController().GetMoveState();
+        seenShots = state.weapon.shotCount;
+        seenSwings = state.melee.count;
+        FallApartRpc(thrower.NetworkObjectId, body.position, body.rotation, way, UnityEngine.Random.Range(1, int.MaxValue));
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void FallApartRpc(ulong owner, Vector2 place, float angle, Vector2 way, int seed)
+    {
+        PlayerNetworkController thrownBy = PlayerNetworkController.All.Find(player => player.NetworkObjectId == owner);
+        if (thrownBy == null) return;
+
+        transform.SetPositionAndRotation(place, Quaternion.Euler(0f, 0f, angle));
+        List<Vector2Int> places = new();
+        List<Vector2Int> cells = new();
+        List<Color32> colors = new();
+        ListPixels(places);
+        GetLook().ListPixels(false, true, state.paint, cells, colors);
+        while (colors.Count < places.Count) colors.Add(new Color32(130, 130, 140, 255));
+
+        PlayerCardController cards = thrownBy.GetCardController();
+        bool isCircling = cards.GetSynergyCount(SynergyID.Circling_Pieces) > 0;
+        pieces = new WeaponPieces(places, colors, way, seed, isCircling, thrownBy, cards.GetSynergies().reassembly, handling.solidLayers);
+        MatterManager.Instance.AddPieces(pieces);
+        pixelBody.SetVisible(false);
+        body.simulated = false;
+    }
+
+    private void MovePieces()
+    {
+        if (IsServer && IsSpawned) StrikeWithPieces();
+        pieces.Move(Time.fixedDeltaTime);
+        if (!IsServer || !IsSpawned) return;
+
+        transform.position = pieces.GetMiddle();
+        bool isOwnerThere = thrower != null && thrower.IsSpawned && !thrower.GetPlayerController().IsDead();
+        if (isOwnerThere) FireAlong();
+        if (isOwnerThere && !pieces.IsWhole()) return;
+        if (isOwnerThere && thrower.GetWeaponController().TryCatch(this)) return;
+
+        BecomeWholeRpc(transform.position);
+    }
+
+    // One piece with everything he shoots or swings
+    private void FireAlong()
+    {
+        PlayerMoveState state = thrower.GetPlayerController().GetMoveState();
+        bool isAttacking = state.weapon.shotCount != seenShots && state.weapon.shotCount > 0 || state.melee.count != seenSwings;
+        seenShots = state.weapon.shotCount;
+        seenSwings = state.melee.count;
+        if (isAttacking) FirePieceRpc(state.aim);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void FirePieceRpc(Vector2 aim) { if (pieces != null) pieces.TryFire(aim); }
+
+    // He couldn't take it, so it lies there again
+    [Rpc(SendTo.ClientsAndHost)]
+    private void BecomeWholeRpc(Vector2 place)
+    {
+        RemovePieces();
+        transform.position = place;
+        body.position = place;
+        body.simulated = true;
+        pixelBody.SetVisible(true);
+    }
+
+    private void RemovePieces()
+    {
+        if (pieces != null && MatterManager.Instance != null) MatterManager.Instance.RemovePieces(pieces);
+        pieces = null;
+    }
+
+    public override void OnNetworkDespawn()
+    {
+        RemovePieces();
+        base.OnNetworkDespawn();
+    }
+
+    private void StrikeWithPieces()
+    {
+        ReassemblySettings settings = thrower.GetCardController().GetSynergies().reassembly;
+        AttackData attack = GetAttack(false);
+        for (int i = 0; i < pieces.Count(); i++)
+        {
+            if (!pieces.TryGetStrike(i, Time.fixedDeltaTime, out Vector2 from, out Vector2 way, out float distance)) continue;
+
+            foreach (PlayerNetworkController target in PlayerNetworkController.All)
+            {
+                bool isResting = cutUntil.TryGetValue(target, out float until) && Time.time < until;
+                if (target == thrower || isResting || !target.TryGetPastBody(0f, out Vector2 center, out PixelPose pose)) continue;
+                if (!target.GetPlayerController().GetPixelBody().TryHitPixel(pose, from - center, way, distance, attack.size.y, out float hitDistance, out BodySegment segment, out Vector2Int cell)) continue;
+
+                cutUntil[target] = Time.time + settings.hitPause;
+                SoundHitRpc(target.GetPlayerController().GetPixelBody().GetOutside(segment, cell), from + way * hitDistance, false);
+                target.GetDamageController().HitBody(pose, segment, cell, way, attack, new HitForce { power = settings.power * momentum, depth = 1f, push = settings.power, isEndless = isEndless, attacker = thrower });
+                break;
+            }
+        }
     }
 
     // Everyone sees the shards, but only the server's hurt
@@ -499,7 +623,7 @@ public class DroppedWeapon : DroppedObject
     #region LANDING
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (!IsSpawned || !IsServer || !IsLevel(collision)) return;
+        if (!IsSpawned || !IsServer || pieces != null || !IsLevel(collision)) return;
 
         if (TryBounce(collision))
         {
@@ -535,7 +659,7 @@ public class DroppedWeapon : DroppedObject
     // After he moved, on every machine
     void LateUpdate()
     {
-        if (IsSpawned) ShowStuck();
+        if (IsSpawned && pieces == null) ShowStuck();
     }
 
     private void ShowStuck()

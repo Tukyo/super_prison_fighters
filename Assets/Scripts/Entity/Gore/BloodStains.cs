@@ -71,7 +71,7 @@ public class BloodStains
     /// Fills the pixel it hit, then pushes on the way it was flying through those already full. The same on every machine. Returns the
     /// last pixel that took some, the only one that can end up with more than it soaks up.
     /// </summary>
-    public int Soak(int cell, int velocityX, int velocityY, uint seed, int volume, bool isAcid)
+    public int Soak(int cell, int velocityX, int velocityY, uint seed, int volume, BloodKind kind)
     {
         int last = cell;
         bool isOnBackdrop = IsBackdrop(cell);
@@ -80,7 +80,7 @@ public class BloodStains
             int taken = config.GetTaken(BloodAmount.GetVolume(level.blood[cell]), volume, step, GetCapacity(cell));
             if (taken > 0)
             {
-                level.blood[cell] = BloodAmount.Add(level.blood[cell], taken, isAcid);
+                level.blood[cell] = BloodAmount.Add(level.blood[cell], taken, kind);
                 volume -= taken;
                 last = cell;
                 Refresh(cell);
@@ -109,11 +109,11 @@ public class BloodStains
 
     public void TakeDrop(int cell)
     {
-        level.blood[cell] = BloodAmount.Add(level.blood[cell], -config.dropVolume, IsAcid(cell));
+        level.blood[cell] = BloodAmount.Add(level.blood[cell], -config.dropVolume, GetKind(cell));
         Refresh(cell);
     }
 
-    public bool IsAcid(int cell) { return BloodAmount.IsAcid(level.blood[cell]); }
+    public BloodKind GetKind(int cell) { return BloodAmount.GetKind(level.blood[cell]); }
 
     public void TakeAll(int cell)
     {

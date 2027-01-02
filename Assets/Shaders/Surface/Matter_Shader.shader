@@ -76,9 +76,9 @@ Shader "Custom/Matter_Shader"
                 if (amount <= 0) return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
 
                 // Keeps the shading of what's under it
-                bool isAcid;
-                amount = ReadStain(amount, isAcid);
-                float3 blood = GetBloodColor(dot(LinearToSRGB(lit), float3(0.3, 0.59, 0.11)) * 1.4, isAcid);
+                int bloodKind;
+                amount = ReadStain(amount, bloodKind);
+                float3 blood = GetBloodColor(dot(LinearToSRGB(lit), float3(0.3, 0.59, 0.11)) * 1.4, bloodKind);
                 lit = lerp(lit, blood, lerp(_BloodThin, 1, amount));
                 return half4(ApplyLight(lit, input.positionWS, 0.85, 1.8, false), 1);
             }

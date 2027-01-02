@@ -22,16 +22,16 @@ public class BloodStream
     private readonly List<Blob> blobs = new();
     private readonly float volume; // Milliliters for each of them
     private readonly float endsAt;
-    private readonly bool isAcid;
+    private readonly BloodKind kind;
 
     public bool IsOver() { return blobs.Count == 0; }
 
-    public BloodStream(Vector2 place, Vector2 way, PlayerNetworkController newDrinker, int count, float totalVolume, bool newIsAcid)
+    public BloodStream(Vector2 place, Vector2 way, PlayerNetworkController newDrinker, int count, float totalVolume, BloodKind newKind)
     {
         const int strings = 5; // They hang together in, one after the other
 
         drinker = newDrinker;
-        isAcid = newIsAcid;
+        kind = newKind;
         volume = totalVolume / count;
         endsAt = Time.time + LongestTime;
         for (int i = 0; i < count; i++)
@@ -93,8 +93,8 @@ public class BloodStream
         foreach (Blob blob in blobs)
         {
             Vector2Int pixel = Vector2Int.FloorToInt(blob.place / PixelScale.UnitsPerPixel);
-            wave.Add(pixel, blob.shade, isAcid);
-            wave.Add(pixel + Vector2Int.right, blob.shade, isAcid);
+            wave.Add(pixel, blob.shade, kind);
+            wave.Add(pixel + Vector2Int.right, blob.shade, kind);
         }
     }
 }

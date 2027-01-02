@@ -121,6 +121,8 @@ public class MatterManager : NetworkBehaviour
     private readonly List<Vector2Int> newSlag = new(); // Pixels that melted off a body or a weapon
     private readonly List<Flight> flights = new();
     private readonly PixelMesh flying = new();
+    private readonly List<WeaponPieces> broken = new(); // Weapons on their way back together
+    private bool wasDrawn;
     private readonly List<int> cells = new();
     private readonly List<int> around = new();
 
@@ -129,6 +131,8 @@ public class MatterManager : NetworkBehaviour
 
     public MatterGrid GetGrid() { return grid; }
     public bool HasFlights() { return flights.Count > 0; }
+    public void AddPieces(WeaponPieces pieces) { broken.Add(pieces); }
+    public void RemovePieces(WeaponPieces pieces) { broken.Remove(pieces); }
     public bool IsLying(int cell) { return shown[cell] != 0; } // And visibly there, not still on its way
 
     void Awake()
@@ -691,7 +695,7 @@ public class MatterManager : NetworkBehaviour
     #region SHOWING
     void LateUpdate()
     {
-        bool hadFlights = flights.Count > 0;
+        bool isDrawn = flights.Count + broken.Count > 0;
         flying.Clear();
 
         for (int i = flights.Count - 1; i >= 0; i--)
@@ -712,7 +716,9 @@ public class MatterManager : NetworkBehaviour
             flights.RemoveAt(flights.Count - 1);
         }
 
-        if (hadFlights) flying.Upload();
+        foreach (WeaponPieces pieces in broken) pieces.Draw(flying);
+        if (isDrawn || wasDrawn) flying.Upload();
+        wasDrawn = isDrawn;
         Upload();
     }
 

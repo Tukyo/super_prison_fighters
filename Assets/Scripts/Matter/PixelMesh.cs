@@ -38,11 +38,20 @@ public class PixelMesh
     public void AddBlock(Vector2Int bottomLeft, Vector2Int size, Color32 color, float number)
     {
         int corner = corners.Count;
+        float left = bottomLeft.x * PixelScale.UnitsPerPixel;
+        float right = (bottomLeft.x + size.x) * PixelScale.UnitsPerPixel;
+        float bottom = bottomLeft.y * PixelScale.UnitsPerPixel;
+        float top = (bottomLeft.y + size.y) * PixelScale.UnitsPerPixel;
+        corners.Add(new Vector3(left, bottom, 0f));
+        corners.Add(new Vector3(right, bottom, 0f));
+        corners.Add(new Vector3(left, top, 0f));
+        corners.Add(new Vector3(right, top, 0f));
+
+        Vector2 numberInShader = new(number, 0f);
         for (int i = 0; i < 4; i++)
         {
-            corners.Add(new Vector3(bottomLeft.x + i % 2 * size.x, bottomLeft.y + i / 2 * size.y, 0f) * PixelScale.UnitsPerPixel);
             colors.Add(color);
-            numbers.Add(new Vector2(number, 0f));
+            numbers.Add(numberInShader);
         }
 
         triangles.Add(corner);

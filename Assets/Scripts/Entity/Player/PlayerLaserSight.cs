@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -15,7 +16,7 @@ public class PlayerLaserSight : MonoBehaviour
     private float rayLength;
     private float rayRadius;
     private float charge; // 0 to 1
-    private readonly System.Collections.Generic.List<Vector2> path = new(); // Units
+    private readonly List<Vector2> path = new(); // Units
 
     public void Initialize()
     {
@@ -84,6 +85,25 @@ public class PlayerLaserSight : MonoBehaviour
         Vector2 place = muzzle;
         path.Clear();
         path.Add(place);
+        List<Vector2> bent = owner.GetWeaponController().ListBend(muzzle, aim, reach);
+        for (int i = 1; bent != null && i < bent.Count; i++)
+        {
+            Vector2 way = bent[i] - place;
+            float whole = way.magnitude;
+            if (whole < 0.001f) continue;
+
+            aim = way / whole;
+            float length = GetLength(whole, owner, place, aim, solidLayers);
+            place += aim * length;
+            reach -= length;
+            path.Add(place);
+            if (length >= whole) continue;
+            if (!TryBounce(ref place, ref aim, ref bounces, solidLayers)) return;
+            break; // Straight from there on
+        }
+
+        if (bent != null && path[^1] == bent[^1]) return;
+
         while (reach > 0f)
         {
             float length = GetLength(reach, owner, place, aim, solidLayers);
@@ -91,13 +111,19 @@ public class PlayerLaserSight : MonoBehaviour
             reach -= length;
             path.Add(place);
 
-            RaycastHit2D wall = Physics2D.Raycast(place - aim * 0.02f, aim, 0.06f, solidLayers);
-            if (bounces == 0 || wall.collider == null) return;
-
-            bounces--;
-            aim = Vector2.Reflect(aim, wall.normal);
-            place += wall.normal * 0.03f;
+            if (!TryBounce(ref place, ref aim, ref bounces, solidLayers)) return;
         }
+    }
+
+    private static bool TryBounce(ref Vector2 place, ref Vector2 aim, ref int bounces, LayerMask solidLayers)
+    {
+        RaycastHit2D wall = Physics2D.Raycast(place - aim * 0.02f, aim, 0.06f, solidLayers);
+        if (bounces == 0 || wall.collider == null) return false;
+
+        bounces--;
+        aim = Vector2.Reflect(aim, wall.normal);
+        place += wall.normal * 0.03f;
+        return true;
     }
 
     // All of it red, and brightest in the middle

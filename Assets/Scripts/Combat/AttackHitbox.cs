@@ -48,6 +48,10 @@ public class AttackHitbox : MonoBehaviour
     private bool isShard;
     private bool isNeedle; // Of hardened blood. It sticks in people and crumbles on walls
     private bool isEndless; // Its wounds never stop bleeding
+    private bool isMinion; // A bone that circles the cursor of whoever shot it out of someone
+    private float minionAngle;
+    private float minionStarts;
+    private static readonly List<AttackHitbox> Minions = new();
     private float speed;
     private Vector2 size;
     private float rewindTicks;
@@ -145,7 +149,8 @@ public class AttackHitbox : MonoBehaviour
     public void ShowAsBlood()
     {
         BloodConfig blood = BloodManager.Instance.GetConfig();
-        SetColor(BloodManager.IsAcid(owner) ? blood.acidColors[^1] : blood.brightColor);
+        BloodKind kind = BloodManager.GetKind(owner);
+        SetColor(kind == BloodKind.Acid ? blood.acidColors[^1] : kind == BloodKind.Poison ? blood.poisonColors[^1] : blood.brightColor);
     }
 
     // Right after it's out of the gun, like the ones below
@@ -312,14 +317,17 @@ public class AttackHitbox : MonoBehaviour
     }
 
     // The same with bone. Works on the prefab too
-    public void SpreadBones(AttackData bone, PlayerNetworkController newOwner, Vector2 place, Vector2 way, float spread, int count, float power, PlayerNetworkController from)
+    public void SpreadBones(AttackData bone, PlayerNetworkController newOwner, Vector2 place, Vector2 way, float spread, int count, float power, int pierces, PlayerNetworkController from)
     {
         count = Merge(count, newOwner, out float merged);
         power *= merged;
         for (int i = 0; i < count; i++)
         {
             Vector2 direction = Quaternion.Euler(0f, 0f, Random.Range(-spread, spread)) * way;
-            Instantiate(this).LaunchShard(bone, newOwner, place, direction, true, from, power);
+            AttackHitbox shard = Instantiate(this);
+            shard.LaunchShard(bone, newOwner, place, direction, true, from, power);
+            shard.piercesLeft = pierces;
+            if (newOwner.GetCardController().GetSynergyCount(SynergyID.Bone_Swarm) > 0) shard.JoinSwarm();
         }
     }
 
@@ -355,6 +363,7 @@ public class AttackHitbox : MonoBehaviour
     {
         if (isShard) flyingShards--;
         if (isLaser) Rings.Remove(this);
+        Minions.Remove(this);
     }
 
     void Update()
@@ -404,8 +413,9 @@ public class AttackHitbox : MonoBehaviour
             pierced.Clear();
         }
 
-        if (!isReturning && !isGathering && !isLaser) Fall();
-        if (!isReturning && !isGathering && !isDonut) Steer();
+        if (isMinion) Swarm();
+        if (!isReturning && !isGathering && !isLaser && !isMinion) Fall();
+        if (!isReturning && !isGathering && !isDonut && !isMinion) Steer();
         Sweep(speed * Time.fixedDeltaTime);
     }
 
@@ -430,6 +440,11 @@ public class AttackHitbox : MonoBehaviour
     private void Steer()
     {
         if (homing <= 0f || owner == null || !owner.IsSpawned) return;
+        if (!hasBounced && !isShard && Has(SynergyID.Bent_Laser))
+        {
+            FollowBend();
+            return;
+        }
 
         Vector2 wanted = owner.GetPlayerController().GetAimPoint() - position;
         float turn = Vector2.SignedAngle(direction, wanted);
@@ -440,6 +455,75 @@ public class AttackHitbox : MonoBehaviour
     }
 
     #region SYNERGIES
+    // Along the line he sees, also while it swings
+    private void FollowBend()
+    {
+        const float farthest = 40f; // Units
+        const float ahead = 0.6f;
+
+        Vector2 aim = owner.GetPlayerController().GetMoveState().aim;
+        Vector2 shoulder = owner.GetPlayerController().GetMoveState().position + owner.GetPlayerController().GetShoulderOffset();
+        List<Vector2> line = owner.GetWeaponController().ListBend(shoulder, aim, farthest);
+        if (line != null && LaserBend.TryFindWay(line, position, speed * Time.fixedDeltaTime + ahead, out Vector2 way)) Turn(way);
+    }
+
+    // With the Bone Swarm synergy. It flies off like any other bone first
+    private void JoinSwarm()
+    {
+        const float goldenAngle = 137.5f;
+        const float flyOffTime = 0.18f; // Seconds
+
+        int count = 0;
+        foreach (AttackHitbox minion in Minions) count += minion.owner == owner ? 1 : 0;
+        if (count >= owner.GetCardController().GetSynergies().boneSwarm.most) return;
+
+        isMinion = true;
+        minionAngle = count * goldenAngle;
+        minionStarts = Time.time + flyOffTime;
+        Minions.Add(this);
+    }
+
+    // Around the cursor, and along walls instead of into them. Out of time it's a falling bone again
+    private void Swarm()
+    {
+        const float pull = 7f; // Of the way there, per second
+        const float space = 0.12f; // Units it keeps from a wall
+
+        if (Time.time < minionStarts) return;
+
+        BoneSwarmSettings settings = owner.GetCardController().GetSynergies().boneSwarm;
+        if (!IsOwnerAlive() || Time.time > minionStarts + settings.time)
+        {
+            isMinion = false;
+            speed = Mathf.Min(speed, 4f);
+            return;
+        }
+
+        pierced.Clear(); // Also the one it came out of
+        minionAngle += settings.turnSpeed * Time.fixedDeltaTime;
+        Vector2 wanted = owner.GetPlayerController().GetAimPoint() + (Vector2)(Quaternion.Euler(0f, 0f, minionAngle) * Vector2.right) * settings.radius - position;
+        Vector2 velocity = Vector2.Lerp(direction * speed, Vector2.ClampMagnitude(wanted * pull, settings.speed), 0.25f);
+        for (int i = 0; i < 2; i++)
+        {
+            RaycastHit2D wall = Physics2D.Raycast(position, velocity, velocity.magnitude * Time.fixedDeltaTime + space, attack.solidLayers);
+            if (wall.collider != null) velocity -= wall.normal * Mathf.Min(0f, Vector2.Dot(velocity, wall.normal));
+        }
+
+        speed = Mathf.Max(0.01f, velocity.magnitude);
+        Turn(velocity / speed);
+        ForgetCorners();
+    }
+
+    // It stays in the air for a long time, and only the last of its path is drawn
+    private void ForgetCorners()
+    {
+        const int most = 40;
+        if (corners.Count <= most) return;
+
+        corners.RemoveRange(0, most / 2);
+        cornerDistances.RemoveRange(0, most / 2);
+    }
+
     private bool IsOwnerAlive() { return owner != null && owner.IsSpawned && !owner.GetPlayerController().IsDead(); }
     private bool Has(SynergyID id) { return owner != null && owner.IsSpawned && owner.GetCardController().GetSynergyCount(id) > 0; }
 
@@ -546,7 +630,7 @@ public class AttackHitbox : MonoBehaviour
     private void DrawBlood(PlayerNetworkController struck)
     {
         LeechSettings settings = owner.GetCardController().GetSynergies().leech;
-        BloodManager.Instance.AddStream(position, -direction, owner, settings.drops, settings.volume, BloodManager.IsAcid(struck));
+        BloodManager.Instance.AddStream(position, -direction, owner, settings.drops, settings.volume, BloodManager.GetKind(struck));
     }
 
     // Server only
@@ -590,7 +674,7 @@ public class AttackHitbox : MonoBehaviour
     // Twice the speed is four times the energy. The hole gets as much bigger as it's faster, and it goes in as far as its energy takes it
     private HitForce GetForce()
     {
-        float share = ringSize > 0 ? 1f : speed / attack.speed;
+        float share = ringSize > 0 ? 1f : isMinion ? owner.GetCardController().GetSynergies().boneSwarm.power : speed / attack.speed;
         return new HitForce { power = wound * share * momentum * Mathf.Sqrt(mass), depth = share * share * mass * (isNeedle ? owner.GetCardController().GetSynergies().scabs.depth : 1f), push = 1f, isEndless = isEndless, attacker = owner, isNeedle = isNeedle, isSkewer = !isLaser && Has(SynergyID.Skewer) };
     }
 

@@ -167,7 +167,7 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - It goes off at the first thing it touches, and when anything hits it: bullets, thrown weapons, limbs, other blasts, kicks, and loose matter in the air with at least 4 pixels (`smallestHit`). What lies around is in the background and never counts. Someone dashing isn't hit
   - `SmokeTrail` and `Smoke_Shader`: the smoke it leaves, its flame, and the cloud behind the tube, which doesn't hurt
   - The rocket keeps the paint of its launcher. A part with `While_Closed` is gone once it's fired
-  - Homing turns it, and faster bullets make it faster. Buckshot does nothing yet. Blood Bullets, Rubber Bullets, Boomerang and Field Goal do, see [Synergies](Synergies_TODO.md)
+  - Homing turns it, and faster bullets make it faster. Buckshot, Blood Bullets, Rubber Bullets, Boomerang and Field Goal make something new out of it, see [Synergies](Synergies_TODO.md)
   - [x] Measured, how many of 6 die: a direct hit 6, 30 pixels away 6, 60 away 4, 90 away 0 (only thrown). At his own feet 6
   - [x] Checked through Relay with lag and loss: bodies, blood and matter the same on both. Bullets hit it where the shooter saw it
   - [x] One in the last hatch pool, on the shelf BIG, and METAL, WOOD, ROCKET and GRIP can be painted. Bots use it, never closer than 5 units

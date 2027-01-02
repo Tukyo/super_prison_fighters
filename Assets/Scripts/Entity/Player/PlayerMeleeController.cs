@@ -447,7 +447,7 @@ public class PlayerMeleeController : MonoBehaviour
     private void DrinkFrom(PlayerNetworkController target, Vector2 place, Vector2 way)
     {
         DrinkingDashSettings settings = cards.GetSynergies().drinkingDash;
-        BloodManager.Instance.AddStream(place, way, networkController, settings.drops, settings.volume, BloodManager.IsAcid(target));
+        BloodManager.Instance.AddStream(place, way, networkController, settings.drops, settings.volume, BloodManager.GetKind(target));
     }
 
     // Backward, because one can fall apart

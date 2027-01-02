@@ -16,6 +16,7 @@ public class PlayerWeaponController : MonoBehaviour
     [SerializeField] private MeshRenderer flashRenderer;
     [SerializeField] private PlayerLaserSight laserSight;
     private float rayEnds;
+    private readonly LaserBend bend = new();
     private readonly BloodBlob drinking = new(); // At the end of an empty launcher
     [SerializeField] private MeshFilter magazineMesh; // The new one in his hand
 
@@ -578,8 +579,19 @@ public class PlayerWeaponController : MonoBehaviour
         length = Mathf.Max(0f, reach - muzzle) / PixelScale.UnitsPerPixel;
     }
 
+    // With the Bent Laser synergy. Null for a straight one
+    public List<Vector2> ListBend(Vector2 muzzle, Vector2 aimed, float reach)
+    {
+        if (cards.GetSynergyCount(SynergyID.Bent_Laser) == 0) return null;
+        return bend.List(muzzle, aimed, playerController.GetAimPoint(), reach, cards.GetSynergies().bentLaser);
+    }
+
     void FixedUpdate()
     {
+        bool isBent = networkController != null && networkController.IsSpawned && cards.GetSynergyCount(SynergyID.Bent_Laser) > 0 && !playerController.IsDead();
+        if (isBent) bend.Follow(playerController.GetAimPoint(), cards.GetSynergies().bentLaser, Time.fixedDeltaTime);
+        else bend.Forget();
+
         bool isBurning = networkController != null && networkController.IsSpawned && networkController.IsServer && Time.time < rayEnds && !playerController.IsDead();
         if (!isBurning) return;
 
@@ -972,7 +984,7 @@ public class PlayerWeaponController : MonoBehaviour
         drinking.way = playerController.GetPoseController().GetShownAim();
         drinking.place = (Vector2)transform.position + GetDrawnMuzzle(weapon.look) + drinking.way * (drinking.radius * 0.5f * PixelScale.UnitsPerPixel);
         drinking.source = playerController.GetPixelBody().transform.position;
-        drinking.isAcid = BloodManager.IsAcid(networkController);
+        drinking.kind = BloodManager.GetKind(networkController);
         SoundDrinking();
     }
 

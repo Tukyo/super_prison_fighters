@@ -97,14 +97,14 @@ public class BodyBlood
     {
         float left = volume * config.burstShare;
         float soaked = 0f;
-        bool isAcid = BloodManager.IsAcid(bleeder);
+        BloodKind kind = BloodManager.GetKind(bleeder);
         for (int i = 0; i < torn.pixels.Count; i++)
         {
             MatterPixel pixel = torn.pixels[i];
             if (left < config.clothSoak || blood < config.clothSoak) return soaked;
             if (MatterColors.GetMaterial(pixel.color) != MaterialID.Cloth) continue;
 
-            pixel.blood = (ushort)BloodAmount.Add(pixel.blood, config.clothSoak, isAcid);
+            pixel.blood = (ushort)BloodAmount.Add(pixel.blood, config.clothSoak, kind);
             torn.pixels[i] = pixel;
             blood -= config.clothSoak;
             left -= config.clothSoak;

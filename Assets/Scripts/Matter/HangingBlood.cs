@@ -15,7 +15,7 @@ public class HangingBlood
         public float fallsAt;
         public PlayerNetworkController bleeder;
         public bool isFalling;
-        public bool isAcid;
+        public BloodKind kind;
         public LeakySettings leaky; // Of whoever left it
     }
 
@@ -28,10 +28,27 @@ public class HangingBlood
         public float landsAfter; // Ticks
     }
 
+    // With the Body Double synergy: what he did a moment ago, one shape after the other
+    private class Double
+    {
+        public PixelBody body;
+        public PlayerNetworkController owner;
+        public BodyDoubleSettings settings;
+        public Shape shown;
+        public readonly Queue<Shape> past = new();
+        public float endsAt;
+        public float nextRecord;
+        public float played; // Of the next one
+        public bool hasStarted;
+    }
+
+    private const float RecordTime = 0.04f; // Seconds between two shapes
+
     private readonly BloodStains stains;
     private readonly int gravity; // BloodStains.Steps per tick, every tick
     private readonly List<Shape> shapes = new();
     private readonly List<Vector2Int> places = new();
+    private readonly List<Double> doubles = new();
 
     private static readonly RectInt Everywhere = new(-100000, -100000, 200000, 200000);
 
@@ -41,12 +58,23 @@ public class HangingBlood
         gravity = newGravity;
     }
 
-    public void Clear() { shapes.Clear(); }
+    public void Clear()
+    {
+        shapes.Clear();
+        doubles.Clear();
+    }
 
     public void Add(PixelBody body, PlayerNetworkController bleeder, float fallsAt)
     {
+        Shape shape = Create(body, bleeder, fallsAt);
+        if (shape != null) shapes.Add(shape);
+    }
+
+    // Null when nothing is left of him
+    private Shape Create(PixelBody body, PlayerNetworkController bleeder, float fallsAt)
+    {
         body.FindInside(body.GetPose(), Everywhere, places);
-        if (places.Count == 0) return;
+        if (places.Count == 0) return null;
 
         Vector2Int min = places[0];
         Vector2Int max = places[0];
@@ -56,11 +84,11 @@ public class HangingBlood
             max = Vector2Int.Max(max, place);
         }
 
-        Shape shape = new() { area = new RectInt(min, max - min + Vector2Int.one), fallsAt = fallsAt, bleeder = bleeder, isAcid = BloodManager.IsAcid(bleeder), leaky = bleeder.GetCardController().GetConfig().leaky };
+        Shape shape = new() { area = new RectInt(min, max - min + Vector2Int.one), fallsAt = fallsAt, bleeder = bleeder, kind = BloodManager.GetKind(bleeder), leaky = bleeder.GetCardController().GetConfig().leaky };
         shape.isFilled = new bool[shape.area.width * shape.area.height];
         foreach (Vector2Int place in places) shape.isFilled[GetIndex(shape, place)] = true;
         Divide(shape);
-        shapes.Add(shape);
+        return shape;
     }
 
     private static int GetIndex(Shape shape, Vector2Int place) { return (place.y - shape.area.yMin) * shape.area.width + place.x - shape.area.xMin; }
@@ -81,6 +109,77 @@ public class HangingBlood
             }
         }
     }
+
+    #region DOUBLE
+    /// <summary>
+    /// A copy of him that does what he did a moment ago. False when he already has one, which then stays for longer.
+    /// </summary>
+    public bool TryAddDouble(PixelBody body, PlayerNetworkController owner)
+    {
+        BodyDoubleSettings settings = owner.GetCardController().GetSynergies().bodyDouble;
+        Double found = doubles.Find(other => other.owner == owner);
+        if (found != null)
+        {
+            found.endsAt = Time.time + settings.time;
+            return false;
+        }
+
+        Shape shape = Create(body, owner, float.PositiveInfinity);
+        if (shape == null) return false;
+
+        shapes.Add(shape);
+        doubles.Add(new Double { body = body, owner = owner, settings = settings, shown = shape, endsAt = Time.time + settings.time });
+        return true;
+    }
+
+    // For bots, who can't tell them apart. They go for the closer one
+    public Vector2 GetSeenPlace(PlayerNetworkController player, Vector2 from)
+    {
+        Vector2 place = player.transform.position;
+        Double found = doubles.Find(other => other.owner == player);
+        if (found == null) return place;
+
+        Vector2 copy = found.shown.area.center * PixelScale.UnitsPerPixel;
+        return (copy - from).sqrMagnitude < (place - from).sqrMagnitude ? copy : place;
+    }
+
+    // It never gets to him while he moves. False when it's over: it falls like any other blood
+    private bool TryFollow(Double copy)
+    {
+        bool isOwnerThere = copy.owner != null && copy.owner.IsSpawned && !copy.owner.GetPlayerController().IsDead();
+        if (!isOwnerThere || Time.time >= copy.endsAt)
+        {
+            copy.shown.fallsAt = Time.time;
+            return false;
+        }
+
+        if (Time.time >= copy.nextRecord)
+        {
+            copy.nextRecord = Time.time + RecordTime;
+            Shape now = Create(copy.body, copy.owner, float.PositiveInfinity);
+            if (now != null) copy.past.Enqueue(now);
+        }
+
+        bool isStanding = copy.owner.GetPlayerController().GetMoveState().velocity.magnitude < copy.settings.standingSpeed;
+        float lag = copy.past.Count * RecordTime;
+        copy.hasStarted |= lag >= copy.settings.lag;
+        if (!copy.hasStarted) return true;
+
+        const float fallingBack = 0.8f; // Times as fast, until it's far enough behind him again
+        copy.played += Time.fixedDeltaTime / RecordTime * (isStanding ? copy.settings.catchUp : lag < copy.settings.lag ? fallingBack : 1f);
+        for (; copy.played >= 1f && copy.past.Count > 0; copy.played--)
+        {
+            shapes.Remove(copy.shown);
+            copy.shown = copy.past.Dequeue();
+            shapes.Add(copy.shown);
+        }
+
+        if (copy.past.Count > 1) return true;
+
+        copy.shown.fallsAt = Time.time; // It got to him
+        return false;
+    }
+    #endregion
 
     #region SLOWING DOWN
     // In units, like everything that flies
@@ -128,6 +227,11 @@ public class HangingBlood
     #region FALLING
     public void Update(bool isServer)
     {
+        for (int i = doubles.Count - 1; i >= 0; i--)
+        {
+            if (!TryFollow(doubles[i])) doubles.RemoveAt(i);
+        }
+
         for (int i = shapes.Count - 1; i >= 0; i--)
         {
             Shape shape = shapes[i];
@@ -182,7 +286,7 @@ public class HangingBlood
                 if (shape.isFalling && ticks >= bit.landsAfter) continue;
 
                 float flow = Mathf.Sin(Time.time * 5f + bit.place.x * 0.5f + bit.place.y * 0.3f) * 0.15f;
-                mesh.AddBlock(bit.place + Vector2Int.down * fallen, new Vector2Int(bit.width, 1), default, BloodManager.GetShade(Mathf.Clamp01(bit.shade + flow), shape.isAcid));
+                mesh.AddBlock(bit.place + Vector2Int.down * fallen, new Vector2Int(bit.width, 1), default, BloodManager.GetShade(Mathf.Clamp01(bit.shade + flow), shape.kind));
             }
         }
     }

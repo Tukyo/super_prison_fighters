@@ -1,6 +1,6 @@
 # Synergies
 
-Research from 2027-01-01, picked by the user the same day. **44 of the 51 ticked ones work, see [Working](#working) and [Not done](#not-done).** To pick, put an `x` under Yes or No, and write anything under Notes, like with the cards.
+Research from 2027-01-01, picked by the user the same day. **50 of the 51 ticked ones work, see [Working](#working) and [Not done](#not-done).** To pick, put an `x` under Yes or No, and write anything under Notes, like with the cards.
 
 **The rule (the user's):** two cards together make a new thing that only exists because you have both. X + Y is its own thing, and X + Y + Z is another one. Two effects running next to each other don't count. Breaking the game is the goal. A combo is never blocked without asking the user.
 
@@ -181,10 +181,19 @@ All numbers are first guesses, on `SynergyConfig`. Checked with and without the 
   - [x] 18. The leech has the floating blood of the drinking dash
   - [x] 31. Bullets ricochet off the Terminator, with sparks, and can hit the shooter. Lasers too
   - [x] 39. and 44. Weapons that cards hold in the air can't be picked up and have no outline
+- [x] **The last ones, built on the evening of 2027-01-01** while the user was away. Seen on film and tested, played by nobody. All numbers are first guesses, on `SynergyConfig`
+  - [x] 12. Bent laser. The gun always points straight at the cursor. Only the far end of the line trails behind and springs back, like a whip, and bullets ride along it (`LaserBend`). With Switch the bolts do too
+  - [x] 24. Body double. One copy in blood at the start of a dash, 0.8 seconds behind, for a minute. Every dash starts the minute over. Stand still and it runs 2.5 times as fast, and when it gets to you it falls to the ground like any dash blood (the user). Bots go for whichever is closer. Bullets get stuck in it like in any hanging blood
+  - [x] 29. Plague. Poison is a kind of blood now, like acid (`BloodKind`), and purple. Whoever you hit has it, whoever gets 3 pixels of his blood on him gets it too, with a wound that never closes, and the sick cough it at whoever is in front of them. It never hurts its owner
+  - [x] 35. Bone swarm. Up to 24 bones, 9 seconds each, and 2.5 times as many come out of a hit
+  - [x] 36. Chain reaction. It did not work by itself: bones only wounded the next one. Now the two cards together make them more, bigger, and they go through 2 people. One kill took 5 of 8 who stood close together
+  - [x] 40. Breaking apart. The pieces fly off, cut, and come back into your hand as the whole weapon (`WeaponPieces`). With Kinetic Brain they circle you for 8 seconds, and one is fired with every shot or swing
+  - [x] Online with lag, all of these and the older ones that were never tried (cluster, swarm, skewer, rings, donut, blood bag): bodies and loose matter the same on both
 - [x] Stress test: eight bots with all 45 cards, 12 rockets at once, no errors
 - [x] Online through Relay with lag: bodies, blood, matter and weapons the same on both, and a client catches his own rocket
 - [x] Five Rubber Bullets and five Shrapnel with a minigun for 4 seconds: 33 ms in the worst frame, 407 before. With two Buckshot and three of each, 36 ms
-- [ ] Eight bots with all 45 cards still stutter: a quarter of the frames over 33 ms, the worst 163. Once it was almost a second. Partly the tearing, blood and loose matter. The new synergies weren't profiled
+- [x] The stutter with eight bots: every drop that landed searched the whole list of drops, and rays looked at every pixel of everybody. The same heavy scene takes about a quarter less time now, landing drops an eighth, and the result is the same to the pixel (`fixed.cs`). Bot fights are too random to compare before and after: with all 45 cards 29 of 3104 frames were over 33 ms, with ten cards each 19 of 660
+- [ ] The worst frame is still about 120 to 140 ms, when several explosions go off at the same moment. One costs about 11 ms in the editor
 - [ ] Played by the user
 - [ ] Sounds for everything new: lasers, the ray out of the gun (it has the Warden's), claws (the punch's or machete's), slug, rings, floating blood, the skeleton
 - [ ] A sound for the small blast
@@ -194,15 +203,11 @@ All numbers are first guesses, on `SynergyConfig`. Checked with and without the 
 
 ## Not done
 
-- [ ] 12. Bent laser. It can't work as written: the gun always points straight at the cursor, so there is nothing to bend around. It would need the gun to follow the cursor with a delay
-- [ ] 24. Body double
-- [ ] 25. Bite instead of a kick. Needs an animation, or it looks like a kick that heals
-- [ ] 29. Plague, maybe as a purple material
-- [ ] 35. Bone swarm
-- [ ] 36. Splinters + Contagious. May happen by itself already, not checked
-- [ ] 40. Breaking apart and becoming whole again in your hand
-- [ ] Online: one set of nine cards (Blood Bullets, Acid Blood, Vampire, Boomerang, Contraband, Kinetic Brain, Razor Dash, Adamantium, Heavy Hands), given out in the middle of a fight, left the two bodies slightly different on both machines, twice. Every part of that set alone is the same. Real cards come between rounds, so it may only be the test. Cause not found
-- [ ] Online, never tried: cluster, swarm, skewer, blade storm, dragged and handheld ray, rings and donut, blood bag
+- [ ] 25. Bite instead of a kick. The user is fine with leaving it out. Needs an animation that looks good
+- [ ] Sounds for the new ones: the plague's cough, bones that circle, a weapon breaking and coming back together
+- [ ] Online: with Vampire the blood on the floor was 3 to 4 ml different on both machines, twice, and the same in four other fights. Probably a sip that was still on its way, not proven
+- [ ] Online: one set of nine cards (Blood Bullets, Acid Blood, Vampire, Boomerang, Contraband, Kinetic Brain, Razor Dash, Adamantium, Heavy Hands), given out in the middle of a fight, left the two bodies slightly different on both machines, twice. Cause not found
+- [ ] Online, never tried: blade storm, dragged and handheld ray, and joining while someone has a body double or a weapon in pieces
 
 ## Decided
 
