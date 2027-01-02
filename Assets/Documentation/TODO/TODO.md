@@ -8,7 +8,7 @@
 | `- [ ]` `BLUESKY`         | Still considering      |
 
 > **Open** 10 · **Done** 21 · **Bluesky** 0 · **Omit** 1  
-> **Bugs** 0 open · 6 fixed
+> **Bugs** 0 open · 10 fixed
 
 ## Projects
 
@@ -52,7 +52,7 @@
 - [x] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc). Clothes, weapons and furniture work, see [Cell](IN_PROGRESS/Cell_TODO.md)
 - [x] **22.** Names above the players, gone while they are dead
 - [ ] **23.** grebling / detail pass like we did for the hatch
-- [ ] **24.** need a "customize weapons" section on steam, with a gif grid of every weapon cycling through its customization
+- [x] **24.** need a "customize weapons" section on steam, with a gif grid of every weapon cycling through its customization
 - [ ] **25.** weapons should be able to hit each other in the air and have some juice and maybe push both players back
 - [x] **26.** Dashing, also in the air, with i-frames and afterimages
 - [x] **27.** Ambience of the arena, and a crowd that follows the fight
@@ -73,3 +73,6 @@
 - [x] Playing online, someone could stop getting bodies, blood and healing until they left. See [Networking](IN_PROGRESS/Networking_TODO.md)
 - [x] Bots get stuck on a platform mantling forever. They walked off the edge toward someone below, and grabbed the ledge they had just left
 - [x] Bots without a weapon should try to get one, bots with a bad weapon should try to get a better one. See [Rounds](IN_PROGRESS/Rounds_TODO.md)
+- [x] A look or a cell from another version of the game threw an error for everyone else, and he could end up with nothing to hit. See [Networking](IN_PROGRESS/Networking_TODO.md)
+- [x] Going back while it was still joining put you in that lobby anyway
+- [x] A save with clothes this version doesn't have failed to load

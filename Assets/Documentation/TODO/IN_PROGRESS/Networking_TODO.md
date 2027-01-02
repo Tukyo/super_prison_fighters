@@ -60,3 +60,12 @@ One message holds 64 KB at most, and anything bigger isn't sent at all. Five peo
 - [x] Players dropping out during a fight, cut off by the host while cooking a grenade, while dead, and when a round ends: the match ends, the host is back in the cells, and the other one can join again and fight. What he was cooking falls down
 - [x] Checked with fake lag and 2% of all packets lost: sniper and minigun without a correction from firing, and bodies, blood and matter the same on both
 - [ ] The same with three or more players, where the match should go on
+
+## Bug bash, 2027-01-01 night
+The whole record is in `Documentation/POSTMORTEM/Postmortem_00_01_01_2027.md`.
+- [x] A look or a cell from another version of the game threw an error on every other machine, and a look with too few parts left him with nothing to hit on the host. Every machine now keeps what it has (`PlayerLookConfig.KeepWhatExists`, `CellRegistry.KeepWhatExists`) and leaves the rest as everyone starts. Checked through Relay with a client that sends broken looks, in the lobby and in a fight: the same on both, 682 pixels to hit, no errors
+- [x] Going back while it was still joining put you in that lobby a moment later anyway (`SessionManager.Join`). Checked through Relay: back is back, and joining again right after works
+- [ ] Nothing checks that everyone has the same version when they join. Cards, weapons, explosions and materials from a newer version would break an older one the way looks did. Read in the code, not run
+- [ ] Only the three cigarette calls are limited to the server. Every other call the server makes to the clients could also be made by a changed client, and the host would carry it out. Read in the code, not run
+- [ ] The server uses what a client sends as it comes: how far the stick is pushed, how long the aim is, and how many inputs arrive per tick. Needs a changed client. Read in the code, not run
+- [ ] A body that a ray melted is whole again for someone who joins later: melting isn't in the list of wounds that is sent on joining. Read in the code, not run

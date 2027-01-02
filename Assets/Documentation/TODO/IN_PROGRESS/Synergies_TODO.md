@@ -195,6 +195,9 @@ All numbers are first guesses, on `SynergyConfig`. Checked with and without the 
 - [x] Five Rubber Bullets and five Shrapnel with a minigun for 4 seconds: 33 ms in the worst frame, 407 before. With two Buckshot and three of each, 36 ms
 - [x] The stutter with eight bots: every drop that landed searched the whole list of drops, and rays looked at every pixel of everybody. The same heavy scene takes about a quarter less time now, landing drops an eighth, and the result is the same to the pixel (`fixed.cs`). Bot fights are too random to compare before and after: with all 45 cards 29 of 3104 frames were over 33 ms, with ten cards each 19 of 660
 - [ ] The worst frame is still about 120 to 140 ms, when several explosions go off at the same moment. One costs about 11 ms in the editor
+  - [x] 2027-01-01, night: three quarters of a blast in the open was working out how far it is to every pixel (`BlastMap`, four times per blast). That loop does less arithmetic per pixel now, with the same distances in all 13 million pixels compared. Twelve rockets at once: 104 ms in their tick before, 71 now, and the tick after it 51 before, 30 now
+  - [x] The tick after a blast in a crowd: every flying drop looked closely at every body near its path (`BloodManager.TryHit`). It skips a body that's out of reach now. Eight grenades beside five people: 100 ms before, about 33 now, with the same stains
+  - [ ] What's left is tearing the bodies: eight grenades beside five people still take 130 to 200 ms in the tick they go off. A piece that comes off costs about 1 ms, and each one allocates about half a megabyte. Numbers and where to look next are in `Documentation/POSTMORTEM/Postmortem_00_01_01_2027.md`
 - [ ] Played by the user
 - [ ] Sounds for everything new: lasers, the ray out of the gun (it has the Warden's), claws (the punch's or machete's), slug, rings, floating blood, the skeleton
 - [ ] A sound for the small blast
@@ -207,7 +210,9 @@ All numbers are first guesses, on `SynergyConfig`. Checked with and without the 
 - [ ] 25. Bite instead of a kick. The user is fine with leaving it out. Needs an animation that looks good
 - [ ] Sounds for the new ones: the plague's cough, bones that circle, a weapon breaking and coming back together
 - [ ] Online: with Vampire the blood on the floor was 3 to 4 ml different on both machines, twice, and the same in four other fights. Probably a sip that was still on its way, not proven
+  - 2027-01-01, night, read in the code and not run: a sip travels in the same message as that tick's landings and is applied last on both machines, so it can't be applied differently. One sip is one pixel, at most about 5 ml, every 4 ticks, which fits a comparison made while he drinks. To prove it, log tick, pixel and amount where both machines take blood off the floor
 - [ ] Online: one set of nine cards (Blood Bullets, Acid Blood, Vampire, Boomerang, Contraband, Kinetic Brain, Razor Dash, Adamantium, Heavy Hands), given out in the middle of a fight, left the two bodies slightly different on both machines, twice. Cause not found
+  - 2027-01-01, night, a likely cause, read in the code and not run: cards reach a client one network tick after they are given, but a wound is sent at once. A wound right after Adamantium was given is torn on the client without metal bones. Of the nine, only Adamantium changes what a client works out from a wound. Real matches give cards between rounds only, so this would be the test's own doing. To confirm, set the tick rate to 1 and give the cards mid-fight again: it should then happen every time
 - [ ] Online, never tried: blade storm, dragged and handheld ray, and joining while someone has a body double or a weapon in pieces
 
 ## Decided
