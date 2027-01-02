@@ -488,6 +488,8 @@ public class BloodManager : NetworkBehaviour
             foreach (Catcher catcher in nearby)
             {
                 Vector2 way = new Vector2(x, y) / BloodStains.Steps - catcher.center;
+                if (way.sqrMagnitude > catcher.reach * catcher.reach) continue; // Most of its path is farther out than the body reaches
+
                 Vector2 away = TurnBack(way, catcher.right);
                 if (!catcher.body.TryCatch(away, out int number)) continue;
 
