@@ -13,6 +13,7 @@ public class BlastMap
     private const int Diagonal = 7; // In steps
     private const int Thick = 3; // Times as far through matter and into the level
     private const int Never = int.MaxValue;
+    private const int WaitingCount = Diagonal * Thick + 1; // One more than the longest way from a pixel to the next
 
     public readonly Vector2Int start; // The pixel it goes off in, from the middle of the world
     public readonly int reach; // Pixels
@@ -21,6 +22,8 @@ public class BlastMap
     private readonly LevelPixels level;
     private readonly bool isSlowedByMatter;
     private readonly int[] distances;
+    private readonly int left; // Where its area begins, in pixels of the level
+    private readonly int bottom;
     private static readonly List<int>[] waiting = CreateWaiting(); // By distance, over and over. Shared, because only one spreads at a time
 
     public RectInt GetArea() { return new RectInt(start.x - reach, start.y - reach, width, width); }
@@ -33,6 +36,8 @@ public class BlastMap
         reach = newReach;
         width = reach * 2 + 1;
         start = FindOpen(place);
+        left = start.x - reach - level.origin.x;
+        bottom = start.y - reach - level.origin.y;
         distances = new int[width * width];
         System.Array.Fill(distances, Never);
         Spread();
@@ -67,10 +72,11 @@ public class BlastMap
 
         for (int distance = 0; distance <= reach * Steps; distance++)
         {
-            List<int> ready = waiting[distance % waiting.Length];
-            foreach (int index in ready)
+            int turn = distance % WaitingCount;
+            List<int> ready = waiting[turn];
+            for (int i = 0; i < ready.Count; i++)
             {
-                if (distances[index] == distance) SpreadFrom(index, distance);
+                if (distances[ready[i]] == distance) SpreadFrom(ready[i], distance, turn);
             }
 
             ready.Clear();
@@ -79,46 +85,55 @@ public class BlastMap
 
     private static List<int>[] CreateWaiting()
     {
-        List<int>[] lists = new List<int>[Diagonal * Thick + 1];
+        List<int>[] lists = new List<int>[WaitingCount];
         for (int i = 0; i < lists.Length; i++) lists[i] = new List<int>();
         return lists;
     }
 
     // Runs for every pixel of every blast, so it works out places in the level by itself
-    private void SpreadFrom(int index, int distance)
+    private void SpreadFrom(int index, int distance, int turn)
     {
-        int x = index % width;
         int y = index / width;
+        int x = index - y * width;
         int levelWidth = level.width;
         int levelHeight = level.height;
         bool[] solid = level.solid;
-        int left = start.x - reach - level.origin.x;
-        int bottom = start.y - reach - level.origin.y;
-        bool isOnLevel = left + x >= 0 && left + x < levelWidth && bottom + y >= 0 && bottom + y < levelHeight;
-        bool isInside = isOnLevel && solid[(bottom + y) * levelWidth + left + x];
+        uint[] matter = level.matter;
+        int cellX = left + x;
+        int cellY = bottom + y;
+        bool isOnLevel = cellX >= 0 && cellX < levelWidth && cellY >= 0 && cellY < levelHeight;
+        bool isInside = isOnLevel && solid[cellY * levelWidth + cellX];
+
+        // Only there can a pixel next to it be missing
+        bool isAtAreaEdge = x == 0 || y == 0 || x == width - 1 || y == width - 1;
+        bool isAtLevelEdge = cellX <= 0 || cellY <= 0 || cellX >= levelWidth - 1 || cellY >= levelHeight - 1;
+        bool isAtEdge = isAtAreaEdge || isAtLevelEdge;
 
         for (int stepY = -1; stepY <= 1; stepY++)
         {
+            int cellRow = (cellY + stepY) * levelWidth + cellX;
+            int nextRow = index + stepY * width;
             for (int stepX = -1; stepX <= 1; stepX++)
             {
-                int nextX = x + stepX;
-                int nextY = y + stepY;
-                if (nextX < 0 || nextY < 0 || nextX >= width || nextY >= width) continue;
+                if (isAtEdge)
+                {
+                    int nextX = x + stepX;
+                    int nextY = y + stepY;
+                    if (nextX < 0 || nextY < 0 || nextX >= width || nextY >= width) continue;
+                    if (cellX + stepX < 0 || cellX + stepX >= levelWidth || cellY + stepY < 0 || cellY + stepY >= levelHeight) continue;
+                }
 
-                int cellX = left + nextX;
-                int cellY = bottom + nextY;
-                if (cellX < 0 || cellX >= levelWidth || cellY < 0 || cellY >= levelHeight) continue;
-
-                int cell = cellY * levelWidth + cellX;
+                int cell = cellRow + stepX;
                 if (isInside && !solid[cell]) continue;
 
-                int next = nextY * width + nextX;
+                int next = nextRow + stepX;
                 int way = stepX != 0 && stepY != 0 ? Diagonal : Steps;
-                if (solid[cell] || isSlowedByMatter && level.matter[cell] != 0) way *= Thick;
+                if (solid[cell] || isSlowedByMatter && matter[cell] != 0) way *= Thick;
                 if (distance + way >= distances[next]) continue;
 
                 distances[next] = distance + way;
-                waiting[(distance + way) % waiting.Length].Add(next);
+                int nextTurn = turn + way;
+                waiting[nextTurn < WaitingCount ? nextTurn : nextTurn - WaitingCount].Add(next);
             }
         }
     }
