@@ -70,6 +70,24 @@ public class CellRegistry : ScriptableObject
         return look;
     }
 
+    // Another player's cell can come from another version of the game. What this one doesn't have stays as everyone starts
+    public CellLook KeepWhatExists(CellLook sent)
+    {
+        CellLook look = CreateFirstLook();
+        int count = Mathf.Min(CellLook.SlotCount, Mathf.Min(sent.items.Length, sent.variants.Length));
+        for (int i = 0; i < count; i++)
+        {
+            CellItemData[] items = Get((CellSlot)i).items;
+            int item = sent.items[i];
+            if (item > items.Length) continue;
+
+            bool hasVariant = item > 0 && sent.variants[i] < items[item - 1].variants.Length;
+            look.Set((CellSlot)i, item, hasVariant ? sent.variants[i] : 0);
+        }
+
+        return look;
+    }
+
     public bool IsPossible(CellLook look, CellSlot slot)
     {
         CellSlotData data = Get(slot);

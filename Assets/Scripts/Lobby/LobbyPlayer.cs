@@ -8,6 +8,10 @@ using UnityEngine;
 /// </summary>
 public class LobbyPlayer : NetworkBehaviour
 {
+    [Header("References")]
+    [SerializeField] private PlayerLookConfig looks;
+    [SerializeField] private CellRegistry cellSlots;
+
     public static readonly List<LobbyPlayer> All = new();
     public static event System.Action OnChanged; // Anyone came, left or looks different
 
@@ -73,6 +77,15 @@ public class LobbyPlayer : NetworkBehaviour
 
         look.NetworkSerialize(serializer);
         cell.NetworkSerialize(serializer);
+        if (serializer.IsReader) TakeLook(look, cell);
+    }
+
+    // Someone else's, so it may not fit this version of the game
+    private void TakeLook(PrisonerLook newLook, CellLook newCell)
+    {
+        look = looks.KeepWhatExists(newLook);
+        cell = cellSlots.KeepWhatExists(newCell);
+        hasLook = true;
     }
 
     // Your own only, also after changing it
@@ -88,9 +101,7 @@ public class LobbyPlayer : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     private void SendLookRpc(PrisonerLook newLook, CellLook newCell)
     {
-        look = newLook;
-        cell = newCell;
-        hasLook = true;
+        TakeLook(newLook, newCell);
         OnChanged?.Invoke();
     }
 

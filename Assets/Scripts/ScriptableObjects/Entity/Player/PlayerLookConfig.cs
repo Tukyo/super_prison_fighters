@@ -49,6 +49,20 @@ public class PlayerLookConfig : ScriptableObject
         return isRandom ? PrisonerLook.CreateRandom(this) : myLook;
     }
 
+    // Another player's look can come from another version of the game. A piece this one doesn't have is left off, and a color
+    // that's missing is the one everyone starts with
+    public PrisonerLook KeepWhatExists(PrisonerLook sent)
+    {
+        PrisonerLook look = new() { parts = new byte[PrisonerLook.SlotCount], colors = (Color32[])firstLook.colors.Clone() };
+        for (int i = 0; i < look.parts.Length && i < sent.parts.Length; i++)
+        {
+            if (sent.parts[i] <= parts.Count((LookSlot)i)) look.parts[i] = sent.parts[i];
+        }
+
+        for (int i = 0; i < look.colors.Length && i < sent.colors.Length; i++) look.colors[i] = sent.colors[i];
+        return look;
+    }
+
     // What you can pick from for each color
     public Color[] GetChoices(LookColor color)
     {

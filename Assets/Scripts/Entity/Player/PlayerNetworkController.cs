@@ -70,6 +70,7 @@ public class PlayerNetworkController : NetworkBehaviour
         groundCards = new PlayerGroundCards(this);
         if (IsPlayedHere()) TakeLook(playerController.GetLookConfig().GetMyLook());
         else if (!hasLook) TakeLook(PrisonerLook.CreateRandom(playerController.GetLookConfig()));
+        else TakeLook(playerController.GetLookConfig().KeepWhatExists(look)); // It came with joining, from someone else's game
         playerController.Initialize(transform.position, look, IsServer || IsOwner);
         if (IsPlayedHere() && !IsServer) SendLookToServerRpc(look);
         if (IsPlayedHere() && ProfileManager.Instance != null) SendWeaponPaintsRpc(ProfileManager.Instance.ListWeaponPaints());
@@ -135,7 +136,7 @@ public class PlayerNetworkController : NetworkBehaviour
     [Rpc(SendTo.ClientsAndHost)]
     private void SendLookRpc(PrisonerLook newLook)
     {
-        TakeLook(newLook);
+        TakeLook(playerController.GetLookConfig().KeepWhatExists(newLook));
         playerController.SetLook(look);
     }
 
