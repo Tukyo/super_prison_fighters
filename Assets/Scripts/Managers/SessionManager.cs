@@ -29,6 +29,7 @@ public class SessionManager : MonoBehaviour
     private UnityTransport transport;
     private bool hasConnected;
     private bool isLeaving;
+    private int attempt; // Goes up with every try to join and every time you leave
 
     public string JoinCode { get; private set; }
     public string EndReason { get; private set; } = ""; // Of the last session
@@ -78,9 +79,10 @@ public class SessionManager : MonoBehaviour
     {
         try
         {
+            int mine = ++attempt;
             await Prepare();
             JoinAllocation allocation = await RelayService.Instance.JoinAllocationAsync(code);
-            if (this == null) return;
+            if (this == null || mine != attempt) return; // Play stopped, or you went back while it was still trying
 
             transport.SetRelayServerData(allocation.ToRelayServerData(RelayProtocol.DTLS));
             JoinCode = code;
@@ -98,6 +100,7 @@ public class SessionManager : MonoBehaviour
 
     public void Leave()
     {
+        attempt++;
         isLeaving = true;
         networkManager.Shutdown();
     }
