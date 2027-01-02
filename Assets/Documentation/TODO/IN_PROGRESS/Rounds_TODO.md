@@ -43,6 +43,7 @@ A match is a few quick rounds. The last one alive wins a round, and enough round
 - [x] The gate tested by the user, over a whole match of bots: "everything was perfect"
 - [ ] Three or more players, so someone can come back into a running match and get the same arena
 - [ ] Tested by the user
+- [ ] The chalkboard at the end of a round looks crammed with more than two players, because all names are stacked in one list. The user wants two rows of names, so half of them stand next to the other half, each with its marks (`ScoreBoard`). Draw it with 3, 4 and 8 names first
 - [ ] What's in each pool, and how long a match takes, set by playing
 
 ## Bots
