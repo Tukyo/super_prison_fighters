@@ -97,6 +97,25 @@ All picked by the user.
 | [x] | [ ] | 49. **Contagious** | Purple | Whoever you kill bursts, and their bones fly like in Bone Bomb. Those kills count too | None | Doesn't come again | Medium |  |
 | [x] | [ ] | 50. **Rat** | Holofoil | A pet rat that runs around and brings you magazines and weapons. It bleeds and dies, and comes back next round | None | One more rat | Big |  |
 
+## Big guns as cards
+
+Agreed with the user on 2027-01-01, after watching a lot of rounds. Not built yet.
+
+- The RPG and the minigun don't come out of hatches by themselves anymore. Someone has to have the card for it
+- **It's for good, like every card:** each round, one hatch has your gun. A second copy is a second gun
+- **Anyone can take it,** that's the risk. Only you see which hatch it is, a few seconds early, like with Inside Man
+- Everyone hears and sees that something big is coming
+- That way the rocket synergies are something to plan for, and not luck
+- Grenades stay on the floor, they're the cheap chaos. Other tools, like molotovs, can become cards when they exist
+- Crowd Favorite + Inside Man still throws an RPG or a minigun
+
+- [ ] RPG first, to see how the fight over the hatch feels. Then the minigun
+- [ ] Its name, rarity and doodle, drawn together with the user. Without a real drawing it can't go on the board
+- [ ] `HatchManager` calls it in each round on top of the pool, and both guns go out of the pools on `HatchConfig`, in the same change. Otherwise nobody could get them
+- [ ] Bots know what to do with it: go for their own hatch
+- [ ] Ask the user about the sniper. It was only about the RPG and the minigun so far
+- [ ] `BLUESKY` A bounty: after a few kills in a row the crowd goes wild, everyone sees it, and whoever gets him is rewarded. Instead of kill streaks, because those help whoever already wins
+
 ## Decided
 
 - **The same card twice:** as often as you see it, and it gets stronger. A card that can't get stronger isn't shown again once you have it.
