@@ -114,7 +114,7 @@ Agreed with the user on 2027-01-01, after watching a lot of rounds. Not built ye
 - [ ] `HatchManager` calls it in each round on top of the pool, and both guns go out of the pools on `HatchConfig`, in the same change. Otherwise nobody could get them
 - [ ] Bots know what to do with it: go for their own hatch
 - [ ] Ask the user about the sniper. It was only about the RPG and the minigun so far
-- [ ] `BLUESKY` A bounty: after a few kills in a row the crowd goes wild, everyone sees it, and whoever gets him is rewarded. Instead of kill streaks, because those help whoever already wins
+- [ ] `BLUESKY` A bounty: after a few kills in a row the crowd goes wild, everyone sees it, and whoever gets him is rewarded. Instead of kill streaks, because those help whoever already wins. The user's idea for the reward: an extra card, like picking 2 instead of 1, maybe in the middle of the round. Claude's: at the next chalkboard, so the fight doesn't stop
 
 ## Decided
 
