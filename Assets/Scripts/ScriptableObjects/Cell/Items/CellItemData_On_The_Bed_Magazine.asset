@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-1087848474704844359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Muscles
+  m_EditorClassIdentifier: 
+  size: {x: 14, y: 8}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4283313950
+  - serializedVersion: 2
+    rgba: 4287256628
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4293711550
+  - serializedVersion: 2
+    rgba: 4293059295
+  - serializedVersion: 2
+    rgba: 4292666082
+  - serializedVersion: 2
+    rgba: 4287412456
+  pixels: 06060606060606020606060606060303030303030302040404040404030303030303030204040404040403030301030303020405050505040303030703030302040404040404030808070808030204050505050403080308030803020404040404040303030303030302040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Bed_Magazine
+  m_EditorClassIdentifier: 
+  label: MAGAZINE
+  variants:
+  - label: DOGS
+    price: 2
+    piece: {fileID: 3913458983049297456}
+  - label: MUSCLES
+    price: 5
+    piece: {fileID: -1087848474704844359}
+  - label: BIKES
+    price: 5
+    piece: {fileID: 6061919092600079703}
+--- !u!114 &3913458983049297456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Dogs
+  m_EditorClassIdentifier: 
+  size: {x: 14, y: 8}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281088036
+  - serializedVersion: 2
+    rgba: 4282343493
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4284256111
+  - serializedVersion: 2
+    rgba: 4288073406
+  - serializedVersion: 2
+    rgba: 4293059295
+  pixels: 07070707070707020707070707070303030303030302050505050505030303030303030205050505050503030404030303020506060606050304010401030302050505050505030404040403030205060606060503040303040303020505050505050303030303030302050505050505
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &6061919092600079703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Bikes
+  m_EditorClassIdentifier: 
+  size: {x: 14, y: 8}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4280292442
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4293059295
+  - serializedVersion: 2
+    rgba: 4289382640
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 06060606060606020606060606060404040404040402050505050505040404040404040205050505050504010104010104020507070707050401010401010402050505050505040408080804040205070707070504040404030404020505050505050404040404040402050505050505
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

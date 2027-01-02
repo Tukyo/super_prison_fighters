@@ -1,0 +1,131 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-5951998725905227158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Night
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281999382
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4283313698
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010301010101030101010103010101010501010301050101030105010103010101010101010301010101030101010103050101010101040305010401030104040103010101010501040301010401030104040103010404010101040305010401030104040103010404040404040301010404030404040103010404040404040305010404030404040103010404040404040301010404030404040403040404020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &-3656473361378192405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: On_Fire
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4279242812
+  - serializedVersion: 2
+    rgba: 4280174270
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4280842476
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 070707070707070707070707070707070707060707070606070606070706060707070606050606060205060501060605050606060105010506040207050401050604040506010101010705040201050401020504040105010404010101040207010401020104040102010404040404040201010404020404040102010404040404040207010404020404040102010404040404040201010404020404040402040404030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Window_View_City
+  m_EditorClassIdentifier: 
+  label: CITY
+  variants:
+  - label: NIGHT
+    price: 5
+    piece: {fileID: -5951998725905227158}
+  - label: SUNRISE
+    price: 5
+    piece: {fileID: 2503275942131451399}
+  - label: ON FIRE
+    price: 5
+    piece: {fileID: -3656473361378192405}
+--- !u!114 &2503275942131451399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Sunrise
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4288043640
+  - serializedVersion: 2
+    rgba: 4285437680
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010201010101020101010102010101010501010201050101020105010102010101010101010201010101020101010102050101010101040205010401020104040102010101010501040201010401020104040102010404010101040205010401020104040102010404040404040201010404020404040102010404040404040205010404020404040102010404040404040201010404020404040402040404030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}

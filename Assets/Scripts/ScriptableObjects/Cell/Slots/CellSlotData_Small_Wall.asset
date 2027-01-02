@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Small_Wall
+  m_EditorClassIdentifier: 
+  label: SMALL WALL
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: 531fbcd6544db5b479f254ef4c6fe642, type: 2}
+  - {fileID: 11400000, guid: bc14c8717680809458a379227d627337, type: 2}
+  - {fileID: 11400000, guid: 1c8990d63d346664daad121690a8069a, type: 2}
+  - {fileID: 11400000, guid: 7e2e9386c68389b4593acf5187329d3f, type: 2}
+  - {fileID: 11400000, guid: 3ac8db944bb42ca4c8d6c749081c968e, type: 2}
+  - {fileID: 11400000, guid: 6ee989ece32f9b145911b73795f534d1, type: 2}
+  - {fileID: 11400000, guid: bc28185a2e633864d91d4e70d04a3fc7, type: 2}
+  - {fileID: 11400000, guid: a9c6127dccca9fb4d9aaee0a4e18cc76, type: 2}
+  - {fileID: 11400000, guid: d13b960b344056a4e82a68b922e88971, type: 2}
+  - {fileID: 11400000, guid: c0fb8220cbe448e41b27cbb7bca6da0d, type: 2}
+  partOf: 5
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 151, y: 74}
+  blockPlace: {x: 68, y: 70}
+  pivot: {x: 0.5, y: 1}
+  photoPivot: {x: 0.5, y: 0.5}

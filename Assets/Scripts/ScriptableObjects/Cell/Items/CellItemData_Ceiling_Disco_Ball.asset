@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-7103869272884210589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blue
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287256628
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4293711550
+  pixels: 00000000000000000000000000000401010201000000000004010102010104000000040101020101040101000001010201010401010200000102010104010102010000020101040101020101000001010401010201010400000004010102010104000000000001020101040000000000000000030000000000000000000003000000000000000000000300000000000000000000030000000000000000000003000000000000000000000300000000000000000000030000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &-3090849063538495235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Steel
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285685846
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4288647046
+  - serializedVersion: 2
+    rgba: 4291345588
+  pixels: 00000000000000000000000000000401010301000000000004010103010104000000040101030101040101000001010301010401010300000103010104010103010000030101040101030101000001010401010301010400000004010103010104000000000001030101040000000000000000020000000000000000000002000000000000000000000200000000000000000000020000000000000000000002000000000000000000000200000000000000000000020000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &-2166474801220415237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Purple
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4288428650
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4291848860
+  - serializedVersion: 2
+    rgba: 4294625504
+  pixels: 00000000000000000000000000000401010301000000000004010103010104000000040101030101040101000001010301010401010300000103010104010103010000030101040101030101000001010401010301010400000004010103010104000000000001030101040000000000000000020000000000000000000002000000000000000000000200000000000000000000020000000000000000000002000000000000000000000200000000000000000000020000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &-310271411782744735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 00000000000000000000000000000402020302000000000004020203020204000000040202030202040202000002020302020402020300000203020204020203020000030202040202030202000002020402020302020400000004020203020204000000000002030202040000000000000000010000000000000000000001000000000000000000000100000000000000000000010000000000000000000001000000000000000000000100000000000000000000010000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Ceiling_Disco_Ball
+  m_EditorClassIdentifier: 
+  label: DISCO BALL
+  variants:
+  - label: STEEL
+    price: 20
+    piece: {fileID: -3090849063538495235}
+  - label: BLUE
+    price: 2
+    piece: {fileID: -7103869272884210589}
+  - label: PINK
+    price: 2
+    piece: {fileID: 7528828353469291977}
+  - label: PURPLE
+    price: 2
+    piece: {fileID: -2166474801220415237}
+  - label: GOLD
+    price: 100
+    piece: {fileID: -310271411782744735}
+--- !u!114 &7528828353469291977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Pink
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4286991044
+  - serializedVersion: 2
+    rgba: 4290284784
+  - serializedVersion: 2
+    rgba: 4293713151
+  pixels: 00000000000000000000000000000402020302000000000004020203020204000000040202030202040202000002020302020402020300000203020204020203020000030202040202030202000002020402020302020400000004020203020204000000000002030202040000000000000000010000000000000000000001000000000000000000000100000000000000000000010000000000000000000001000000000000000000000100000000000000000000010000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}

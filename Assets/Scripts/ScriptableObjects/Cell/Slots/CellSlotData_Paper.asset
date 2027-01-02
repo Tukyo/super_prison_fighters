@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Paper
+  m_EditorClassIdentifier: 
+  label: PAPER
+  isRequired: 1
+  items:
+  - {fileID: 11400000, guid: 05c4ec2888ce92a439243c5952bd32a0, type: 2}
+  - {fileID: 11400000, guid: e13e3be18768a8142b3fadeb2177bf20, type: 2}
+  - {fileID: 11400000, guid: 4a68c106322806b47b7c9f53bc7be567, type: 2}
+  - {fileID: 11400000, guid: 61ba528752f9afe43b1d738e0d9ebe55, type: 2}
+  - {fileID: 11400000, guid: ccd9efddf0584bd48b2166ffaaaea184, type: 2}
+  partOf: 12
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 43, y: 25}
+  blockPlace: {x: 31, y: 36}
+  pivot: {x: 0, y: 1}
+  photoPivot: {x: 0.5, y: 0.5}

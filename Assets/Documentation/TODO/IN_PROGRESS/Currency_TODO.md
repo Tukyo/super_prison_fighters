@@ -48,7 +48,20 @@ Agreed with the user:
 6. The Rat and Cellmate, and maybe looks for companions
 
 - **Weapons:** every part of every weapon is bought on its own, so there's a reason to play for a long time. 1 to 5 colors at one price, 1 to 3 camos that cost more, like wraps and finishes. Only the plain look is free. Colors cost 5, camos 25, gold 100, holographic 250 (`price` on `PaintData`): all of it together was 8,350 for the first eight weapons, and each new one adds to it. The user is fine with how long that takes, and wants to add more ways to earn. Maybe some camos for doing something in a match.
-- **The cell** starts with a bed, toilet, toilet paper and sink, and the cigarettes on the floor. Everything else goes: window, posters, pictures, boots, radio, box, mirror, shelf, blanket and tally marks. Only the crack stays. Furniture goes into slots, picked like parts of the body. The proposal for the slots, items and variants is in [Cell](Cell_TODO.md), not approved yet.
+- **The cell** starts with a bed, toilet, toilet paper and sink, and the cigarettes on the floor. Everything else goes: window, posters, pictures, boots, radio, box, mirror, shelf, blanket and tally marks. Only the crack stays. Furniture goes into slots, picked like parts of the body. Built, see [Cell](Cell_TODO.md).
+
+## Prestige
+The user's idea, like in the old CODs. Not built.
+- With enough cigarettes you can buy your freedom from the prison.
+- It wipes all your customization and you start over.
+- Each time unlocks a prestige camo for all weapons.
+- It can be done 5 times.
+
+Still open:
+- What freedom costs, and if it costs more each time.
+- If the wipe also takes weapon paints, the cell, bought cards and leftover cigarettes. The prestige camos have to survive it.
+- If it's a different camo each of the 5 times, and what they look like.
+- Where you buy it, and if others can see how often you did it.
 
 ## Proposed, not agreed yet
 - Most cards are free from the start, and only the wildest are bought.
@@ -71,9 +84,9 @@ Agreed with the user:
 - To try amounts: select `CigaretteManager` in play mode and press its buttons. `ProfileManager` has one to lose everything you bought.
 - **Prices** are on each piece (`price` on its `BodyPartData`), 0 is free. `ProfileManager` knows what you own and buys it. A leg piece counts for both legs, by the price of the front one.
 - **Buying:** the photos in Customize have a price in the corner. Pressing one asks with a green BUY, pressing again buys it and puts it on. Going anywhere else takes the question back. Red is too expensive. RANDOM only picks what you own (`CustomizePart`, `PrisonerPhoto`).
-- **The four photos** (`CustomizeMenu`, `CustomizeCard`): Customize blurs the room and shows LOOK, WEAPONS, CELL and CARDS, and every shop is behind one of them. The user's idea, because words on top made LOOK too crammed. LOOK shows your own prisoner; the others are drawn by `Tools/Art/Cell/customize_cards.py`, with plain weapons, so everyone recognizes them. CELL and CARDS are dark and can't be picked until they exist.
+- **The four photos** (`CustomizeMenu`, `CustomizeCard`): Customize blurs the room and shows LOOK, WEAPONS, CELL and CARDS, and every shop is behind one of them. The user's idea, because words on top made LOOK too crammed. LOOK shows your own prisoner; the others are drawn by `Tools/Art/Cell/customize_cards.py`, with plain weapons, so everyone recognizes them. CARDS is dark and can't be picked until it exists.
 - **Weapons:** one shelf for each kind, and a word on top for each that has something on it. A new weapon only goes into the list of a shelf on `WeaponsPage`. `WeaponsPage` is the shelves, `WeaponPart` the close-up, `WeaponStand` one weapon, drawn like in a fight. The photos are painted by `ItemLookData.PaintPicture`. What's bought is saved like `Katana_BLADE_Gold`, so the words of a part or a paint can't change without losing it. Built by `Tools/Art/Cell/weapons_page_scene.cs`.
-- **The count** is `CigaretteCount`, on both pages of Customize: a lit cigarette and the number. Tried and turned down: an angled one, the Steam icon, one in chalk, and cigarettes on every price. Its zeros are the letter O, because the chalk zero has a line through it.
+- **The count** is `CigaretteCount`, on both pages of Customize: a lit cigarette and the number. Tried and turned down: an angled one, the Steam icon, one in chalk, and cigarettes on every price. Its zeros are the letter O, because the chalk zero has a line through it. From 1,000 on it's shortened (5.8K, 100K, 1.2M), or it runs into the photos.
 
 ## To build
 - [x] Rounds, scoring and a winner, which the pot needs first, see [Rounds](Rounds_TODO.md)
@@ -90,8 +103,10 @@ Agreed with the user:
   - [x] Played by the user: "all seems pretty good"
   - [ ] A sound for buying
 - [x] A bare cell, also in the lobby
-- [ ] Furniture and trinkets to buy, in slots
+- [x] Furniture to buy, in slots, see [Cell](Cell_TODO.md)
+  - [x] Looked through by the user: "looks great"
 - [ ] Later: gambling, so betting more than 1
 - [x] The four photos, and painting weapons. Checked: buying, asking, too expensive, and going back and forth
   - [x] Played by the user
+- [ ] Prestige: buying your freedom, see above
 - [ ] Buying upgrades

@@ -8,6 +8,7 @@ Shader "Custom/Arena_Shader"
         [HideInInspector] _Light ("Light", Vector) = (1, 1, 0, 0)
         [HideInInspector] _Motion ("Motion", Vector) = (0, 0, 0, 0)
         [HideInInspector] _IsSolid ("Is Solid", Float) = 0
+        [HideInInspector] _Gold ("Gold", Float) = 0
     }
 
     SubShader
@@ -34,9 +35,10 @@ Shader "Custom/Arena_Shader"
                 float4 _Light; // How much lamp light gets there, and how much of all other light
                 float4 _Motion; // Pixels it sways
                 float _IsSolid;
+                float _Gold; // How many of its pixels are
             CBUFFER_END
 
-            TEXTURE2D(_Pixels); // Alpha is 0 for nothing, a quarter for shade, a half for glass, 1 for a color
+            TEXTURE2D(_Pixels); // Alpha is 0 for nothing, a quarter for shade, a half for glass, three quarters for gold, 1 for a color
 
             #include "../Include/Blood_Include.hlsl"
 
@@ -45,6 +47,7 @@ Shader "Custom/Arena_Shader"
             TEXTURE2D(_Stains);
 
             #include "../Include/Burn_Include.hlsl"
+            #include "../Include/Gold_Include.hlsl"
 
             // Set by TitleCollapse
             float _FallTime; // Seconds since the title started to break
@@ -127,10 +130,44 @@ Shader "Custom/Arena_Shader"
                 return SRGBToLinear(min(drawn * look.a * 2.5, 0.92));
             }
 
+            bool IsGold(float alpha) { return alpha > 0.6 && alpha < 0.9; }
+
+            float GetSparkle(int2 pixel)
+            {
+                if (any(pixel < 0) || any(pixel >= _Size.xy) || !IsGold(LOAD_TEXTURE2D(_Pixels, pixel).a)) return 0;
+                return GetGoldSparkle(pixel, _Gold);
+            }
+
+            // A small star on top of it, which reaches past its edge. The same as on weapons
+            float GetGoldStar(int2 pixel)
+            {
+                float star = GetSparkle(pixel);
+                for (int i = 0; i < 4; i++)
+                {
+                    int2 way = int2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5);
+                    star = max(star, GetSparkle(pixel + way) * 1.5 - 0.6);
+                    star = max(star, GetSparkle(pixel + way * 2) * 2.5 - 2);
+                }
+
+                return saturate(star);
+            }
+
+            // A band of light that runs through the whole room, over everything gold on its way
+            float GetSweep(float2 place)
+            {
+                const float every = 2.4; // Seconds
+                const float apart = 75; // Pixels from one to the next
+                float away = frac(_Time.y / every - (place.x * 0.6 + place.y) / apart) * apart;
+                return saturate(1.3 - abs(away - 8) * 0.42) * 0.9;
+            }
+
             half4 Fragment(Varyings input) : SV_Target
             {
                 float2 size = input.place.zw;
                 float2 pixel = floor(input.place.xy) + 0.5;
+                float goldStar = _Gold > 0 ? GetGoldStar((int2)floor(pixel)) : 0;
+                if (goldStar > 0 && (any(pixel < 0) || any(pixel > size))) return half4(1, 0.93, 0.62, goldStar);
+
                 if (any(_Motion.xy != 0)) pixel = Sway(pixel, size, floor(unity_ObjectToWorld._m03 * 3));
                 clip(pixel);
                 clip(size - pixel - 0.001);
@@ -138,12 +175,15 @@ Shader "Custom/Arena_Shader"
                 float2 drawn = float2(Repeat(pixel.x, size.x, _Size.x, _Borders.x, _Borders.y), Repeat(pixel.y, size.y, _Size.y, _Borders.z, _Borders.w));
                 float frame = _Size.z > 1 ? floor(fmod(_Time.y * _Size.w, _Size.z)) : 0;
                 float4 color = LOAD_TEXTURE2D(_Pixels, int2(drawn.x, drawn.y + frame * _Size.y));
+                if (color.a < 0.1 && goldStar > 0) return half4(1, 0.93, 0.62, goldStar);
                 clip(color.a - 0.1);
                 if (color.a < 0.4) return half4(0, 0, 0, LinearToSRGB(color.rgb).r);
-                if (color.a < 0.9) return half4(SRGBToLinear(GetSky(input.positionWS)), 1);
+                if (color.a < 0.6) return half4(SRGBToLinear(GetSky(input.positionWS)), 1);
 
                 float2 place = floor((input.positionWS - input.moved) * 36);
                 if (input.isBroken > 0.5) color.rgb = ShowBroken(color.rgb, place);
+
+                if (IsGold(color.a)) color.rgb = SRGBToLinear(lerp(LinearToSRGB(color.rgb), float3(1, 0.97, 0.78), GetSweep(place)));
 
                 float2 cell = place - _StainArea.xy;
                 bool isInArea = all(cell >= 0) && all(cell < _StainArea.zw);
@@ -160,6 +200,7 @@ Shader "Custom/Arena_Shader"
 
                 float2 reach = input.isBroken > 0.5 ? float2(0.85, 1.8) : _Light.xy; // Like loose matter
                 float3 lit = ApplyLight(color.rgb, input.positionWS, reach.x, reach.y, _IsSolid < 0.5);
+                lit = lerp(lit, 1, goldStar);
                 return half4(lerp(lit, SRGBToLinear(GetHeatColor(burn.r)), saturate(burn.r * 1.5) * 0.8), 1);
             }
             ENDHLSL

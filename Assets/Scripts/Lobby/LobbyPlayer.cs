@@ -4,7 +4,7 @@ using Unity.Netcode;
 using UnityEngine;
 
 /// <summary>
-/// Someone who is connected: which cell is theirs, their name and their look. Stays from the lobby through every fight.
+/// Someone who is connected: which cell is theirs, their name, their look and what's in their cell. Stays from the lobby through every fight.
 /// </summary>
 public class LobbyPlayer : NetworkBehaviour
 {
@@ -14,10 +14,12 @@ public class LobbyPlayer : NetworkBehaviour
     private readonly NetworkVariable<int> seat = new(-1);
     private readonly NetworkVariable<FixedString32Bytes> shownName = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     private PrisonerLook look;
+    private CellLook cell;
     private bool hasLook;
 
     public int GetSeat() { return seat.Value; }
     public PrisonerLook GetLook() { return look; }
+    public CellLook GetCell() { return cell; }
     public bool HasLook() { return hasLook; }
 
     // Whoever didn't type one goes by the number of their cell
@@ -67,23 +69,27 @@ public class LobbyPlayer : NetworkBehaviour
     protected override void OnSynchronize<T>(ref BufferSerializer<T> serializer)
     {
         serializer.SerializeValue(ref hasLook);
-        if (hasLook) look.NetworkSerialize(serializer);
+        if (!hasLook) return;
+
+        look.NetworkSerialize(serializer);
+        cell.NetworkSerialize(serializer);
     }
 
     // Your own only, also after changing it
     public void SendProfile()
     {
         shownName.Value = ProfileManager.Instance.GetPlayerName();
-        SendLookToServerRpc(ProfileManager.Instance.GetLook());
+        SendLookToServerRpc(ProfileManager.Instance.GetLook(), ProfileManager.Instance.GetCell());
     }
 
     [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-    private void SendLookToServerRpc(PrisonerLook newLook) { SendLookRpc(newLook); }
+    private void SendLookToServerRpc(PrisonerLook newLook, CellLook newCell) { SendLookRpc(newLook, newCell); }
 
     [Rpc(SendTo.ClientsAndHost)]
-    private void SendLookRpc(PrisonerLook newLook)
+    private void SendLookRpc(PrisonerLook newLook, CellLook newCell)
     {
         look = newLook;
+        cell = newCell;
         hasLook = true;
         OnChanged?.Invoke();
     }

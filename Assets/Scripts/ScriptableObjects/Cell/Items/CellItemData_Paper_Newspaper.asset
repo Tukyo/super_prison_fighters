@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-2346187900225655597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Pink
+  m_EditorClassIdentifier: 
+  size: {x: 7, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4283442298
+  - serializedVersion: 2
+    rgba: 4293713151
+  pixels: 000000000000000003030303030000030202020300000303030303000003020202030000030303030300000302020203000003030303030001010101010101
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -55
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-293950775558925253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Worn
+  m_EditorClassIdentifier: 
+  size: {x: 7, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281612858
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4288855236
+  pixels: 000000000000000003030303030000030101010300000303030303000003010101030000030303030300000301010103000003030303030002020202020202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -55
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Paper_Newspaper
+  m_EditorClassIdentifier: 
+  label: NEWSPAPER
+  variants:
+  - label: WHITE
+    price: 1
+    piece: {fileID: 5783505196913806254}
+  - label: WORN
+    price: 2
+    piece: {fileID: -293950775558925253}
+  - label: PINK
+    price: 2
+    piece: {fileID: -2346187900225655597}
+--- !u!114 &5783505196913806254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: White
+  m_EditorClassIdentifier: 
+  size: {x: 7, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4286412657
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4294967295
+  pixels: 000000000000000003030303030000030101010300000303030303000003010101030000030303030300000301010103000003030303030002020202020202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -55
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

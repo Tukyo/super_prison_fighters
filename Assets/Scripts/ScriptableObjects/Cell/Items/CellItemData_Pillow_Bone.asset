@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8633731469624447193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Bone
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 4290303197
+  - serializedVersion: 2
+    rgba: 4292800758
+  pixels: 02020000000000000002020202020101010101020202000202010101010102020002020201010101010202020202000000000000000202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-6017901809813161288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 02020000000000000002020202020101010101020202000202010101010102020002020201010101010202020202000000000000000202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-3162904375887936176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Pink
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 4290284784
+  - serializedVersion: 2
+    rgba: 4293713151
+  pixels: 02020000000000000002020202020101010101020202000202010101010102020002020201010101010202020202000000000000000202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-2290230472756910165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4290160800
+  pixels: 02020000000000000002020202020101010101020202000202010101010102020002020201010101010202020202000000000000000202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Pillow_Bone
+  m_EditorClassIdentifier: 
+  label: BONE
+  variants:
+  - label: BONE
+    price: 5
+    piece: {fileID: -8633731469624447193}
+  - label: PINK
+    price: 2
+    piece: {fileID: -3162904375887936176}
+  - label: BLACK
+    price: 2
+    piece: {fileID: -2290230472756910165}
+  - label: GOLD
+    price: 100
+    piece: {fileID: -6017901809813161288}

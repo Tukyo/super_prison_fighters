@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Toilet
+  m_EditorClassIdentifier: 
+  label: TOILET
+  isRequired: 1
+  items:
+  - {fileID: 11400000, guid: e6b6710f821bd5140ad0b23abce31212, type: 2}
+  - {fileID: 11400000, guid: a74228d9ca1122044b84af60195a8962, type: 2}
+  - {fileID: 11400000, guid: e59d701075c6dd94d9cfa8787cb4bf2d, type: 2}
+  - {fileID: 11400000, guid: 1597d3f8ef3c0464fa11b31ef6c4b1ad, type: 2}
+  - {fileID: 11400000, guid: ae9ce7eb0c5c7494695e363bba4a60d4, type: 2}
+  partOf: 11
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 34, y: 0}
+  blockPlace: {x: 24, y: 0}
+  pivot: {x: 0.5, y: 0}
+  photoPivot: {x: 0.5, y: 1}

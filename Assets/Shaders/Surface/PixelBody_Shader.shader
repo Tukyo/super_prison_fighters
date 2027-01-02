@@ -37,6 +37,7 @@ Shader "Custom/PixelBody_Shader"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
             #include "../Include/Light_Include.hlsl"
             #include "../Include/Foil_Include.hlsl"
+            #include "../Include/Gold_Include.hlsl"
 
             // These match PixelBody and BodySegment
             #define PIXELS_PER_UNIT 36
@@ -225,16 +226,13 @@ Shader "Custom/PixelBody_Shader"
             // How bright a pixel of gold sparkles right now, 0 when it doesn't or isn't gold
             float GetSparkle(float2 pixel)
             {
-                const float speed = 1.5; // Per second
                 int2 cell = GetCell(pixel, WEAPON);
                 if (any(cell < 0) || any(cell >= CANVAS_SIZE)) return 0;
 
                 int shade = (int)round(LOAD_TEXTURE2D_ARRAY(_Canvases, cell, WEAPON).r * 255);
                 if (shade == 0 || abs(LOAD_TEXTURE2D(_Palette, int2(shade, 0)).a - 0.5) > 0.25) return 0;
 
-                float time = _Time.y * speed + frac(sin(dot(cell, float2(41.3, 17.9))) * 9173.7);
-                float luck = frac(sin(dot(float3(cell, floor(time)), float3(12.9898, 78.233, 37.719))) * 43758.5453);
-                return luck < 1.6 / _Gold ? sin(frac(time) * PI) : 0;
+                return GetGoldSparkle(cell, _Gold);
             }
 
             // A small star on top of it, which reaches past its edge

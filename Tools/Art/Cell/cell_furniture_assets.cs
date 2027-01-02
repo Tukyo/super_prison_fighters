@@ -1,0 +1,21 @@
+using UnityEngine; using UnityEditor; using System.Linq; using System.Collections.Generic; using System.Globalization;
+// Turns cell_furniture.txt into assets: one for each place and each thing, with the drawings inside of the things. Prices and places stay as they are in the Inspector, only new ones are set
+if (!Application.dataPath.EndsWith("/Tukyowave/Assets") || Application.isPlaying) return "wrong project or playing";
+string folder = "Assets/Scripts/ScriptableObjects/Cell"; if (!AssetDatabase.IsValidFolder(folder + "/Items")) AssetDatabase.CreateFolder(folder, "Items"); if (!AssetDatabase.IsValidFolder(folder + "/Slots")) AssetDatabase.CreateFolder(folder, "Slots");
+T Get<T>(string path) where T : ScriptableObject { T a = AssetDatabase.LoadAssetAtPath<T>(path); if (a == null) { a = ScriptableObject.CreateInstance<T>(); AssetDatabase.CreateAsset(a, path); } return a; }
+byte[] Hex(string s) { byte[] b = new byte[s.Length / 2]; for (int i = 0; i < b.Length; i++) b[i] = System.Convert.ToByte(s.Substring(i * 2, 2), 16); return b; }
+float Fl(string s) => float.Parse(s, CultureInfo.InvariantCulture); int In(string s) => int.Parse(s, CultureInfo.InvariantCulture);
+string Name(string label) => CultureInfo.InvariantCulture.TextInfo.ToTitleCase(label.ToLowerInvariant()).Replace(' ', '_');
+void Fill(ArenaPieceData a, string[] p, int at) { a.size = new Vector2Int(In(p[at]), In(p[at + 1])); a.order = In(p[at + 2]); a.lampReach = Fl(p[at + 3]); a.ambient = Fl(p[at + 4]); byte[] c = Hex(p[at + 5]); a.colors = Enumerable.Range(0, c.Length / 4).Select(i => new Color32(c[i * 4], c[i * 4 + 1], c[i * 4 + 2], c[i * 4 + 3])).ToArray(); a.pixels = Hex(p[at + 6]); EditorUtility.SetDirty(a); }
+CellRegistry registry = Get<CellRegistry>(folder + "/CellRegistry.asset"); registry.entries.Clear(); CellSlotData slot = null; CellItemData item = null; List<CellItemData> items = new(); List<CellVariant> looks = new(); int pieces = 0;
+int Price(string label, string price) { if (item.variants != null) foreach (CellVariant was in item.variants) if (was.label == label) return was.price; return In(price); }
+void EndItem() { if (item == null) return; item.variants = looks.ToArray(); EditorUtility.SetDirty(item); looks.Clear(); item = null; }
+void EndSlot() { EndItem(); if (slot == null) return; slot.items = items.ToArray(); EditorUtility.SetDirty(slot); items.Clear(); }
+AssetDatabase.StartAssetEditing();
+try { foreach (string line in System.IO.File.ReadAllLines("Tools/Output/cell_furniture.txt")) { string[] p = line.Split('|');
+  if (p[0] == "SLOT") { EndSlot(); CellSlot id = System.Enum.Parse<CellSlot>(p[1]); slot = Get<CellSlotData>(folder + "/Slots/CellSlotData_" + p[1] + ".asset"); slot.label = p[2]; slot.isRequired = p[3] == "1"; slot.partOf = System.Enum.Parse<CellSlot>(p[4]); slot.needsIt = p[5] == "1"; slot.isOnTop = p[6] == "1"; if (slot.items == null || slot.items.Length == 0) { slot.roomPlace = new(In(p[7]), In(p[8])); slot.blockPlace = new(In(p[9]), In(p[10])); slot.pivot = new(Fl(p[11]), Fl(p[12])); slot.photoPivot = new(Fl(p[13]), Fl(p[14])); } registry.entries.Add(new CellRegistry.Entry { id = id, data = slot }); }
+  if (p[0] == "ITEM") { EndItem(); item = Get<CellItemData>(folder + "/Items/CellItemData_" + registry.entries.Last().id + "_" + Name(p[1]) + ".asset"); item.label = p[1]; items.Add(item); }
+  if (p[0] == "OLD") looks.Add(new CellVariant { label = p[1], price = Price(p[1], p[2]), piece = AssetDatabase.LoadAssetAtPath<ArenaPieceData>("Assets/Scripts/ScriptableObjects/Arena/Pieces/ArenaPieceData_" + p[3] + ".asset") });
+  if (p[0] == "LOOK") { string n = Name(p[1]); ArenaPieceData a = AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(item)).OfType<ArenaPieceData>().FirstOrDefault(o => o.name == n); if (a == null) { a = ScriptableObject.CreateInstance<ArenaPieceData>(); a.name = n; AssetDatabase.AddObjectToAsset(a, item); } Fill(a, p, 4); looks.Add(new CellVariant { label = p[1], price = Price(p[1], p[2]), piece = a }); pieces++; } }
+  EndSlot(); EditorUtility.SetDirty(registry); } finally { AssetDatabase.StopAssetEditing(); }
+AssetDatabase.SaveAssets(); return registry.entries.Count + " places, " + registry.entries.Sum(e => e.data.items.Length) + " things, " + pieces + " new drawings";

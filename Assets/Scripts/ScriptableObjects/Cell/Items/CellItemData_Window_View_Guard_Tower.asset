@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-1317183340018384376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Alarm
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4279241788
+  - serializedVersion: 2
+    rgba: 4279504454
+  - serializedVersion: 2
+    rgba: 4280031352
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010201010101020101010102010101010101010201010101020101010102010101060306030203060306020603060302030603050505050201050105020505050502050505050505050201010105020505050502050505050505050201050105020505050502050505050505050201050105020505050502050505050505050201010101020505050502070707050505050207070701020507070702070705040404040207070701020707070402040404040404040201010101020404040402040404040404040204040404020404040402040404040404040204040404020404040402040404040404040204040404020404040402040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Window_View_Guard_Tower
+  m_EditorClassIdentifier: 
+  label: GUARD TOWER
+  variants:
+  - label: NIGHT
+    price: 5
+    piece: {fileID: 1339227746534361700}
+  - label: ALARM
+    price: 5
+    piece: {fileID: -1317183340018384376}
+  - label: DAWN
+    price: 5
+    piece: {fileID: 3585595089310434166}
+--- !u!114 &1339227746534361700
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Night
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281999382
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4283313698
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010301010101030101010103010101010101010301010101030101010103010101050405040304050405030504050403040504040404040301040104030404040403040404040404040301010104030404040403040404040404040301040104030404040403040404040404040301040104030404040403040404040404040301010101030404040403060606040404040306060601030406060603060604020202020306060601030606060203020202020202020301010101030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &3585595089310434166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Dawn
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4287388270
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4284777160
+  - serializedVersion: 2
+    rgba: 4286093030
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010201010101020101010102010101010101010201010101020101010102010101040504050205040504020405040502050405060606060201060106020606060602060606060606060201010106020606060602060606060606060201060106020606060602060606060606060201060106020606060602060606060606060201010101020606060602070707060606060207070701020607070702070706030303030207070701020707070302030303030303030201010101020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}

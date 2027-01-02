@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3039529327776218634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281805606
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4290160800
+  pixels: 000000030000000000000000000003000000000003000000000000000000000000030000000300000000000000000000000000000300020102010201020102010201020102010201040404040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Shelf_Metal
+  m_EditorClassIdentifier: 
+  label: METAL
+  variants:
+  - label: STEEL
+    price: 2
+    piece: {fileID: 6533774952984765058}
+  - label: BLACK
+    price: 2
+    piece: {fileID: -3039529327776218634}
+  - label: ORANGE
+    price: 2
+    piece: {fileID: 7496342331171809868}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 5483782702572195066}
+--- !u!114 &5483782702572195066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 3222294138
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 000000030000000000000000000003000000000003000000000000000000000000030000000300000000000000000000000000000300020102010201020102010201020102010201040404040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &6533774952984765058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Steel
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 4283712828
+  - serializedVersion: 2
+    rgba: 4285685846
+  - serializedVersion: 2
+    rgba: 4288647046
+  - serializedVersion: 2
+    rgba: 4291345588
+  pixels: 000000030000000000000000000003000000000003000000000000000000000000030000000300000000000000000000000000000300020102010201020102010201020102010201040404040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &7496342331171809868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Orange
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 5}
+  colors:
+  - serializedVersion: 2
+    rgba: 4278988410
+  - serializedVersion: 2
+    rgba: 4279915720
+  - serializedVersion: 2
+    rgba: 4282026736
+  - serializedVersion: 2
+    rgba: 4288075514
+  pixels: 000000030000000000000000000003000000000003000000000000000000000000030000000300000000000000000000000000000300020102010201020102010201020102010201040404040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}

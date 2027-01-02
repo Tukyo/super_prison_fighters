@@ -1,0 +1,178 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-9093282548932639206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Piranhas_In_Gold
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 13}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4286734376
+  - serializedVersion: 2
+    rgba: 4291340910
+  - serializedVersion: 2
+    rgba: 4284784830
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 4292666082
+  pixels: 060606060606060606060606060606060606060404040404040404040404040404040406060404040404040404040404040404040406060202020202020202020202020202020206060202020202020202020505050205020206060202020202020202010705050505020206060202020202020202020505050205020206060202050505020502020202020202020206060201070505050502020202020202020206060202050505020502020202020202020206060202020202020202020202020202020206060303030303030303030303030303030306060606060606060606060606060606060606
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-7863884108813788440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Piranhas
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 13}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4286734376
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4291340910
+  - serializedVersion: 2
+    rgba: 4284784830
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4292666082
+  pixels: 030303030303030303030303030303030303030505050505050505050505050505050503030505050505050505050505050505050503030202020202020202020202020202020203030202020202020202020606060206020203030202020202020202010706060606020203030202020202020202020606060206020203030202060606020602020202020202020203030201070606060602020202020202020203030202060606020602020202020202020203030202020202020202020202020202020203030404040404040404040404040404040403030303030303030303030303030303030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-2633845047570750516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Snake
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 13}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4280824380
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4280698234
+  - serializedVersion: 2
+    rgba: 4284784830
+  - serializedVersion: 2
+    rgba: 4281347272
+  pixels: 040404040404040404040404040404040404040505050505050505050505050505050504040505050505050505050505050505050504040203030303030303030303030202020204040203030202030303030302020202020204040202030303030202020303020206020204040202020202020202020203010302020204040202020202020202020202030302020204040202020202020202020202020202020204040202020202020202020202020202020204040202020202020202020202020202020204040202020202020202020202020202020204040404040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-1123314901279407149
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Fish
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 13}
+  colors:
+  - serializedVersion: 2
+    rgba: 4286734376
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4285685846
+  - serializedVersion: 2
+    rgba: 4291340910
+  - serializedVersion: 2
+    rgba: 4284784830
+  - serializedVersion: 2
+    rgba: 4280842476
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 030303030303030303030303030303030303030505050505050505050505050505050503030505050505050505050505050505050503030101010101010102010101010101010103030101010101010102010101010101010103030101010101010102010107070707010103030101010101010101010107070701010103030101010106060601010101010101010103030101010606060601010101010101010103030101010101010101010101010101010103030101010101010101010101010101010103030404040404040404040404040404040403030303030303030303030303030303030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Corner_Tank
+  m_EditorClassIdentifier: 
+  label: TANK
+  variants:
+  - label: FISH
+    price: 20
+    piece: {fileID: -1123314901279407149}
+  - label: PIRANHAS
+    price: 5
+    piece: {fileID: -7863884108813788440}
+  - label: SNAKE
+    price: 5
+    piece: {fileID: -2633845047570750516}
+  - label: PIRANHAS IN GOLD
+    price: 100
+    piece: {fileID: -9093282548932639206}

@@ -1,0 +1,125 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-3940431578489841642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Green
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279770122
+  - serializedVersion: 2
+    rgba: 4280165388
+  - serializedVersion: 2
+    rgba: 4281088020
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4282183844
+  pixels: 010101010401010101040101010104010101010101010401010101040101010104010101010101010401010101040101010104010101030303030403030303040303030304030303030303030403030303040303030304030303030303030403030303040303030304030303030303030403030303040303030304030303030303030403030303040303030304030303030303030403030303040305050504030303020202020402020202040205050504020202020202020402020202040205050504020202020202020402020202040205050504020202020202020402020202040202020204020202020202020402020202040202020204020202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Window_View_Moon
+  m_EditorClassIdentifier: 
+  label: MOON
+  variants:
+  - label: FULL
+    price: 0
+    piece: {fileID: 5623345814750493071}
+  - label: BLOOD MOON
+    price: 5
+    piece: {fileID: 4519126359532698439}
+  - label: GREEN
+    price: 2
+    piece: {fileID: -3940431578489841642}
+--- !u!114 &4519126359532698439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blood_Moon
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4279109662
+  - serializedVersion: 2
+    rgba: 4279503400
+  - serializedVersion: 2
+    rgba: 4279898182
+  - serializedVersion: 2
+    rgba: 4281347272
+  pixels: 020202020102020202010202020201020202020202020102020202010202020201020202020202020102020202010202020201020202040404040104040404010404040401040404040404040104040404010404040401040404040404040104040404010404040401040404040404040104040404010404040401040404040404040104040404010404040401040404040404040104040404010405050501040404030303030103030303010305050501030303030303030103030303010305050501030303030303030103030303010305050501030303030303030103030303010303030301030303030303030103030303010303030301030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &5623345814750493071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Full
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281999382
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4283313698
+  - serializedVersion: 2
+    rgba: 4292666082
+  pixels: 030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020304040402030303010101010201010101020104040402010101010101010201010101020104040402010101010101010201010101020104040402010101010101010201010101020101010102010101010101010201010101020101010102010101
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}

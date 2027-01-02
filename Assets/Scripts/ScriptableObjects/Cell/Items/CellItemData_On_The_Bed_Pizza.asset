@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-5844185742931960903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 14, y: 8}
+  colors:
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 05050505050505050505050505050206040606010606060406060602020606040606060406060106060200020202020202020202020202000505050505050505050505050505050303030304040404030303030505030303030303030303030303050505050505050505050505050505
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-317471391212113325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Worn
+  m_EditorClassIdentifier: 
+  size: {x: 14, y: 8}
+  colors:
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4283852394
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4285828244
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 04040404040404040404040404040306050606010606060506060603030606050606060506060106060300030303030303030303030303000404040404040404040404040404040202020205050505020202020404020202020202020202020202040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Bed_Pizza
+  m_EditorClassIdentifier: 
+  label: PIZZA
+  variants:
+  - label: WORN
+    price: 2
+    piece: {fileID: -317471391212113325}
+  - label: RED
+    price: 2
+    piece: {fileID: -5844185742931960903}
+  - label: WHITE
+    price: 2
+    piece: {fileID: 9180584520815865752}
+--- !u!114 &9180584520815865752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: White
+  m_EditorClassIdentifier: 
+  size: {x: 14, y: 8}
+  colors:
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4291084732
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4293059295
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 05050505050505050505050505050206040606010606060406060602020606040606060406060106060200020202020202020202020202000505050505050505050505050505050303030304040404030303030505030303030303030303030303050505050505050505050505050505
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

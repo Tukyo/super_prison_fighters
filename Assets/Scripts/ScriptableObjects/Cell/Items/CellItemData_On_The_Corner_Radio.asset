@@ -1,0 +1,250 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8354671218831631269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Steel
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4283712828
+  - serializedVersion: 2
+    rgba: 4285685846
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4288647046
+  - serializedVersion: 2
+    rgba: 4291345588
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 020202020202020202020202020202020202010101010102020502020502020202020103030301020202020202020202020201030303010202020202020202020202010303030102020606060606020202020101010101020206060606060202020202020202020202020202020202020404040404040404040404040404040400000000000000000000030000000000000000000000000000000300000000000000000000000000000000030000000000000000000000000000000003000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-6209127551676449107
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Wood
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279773770
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4280698234
+  - serializedVersion: 2
+    rgba: 4282017960
+  - serializedVersion: 2
+    rgba: 4289119956
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 030303030303030303030303030303030303010101010103030503030503030303030102020201030303030303030303030301020202010303030303030303030303010202020103030606060606030303030101010101030306060606060303030303030303030303030303030303030404040404040404040404040404040400000000000000000000020000000000000000000000000000000200000000000000000000000000000000020000000000000000000000000000000002000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Corner_Radio
+  m_EditorClassIdentifier: 
+  label: RADIO
+  variants:
+  - label: STEEL
+    price: 5
+    piece: {fileID: -8354671218831631269}
+  - label: WOOD
+    price: 2
+    piece: {fileID: -6209127551676449107}
+  - label: RED
+    price: 2
+    piece: {fileID: 5609776829970168667}
+  - label: GREEN
+    price: 2
+    piece: {fileID: 8920283811670204271}
+  - label: BLACK
+    price: 2
+    piece: {fileID: 8795252103940294641}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 3168698385466853554}
+--- !u!114 &3168698385466853554
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 3222294138
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 4287291647
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 030303030303030303030303030303030303020202020203030603030603030303030201010102030303030303030303030302010101020303030303030303030303020101010203030505050505030303030202020202030305050505050303030303030303030303030303030303030404040404040404040404040404040400000000000000000000010000000000000000000000000000000100000000000000000000000000000000010000000000000000000000000000000001000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &5609776829970168667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4280292442
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4289382640
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 030303030303030303030303030303030303010101010103030503030503030303030102020201030303030303030303030301020202010303030303030303030303010202020103030606060606030303030101010101030306060606060303030303030303030303030303030303030404040404040404040404040404040400000000000000000000020000000000000000000000000000000200000000000000000000000000000000020000000000000000000000000000000002000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &8795252103940294641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281805606
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4290160800
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 020202020202020202020202020202020202010101010102020502020502020202020104040401020202020202020202020201040404010202020202020202020202010404040102020606060606020202020101010101020206060606060202020202020202020202020202020202020303030303030303030303030303030300000000000000000000040000000000000000000000000000000400000000000000000000000000000000040000000000000000000000000000000004000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &8920283811670204271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Green
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281088036
+  - serializedVersion: 2
+    rgba: 4282343493
+  - serializedVersion: 2
+    rgba: 4284256111
+  - serializedVersion: 2
+    rgba: 4287659892
+  - serializedVersion: 2
+    rgba: 4288073406
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 020202020202020202020202020202020202010101010102020502020502020202020104040401020202020202020202020201040404010202020202020202020202010404040102020606060606020202020101010101020206060606060202020202020202020202020202020202020303030303030303030303030303030300000000000000000000040000000000000000000000000000000400000000000000000000000000000000040000000000000000000000000000000004000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

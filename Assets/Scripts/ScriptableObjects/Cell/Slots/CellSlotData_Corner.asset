@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Corner
+  m_EditorClassIdentifier: 
+  label: CORNER
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: 4b0aa0d3883eea4429cf00f8d8c066bd, type: 2}
+  - {fileID: 11400000, guid: e42cb411b37e58f4a862a5a8e568fbc2, type: 2}
+  - {fileID: 11400000, guid: 07249a1103dc0e545893246dd742b906, type: 2}
+  - {fileID: 11400000, guid: 7267e8af89f4b7844879531ff840782f, type: 2}
+  - {fileID: 11400000, guid: 206948dd2c7249f46b16258e41ee7f27, type: 2}
+  - {fileID: 11400000, guid: 6a07e7b23e052e34b823a362bbbfcc9f, type: 2}
+  - {fileID: 11400000, guid: 35b1a64abbb1cab46bf7f56987550882, type: 2}
+  - {fileID: 11400000, guid: 39dc200759a8c374590278fc60060ccf, type: 2}
+  partOf: 13
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 65, y: 0}
+  blockPlace: {x: 45, y: 0}
+  pivot: {x: 0.5, y: 0}
+  photoPivot: {x: 0.5, y: 0.5}

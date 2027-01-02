@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Window_Frame
+  m_EditorClassIdentifier: 
+  label: WINDOW FRAME
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: 9832162990307994faa40f7c5fadd693, type: 2}
+  - {fileID: 11400000, guid: dffc154241e90cc42a44d4d8aac0d24b, type: 2}
+  - {fileID: 11400000, guid: c0b63a9491b8e3145a3b14f0df2ac638, type: 2}
+  - {fileID: 11400000, guid: d14e49a87bd7fca49a4b6c1d6235a51c, type: 2}
+  - {fileID: 11400000, guid: f58f0a5aabfc6fa4f957bcec874f51b7, type: 2}
+  - {fileID: 11400000, guid: 37c614c6d9abfc04eb12eab0a203f78a, type: 2}
+  partOf: 2
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 115, y: 77}
+  blockPlace: {x: 77, y: 87}
+  pivot: {x: 0, y: 1}
+  photoPivot: {x: 0.5, y: 0.5}

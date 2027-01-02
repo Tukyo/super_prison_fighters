@@ -7,6 +7,7 @@ using UnityEngine;
 public class ArenaPieceData : ScriptableObject
 {
     public const byte Glass = 255; // The sky shows here
+    public const byte Gold = 192; // The alpha of a color that shines
     public const byte FirstShade = 250; // This and the next three only darken what's behind, less and less
     private static readonly byte[] Shades = { 148, 76, 40, 18 };
 
@@ -42,6 +43,7 @@ public class ArenaPieceData : ScriptableObject
     private static readonly int LightID = Shader.PropertyToID("_Light");
     private static readonly int MotionID = Shader.PropertyToID("_Motion");
     private static readonly int SolidID = Shader.PropertyToID("_IsSolid");
+    private static readonly int GoldID = Shader.PropertyToID("_Gold");
 
     void OnValidate() { material = null; }
 
@@ -76,6 +78,19 @@ public class ArenaPieceData : ScriptableObject
         material.SetVector(LightID, new Vector4(lampReach, ambient, 0f, 0f));
         material.SetVector(MotionID, sway);
         material.SetFloat(SolidID, isSolid ? 1f : 0f);
+        material.SetFloat(GoldID, CountGold());
         return material;
+    }
+
+    public int CountGold()
+    {
+        int count = 0;
+        foreach (byte pixel in pixels)
+        {
+            bool isColor = pixel != 0 && pixel < FirstShade;
+            if (isColor && colors[pixel - 1].a == Gold) count++;
+        }
+
+        return count;
     }
 }

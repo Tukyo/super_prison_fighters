@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Ceiling
+  m_EditorClassIdentifier: 
+  label: CEILING
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: e89806d146b41484bbb98804a28f0063, type: 2}
+  - {fileID: 11400000, guid: 9c9eb94fd2a0d074186b6a7a2406d44f, type: 2}
+  - {fileID: 11400000, guid: e06423ef2c8d4ff4f97c057c1d2c2e12, type: 2}
+  - {fileID: 11400000, guid: cc3b8197612d4d4459c39569f5dcc685, type: 2}
+  - {fileID: 11400000, guid: ae5fcf0bc3ad7124387224907c6b99dd, type: 2}
+  - {fileID: 11400000, guid: 30a0f77e2aed40d4e82663d77e20c72b, type: 2}
+  - {fileID: 11400000, guid: d4007bd7251bef548bce787871c2dabf, type: 2}
+  - {fileID: 11400000, guid: 63e1e4eaf82d08c4c9f080caa6604151, type: 2}
+  - {fileID: 11400000, guid: 0d374a1cb5cf75444a1df510e3142e75, type: 2}
+  partOf: 0
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 89, y: 77}
+  blockPlace: {x: 68, y: 90}
+  pivot: {x: 0.5, y: 1}
+  photoPivot: {x: 0.5, y: 0}

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_On_The_Bed
+  m_EditorClassIdentifier: 
+  label: ON THE BED
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: 64a8df4cf071bcb48a2228b64a4982da, type: 2}
+  - {fileID: 11400000, guid: 274ebf6182822b54eaa6bbc302164aa7, type: 2}
+  - {fileID: 11400000, guid: 2c660e2dbdae4bd4ba7e6fc67709630b, type: 2}
+  - {fileID: 11400000, guid: 69bd28cb5af573146867ca40c95e93f1, type: 2}
+  - {fileID: 11400000, guid: 0a4f99b50e6ee314c82f57952a979598, type: 2}
+  - {fileID: 11400000, guid: 24bb848780c02f44aa44ceb527cad389, type: 2}
+  - {fileID: 11400000, guid: c79e10d28cbcbee45ac18cdbd4d2f9a1, type: 2}
+  - {fileID: 11400000, guid: 9818b65c800d8e44488903fcd841c2ec, type: 2}
+  partOf: 15
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 137, y: 14}
+  blockPlace: {x: 87, y: 14}
+  pivot: {x: 0.5, y: 0}
+  photoPivot: {x: 0.5, y: 0.5}

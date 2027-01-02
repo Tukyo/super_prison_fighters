@@ -16,6 +16,7 @@ public class CellMenuController : MonoBehaviour
     [SerializeField] private GameObject block; // Every cell from the outside
     [SerializeField] private GameObject room; // Yours. It's also what you see through the bars from the title
     [SerializeField] private GameObject[] lobbyFurniture; // What your cell has instead while you're in the lobby
+    [SerializeField] private CellFurniture roomFurniture;
     [SerializeField] private ArenaLight roomLamp;
     [SerializeField] private LobbyCell[] cells; // By seat. The first is yours until you're online
     [SerializeField] private Transform menuDoor; // With the plates on it
@@ -186,6 +187,7 @@ public class CellMenuController : MonoBehaviour
         foreach (LobbyCell cell in cells) cell.ShowEmpty();
         ShowFurniture(false);
         room.SetActive(true);
+        roomFurniture.Show(ProfileManager.Instance.GetCell());
         roomLamp.enabled = false;
         roomPrisoner.Show(ProfileManager.Instance.GetLook(), sittingPose, isSmoking);
         roomPrisoner.SetPlace(RoomBed);
@@ -199,6 +201,7 @@ public class CellMenuController : MonoBehaviour
         HidePages();
         block.SetActive(false);
         room.SetActive(true);
+        roomFurniture.Show(ProfileManager.Instance.GetCell());
         roomLamp.enabled = true;
         CameraManager.Instance.GetCameraController().SetView(RoomView, RoomZoom);
         roomPrisoner.Show(ProfileManager.Instance.GetLook(), standingPose, false);
@@ -250,7 +253,7 @@ public class CellMenuController : MonoBehaviour
         {
             LobbyPlayer player = FindPlayer(seat);
             if (player == null) cells[seat].ShowEmpty();
-            else cells[seat].ShowPlayer(player.GetLook(), player.GetShownName(), player.IsOwner);
+            else cells[seat].ShowPlayer(player.GetLook(), player.GetCell(), player.GetShownName(), player.IsOwner);
         }
     }
 

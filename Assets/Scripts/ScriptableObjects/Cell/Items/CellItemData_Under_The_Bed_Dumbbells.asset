@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Under_The_Bed_Dumbbells
+  m_EditorClassIdentifier: 
+  label: DUMBBELLS
+  variants:
+  - label: BLACK
+    price: 5
+    piece: {fileID: 8050049303285223300}
+  - label: RED
+    price: 2
+    piece: {fileID: 1917576916911260405}
+  - label: BLUE
+    price: 2
+    piece: {fileID: 3670855172912857317}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 2173773034383585166}
+--- !u!114 &1917576916911260405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 22, y: 6}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4291345588
+  - serializedVersion: 2
+    rgba: 4283058384
+  pixels: 010100000000000101000000010100000000000101000101030000000301010000000101030000000301010001010302020203010100000001010302020203010100010103020202030101000000010103020202030101000101030000000301010000000101030000000301010001010000000000010100000001010000000000010100
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &2173773034383585166
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 22, y: 6}
+  colors:
+  - serializedVersion: 2
+    rgba: 4291345588
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  pixels: 020200000000000202000000020200000000000202000202030000000302020000000202030000000302020002020301010103020200000002020301010103020200020203010101030202000000020203010101030202000202030000000302020000000202030000000302020002020000000000020200000002020000000000020200
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &3670855172912857317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blue
+  m_EditorClassIdentifier: 
+  size: {x: 22, y: 6}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287256628
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4291345588
+  pixels: 010100000000000101000000010100000000000101000101020000000201010000000101020000000201010001010203030302010100000001010203030302010100010102030303020101000000010102030303020101000101020000000201010000000101020000000201010001010000000000010100000001010000000000010100
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &8050049303285223300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 22, y: 6}
+  colors:
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4291345588
+  pixels: 010100000000000101000000010100000000000101000101020000000201010000000101020000000201010001010203030302010100000001010203030302010100010102030303020101000000010102030303020101000101020000000201010000000101020000000201010001010000000000010100000001010000000000010100
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

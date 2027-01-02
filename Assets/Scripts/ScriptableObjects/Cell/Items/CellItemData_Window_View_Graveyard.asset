@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-4152434433004157237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blood
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4279372338
+  - serializedVersion: 2
+    rgba: 4279373362
+  - serializedVersion: 2
+    rgba: 4280162414
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4281347272
+  pixels: 070707070207040407020704060402070707070707070207040407020704060402070707040707040207040407020704060402010107050505050207050505020505060502070707050505070207070705020505060502070705050505050207050505020505060602050505050505050207050505020506060502050505050505050205050505020505060502050505050505050205050505020505050502050505030303030203030303020308080802030303030303030203030303020308080802030303030303030203030303020308080802030303030303030203030303020308080802030303030303030203030303020303030302030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Window_View_Graveyard
+  m_EditorClassIdentifier: 
+  label: GRAVEYARD
+  variants:
+  - label: NIGHT
+    price: 10
+    piece: {fileID: 7236924020500861805}
+  - label: FOG
+    price: 5
+    piece: {fileID: 1724562486641274234}
+  - label: BLOOD
+    price: 5
+    piece: {fileID: -4152434433004157237}
+--- !u!114 &1724562486641274234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Fog
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4281482280
+  - serializedVersion: 2
+    rgba: 4282142770
+  - serializedVersion: 2
+    rgba: 4283461190
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4289502870
+  pixels: 070707070207040407020704060402070707070707070207040407020704060402070707040707040207040407020704060402010107050505050207050505020505060502070707050505070207070705020505060502070705050505050207050505020505060602050505050505050207050505020506060502050505050505050205050505020505060502050505050505050205050505020505050502050505030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &7236924020500861805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Night
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281999382
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4283313698
+  - serializedVersion: 2
+    rgba: 4280823844
+  - serializedVersion: 2
+    rgba: 4280565870
+  - serializedVersion: 2
+    rgba: 4289502870
+  pixels: 070707070307050507030705060503070707070707070307050507030705060503070707050707050307050507030705060503010107040404040307040404030404060403070707040404070307070704030404060403070704040404040307040404030404060603040404040404040307040404030406060403040404040404040304040404030404060403040404040404040304040404030404040403040404020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202020202020302020202030202020203020202
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}

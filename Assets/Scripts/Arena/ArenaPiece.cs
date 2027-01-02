@@ -71,8 +71,9 @@ public class ArenaPiece : MonoBehaviour
         Vector2Int shown = new(size.x > 0 ? size.x : data.size.x, size.y > 0 ? size.y : data.size.y);
         if (mesh == null) mesh = new Mesh { hideFlags = HideFlags.HideAndDontSave };
 
-        // A few pixels to spare for pieces that sway
+        // A few pixels to spare for pieces that sway, and for the stars on gold
         Vector2Int spare = new(Mathf.CeilToInt(Mathf.Abs(data.sway.x)), Mathf.CeilToInt(Mathf.Abs(data.sway.y)));
+        if (data.CountGold() > 0) spare = Vector2Int.Max(spare, Vector2Int.one * 2);
         Vector2 snapped = Vector2Int.RoundToInt((Vector2)transform.position / PixelScale.UnitsPerPixel);
         Vector2 offset = snapped * PixelScale.UnitsPerPixel - (Vector2)transform.position;
 

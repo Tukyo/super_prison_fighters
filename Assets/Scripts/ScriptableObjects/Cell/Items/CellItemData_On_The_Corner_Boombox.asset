@@ -1,0 +1,211 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-5170024621554743804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4284765516
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4289382640
+  pixels: 040404040404040404040404040404040404040101010101040606060604010101010104040103030301040404040404010303030104040103060301040202020204010306030104040103030301040202020204010303030104040101010101040202020204010101010104040404040404040404040404040404040404060606060606060606060606060606060606000000050000000000000000000005000000000000050000000000000000000005000000000000050505050505050505050505000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Corner_Boombox
+  m_EditorClassIdentifier: 
+  label: BOOMBOX
+  variants:
+  - label: STEEL
+    price: 10
+    piece: {fileID: 3533401150100185175}
+  - label: RED
+    price: 2
+    piece: {fileID: -5170024621554743804}
+  - label: PINK
+    price: 2
+    piece: {fileID: 2226657109653866495}
+  - label: BLUE
+    price: 2
+    piece: {fileID: 6720355397989467828}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 315119139763151850}
+--- !u!114 &315119139763151850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4284765516
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 040404040404040404040404040404040404040101010101040606060604010101010104040103030301040404040404010303030104040103060301040202020204010306030104040103030301040202020204010303030104040101010101040202020204010101010104040404040404040404040404040404040404060606060606060606060606060606060606000000050000000000000000000005000000000000050000000000000000000005000000000000050505050505050505050505000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &2226657109653866495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Pink
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4284765516
+  - serializedVersion: 2
+    rgba: 4286991044
+  - serializedVersion: 2
+    rgba: 4290284784
+  - serializedVersion: 2
+    rgba: 4293713151
+  pixels: 040404040404040404040404040404040404040101010101040606060604010101010104040103030301040404040404010303030104040103060301040202020204010306030104040103030301040202020204010303030104040101010101040202020204010101010104040404040404040404040404040404040404060606060606060606060606060606060606000000050000000000000000000005000000000000050000000000000000000005000000000000050505050505050505050505000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &3533401150100185175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Steel
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4284765516
+  - serializedVersion: 2
+    rgba: 4285685846
+  - serializedVersion: 2
+    rgba: 4288647046
+  - serializedVersion: 2
+    rgba: 4291345588
+  pixels: 040404040404040404040404040404040404040101010101040606060604010101010104040103030301040404040404010303030104040103060301040202020204010306030104040103030301040202020204010303030104040101010101040202020204010101010104040404040404040404040404040404040404060606060606060606060606060606060606000000050000000000000000000005000000000000050000000000000000000005000000000000050505050505050505050505000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &6720355397989467828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blue
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4287256628
+  - serializedVersion: 2
+    rgba: 4284765516
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4293711550
+  pixels: 030303030303030303030303030303030303030101010101030606060603010101010103030104040401030303030303010404040103030104060401030202020203010406040103030104040401030202020203010404040103030101010101030202020203010101010103030303030303030303030303030303030303060606060606060606060606060606060606000000050000000000000000000005000000000000050000000000000000000005000000000000050505050505050505050505000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Window_View_Volcano
+  m_EditorClassIdentifier: 
+  label: VOLCANO
+  variants:
+  - label: NIGHT
+    price: 20
+    piece: {fileID: 4802330955943209201}
+  - label: ASH
+    price: 5
+    piece: {fileID: 3092302911357711087}
+--- !u!114 &3092302911357711087
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Ash
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4281479740
+  - serializedVersion: 2
+    rgba: 4282794566
+  - serializedVersion: 2
+    rgba: 4284244078
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4280842476
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010206010101020607010102010303030101010206070101020601010102030303030301010201060101020701010102030303050505010201060701020101010502050505050505050201010601020101050502050505050505050201010607020105050502050505050505050205010606020505050502050505050505050205060707020505050502050505050505050205050708020505050502050505040404040204040404020404040402040404040404040204040404020404040402040404040404040204040404020404040402040404040404040204040404020404040402040404040404040204040404020404040402040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}
+--- !u!114 &4802330955943209201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Night
+  m_EditorClassIdentifier: 
+  size: {x: 18, y: 14}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4281016861
+  - serializedVersion: 2
+    rgba: 4279898142
+  - serializedVersion: 2
+    rgba: 4279242280
+  - serializedVersion: 2
+    rgba: 4279900752
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4280842476
+  - serializedVersion: 2
+    rgba: 4283486458
+  pixels: 010101010206010101020607010102010404040101010206070101020601010102040404040401010201060101020701010102040404050505010201060701020101010502050505050505050201010601020101050502050505050505050201010607020105050502050505050505050205010606020505050502050505050505050205060707020505050502050505050505050205050708020505050502050505030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303030303030203030303020303030302030303
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -58
+  isSolid: 0
+  lampReach: 0.9
+  ambient: 1.1
+  sway: {x: 0, y: 0}

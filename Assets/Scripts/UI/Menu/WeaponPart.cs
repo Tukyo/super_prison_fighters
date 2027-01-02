@@ -82,7 +82,7 @@ public class WeaponPart : MonoBehaviour
                 continue;
             }
 
-            look.PaintPicture(WeaponPaint.Set(paint, zone, i), zone, photos[i].GetPicture(), PrisonerPhoto.PictureSize, PrisonerPhoto.Background);
+            look.PaintPicture(WeaponPaint.Set(paint, zone, i), zone, photos[i].GetPicture(), photos[i].GetPictureSize(), PrisonerPhoto.Background);
             photos[i].Show(i == WeaponPaint.Get(paint, zone), GetPriceState(i), GetPrice(i));
         }
     }

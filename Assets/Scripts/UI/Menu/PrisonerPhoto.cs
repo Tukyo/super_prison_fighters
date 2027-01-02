@@ -4,18 +4,18 @@ using UnityEngine;
 public enum PriceState { Owned, Affordable, Too_Expensive, Asking }
 
 /// <summary>
-/// A photo taped to the wall: him with one of the things he could wear.
+/// A photo taped to the wall: him with one of the things he could wear, or anything else you can buy.
 /// </summary>
 [RequireComponent(typeof(MeshFilter))]
 [RequireComponent(typeof(MeshRenderer))]
 public class PrisonerPhoto : MenuOption
 {
     [SerializeField] private PixelFontData priceFont;
+    [SerializeField] private Vector2Int pictureSize = new(12, 15); // Pixels
 
-    public static readonly Vector2Int PictureSize = new(12, 15); // Pixels
     public static readonly Color32 Background = new(70, 78, 92, 255);
 
-    private static readonly Vector2Int Size = new(14, 18); // More white at the bottom
+    private static readonly Vector2Int Border = new(2, 3); // More white at the bottom
     private static readonly Color32 Paper = new(158, 154, 142, 255);
     private static readonly Color32 HoveredPaper = new(246, 242, 228, 255);
     private static readonly Color32 WornPaper = new(255, 146, 56, 255);
@@ -28,7 +28,7 @@ public class PrisonerPhoto : MenuOption
     private static readonly int LightID = Shader.PropertyToID("_Light");
 
     private readonly PixelMesh mesh = new();
-    private readonly Color32[] picture = new Color32[PictureSize.x * PictureSize.y];
+    private Color32[] picture = System.Array.Empty<Color32>();
     private bool isWorn;
     private PriceState priceState;
     private int price;
@@ -37,9 +37,15 @@ public class PrisonerPhoto : MenuOption
     private int pages;
 
     // Paint the next one in here, then Show it
-    public Color32[] GetPicture() { return picture; }
+    public Color32[] GetPicture()
+    {
+        int count = pictureSize.x * pictureSize.y;
+        if (picture.Length != count) picture = new Color32[count];
+        return picture;
+    }
 
-    public override Vector2Int GetSize() { return Size; }
+    public Vector2Int GetPictureSize() { return pictureSize; }
+    public override Vector2Int GetSize() { return pictureSize + Border; }
 
     void OnEnable()
     {
@@ -97,6 +103,7 @@ public class PrisonerPhoto : MenuOption
     // The one you're on comes off the wall a little
     private void Draw()
     {
+        Vector2Int size = GetSize();
         Vector2Int lift = isSelected ? Vector2Int.up : Vector2Int.zero;
         Color32 paper = isWorn ? WornPaper : isSelected ? HoveredPaper : Paper;
 
@@ -107,15 +114,15 @@ public class PrisonerPhoto : MenuOption
             return;
         }
 
-        mesh.AddBlock(isSelected ? new Vector2Int(1, -1) : Vector2Int.zero, Size, Shadow, 1f);
-        mesh.AddBlock(lift, Size, paper, 1f);
+        mesh.AddBlock(isSelected ? new Vector2Int(1, -1) : Vector2Int.zero, size, Shadow, 1f);
+        mesh.AddBlock(lift, size, paper, 1f);
         for (int i = 0; i < picture.Length; i++)
         {
-            Vector2Int pixel = new(1 + i % PictureSize.x, 2 + i / PictureSize.x);
+            Vector2Int pixel = new(1 + i % pictureSize.x, 2 + i / pictureSize.x);
             mesh.AddBlock(pixel + lift, Vector2Int.one, picture[i], 1f);
         }
 
-        mesh.AddBlock(new Vector2Int(5, Size.y - 1) + lift, new Vector2Int(4, 1), Tape, 1f);
+        mesh.AddBlock(new Vector2Int((size.x - 4) / 2, size.y - 1) + lift, new Vector2Int(4, 1), Tape, 1f);
         if (priceState != PriceState.Owned) DrawPrice(lift);
         mesh.Upload();
     }
@@ -125,8 +132,9 @@ public class PrisonerPhoto : MenuOption
     {
         bool isAsking = priceState == PriceState.Asking;
         string text = isAsking ? "BUY" : price.ToString();
-        int width = isAsking ? Size.x : priceFont.GetLineWidth(text) + 2;
-        Vector2Int corner = new Vector2Int(isAsking ? 0 : Size.x + 1 - width, -1) + lift;
+        int photoWidth = GetSize().x;
+        int width = isAsking ? photoWidth : priceFont.GetLineWidth(text) + 2;
+        Vector2Int corner = new Vector2Int(isAsking ? 0 : photoWidth + 1 - width, -1) + lift;
         mesh.AddBlock(corner + Vector2Int.down, new Vector2Int(width, 1), Shadow, 1f);
         mesh.AddBlock(corner, new Vector2Int(width, priceFont.height + 2), isAsking ? BuyPaper : TagPaper, 1f);
 
@@ -148,15 +156,16 @@ public class PrisonerPhoto : MenuOption
     // An arrow, and a dot for each page
     private void DrawMore(Vector2Int lift)
     {
+        Vector2Int size = GetSize();
         Color32 ink = isSelected ? HoveredPaper : Paper;
-        mesh.AddBlock(isSelected ? new Vector2Int(1, -1) : Vector2Int.zero, Size, Shadow, 1f);
-        mesh.AddBlock(lift, Size, ink, 1f);
-        mesh.AddBlock(Vector2Int.one + lift, Size - Vector2Int.one * 2, Background, 1f);
+        mesh.AddBlock(isSelected ? new Vector2Int(1, -1) : Vector2Int.zero, size, Shadow, 1f);
+        mesh.AddBlock(lift, size, ink, 1f);
+        mesh.AddBlock(Vector2Int.one + lift, size - Vector2Int.one * 2, Background, 1f);
 
         mesh.AddBlock(new Vector2Int(3, 10) + lift, new Vector2Int(5, 2), ink, 1f);
         for (int i = 0; i < 4; i++) mesh.AddBlock(new Vector2Int(8 + i, 7 + i) + lift, new Vector2Int(1, 8 - i * 2), ink, 1f);
 
-        int left = (Size.x - pages * 3 + 1) / 2;
+        int left = (size.x - pages * 3 + 1) / 2;
         for (int i = 0; i < pages; i++) mesh.AddBlock(new Vector2Int(left + i * 3, 3) + lift, new Vector2Int(2, 2), i == page ? WornPaper : Shadow, 1f);
         mesh.Upload();
     }

@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Shelf_Model_Bike
+  m_EditorClassIdentifier: 
+  label: MODEL BIKE
+  variants:
+  - label: RED
+    price: 10
+    piece: {fileID: 9080807275555219108}
+  - label: ORANGE
+    price: 2
+    piece: {fileID: 6693211587387134841}
+  - label: BLUE
+    price: 2
+    piece: {fileID: 3887921457630786165}
+  - label: BLACK
+    price: 2
+    piece: {fileID: 2799759114712435580}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 6372475378417361514}
+--- !u!114 &2799759114712435580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4290160800
+  pixels: 000202020000000000020202000202000202000000020200020202000400020404000200040002020200020204040402020002020002020201040404010202020000000303030101010101000400000303030001010101000504000000000000000000000000040000000000000000000004040000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &3887921457630786165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blue
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4287256628
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4293711550
+  pixels: 000202020000000000020202000202000202000000020200020202000400020404000200040002020200020204040402020002020002020201040404010202020000000303030101010101000400000303030001010101000504000000000000000000000000040000000000000000000004040000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &6372475378417361514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 000101010000000000010101000101000101000000010100010101000200010202000100020001010100010102020201010001010001010103020202030101010000000404040303030303000200000404040003030303000502000000000000000000000000020000000000000000000002020000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &6693211587387134841
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Orange
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4279915720
+  - serializedVersion: 2
+    rgba: 4282026736
+  - serializedVersion: 2
+    rgba: 4288075514
+  pixels: 000101010000000000010101000101000101000000010100010101000200010202000100020001010100010102020201010001010001010103020202030101010000000404040303030303000200000404040003030303000502000000000000000000000000020000000000000000000002020000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &9080807275555219108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4289382640
+  pixels: 000101010000000000010101000101000101000000010100010101000200010202000100020001010100010102020201010001010001010103020202030101010000000404040303030303000200000404040003030303000502000000000000000000000000020000000000000000000002020000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

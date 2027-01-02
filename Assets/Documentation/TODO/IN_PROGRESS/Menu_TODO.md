@@ -57,7 +57,7 @@ You only go online when you press Host or Join.
 - [ ] Not checked in a build, or with more than two players
 
 ## How the cells work
-- `CellMenuController` shows the views and goes between them. Everything is in `World_Cells`. `Room` is your cell, and `Block` is every cell with its bars. From the outside you already see `Room` through the bars, so going in needs no cut: `Block` grows past the camera. The lobby shows only `Block`, with simpler furniture in your cell.
+- `CellMenuController` shows the views and goes between them. Everything is in `World_Cells`. `Room` is your cell, and `Block` is every cell with its bars. From the outside you already see `Room` through the bars, so going in needs no cut: `Block` grows past the camera. The lobby shows only `Block`. Everyone's furniture is drawn by `CellFurniture`, see [Cell](Cell_TODO.md).
 - `CameraController.SetView` cuts to a place with a zoom, and `MoveView` goes there. Pixels stay square at a zoom of 2, 4, 6, 7.5 or 10.
 - `MenuPage` moves to the closest option in the direction you press, wherever the options are. `MenuPlate` is a steel plate with its own lamp, `HandWriting` is words someone writes on the wall, stroke by stroke. A new button is one of these two, added to a page.
 - `HandLettering` knows where the chalk goes for handwriting. `HandWriting` uses it for the words on the wall, `NameBoard` and the score between rounds for theirs. `BoardChalk` is chalk on slate, `ChalkMesh` chalk on a wall.
@@ -71,7 +71,7 @@ You only go online when you press Host or Join.
 - `HandFontData_Main` has every letter as strokes. `ChalkMesh` is what makes it chalk: it sticks to the rough wall, hardly gets into the joints, and gets darker with the wall.
 - Cigarette butts stay on the floor until the scene loads again.
 - `LobbyCell` is one cell of the block. `LightWall` stops a lamp's light at the walls of its cell.
-- `LobbyPlayer` is someone who is connected: cell, name and look. It stays through every fight.
+- `LobbyPlayer` is someone who is connected: cell, name, look and furniture. It stays through every fight.
 - `ProfileManager` keeps your own look and name, in the save file (see [Currency](Currency_TODO.md)). A new player starts with First Prisoner on `PlayerLookConfig`.
 - `TitleCollapse` cuts every brick into pieces while the splash plays, shaded like the rubble on the floor. `Arena_Shader` moves them.
 - `CellPrisoner` smokes, gets up and sits down. From the side he uses the same `PlayerPoseController` as in a fight, with `PlayerPoseConfig_Cell` for a calm walk, and its crouch for sitting.

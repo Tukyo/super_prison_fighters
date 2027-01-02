@@ -8,6 +8,8 @@ public class LobbyCell : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private CellPrisoner prisoner;
+    [SerializeField] private CellRegistry registry;
+    [SerializeField] private CellFurniture furniture;
     [SerializeField] private ArenaLight lamp;
     [SerializeField] private GameObject lampOn;
     [SerializeField] private GameObject lampOff;
@@ -30,8 +32,9 @@ public class LobbyCell : MonoBehaviour
 
     public CellPrisoner GetPrisoner() { return prisoner; }
 
-    public void ShowPlayer(PrisonerLook look, string playerName, bool isMine)
+    public void ShowPlayer(PrisonerLook look, CellLook cell, string playerName, bool isMine)
     {
+        furniture.Show(cell);
         prisoner.Show(look, pose, false);
         PlacePrisoner(standsAt);
         placard.gameObject.SetActive(true);
@@ -47,6 +50,7 @@ public class LobbyCell : MonoBehaviour
     {
         StopAllCoroutines();
         isOccupied = false;
+        furniture.Show(registry.CreateFirstLook());
         prisoner.gameObject.SetActive(false);
         placard.gameObject.SetActive(false);
         SetLamp(false);

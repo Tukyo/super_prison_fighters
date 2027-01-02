@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-4249871607419904675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blue
+  m_EditorClassIdentifier: 
+  size: {x: 24, y: 7}
+  colors:
+  - serializedVersion: 2
+    rgba: 4278847238
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4293711550
+  pixels: 000101010101010401040104010401040104010101010100000101010101040104010401040104010401010101010100000101010101010101010101010101010101010101010100000101010101030203010101010103020301010101010100000101010101030303010101010103030301010101010100000101010101010101010101010101010101010101010100000000010101010101010101010101010101010101000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-1601024960410012119
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Yellow
+  m_EditorClassIdentifier: 
+  size: {x: 24, y: 7}
+  colors:
+  - serializedVersion: 2
+    rgba: 4278847238
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4286243071
+  - serializedVersion: 2
+    rgba: 4292279039
+  pixels: 000101010101010401040104010401040104010101010100000101010101040104010401040104010401010101010100000101010101010101010101010101010101010101010100000101010101030203010101010103020301010101010100000101010101030303010101010103030301010101010100000101010101010101010101010101010101010101010100000000010101010101010101010101010101010101000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Under_The_Bed_Something_Alive
+  m_EditorClassIdentifier: 
+  label: SOMETHING ALIVE
+  variants:
+  - label: YELLOW
+    price: 20
+    piece: {fileID: -1601024960410012119}
+  - label: RED
+    price: 2
+    piece: {fileID: 1963910861883765942}
+  - label: TOXIC
+    price: 2
+    piece: {fileID: 184369007084516679}
+  - label: BLUE
+    price: 2
+    piece: {fileID: -4249871607419904675}
+--- !u!114 &184369007084516679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Toxic
+  m_EditorClassIdentifier: 
+  size: {x: 24, y: 7}
+  colors:
+  - serializedVersion: 2
+    rgba: 4278847238
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4282183844
+  - serializedVersion: 2
+    rgba: 4289396710
+  pixels: 000101010101010401040104010401040104010101010100000101010101040104010401040104010401010101010100000101010101010101010101010101010101010101010100000101010101030203010101010103020301010101010100000101010101030303010101010103030301010101010100000101010101010101010101010101010101010101010100000000010101010101010101010101010101010101000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &1963910861883765942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 24, y: 7}
+  colors:
+  - serializedVersion: 2
+    rgba: 4278847238
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4289382640
+  pixels: 000101010101010401040104010401040104010101010100000101010101040104010401040104010401010101010100000101010101010101010101010101010101010101010100000101010101030203010101010103020301010101010100000101010101030303010101010103030301010101010100000101010101010101010101010101010101010101010100000000010101010101010101010101010101010101000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

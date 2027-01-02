@@ -7,7 +7,7 @@
 | `- [x]` `OMIT` ~~struck~~ | Dropped, won't be done |
 | `- [ ]` `BLUESKY`         | Still considering      |
 
-> **Open** 11 · **Done** 20 · **Bluesky** 0 · **Omit** 1  
+> **Open** 10 · **Done** 21 · **Bluesky** 0 · **Omit** 1  
 > **Bugs** 0 open · 6 fixed
 
 ## Projects
@@ -49,7 +49,7 @@
 - [x] **18.** Customization, with its own  screen in the menu
 - [x] **19.** Prison arena, real light and time of day
 - [x] **20.** Start screen: title, your cell as the menu, joining with a code, and a lobby
-- [ ] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc). Clothes and weapons work. Furniture is a proposal to pick from, see [Cell](IN_PROGRESS/Cell_TODO.md)
+- [x] **21.** customizing should cost some in-game prison currency, you will use it to buy clothing and stuff and customize your cell (it will be bare at first and you can buy furniture / trinkets etc). Clothes, weapons and furniture work, see [Cell](IN_PROGRESS/Cell_TODO.md)
 - [x] **22.** Names above the players, gone while they are dead
 - [ ] **23.** grebling / detail pass like we did for the hatch
 - [ ] **24.** need a "customize weapons" section on steam, with a gif grid of every weapon cycling through its customization

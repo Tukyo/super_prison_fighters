@@ -17,13 +17,17 @@ public class CustomizeMenu : MonoBehaviour
     [SerializeField] private MenuPage cardsPage;
     [SerializeField] private CustomizeCard lookCard; // Shows him the way he looks now
     [SerializeField] private CustomizeCard weaponsCard;
+    [SerializeField] private CustomizeCard cellCard;
     [SerializeField] private HandWriting back;
     [SerializeField] private WeaponsPage weaponsPage;
+    [SerializeField] private CellPage cellPage;
 
     [Header("Camera")]
     // The same as for his look, so it doesn't move in between
     [SerializeField] private Vector2 view;
     [SerializeField] private float zoom = 7.5f;
+    [SerializeField] private Vector2 cellView; // All of your cell
+    [SerializeField] private float cellZoom = 6f;
 
     public event System.Action OnClosed;
     public event System.Action OnLookChosen;
@@ -37,15 +41,18 @@ public class CustomizeMenu : MonoBehaviour
     {
         lookCard.OnPressed += () => StartCoroutine(LeaveRoutine(lookCard, OnLookChosen));
         weaponsCard.OnPressed += ShowWeapons;
+        cellCard.OnPressed += () => StartCoroutine(ShowCellRoutine());
         back.OnPressed += Close;
         cardsPage.OnCancelled += Close;
         weaponsPage.OnClosed += ShowCards;
+        cellPage.OnClosed += HandleCellClosed;
     }
 
     void OnEnable()
     {
         cardsPage.gameObject.SetActive(false);
         weaponsPage.gameObject.SetActive(false);
+        cellPage.gameObject.SetActive(false);
         StartCoroutine(ArriveRoutine());
     }
 
@@ -73,6 +80,22 @@ public class CustomizeMenu : MonoBehaviour
         chosen = weaponsCard;
         cardsPage.gameObject.SetActive(false);
         weaponsPage.gameObject.SetActive(true);
+    }
+
+    // He stays out of the way, and the room is sharp again
+    private IEnumerator ShowCellRoutine()
+    {
+        chosen = cellCard;
+        cardsPage.gameObject.SetActive(false);
+        StartCoroutine(blur.FadeOut(config.customizeMoveTime));
+        yield return CameraManager.Instance.GetCameraController().MoveView(cellView, cellZoom, config.customizeMoveTime);
+        cellPage.gameObject.SetActive(true);
+    }
+
+    private void HandleCellClosed()
+    {
+        cellPage.gameObject.SetActive(false);
+        StartCoroutine(ArriveRoutine());
     }
 
     private void ShowCards()

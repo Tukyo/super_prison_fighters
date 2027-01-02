@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8334203022947279282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: White
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4286412657
+  - serializedVersion: 2
+    rgba: 4293059295
+  - serializedVersion: 2
+    rgba: 4294967295
+  pixels: 040404040404040404040404040404040303030303030303030303030304040302020203020202030202020304040302030203020302030203020304040302020203020202030202020304040302030303020303030203030304040302020203020202030202020304040103030303030303030303030104040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &-5716643893725087942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 3222294138
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 3235314431
+  pixels: 040404040404040404040404040404040303030303030303030303030304040302030203020202030302020304040302030203020302030203020304040302020203020302030203020304040302030203020302030203030304040302030203020202030302020304040103030303030303030303030104040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Small_Wall_License_Plate
+  m_EditorClassIdentifier: 
+  label: LICENSE PLATE
+  variants:
+  - label: WHITE
+    price: 2
+    piece: {fileID: -8334203022947279282}
+  - label: GOLD
+    price: 100
+    piece: {fileID: -5716643893725087942}
+  - label: BLUE
+    price: 2
+    piece: {fileID: 2467194938897298439}
+  - label: RED
+    price: 2
+    piece: {fileID: 8247648032090584171}
+--- !u!114 &2467194938897298439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Blue
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4283313950
+  - serializedVersion: 2
+    rgba: 4291071580
+  - serializedVersion: 2
+    rgba: 4293711550
+  pixels: 040404040404040404040404040404040303030303030303030303030304040302020303020302030202030304040302030203020302030203020304040302020303020202030203020304040302030203020302030203020304040302020303030203030202030304040103030303030303030303030104040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &8247648032090584171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279767567
+  - serializedVersion: 2
+    rgba: 4280292442
+  - serializedVersion: 2
+    rgba: 4283058384
+  - serializedVersion: 2
+    rgba: 4289382640
+  pixels: 040404040404040404040404040404040303030303030303030303030304040302030203020202030203020304040302030203020302030203020304040302020303020302030203020304040302030203020302030203020304040302020303020302030202030304040103030303030303030303030104040404040404040404040404040404
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}

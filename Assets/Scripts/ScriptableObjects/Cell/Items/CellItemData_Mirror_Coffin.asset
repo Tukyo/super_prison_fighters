@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8517220516316704397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Purple
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4288428650
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 4291848860
+  pixels: 00000002020202020000000000020201010102020000000002010101010102000000000201010101010200000000020101010101020000000201010101010101020000020101010101010102000002010101010101010200000201030101010101020002010101030101010101020201010101030101010102020101010103010101010202010101010103010101020202010101010103010202000201010101010101020000040401010101010404000000040404040404040000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &-6778011922583953471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  pixels: 00000003030303030000000000030301010103030000000003010101010103000000000301010101010300000000030101010101030000000301010101010101030000030101010101010103000003010101010101010300000301020101010101030003010101020101010101030301010101020101010103030101010102010101010303010101010102010101030303010101010102010303000301010101010101030000040401010101010404000000040404040404040000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &-5571282105899673588
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Wood
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4280698234
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 4282017960
+  pixels: 00000002020202020000000000020201010102020000000002010101010102000000000201010101010200000000020101010101020000000201010101010101020000020101010101010102000002010101010101010200000201030101010101020002010101030101010101020201010101030101010102020101010103010101010202010101010103010101020202010101010103010202000201010101010101020000040401010101010404000000040404040404040000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Mirror_Coffin
+  m_EditorClassIdentifier: 
+  label: COFFIN
+  variants:
+  - label: BLACK
+    price: 10
+    piece: {fileID: 9155578382067299940}
+  - label: WOOD
+    price: 2
+    piece: {fileID: -5571282105899673588}
+  - label: PURPLE
+    price: 2
+    piece: {fileID: -8517220516316704397}
+  - label: GOLD
+    price: 100
+    piece: {fileID: -6778011922583953471}
+--- !u!114 &9155578382067299940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 11, y: 17}
+  colors:
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4289896588
+  pixels: 00000001010101010000000000010102020201010000000001020202020201000000000102020202020100000000010202020202010000000102020202020202010000010202020202020201000001020202020202020100000102040202020202010001020202040202020202010102020202040202020201010202020204020202020101020202020204020202010101020202020204020101000102020202020202010000030302020202020303000000030303030303030000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}

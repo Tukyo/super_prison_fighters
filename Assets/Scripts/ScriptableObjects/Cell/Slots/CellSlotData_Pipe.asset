@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Pipe
+  m_EditorClassIdentifier: 
+  label: PIPE
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: 75597e86607a0454a80139e83607e942, type: 2}
+  - {fileID: 11400000, guid: 1a1281356ddba6342a7201a1d85e209b, type: 2}
+  - {fileID: 11400000, guid: 391977932c251b74aa781a7dfed91b35, type: 2}
+  - {fileID: 11400000, guid: 4d26c74d61dda8e48b9035e01b24f91a, type: 2}
+  - {fileID: 11400000, guid: b1312719bbb4c1249b0302f41268631c, type: 2}
+  - {fileID: 11400000, guid: 29e74f32ccc21de41992c9ec8550ee54, type: 2}
+  - {fileID: 11400000, guid: 993f4e9ed49f3fa40bfb2978098d1b46, type: 2}
+  - {fileID: 11400000, guid: 9f1bf95ebbe4e464ebd3b536aa5f66bf, type: 2}
+  partOf: 1
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 6, y: 78}
+  blockPlace: {x: 2, y: 84}
+  pivot: {x: 0, y: 1}
+  photoPivot: {x: 0, y: 1}

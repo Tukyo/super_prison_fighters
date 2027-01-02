@@ -2,12 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Your own prisoner and name, the pieces you bought for him, and how your weapons are painted. Kept between games.
+/// Your own prisoner and name, the pieces you bought for him, how your weapons are painted, and what's in your cell. Kept between games.
 /// </summary>
 public class ProfileManager : MonoBehaviour, IDataPersistence
 {
     [Header("References")]
     [SerializeField] private PlayerLookConfig looks;
+    [SerializeField] private CellRegistry cellSlots;
 
     public const int LongestName = 10; // What still fits beside him on the board in Customize
 
@@ -15,6 +16,7 @@ public class ProfileManager : MonoBehaviour, IDataPersistence
 
     private string playerName = "";
     private PrisonerLook look;
+    private CellLook cell;
     private readonly HashSet<string> bought = new();
     private readonly uint[] weaponPaints = new uint[System.Enum.GetValues(typeof(WeaponID)).Length];
 
@@ -70,6 +72,7 @@ public class ProfileManager : MonoBehaviour, IDataPersistence
     {
         bought.Clear();
         System.Array.Clear(weaponPaints, 0, weaponPaints.Length);
+        cell = cellSlots.CreateFirstLook();
         TakeOffUnowned();
         DataPersistenceManager.Instance.SaveGame();
     }
@@ -105,6 +108,70 @@ public class ProfileManager : MonoBehaviour, IDataPersistence
     }
     #endregion
 
+    #region CELL
+    public CellLook GetCell() { return cell; }
+
+    public void ChangeCell(CellLook newCell)
+    {
+        cell = newCell;
+        DataPersistenceManager.Instance.SaveGame();
+    }
+
+    // Items count from 1, like in a CellLook
+    public bool OwnsCellThing(CellSlot slot, int item, int variant)
+    {
+        bool isFree = GetCellVariant(slot, item, variant).price == 0;
+        if (variant != 0 && isFree) return OwnsCellThing(slot, item, 0);
+        return isFree || bought.Contains(GetCellKey(slot, item, variant));
+    }
+
+    // Another look also costs the thing itself, until you have that
+    public int GetCellPrice(CellSlot slot, int item, int variant)
+    {
+        int price = GetCellVariant(slot, item, variant).price;
+        bool isComplete = variant == 0 || OwnsCellThing(slot, item, 0);
+        return isComplete ? price : price + GetCellVariant(slot, item, 0).price;
+    }
+
+    public void BuyCellThing(CellSlot slot, int item, int variant)
+    {
+        int price = GetCellPrice(slot, item, variant);
+        bought.Add(GetCellKey(slot, item, 0));
+        Buy(GetCellKey(slot, item, variant), price);
+    }
+
+    private CellVariant GetCellVariant(CellSlot slot, int item, int variant) { return cellSlots.Get(slot).items[item - 1].variants[variant]; }
+    private string GetCellKey(CellSlot slot, int item, int variant) { return slot + "_" + cellSlots.Get(slot).items[item - 1].label + "_" + GetCellVariant(slot, item, variant).label; }
+
+    private void LoadCell(List<CellThingData> things)
+    {
+        cell = cellSlots.CreateFirstLook();
+        foreach (CellThingData thing in things)
+        {
+            if (!System.Enum.TryParse(thing.slot, out CellSlot slot)) continue;
+
+            CellItemData[] items = cellSlots.Get(slot).items;
+            int item = System.Array.FindIndex(items, other => other.label == thing.item);
+            if (item < 0) continue;
+
+            int variant = System.Array.FindIndex(items[item].variants, other => other.label == thing.variant);
+            if (variant >= 0 && OwnsCellThing(slot, item + 1, variant)) cell.Set(slot, item + 1, variant);
+        }
+    }
+
+    private void SaveCell(List<CellThingData> things)
+    {
+        things.Clear();
+        for (int i = 0; i < CellLook.SlotCount; i++)
+        {
+            if (cell.items[i] == 0) continue;
+
+            CellItemData item = cellSlots.Get((CellSlot)i).items[cell.items[i] - 1];
+            things.Add(new CellThingData { slot = ((CellSlot)i).ToString(), item = item.label, variant = item.variants[cell.variants[i]].label });
+        }
+    }
+    #endregion
+
     #region PERSISTENCE
     // The first time ever, you get the same plain prisoner as everyone
     public void LoadData(GameData data)
@@ -116,6 +183,7 @@ public class ProfileManager : MonoBehaviour, IDataPersistence
         bought.Clear();
         bought.UnionWith(saved.bought);
         TakeOffUnowned();
+        LoadCell(saved.cellThings);
 
         System.Array.Clear(weaponPaints, 0, weaponPaints.Length);
         foreach (WeaponPaintData painted in saved.weaponPaints)
@@ -130,6 +198,7 @@ public class ProfileManager : MonoBehaviour, IDataPersistence
         data.profileData.parts = look.parts;
         data.profileData.colors = look.colors;
         data.profileData.bought = new List<string>(bought);
+        SaveCell(data.profileData.cellThings);
         data.profileData.weaponPaints.Clear();
         for (int i = 0; i < weaponPaints.Length; i++)
         {

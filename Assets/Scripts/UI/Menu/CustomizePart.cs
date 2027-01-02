@@ -146,7 +146,7 @@ public class CustomizePart : MonoBehaviour
 
             PrisonerLook tried = Copy(look);
             tried.parts[(int)GetSlot()] = (byte)number;
-            portrait.Paint(tried, GetShown(tried), zone.tabs[tab].clothes, zone.tabs[tab].photoCorner, PrisonerPhoto.PictureSize, photos[i].GetPicture());
+            portrait.Paint(tried, GetShown(tried), zone.tabs[tab].clothes, zone.tabs[tab].photoCorner, photos[i].GetPictureSize(), photos[i].GetPicture());
             photos[i].Show(number == GetWorn(), GetPriceState(i), ProfileManager.Instance.GetPrice(GetSlot(), number));
         }
 

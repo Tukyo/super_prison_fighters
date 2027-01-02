@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d89cace0d45ef0e47a5221c1f8c002fa, type: 3}
+  m_Name: CellSlotData_Floor
+  m_EditorClassIdentifier: 
+  label: FLOOR
+  isRequired: 0
+  items:
+  - {fileID: 11400000, guid: 823d0bf0d053c9b499478853334d725b, type: 2}
+  - {fileID: 11400000, guid: 78f54e5603e13a9409648fb45dc4964a, type: 2}
+  - {fileID: 11400000, guid: 9d1d658251770a948ab1d7d6c8ab1ff9, type: 2}
+  - {fileID: 11400000, guid: 81491e60cec11c6429c72486458954c2, type: 2}
+  - {fileID: 11400000, guid: 20c8d0ad3b3a6c7479ce53223c19bf89, type: 2}
+  - {fileID: 11400000, guid: 0ee5302ba951f424ba79186b47829144, type: 2}
+  - {fileID: 11400000, guid: 0e86328e6f0804d4a88707e232171150, type: 2}
+  - {fileID: 11400000, guid: 136bdcb0cfcd8164f89869f3f07944eb, type: 2}
+  - {fileID: 11400000, guid: 2c823afb57c849c43966a001f1e5397e, type: 2}
+  - {fileID: 11400000, guid: fe86db0b99ebe4547a3db5d287f724cb, type: 2}
+  - {fileID: 11400000, guid: 92f514acf95d07946baf328e50d44bb8, type: 2}
+  partOf: 20
+  needsIt: 0
+  isOnTop: 0
+  roomPlace: {x: 108, y: 0}
+  blockPlace: {x: 50, y: 6}
+  pivot: {x: 0.5, y: 1}
+  photoPivot: {x: 1, y: 0.5}

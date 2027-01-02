@@ -1,0 +1,148 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8976747116427444011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Purple
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 4291848860
+  pixels: 0000000000000300000000000000000000000303030000000000000000000301010103000000000000000301010101010300000000000301010101010101030000000301020101010101010103000301010102010101010101010303010101020101010101010103030101010102030101010101030003010101030003010101030000000303030000000303030000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &-4317047783860166985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 4283058384
+  pixels: 0000000000000300000000000000000000000303030000000000000000000301010103000000000000000301010101010300000000000301010101010101030000000301020101010101010103000301010102010101010101010303010101020101010101010103030101010102030101010101030003010101030003010101030000000303030000000303030000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_Mirror_Heart
+  m_EditorClassIdentifier: 
+  label: HEART
+  variants:
+  - label: RED
+    price: 10
+    piece: {fileID: -4317047783860166985}
+  - label: PINK
+    price: 2
+    piece: {fileID: 1923140115462302216}
+  - label: PURPLE
+    price: 2
+    piece: {fileID: -8976747116427444011}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 8987569799657797456}
+--- !u!114 &1923140115462302216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Pink
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 4290284784
+  pixels: 0000000000000300000000000000000000000303030000000000000000000301010103000000000000000301010101010300000000000301010101010101030000000301020101010101010103000301010102010101010101010303010101020101010101010103030101010102030101010101030003010101030003010101030000000303030000000303030000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}
+--- !u!114 &8987569799657797456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 13, y: 11}
+  colors:
+  - serializedVersion: 2
+    rgba: 4285422666
+  - serializedVersion: 2
+    rgba: 4289896588
+  - serializedVersion: 2
+    rgba: 3229278463
+  pixels: 0000000000000300000000000000000000000303030000000000000000000301010103000000000000000301010101010300000000000301010101010101030000000301020101010101010103000301010102010101010101010303010101020101010101010103030101010102030101010101030003010101030003010101030000000303030000000303030000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -57
+  isSolid: 0
+  lampReach: 0.7
+  ambient: 0.85
+  sway: {x: 0, y: 0}

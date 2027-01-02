@@ -1,0 +1,188 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-7855147678932690856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Purple
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4288569918
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4288428650
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4291848860
+  - serializedVersion: 2
+    rgba: 4281347272
+  pixels: 000000000000000808080202020404040000000000000008080802020204040400000100000000080808020202040404000000060000000008000002000004000000000006000000000000000000000000000000000600050000000000000000000000000000050606050503030000000000000000050606060500000003000000000000000507070707050000000300000000000000050505050000000003000000000000000000000003000003000000000000000000000000000303000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-6848483789010739331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Steel
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4288569918
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4285685846
+  - serializedVersion: 2
+    rgba: 4288647046
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4281347272
+  pixels: 000000000000000808080202020404040000000000000008080802020204040400000100000000080808020202040404000000070000000008000002000004000000000007000000000000000000000000000000000700050000000000000000000000000000050707050503030000000000000000050707070500000003000000000000000506060606050000000300000000000000050505050000000003000000000000000000000003000003000000000000000000000000000303000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Corner_Tattoo_Machine
+  m_EditorClassIdentifier: 
+  label: TATTOO MACHINE
+  variants:
+  - label: STEEL
+    price: 10
+    piece: {fileID: -6848483789010739331}
+  - label: RED
+    price: 2
+    piece: {fileID: 2904949695544989792}
+  - label: PURPLE
+    price: 2
+    piece: {fileID: -7855147678932690856}
+  - label: GOLD
+    price: 100
+    piece: {fileID: 8497188778584576408}
+--- !u!114 &2904949695544989792
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Red
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4288569918
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4281476764
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 4283058384
+  pixels: 000000000000000707070202020404040000000000000007070702020204040400000100000000070707020202040404000000050000000007000002000004000000000005000000000000000000000000000000000500060000000000000000000000000000060505060603030000000000000000060505050600000003000000000000000608080808060000000300000000000000060606060000000003000000000000000000000003000003000000000000000000000000000303000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &8497188778584576408
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 16, y: 12}
+  colors:
+  - serializedVersion: 2
+    rgba: 4279899154
+  - serializedVersion: 2
+    rgba: 4288569918
+  - serializedVersion: 2
+    rgba: 4284371018
+  - serializedVersion: 2
+    rgba: 4282947156
+  - serializedVersion: 2
+    rgba: 4289502870
+  - serializedVersion: 2
+    rgba: 4281347272
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  pixels: 000000000000000606060202020404040000000000000006060602020204040400000100000000060606020202040404000000050000000006000002000004000000000005000000000000000000000000000000000500070000000000000000000000000000070505070703030000000000000000070505050700000003000000000000000708080808070000000300000000000000070707070000000003000000000000000000000003000003000000000000000000000000000303000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -56
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}

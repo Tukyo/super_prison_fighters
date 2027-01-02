@@ -21,8 +21,9 @@ public class ProfileData
     public string name = "";
     public byte[] parts; // By LookSlot. Empty until he was changed for the first time
     public Color32[] colors; // By LookColor
-    public List<string> bought = new(); // Slot and number of every piece, like Hair_1, and every paint, like Katana_BLADE_Gold
+    public List<string> bought = new(); // Slot and number of every piece, like Hair_1, every paint, like Katana_BLADE_Gold, and everything for the cell, like Ceiling_Fan_Gold
     public List<WeaponPaintData> weaponPaints = new(); // Only the ones that aren't plain
+    public List<CellThingData> cellThings = new(); // What's in the cell now
 }
 
 [System.Serializable]
@@ -30,6 +31,15 @@ public class WeaponPaintData
 {
     public string weapon; // Its WeaponID by name
     public uint paint; // See WeaponPaint
+}
+
+[System.Serializable]
+public class CellThingData
+{
+    // All by name, so the lists can change
+    public string slot;
+    public string item;
+    public string variant;
 }
 
 /// <summary>

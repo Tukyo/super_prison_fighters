@@ -1,0 +1,191 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-8478940570413104821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Orange
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4278988410
+  - serializedVersion: 2
+    rgba: 4279915720
+  - serializedVersion: 2
+    rgba: 4282026736
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 000000020202020202020202020000000000020202020102020102020200020202020202020102020102020200020202020202020102020102020200020402040203030303030303030002020202020200000000000000000002020202020200000000000000000002020000000200000000000000000000000000000000000000000000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-3944040194278525092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Gold
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 3222294138
+  - serializedVersion: 2
+    rgba: 3223755472
+  - serializedVersion: 2
+    rgba: 3229278463
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 000000020202020202020202020000000000020202020102020102020200020202020202020102020102020200020202020202020102020102020200020402040203030303030303030002020202020200000000000000000002020202020200000000000000000002020000000200000000000000000000000000000000000000000000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &-2344912067188136023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Black
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281805606
+  - serializedVersion: 2
+    rgba: 4283712573
+  - serializedVersion: 2
+    rgba: 4286804328
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 000000020202020202020202020000000000020202020102020102020200020202020202020102020102020200020202020202020102020102020200020402040203030303030303030002020202020200000000000000000002020202020200000000000000000002020000000200000000000000000000000000000000000000000000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c837ae771ff93b408c40e83a13c728d, type: 3}
+  m_Name: CellItemData_On_The_Bed_Cat
+  m_EditorClassIdentifier: 
+  label: CAT
+  variants:
+  - label: ORANGE
+    price: 10
+    piece: {fileID: -8478940570413104821}
+  - label: BLACK
+    price: 2
+    piece: {fileID: -2344912067188136023}
+  - label: WORN
+    price: 2
+    piece: {fileID: 432249518669194341}
+  - label: WHITE
+    price: 2
+    piece: {fileID: 3844067533069395885}
+  - label: GOLD
+    price: 100
+    piece: {fileID: -3944040194278525092}
+--- !u!114 &432249518669194341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: Worn
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4281612858
+  - serializedVersion: 2
+    rgba: 4283852394
+  - serializedVersion: 2
+    rgba: 4285828244
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 000000020202020202020202020000000000020202020102020102020200020202020202020102020102020200020202020202020102020102020200020402040203030303030303030002020202020200000000000000000002020202020200000000000000000002020000000200000000000000000000000000000000000000000000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
+--- !u!114 &3844067533069395885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30d96172fb005c448afa0f388930ea8, type: 3}
+  m_Name: White
+  m_EditorClassIdentifier: 
+  size: {x: 15, y: 9}
+  colors:
+  - serializedVersion: 2
+    rgba: 4286412657
+  - serializedVersion: 2
+    rgba: 4291084732
+  - serializedVersion: 2
+    rgba: 4293059295
+  - serializedVersion: 2
+    rgba: 4287291647
+  pixels: 000000020202020202020202020000000000020202020102020102020200020202020202020102020102020200020202020202020102020102020200020402040203030303030303030002020202020200000000000000000002020202020200000000000000000002020000000200000000000000000000000000000000000000000000000000
+  frames: 1
+  framesPerSecond: 0
+  leftAndRight: {x: 0, y: 0}
+  bottomAndTop: {x: 0, y: 0}
+  order: -54
+  isSolid: 0
+  lampReach: 0.8
+  ambient: 0.9
+  sway: {x: 0, y: 0}
