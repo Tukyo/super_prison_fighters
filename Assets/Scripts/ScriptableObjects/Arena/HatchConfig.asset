@@ -77,6 +77,10 @@ MonoBehaviour:
     weapon: 14
     magazine: 0
     count: 1
+  - item: 0
+    weapon: 15
+    magazine: 0
+    count: 1
   rounds:
   - entries:
     - item: 0
@@ -229,6 +233,10 @@ MonoBehaviour:
       count: 1
     - item: 0
       weapon: 14
+      magazine: 0
+      count: 1
+    - item: 0
+      weapon: 15
       magazine: 0
       count: 1
   interval:

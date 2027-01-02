@@ -10,6 +10,7 @@ public class PlayerSprintAttack : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private SwingTrail trail;
+    public SwingTrail GetTrail() { return trail; }
 
     private const float BlendIn = 0.08f; // Seconds
     private const float BlendOut = 0.16f;

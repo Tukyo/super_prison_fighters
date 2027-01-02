@@ -30,6 +30,7 @@ public abstract class DroppedObject : NetworkBehaviour
     private bool isReady;
     private float glintOffset;
     private float lastDropSound = float.NegativeInfinity;
+    private int bouncesLeft; // Server only. Of a kick with the right cards
 
     protected abstract ItemLookData GetLook();
     protected abstract ItemDrawing GetDrawing();
@@ -42,6 +43,7 @@ public abstract class DroppedObject : NetworkBehaviour
     protected virtual bool IsStuckInSomeone() { return false; }
     public virtual bool IsSmall() { return false; } // A kick finds it at his feet, without hitting it exactly
 
+    protected float GetFacing() { return facing; }
     public float GetGravity() { return handling.matter.gravity; }
     public uint[] ReadStains() { return pixelBody.ReadStains(); }
 
@@ -225,6 +227,30 @@ public abstract class DroppedObject : NetworkBehaviour
         body.position += Vector2.up * (lift * PixelScale.UnitsPerPixel);
         body.linearVelocity = velocity;
         body.angularVelocity = -Mathf.Sign(velocity.x) * handling.throwSpin;
+
+        PlayerCardController cards = kicker.GetCardController();
+        bool isPinball = cards.GetSynergyCount(SynergyID.Pinball) > 0;
+        bouncesLeft = isPinball ? Mathf.RoundToInt(cards.GetStat(StatID.Bullet_Bounces, 0f)) : 0;
+    }
+
+    // Server only, when it hits the level. Like a bullet with the same cards. False once it can't anymore
+    protected bool TryBounce(Collision2D collision)
+    {
+        if (bouncesLeft == 0) return false;
+
+        Vector2 normal = collision.GetContact(0).normal;
+        Vector2 velocity = collision.relativeVelocity; // From before it hit
+        if (Vector2.Dot(velocity, normal) > 0f) velocity = -velocity;
+        if (velocity.magnitude < handling.dangerousSpeed)
+        {
+            bouncesLeft = 0;
+            return false;
+        }
+
+        bouncesLeft--;
+        MaterialData rubber = handling.matter.materials.Get(MaterialID.Rubber);
+        body.linearVelocity = Flight.Bounce(velocity, normal, rubber.bounciness, rubber.friction);
+        return true;
     }
 
     public void Hit(Vector2 point, Vector2 direction)

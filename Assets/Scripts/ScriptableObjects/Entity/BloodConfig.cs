@@ -46,6 +46,11 @@ public class BloodConfig : ScriptableObject
     [Range(0, 100)] public int strandBend = 4; // Percent of its speed parts of it can stray sideways
     public int gatherTicks = 14; // Until a drop pulls itself together from a line into a block
 
+    [Header("Splashes")]
+    // A lot of blood at once, like from a blood rocket
+    public SoundID splashSound = SoundID.None;
+    public int loudSplash = 3000; // Pixels of blood. With less it's quieter
+
     [Header("Stains")]
     // The level, loose matter, bodies and guns all take blood the same way
     public int pixelCapacity = 5; // What a pixel of the level holds before blood pushes on

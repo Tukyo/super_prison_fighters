@@ -176,6 +176,10 @@ MonoBehaviour:
   reloadEndEarly: 0.38
   dropSound: -1
   dropPitch: 1
+  spinSound: -1
+  spinPitch:
+    Min: 0.4
+    Max: 1
   shell: {fileID: 11400000, guid: 1045f96ac2b1248439b6d0579fe6af9a, type: 2}
   shellDistance: 2
   shellSpeed:

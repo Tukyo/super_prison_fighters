@@ -63,8 +63,26 @@ public class BloodTube
             }
         }
 
-        DrawBubbles(canvas, front);
+        DrawExtra(canvas, (share - 1f) * length, length, height);
+        DrawBubbles(canvas, Mathf.Min(front, length));
         if (Time.time < bleedsUntil) DrawDrops(canvas);
+    }
+
+    // With the Blood Bag synergy he has more than one tube of it, like the health of a boss. Each one lies over the last
+    private void DrawExtra(PixelCanvas canvas, float extra, int length, int height)
+    {
+        for (int layer = 0; extra > 0.5f; layer++, extra -= length)
+        {
+            for (int y = 1; y < height - 1; y++)
+            {
+                float edge = Mathf.Min(length, extra + Mathf.Sin(Time.time * 7f + y * 0.9f) * 0.5f);
+                for (int x = 0; x < edge; x++)
+                {
+                    Color32 bright = layer % 2 == 0 ? new Color32(255, 120, 60, 255) : new Color32(255, 90, 190, 255);
+                    canvas.Set(corner.x + Cap + x, corner.y + y, Color32.Lerp(GetColor(y, height), bright, x > edge - 2f ? 0.9f : 0.5f));
+                }
+            }
+        }
     }
 
     private Color32 GetColor(int y, int height)

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Explosion_RPG
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: ce97a2be37b29fa409df4e7e07ce3fc8, type: 3}
+  - {fileID: 8300000, guid: 7e7aa1e31c653d743be28b91bb34ccf2, type: 3}
+  - {fileID: 8300000, guid: be96012cfcbd84a41aeb8189b1f81907, type: 3}
+  - {fileID: 8300000, guid: 4020a61b08b87ea4c8609cb536d68cfd, type: 3}
+  - {fileID: 8300000, guid: 21bcb825f396440448d2bf109f6e7b83, type: 3}
+  - {fileID: 8300000, guid: 8c7820a57c1bd794fb4cc0962376e8e3, type: 3}
+  category: 3
+  volume: 0.9
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

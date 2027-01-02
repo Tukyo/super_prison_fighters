@@ -1,6 +1,16 @@
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
+
+public enum WoundKind : byte
+{
+    Tear,
+    Crust, // Closes an earlier one with hardened blood. The depth is how far it sticks out
+    Chip, // Only breaks crust
+    Strip, // All his flesh, until only bones are left
+    Needle // Of hardened blood, stuck in him. The angle goes all the way around, and the depth is how far it's in
+}
 
 // One bullet hole. Every machine tears the same pixels from the same numbers
 public struct WoundData : INetworkSerializable
@@ -13,6 +23,7 @@ public struct WoundData : INetworkSerializable
     public ushort seed; // Its ragged edge
     public byte sliceWidth; // 0 for a hole, otherwise it's a straight cut and the size is its length
     public byte sliceAngle; // In the drawing: 256 steps for half a turn
+    public WoundKind kind;
 
     private const byte GrazeSize = 3;
 
@@ -61,6 +72,22 @@ public struct WoundData : INetworkSerializable
         return new WoundData { segment = segment, x = (byte)cell.x, y = (byte)cell.y, size = (byte)size, depth = (byte)depth, seed = (ushort)Random.Range(0, ushort.MaxValue) };
     }
 
+    public static WoundData CreateChip(BodySegment segment, Vector2Int cell, float size)
+    {
+        WoundData chip = CreateHole(segment, cell, Mathf.Clamp(Mathf.RoundToInt(size), 2, 12), 1);
+        chip.kind = WoundKind.Chip;
+        return chip;
+    }
+
+    public static WoundData CreateNeedle(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, int stickOut, int stickIn)
+    {
+        Vector2 way = PixelBody.TurnIntoDrawing(pose, segment, direction);
+        WoundData needle = CreateHole(segment, cell, stickOut, stickIn);
+        needle.kind = WoundKind.Needle;
+        needle.sliceAngle = (byte)(Mathf.RoundToInt(Mathf.Repeat(Mathf.Atan2(way.y, way.x) / (Mathf.PI * 2f), 1f) * 256f) % 256);
+        return needle;
+    }
+
     public static WoundData CreateGraze(BodySegment segment, Vector2Int cell)
     {
         return new WoundData { segment = segment, x = (byte)cell.x, y = (byte)cell.y, size = GrazeSize, seed = (ushort)Random.Range(0, ushort.MaxValue) };
@@ -75,7 +102,8 @@ public struct WoundData : INetworkSerializable
         serializer.SerializeValue(ref depth);
         serializer.SerializeValue(ref seed);
         serializer.SerializeValue(ref sliceWidth);
-        if (sliceWidth > 0) serializer.SerializeValue(ref sliceAngle);
+        serializer.SerializeValue(ref kind);
+        if (sliceWidth > 0 || kind == WoundKind.Needle) serializer.SerializeValue(ref sliceAngle);
     }
 }
 
@@ -88,6 +116,8 @@ public struct HitForce
     public Vector2 launch; // Speed he flies off with. Zero leaves it to the attack
     public PlayerNetworkController attacker; // Null for nobody's fault
     public bool isEndless; // The wound never stops bleeding by itself
+    public bool isNeedle; // It stays stuck in him
+    public bool isSkewer; // What it kills or cuts off goes along with it, into the wall
 
     public static readonly HitForce Normal = new() { power = 1f, depth = 1f, push = 1f };
 }
@@ -139,10 +169,21 @@ public class PlayerDamageController : NetworkBehaviour
     private PlayerNetworkController lastAttacker;
     private readonly NetworkVariable<bool> isOnDeathRow = new(); // Dead, but fighting on
     private float rowEnds;
+    private bool isSkeleton; // Server only. Fights on without his flesh
+    private float boneHealth; // 1 for a whole metal one
+    private Vector2 skewerWay; // Only during the hit
+    private BodySegment skewered;
     private int giftsUsed; // In this round, with the Crowd Favorite card
     private PlayerCardController cards;
     private byte[] stainsOnJoin; // The blood on him, until his wounds are torn
     private readonly List<WoundData> wounds = new();
+    private readonly List<OpenWound> open = new(); // Server only, until they close with the Crust synergy
+
+    private struct OpenWound
+    {
+        public WoundData wound;
+        public float closesAt;
+    }
 
     public int GetWoundCount() { return wounds.Count; }
 
@@ -211,8 +252,23 @@ public class PlayerDamageController : NetworkBehaviour
         if (CanDodge() && TryDodge(GetDamage(pose, segment, cell, direction, attack, force))) return false;
 
         if (force.attacker != null) lastAttacker = force.attacker;
+        if (isSkeleton)
+        {
+            HitSkeleton(pose, segment, cell, direction, attack, force);
+            return true;
+        }
+
+        skewerWay = force.isSkewer ? direction : Vector2.zero;
+        skewered = segment;
         playerController.BreakCharge();
         lastThrow = force.launch != Vector2.zero ? force.launch / config.deathThrow : direction * attack.pieceThrow.GetRandom();
+
+        if (pixelBody.IsCrust(segment, cell))
+        {
+            BreakCrust(segment, cell, direction, attack.isBlunt ? BluntChip : attack.woundSize.GetRandom() * force.power);
+            if (attack.isBlunt) playerController.TakeHit(direction * (attack.push * force.push), false);
+            return true;
+        }
 
         if (attack.isBlunt)
         {
@@ -229,6 +285,8 @@ public class PlayerDamageController : NetworkBehaviour
         hitSide = 0;
         if (bonesTorn > 0 && force.attacker != null) Splinter(force.attacker, pose, segment, cell, direction);
         DieFromTear(isCutInHalf);
+        skewerWay = Vector2.zero;
+        if (force.isNeedle && !healthController.IsDead()) StickNeedle(pose, segment, cell, direction, force.attacker);
         return true;
     }
 
@@ -264,6 +322,13 @@ public class PlayerDamageController : NetworkBehaviour
         if (blast.share <= 0f) return;
 
         if (owner != null) lastAttacker = owner;
+        if (isSkeleton)
+        {
+            LoseBones(IsMetal() ? cards.GetSynergies().skeleton.blastDamage * blast.share : blast.share > 0.15f ? 1f : 0f);
+            if (!healthController.IsDead()) playerController.TakeLaunch(playerController.GetMoveState().velocity + blast.push, data.launchTime * blast.share, 0f);
+            return;
+        }
+
         playerController.BreakCharge();
         lastThrow = blast.push / config.deathThrow;
         bool isEndless = owner != null && owner.GetCardController().Count(CardID.Blood_Moon) > 0;
@@ -272,6 +337,11 @@ public class PlayerDamageController : NetworkBehaviour
         for (int i = 0; i < blast.count && blast.TryGetHole(out WoundData wound, out Vector2 velocity); i++)
         {
             if (TryDodge(GetWoundDamage(wound))) continue;
+            if (pixelBody.IsCrust(wound.segment, new Vector2Int(wound.x, wound.y)))
+            {
+                BreakCrust(wound.segment, new Vector2Int(wound.x, wound.y), velocity.normalized, wound.size);
+                continue;
+            }
 
             if (isThick) wound.depth = (byte)Mathf.Max(1, wound.depth - 1);
             float speed = velocity.magnitude;
@@ -281,6 +351,25 @@ public class PlayerDamageController : NetworkBehaviour
 
         if (blast.count > 0) DieFromTear(isCutInHalf);
         if (!healthController.IsDead()) playerController.TakeLaunch(playerController.GetMoveState().velocity + blast.push, data.launchTime * blast.share, 0f);
+    }
+
+    // Server only. A bullet that bounces around inside him
+    public void Rattle(int holes, AttackData attack, HitForce force)
+    {
+        if (healthController.IsDead() || IsSafe()) return;
+
+        bool isCutInHalf = false;
+        for (int i = 0; i < holes; i++)
+        {
+            Vector2Int spot = new(Random.Range(0, PixelBody.CanvasWidth), Random.Range(0, PixelBody.CanvasHeight));
+            if (!pixelBody.TryFindNearest(BodySegment.Torso, spot, out BodySegment hit, out Vector2Int nearest)) break;
+
+            Vector2 way = Random.insideUnitCircle.normalized;
+            WoundData wound = WoundData.CreateHole(hit, nearest, Mathf.RoundToInt(attack.woundSize.GetRandom() * force.power), attack.woundDepth.Max + 1);
+            isCutInHalf |= Tear(wound, way, way, attack.pieceThrow, Vector2.zero, force.isEndless);
+        }
+
+        DieFromTear(isCutInHalf);
     }
 
     private void DieFromTear(bool isCutInHalf)
@@ -299,6 +388,153 @@ public class PlayerDamageController : NetworkBehaviour
         blood.Lose(volume);
         UpdateHealth();
     }
+
+    // Server only. The part of his health is out of 1, and it can kill him
+    public void PayWithHealth(float share)
+    {
+        lastThrow = Vector2.zero;
+        blood.Pay(share);
+        UpdateHealth();
+    }
+
+    // Server only. His own, back again
+    public void RegainHealth(float share)
+    {
+        if (healthController.IsDead()) return;
+
+        blood.Gain(blood.GetHealthVolume(share));
+        UpdateHealth();
+    }
+
+    #region BONES
+    private bool IsMetal() { return cards.GetSynergyCount(SynergyID.Terminator) > 0; }
+
+    // Server only. Everything soft bursts off him, and he fights on
+    private void BecomeSkeleton()
+    {
+        SkeletonSettings settings = cards.GetSynergies().skeleton;
+        isSkeleton = true;
+        boneHealth = 1f;
+        safeUntil = Time.time + settings.safeTime;
+        ClearWounds();
+        SendHealRpc();
+        FillBlood();
+
+        WoundData strip = new() { kind = WoundKind.Strip, seed = (ushort)Random.Range(0, ushort.MaxValue) };
+        AddWound(strip, out TornPixels torn);
+        SendWoundRpc(strip, 0);
+        BurstApart(torn.pixels, settings);
+        BloodManager.Instance.AddSplash(pixelBody.transform.position, Vector2.zero, settings.blood, 90f, new BloodOrigin { bleeder = GetComponent<PlayerNetworkController>(), isMadeUp = true });
+        UpdateLosses();
+        healthController.SetHealth(IsMetal() ? 100f : 10f);
+    }
+
+    // To all sides, or the heap would hide him
+    private void BurstApart(List<MatterPixel> pixels, SkeletonSettings settings)
+    {
+        const int groups = 14;
+
+        List<MatterPixel>[] parts = new List<MatterPixel>[groups];
+        for (int i = 0; i < groups; i++) parts[i] = new List<MatterPixel>();
+        foreach (MatterPixel pixel in pixels) parts[(pixel.cell.x / 4 + pixel.cell.y / 4 * 5) % groups].Add(pixel);
+        for (int i = 0; i < groups; i++)
+        {
+            float angle = Mathf.Lerp(12f, 168f, (i + 0.5f) / groups) * Mathf.Deg2Rad;
+            Vector2 way = new(Mathf.Cos(angle), Mathf.Sin(angle));
+            Vector2 velocity = playerController.GetMoveState().velocity + way * settings.burstSpeed.GetRandom();
+            MatterManager.Instance.Throw(parts[i], pixelBody.GetPose(), pixelBody.transform.position, velocity, way);
+        }
+    }
+
+    // Any real hit is too much for bones. For metal ones only what's heavy counts
+    private void HitSkeleton(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, HitForce force)
+    {
+        if (IsMetal() && !attack.isBlunt) return;
+
+        lastThrow = direction * 6f;
+        if (attack.isBlunt) playerController.TakeHit(direction * (attack.push * force.push), false);
+        if (!IsMetal()) Tear(WoundData.Create(pixelBody, pose, segment, cell, direction, attack, force), direction, direction, attack.pieceThrow, Vector2.zero, false);
+        LoseBones(IsMetal() ? cards.GetSynergies().skeleton.bluntDamage * force.power : 1f);
+    }
+
+    private void LoseBones(float share)
+    {
+        boneHealth -= share;
+        if (boneHealth <= 0.01f) healthController.Kill();
+        else if (IsMetal()) healthController.SetHealth(boneHealth * 100f);
+    }
+
+    // Server only. One he shoots, out of his arms, legs or ribs
+    public void LoseBone()
+    {
+        const int size = 3;
+        const int depth = 9; // Through everything
+
+        for (int tries = 0; tries < 12; tries++)
+        {
+            BodySegment segment = (BodySegment)Random.Range(0, (int)BodySegment.Hand_Back + 1);
+            Vector2Int spot = new(Random.Range(0, PixelBody.CanvasWidth), Random.Range(0, PixelBody.CanvasHeight));
+            if (!pixelBody.TryFindNearest(segment, spot, out BodySegment hit, out Vector2Int nearest) || hit == BodySegment.Head || hit == BodySegment.Neck || hit == BodySegment.Weapon) continue;
+
+            bool isCutInHalf = Tear(WoundData.CreateHole(hit, nearest, size, depth), Vector2.up, Vector2.up, new FloatRange(0.5f, 2f), Vector2.zero, false);
+            DieFromTear(isCutInHalf);
+            return;
+        }
+    }
+    #endregion
+
+    #region SCABS
+    private const float BluntChip = 6f; // Pixels
+
+    // Server only. It takes the hit for him. More copies make it tougher
+    private void BreakCrust(BodySegment segment, Vector2Int cell, Vector2 direction, float size)
+    {
+        WoundData chip = WoundData.CreateChip(segment, cell, size * cards.GetSynergies().crust.breaks / Mathf.Max(1, cards.GetSynergyCount(SynergyID.Crust)));
+        Tear(chip, direction, -direction, new FloatRange(1f, 3f), Vector2.zero, false);
+    }
+
+    // Server only
+    private void StickNeedle(PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, PlayerNetworkController shooter)
+    {
+        ScabSettings scabs = shooter.GetCardController().GetSynergies().scabs;
+        AddAndSend(WoundData.CreateNeedle(pose, segment, cell, direction, scabs.stickOut.GetRandom(), scabs.stickIn));
+    }
+
+    private void CloseWounds()
+    {
+        for (int i = open.Count - 1; i >= 0; i--)
+        {
+            if (Time.time < open[i].closesAt) continue;
+
+            WoundData crust = open[i].wound;
+            crust.kind = WoundKind.Crust;
+            crust.depth = (byte)cards.GetSynergies().crust.thickness;
+            open.RemoveAt(i);
+            AddAndSend(crust);
+        }
+    }
+
+    private void AddAndSend(WoundData wound)
+    {
+        AddWound(wound, out _);
+        SendWoundRpc(wound, 0);
+    }
+
+    // Server only. The blood of this player's rocket hardens, and bursts into needles
+    public void BurstIntoNeedles(Vector2 place, Vector2 normal) { NeedlesRpc(place, normal); }
+
+    // Everyone sees them, but only the server's hurt
+    [Rpc(SendTo.ClientsAndHost)]
+    private void NeedlesRpc(Vector2 place, Vector2 normal) { StartCoroutine(SpreadNeedles(place, normal)); }
+
+    private IEnumerator SpreadNeedles(Vector2 place, Vector2 normal)
+    {
+        SynergyConfig synergies = cards.GetSynergies();
+        yield return new WaitForSeconds(synergies.bloodRocket.pushDelay);
+
+        cards.GetConfig().boneShards.prefab.SpreadNeedles(synergies.scabs, GetComponent<PlayerNetworkController>(), place, normal);
+    }
+    #endregion
 
     #region CARDS
     // Server only. Bone out of him flies on and cuts whoever is behind
@@ -399,12 +635,19 @@ public class PlayerDamageController : NetworkBehaviour
     private bool TryCheatDeath()
     {
         if (isOnDeathRow.Value) return true;
+        if (isSkeleton) return false;
 
         if (windsUsed < cards.Count(CardID.Second_Wind))
         {
             windsUsed++;
             safeUntil = Time.time + cards.GetConfig().secondWind.safeTime;
             MakeWhole();
+            return true;
+        }
+
+        if (cards.GetSynergyCount(SynergyID.Skeleton) > 0)
+        {
+            BecomeSkeleton();
             return true;
         }
 
@@ -431,6 +674,7 @@ public class PlayerDamageController : NetworkBehaviour
     // With one drop of blood left
     private void MakeWhole()
     {
+        lastThrow = Vector2.zero; // What would have killed him doesn't throw him when he dies later
         ClearWounds();
         FillBlood();
         blood.Lose(int.MaxValue);
@@ -447,8 +691,20 @@ public class PlayerDamageController : NetworkBehaviour
         if (acid < cardConfig.acidBlood.drops || IsSafe()) return;
 
         acid = 0;
+        if (isSkeleton)
+        {
+            LoseBones(IsMetal() ? cards.GetSynergies().skeleton.acidDamage : 1f);
+            return;
+        }
+
         BodySegment segment = PixelBody.GetSegment(number);
         if (segment == BodySegment.Weapon || !pixelBody.TryFindNearest(segment, PixelBody.GetCell(number), out BodySegment hit, out Vector2Int cell)) return;
+
+        if (pixelBody.IsCrust(hit, cell))
+        {
+            BreakCrust(hit, cell, Vector2.up, cardConfig.acidBlood.holeSize);
+            return;
+        }
 
         int depth = cardConfig.acidBlood.holeDepth + acidCards.Count(CardID.Acid_Blood) - 1;
         WoundData wound = WoundData.CreateHole(hit, cell, cardConfig.acidBlood.holeSize, depth);
@@ -470,6 +726,8 @@ public class PlayerDamageController : NetworkBehaviour
             if (MatterColors.GetMaterial(pixel.color) == MaterialID.Bone) bonesTorn++;
         }
 
+        if (wound.kind == WoundKind.Tear && wound.depth > 0 && cards.GetSynergyCount(SynergyID.Crust) > 0) open.Add(new OpenWound { wound = wound, closesAt = Time.time + cards.GetSynergies().crust.closeTime });
+
         float bleeding = blood.GetVolume(torn);
         float soaked = blood.SoakClothes(torn, bleeding);
         MatterManager.Instance.Throw(torn.pixels, pixelBody.GetPose(), pixelBody.transform.position, playerController.GetMoveState().velocity + bounce, thrownWay);
@@ -490,10 +748,12 @@ public class PlayerDamageController : NetworkBehaviour
 
             BodyBlood share = blood.TakeShare(piece.Length, undivided);
             undivided -= piece.Length;
-            SpawnPiece(piece, share, thrownWay * thrown.GetRandom(), config.pieceSpin).OpenCut(wound, direction, cutVolume);
+            SeveredPiece severed = SpawnPiece(piece, share, thrownWay * thrown.GetRandom(), config.pieceSpin);
+            severed.OpenCut(wound, direction, cutVolume);
+            if (skewerWay != Vector2.zero) severed.Skewer(PixelBody.GetSegment(piece[0].number), skewerWay, lastAttacker.GetCardController().GetSynergies().skewer);
         }
 
-        blood.Open(pixelBody, pixelBody.GetPose(), wound, direction, bleeding, soaked, pixelBody.transform.position, velocity, isEndless);
+        if (wound.kind == WoundKind.Tear) blood.Open(pixelBody, pixelBody.GetPose(), wound, direction, bleeding, soaked, pixelBody.transform.position, velocity, isEndless);
         return isCutInHalf;
     }
 
@@ -502,10 +762,20 @@ public class PlayerDamageController : NetworkBehaviour
     {
         if (IsSafe()) return;
 
-        PixelPose pose = pixelBody.GetPose();
-        ushort[] melted = pixelBody.FindInside(pose, area, meltedPlaces);
+        MeltPixels(pixelBody.FindInside(pixelBody.GetPose(), area, meltedPlaces), caller);
+    }
+
+    // The same for a ray out of a gun. In pixels
+    public void MeltAlong(Vector2 start, Vector2 way, float length, float radius, PlayerNetworkController caller)
+    {
+        if (!IsSafe()) MeltPixels(pixelBody.FindAlong(pixelBody.GetPose(), start, way, length, radius, meltedPlaces), caller);
+    }
+
+    private void MeltPixels(ushort[] melted, PlayerNetworkController caller)
+    {
         if (melted.Length == 0) return;
 
+        PixelPose pose = pixelBody.GetPose();
         if (caller != null) lastAttacker = caller;
 
         MatterManager.Instance.AddSlag(meltedPlaces, MeltRayManager.Instance.GetConfig().bodyShare);
@@ -527,6 +797,7 @@ public class PlayerDamageController : NetworkBehaviour
             SpawnPiece(piece, share, Vector2.zero, config.pieceSpin);
         }
 
+        if (isSkeleton) healthController.Kill(); // Not even metal bones withstand that
         DieFromTear(isCutInHalf);
     }
 
@@ -566,6 +837,7 @@ public class PlayerDamageController : NetworkBehaviour
             return;
         }
 
+        if (IsSpawned && IsServer && !healthController.IsDead()) CloseWounds();
         if (!IsSpawned || !IsServer || healthController.IsDead() || playerController.GetMoveState().IsLeaving() || !blood.IsBleeding()) return;
 
         lastThrow = Vector2.zero; // Bleeding out just drops him
@@ -593,6 +865,7 @@ public class PlayerDamageController : NetworkBehaviour
         BloodConfig bloodConfig = BloodManager.Instance.GetConfig();
         int volume = Mathf.RoundToInt(cards.GetStat(StatID.Blood_Volume, bloodConfig.bodyVolume));
         blood = new BodyBlood(bloodConfig, volume, volume, cards.GetStat(StatID.Bleed_Time, bloodConfig.bleedDuration), GetComponent<PlayerNetworkController>(), cards.GetConfig().bloodMoon);
+        blood.SetFullest(1 + cards.GetSynergyCount(SynergyID.Blood_Bag));
     }
 
     /// <summary>
@@ -637,10 +910,13 @@ public class PlayerDamageController : NetworkBehaviour
         bool isKilled = lastAttacker != null && lastAttacker.IsSpawned && lastAttacker.gameObject != gameObject;
         if (isKilled) lastAttacker.GetDamageController().NoteKill();
 
+        PlayerNetworkController self = GetComponent<PlayerNetworkController>();
         int bombs = cards.Count(CardID.Bone_Bomb);
         bool isContagious = lastAttacker != null && lastAttacker.IsSpawned && lastAttacker.GetCardController().Count(CardID.Contagious) > 0;
-        if (bombs > 0) BurstBones(GetComponent<PlayerNetworkController>(), bombs);
+        if (bombs > 0) BurstBones(self, bombs);
         else if (isContagious) BurstBones(lastAttacker, 1);
+
+        if (cards.GetSynergyCount(SynergyID.Last_Ray) > 0) MeltRayManager.Instance.CallDown(transform.position, self);
 
         if (weaponController != null) weaponController.Drop(lastThrow * config.deathThrow);
         if (toolController != null) toolController.DropAll(lastThrow * config.deathThrow);
@@ -651,11 +927,13 @@ public class PlayerDamageController : NetworkBehaviour
 
         bool wasPushed = Mathf.Abs(lastThrow.x) > 0.1f; // Otherwise he drops to either side
         float way = wasPushed ? Mathf.Sign(lastThrow.x) : Random.value < 0.5f ? -1f : 1f;
-        SpawnPiece(left, blood, lastThrow * config.deathThrow, new FloatRange(-60f, 60f)).Topple(way);
+        SeveredPiece corpse = SpawnPiece(left, blood, lastThrow * config.deathThrow, new FloatRange(-60f, 60f));
+        if (skewerWay != Vector2.zero) corpse.Skewer(skewered, skewerWay, lastAttacker.GetCardController().GetSynergies().skewer);
+        else corpse.Topple(way);
     }
 
     // Metal bones hold everything together, however little is left on them
-    private bool IsUseless(BodySegment segment) { return !pixelBody.HasMetalBones() && pixelBody.GetShareLeft(segment) < UselessShare; }
+    private bool IsUseless(BodySegment segment) { return !isSkeleton && !pixelBody.HasMetalBones() && pixelBody.GetShareLeft(segment) < UselessShare; }
 
     private void UpdateLosses()
     {
@@ -678,6 +956,7 @@ public class PlayerDamageController : NetworkBehaviour
         isOnDeathRow.Value = false;
         cards.StartRound();
         dodged = 0f;
+        isSkeleton = false;
         lastAttacker = null;
         safeUntil = 0f;
         acid = 0;
@@ -690,6 +969,7 @@ public class PlayerDamageController : NetworkBehaviour
     private void ClearWounds()
     {
         wounds.Clear();
+        open.Clear();
         pixelBody.ClearWounds();
     }
 
@@ -703,7 +983,9 @@ public class PlayerDamageController : NetworkBehaviour
 
     private void ShowWound(WoundData wound, sbyte side)
     {
-        voiceController.TakeWound(wound);
+        if (wound.kind == WoundKind.Crust || wound.kind == WoundKind.Needle || wound.kind == WoundKind.Strip) return; // The hit itself was already shown
+
+        if (wound.kind == WoundKind.Tear) voiceController.TakeWound(wound);
         if (side != 0 && wound.depth > 0) meleeController.FlinchFromWound(wound.size, side > 0);
     }
 

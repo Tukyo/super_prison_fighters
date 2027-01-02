@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super Prison Fighters: Promo Hub</title>
+<style>
+:root { --wall: #0e0f14; --stone: #191b24; --edge: #2c3040; --text: #e8e4dc; --dim: #9a9aa8; --orange: #f0822e; --red: #d8303a; --green: #58c04a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--wall); color: var(--text); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+button, input, a { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+header { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 28px; background: #0e0f14f2; border-bottom: 1px solid var(--edge); }
+header .home { background: none; border: 0; font-weight: 700; font-size: 18px; padding: 6px 0; }
+header input { flex: 1; min-width: 180px; max-width: 420px; margin-left: auto; padding: 9px 14px; background: var(--stone); border: 1px solid var(--edge); border-radius: 6px; }
+.button { padding: 9px 14px; background: var(--stone); border: 1px solid var(--edge); border-radius: 6px; text-decoration: none; display: inline-block; }
+.button:hover { border-color: var(--orange); }
+.button.main { background: var(--orange); border-color: var(--orange); color: #1b0d02; font-weight: 700; }
+.hero { height: 300px; background-size: cover; background-position: center 40%; image-rendering: pixelated; display: flex; align-items: center; justify-content: center; }
+.hero img { max-height: 210px; max-width: 80%; filter: drop-shadow(0 6px 18px #000c); }
+main { max-width: 1680px; margin: 0 auto; padding: 28px; }
+h1 { margin: 0 0 4px; font-size: 30px; } h2 { margin: 36px 0 14px; font-size: 20px; }
+p.lead { margin: 0 0 20px; color: var(--dim); }
+.systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.system { position: relative; height: 190px; padding: 0; border: 2px solid var(--edge); border-radius: 8px; overflow: hidden; background: var(--stone); text-align: left; }
+.system img { width: 100%; height: 100%; object-fit: cover; opacity: .62; image-rendering: pixelated; transition: opacity .15s, transform .25s; }
+.system:hover, .system:focus-visible { border-color: var(--orange); } .system:hover img { opacity: .9; transform: scale(1.04); }
+.system div { position: absolute; inset: auto 0 0 0; padding: 34px 16px 12px; background: linear-gradient(transparent, #0a0a0ef2); }
+.system b { font-size: 21px; display: block; } .system span { color: #cfcbd2; font-size: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+.item { background: var(--stone); border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.item:hover { border-color: #55597033; border-color: #555970; }
+.item .show { padding: 0; border: 0; background: #16161c; aspect-ratio: 16 / 9; width: 100%; display: block; }
+.item .show img, .item .show video { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
+.item .info { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.item b { font-size: 17px; } .cards { color: var(--orange); font-size: 14px; } .text { color: #c9c6ce; font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; } .row .button { padding: 5px 10px; font-size: 13px; }
+.badge { position: absolute; top: 10px; left: 10px; padding: 2px 9px; border-radius: 4px; font-size: 12px; font-weight: 700; background: #2a2d3ae6; pointer-events: none; }
+.badge.real { background: var(--green); color: #061504; } .badge.drawn { background: var(--red); }
+.star { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; border-radius: 6px; background: #0e0f14c0; font-size: 21px; line-height: 1; color: #8a8a96; } .star.on { color: #ffcf3f; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; } .filters .on { border-color: var(--orange); color: var(--orange); }
+dialog { width: min(1500px, 96vw); max-height: 96vh; padding: 0; border: 1px solid var(--edge); border-radius: 10px; background: var(--wall); color: var(--text); } dialog::backdrop { background: #000c; }
+dialog .big { background: #000; text-align: center; } dialog .big img, dialog .big video { max-width: 100%; max-height: 74vh; image-rendering: pixelated; display: block; margin: 0 auto; }
+dialog .info { padding: 16px 22px 20px; } .path { font: 13px Consolas, monospace; color: var(--dim); overflow-wrap: anywhere; }
+#toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); background: var(--green); color: #061504; font-weight: 700; padding: 10px 20px; border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; } #toast.on { opacity: 1; }
+.empty { color: var(--dim); padding: 40px 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<header>
+  <button class="home" onclick="go('')">Promo Hub</button>
+  <input id="search" type="search" placeholder="Search everything" aria-label="Search everything">
+  <button class="button" id="picks" onclick="go('picks')"></button>
+</header>
+<div id="page"></div>
+<dialog id="viewer"></dialog>
+<div id="toast" role="status"></div>
+<script>
+const DATA = /*DATA*/null;
+const page = document.getElementById('page'), search = document.getElementById('search'), viewer = document.getElementById('viewer');
+const byId = new Map(DATA.items.map(item => [item.id, item]));
+let picked = new Set(JSON.parse(localStorage.getItem('picks') || '[]').filter(id => byId.has(id)));
+let filter = 'All';
+
+const safe = text => String(text).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const go = place => { search.value = ''; filter = 'All'; if (location.hash === '#' + encodeURIComponent(place)) show(); else location.hash = encodeURIComponent(place); };
+const isMoving = item => ['gif', 'mp4', 'webm'].includes(item.kind);
+function toast(text) { const box = document.getElementById('toast'); box.textContent = text; box.classList.add('on'); clearTimeout(toast.timer); toast.timer = setTimeout(() => box.classList.remove('on'), 1600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const area = document.createElement('textarea'); area.value = text; (viewer.open ? viewer : document.body).append(area); area.select(); document.execCommand('copy'); area.remove(); }
+  toast('Copied');
+}
+function pick(id) {
+  picked.has(id) ? picked.delete(id) : picked.add(id);
+  localStorage.setItem('picks', JSON.stringify([...picked]));
+  document.querySelectorAll('.star').forEach(star => { const on = picked.has(star.dataset.id); star.classList.toggle('on', on); star.setAttribute('aria-pressed', on); });
+  countPicks();
+  if (decodeURIComponent(location.hash.slice(1)) === 'picks' && !viewer.open) show();
+}
+function countPicks() { document.getElementById('picks').textContent = '★ My picks (' + picked.size + ')'; }
+
+function tile(item) {
+  const badge = item.badge === 'Real game' ? 'real' : item.badge === 'Partly drawn' ? 'drawn' : '';
+  return `<article class="item" data-id="${safe(item.id)}"><button class="show" data-open="${safe(item.id)}" aria-label="Show ${safe(item.name)}"><img loading="lazy" src="${item.thumb}" alt=""></button>
+    <span class="badge ${badge}">${item.badge}${isMoving(item) ? ' ▶' : ''}</span><button class="star ${picked.has(item.id) ? 'on' : ''}" data-id="${safe(item.id)}" aria-pressed="${picked.has(item.id)}" aria-label="Pick ${safe(item.name)}">★</button>
+    <div class="info"><b>${safe(item.name)}</b>${item.cards ? `<span class="cards">${safe(item.cards)}</span>` : ''}${item.text ? `<span class="text">${safe(item.text)}</span>` : ''}${links(item)}</div></article>`;
+}
+function links(item) {
+  const open = item.kind === 'folder' ? 'Open folder' : 'Open ' + item.kind.toUpperCase();
+  return `<div class="row"><a class="button" href="${item.file}" target="_blank">${open}</a>${item.gif ? `<a class="button" href="${item.gif}" target="_blank">Open GIF</a>` : ''}
+    <button class="button" data-copy="${safe(item.path)}">Copy path</button>${item.gifPath ? `<button class="button" data-copy="${safe(item.gifPath)}">Copy GIF path</button>` : ''}</div>`;
+}
+function grid(items) {
+  const sections = new Map();
+  for (const item of items) { if (!sections.has(item.section)) sections.set(item.section, []); sections.get(item.section).push(item); }
+  const last = name => name === 'Older drafts' ? 2 : name.startsWith('Frames') ? 1 : 0;
+  return [...sections].sort((a, b) => last(a[0]) - last(b[0])).map(([name, list]) => (name && sections.size > 1 ? `<h2>${safe(name)} (${list.length})</h2>` : '') + `<div class="grid">${list.map(tile).join('')}</div>`).join('');
+}
+const FILTERS = { All: () => true, Moving: isMoving, Pictures: item => !isMoving(item) && item.kind !== 'folder', 'Real game': item => item.badge === 'Real game' };
+function list(title, text, items, extra = '') {
+  const shown = items.filter(FILTERS[filter]);
+  page.innerHTML = `<main><h1>${safe(title)}</h1><p class="lead">${safe(text)}</p><div class="filters">${Object.keys(FILTERS).map(name => `<button class="button ${name === filter ? 'on' : ''}" data-filter="${name}">${name} (${items.filter(FILTERS[name]).length})</button>`).join('')}${extra}</div><br>${shown.length ? grid(shown) : '<p class="empty">Nothing here.</p>'}</main>`;
+}
+function home() {
+  const systems = DATA.systems.map(system => ({ ...system, items: DATA.items.filter(item => item.system === system.name) })).filter(system => system.items.length);
+  const covers = { Synergies: /Blood_Rocket\.mp4|Handheld_Ray\.mp4/, Steam: /Main_Capsule/, Cards: /all_handmade/, Explosions: /blast_D\.png/, Arena: /arena_px/, Prisoners: /anatomy/, 'Cell & Menu': /cell_2_inside/, 'Sign & Belt': /inventory_close/, Guns: /shells/, Melee: /melee_close_1/ };
+  page.innerHTML = `<div class="hero" style="background-image:linear-gradient(#0e0f1455,#0e0f14),url('${DATA.hero}')"><img src="${DATA.logo}" alt="Super Prison Fighters"></div>
+    <main><div class="systems">${systems.map(system => { const cover = system.items.find(item => covers[system.name]?.test(item.id)) || system.items.find(item => item.thumb) ; return `<button class="system" data-go="${safe(system.name)}"><img src="${cover.thumb}" alt=""><div><b>${safe(system.name)} (${system.items.length})</b><span>${safe(system.text)}</span></div></button>`; }).join('')}</div></main>`;
+}
+function show() {
+  const wanted = search.value.trim().toLowerCase(), place = decodeURIComponent(location.hash.slice(1));
+  countPicks();
+  if (wanted) return list('Search', `For “${search.value.trim()}”`, DATA.items.filter(item => wanted.split(/\s+/).every(word => `${item.name} ${item.cards} ${item.text} ${item.system} ${item.section} ${item.id}`.toLowerCase().includes(word))));
+  if (place === 'picks') return list('My picks', 'Press the star on anything to collect it here. Saved in this browser only.', [...picked].map(id => byId.get(id)), picked.size ? '<button class="button main" id="copyall">Copy all paths</button><button class="button" id="clear">Clear</button>' : '');
+  const system = DATA.systems.find(system => system.name === place);
+  if (system) return list(system.name, system.text, DATA.items.filter(item => item.system === place));
+  home();
+}
+function open(id) {
+  const item = byId.get(id);
+  if (item.kind === 'folder') { window.open(item.file, '_blank'); return; }
+  const isVideo = item.kind === 'mp4' || item.kind === 'webm';
+  viewer.innerHTML = `<div class="big">${isVideo ? `<video src="${item.file}" autoplay loop muted controls></video>` : `<img src="${item.file}" alt="${safe(item.name)}">`}</div>
+    <div class="info"><h1>${safe(item.name)}</h1>${item.cards ? `<div class="cards">${safe(item.cards)}</div>` : ''}<div class="text">${safe(item.text)}</div><div class="path">${safe(item.path)}</div>${links(item).replace('</div>', '<button class="button" data-step="-1">← Previous</button><button class="button" data-step="1">Next →</button><button class="button main" data-close>Close</button></div>')}</div>`;
+  viewer.dataset.id = id;
+  if (!viewer.open) viewer.showModal();
+}
+function step(way) {
+  const ids = [...page.querySelectorAll('.item')].map(tile => tile.dataset.id).filter(id => byId.get(id).kind !== 'folder');
+  if (ids.length) open(ids[(ids.indexOf(viewer.dataset.id) + way + ids.length) % ids.length]);
+}
+document.addEventListener('click', event => {
+  const target = event.target.closest('[data-open],[data-copy],[data-go],[data-filter],[data-step],[data-close],.star,#copyall,#clear');
+  if (!target) { if (event.target === viewer) viewer.close(); return; }
+  const data = target.dataset;
+  if (target.classList.contains('star')) pick(data.id);
+  else if (data.open) open(data.open);
+  else if (data.copy) copy(data.copy);
+  else if (data.go) go(data.go);
+  else if (data.filter) { filter = data.filter; show(); }
+  else if (data.step) step(Number(data.step));
+  else if ('close' in data) viewer.close();
+  else if (target.id === 'copyall') copy([...picked].map(id => byId.get(id).path).join('\n'));
+  else if (target.id === 'clear' && confirm('Take all stars away?')) { picked.clear(); localStorage.setItem('picks', '[]'); show(); }
+});
+// They play while the mouse is on them, so a page full of films stays fast
+page.addEventListener('pointerover', event => {
+  const tile = event.target.closest('.item'); if (!tile || tile.dataset.playing) return;
+  const item = byId.get(tile.dataset.id); if (!isMoving(item)) return;
+  tile.dataset.playing = '1';
+  const button = tile.querySelector('.show');
+  button.innerHTML = item.kind === 'gif' ? `<img src="${item.file}" alt="">` : `<video src="${item.file}" autoplay loop muted playsinline></video>`;
+  tile.addEventListener('pointerleave', () => { delete tile.dataset.playing; button.innerHTML = `<img src="${item.thumb}" alt="">`; }, { once: true });
+});
+viewer.addEventListener('close', () => { viewer.innerHTML = ''; show(); });
+document.addEventListener('keydown', event => { if (viewer.open && event.key === 'ArrowRight') step(1); if (viewer.open && event.key === 'ArrowLeft') step(-1); });
+search.addEventListener('input', show);
+addEventListener('hashchange', () => { scrollTo(0, 0); show(); });
+show();
+</script>
+</html>

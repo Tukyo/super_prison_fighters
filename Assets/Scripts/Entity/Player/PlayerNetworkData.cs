@@ -90,7 +90,8 @@ public struct PlayerMoveState : INetworkSerializable
     public float dashTimer; // Seconds left of a dash. Nothing can hit him, and he can't attack
     public float dashCooldownTimer;
     public float dashBufferTimer;
-    public float dashExitSpeed; // What he has left after it. Its sign is the way he dashes
+    public float dashExitSpeed; // What he has left after it. Its sign is the side he dashes to
+    public Vector2 dashWay; // Straight to that side, but for the Free Dash synergy
     public byte dashCount; // Since the last time he had to wait
     public byte airJumpCount; // Since he last stood on something
     public float leaveTimer; // Disappearing after a round, counting up. He stays gone until he arrives again
@@ -171,7 +172,10 @@ public struct PlayerMoveState : INetworkSerializable
         serializer.SerializeValue(ref dashBufferTimer);
         serializer.SerializeValue(ref dashCount);
         serializer.SerializeValue(ref airJumpCount);
-        if (IsDashing()) serializer.SerializeValue(ref dashExitSpeed);
+        if (!IsDashing()) return;
+
+        serializer.SerializeValue(ref dashExitSpeed);
+        serializer.SerializeValue(ref dashWay);
     }
 }
 
@@ -185,6 +189,7 @@ public struct WeaponState : INetworkSerializable
     public float burstTimer;
     public int burstShotsLeft;
     public byte spin; // Ticks its barrels have been speeding up
+    public byte drink; // Ticks an empty launcher has been drinking his blood
     public bool isTriggerPending; // Kept until the shot goes off, so a press just before the weapon is ready still counts
     public int shotCount; // Also seeds each shot's spread, so every machine draws the same one
     public bool isLoaded; // Got its first bullets
@@ -224,6 +229,7 @@ public struct WeaponState : INetworkSerializable
         serializer.SerializeValue(ref burstTimer);
         serializer.SerializeValue(ref burstShotsLeft);
         serializer.SerializeValue(ref spin);
+        serializer.SerializeValue(ref drink);
         serializer.SerializeValue(ref isTriggerPending);
         serializer.SerializeValue(ref shotCount);
         serializer.SerializeValue(ref isLoaded);

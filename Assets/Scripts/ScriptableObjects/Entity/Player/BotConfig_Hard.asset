@@ -32,7 +32,7 @@ MonoBehaviour:
   kickChance: 0.2
   sprintAttackChance: 0.55
   throwChance: 0.12
-  ranking: 0e000000090000000d0000000b000000080000000a00000007000000060000000000000005000000030000000200000004000000
+  ranking: 0f0000000e000000090000000d0000000b000000080000000a00000007000000060000000000000005000000030000000200000004000000
   detour: 9
   detourPerRank: 3
   patience: 6
@@ -85,6 +85,14 @@ MonoBehaviour:
     burst:
       Min: 1.5
       Max: 3
+  - weapon: 15
+    distance:
+      Min: 5
+      Max: 12
+    reach: 20
+    burst:
+      Min: 0
+      Max: 0
   grenadeChance: 0.5
   grenadeDistance:
     Min: 5

@@ -351,7 +351,7 @@ public class PlayerController : MonoBehaviour
         float fallDistance = (startSpeed + move.velocity.y) * 0.5f * deltaTime;
 
         float moveDistance = StopUnderLedge(input, position, move.velocity.x * deltaTime);
-        float runSpeed = move.IsDashing() ? move.dashExitSpeed : move.velocity.x; // A kick off a wall doesn't get the speed of a dash
+        float runSpeed = move.IsDashing() ? GetDashExit().x : move.velocity.x; // A kick off a wall doesn't get the speed of a dash
         position = MoveHorizontally(position, moveDistance);
         RememberWall(runSpeed);
         position = MoveByPush(position, deltaTime);
@@ -364,7 +364,9 @@ public class PlayerController : MonoBehaviour
 
     private void FinishTick(Vector2 position, PlayerState lastState, float deltaTime)
     {
+        bool isGhosting = IsGhosting();
         UpdateTimers(deltaTime);
+        if (isGhosting && !move.IsDashing() && IsInsideLevel(position)) move.dashTimer = deltaTime; // Not before he's out of the wall
         vitalsController.Simulate(ref move, lastState, cards.GetStat(StatID.Stamina_Cost, 1f), deltaTime);
         move.runPhase = Mathf.Repeat(move.runPhase + poseController.GetPhaseStep(move, move.velocity.x, deltaTime), Mathf.PI * 2f);
 
@@ -455,19 +457,49 @@ public class PlayerController : MonoBehaviour
         bool isBusy = move.IsDashing() || move.launchTimer > 0f;
         if (isWaiting || isBusy || move.isSpent || move.HasNoLegs()) return;
 
-        float way = Mathf.Abs(input.move) > 0.01f ? input.move : input.aim.x;
-        float side = way < 0f ? -1f : 1f;
+        move.dashWay = FindDashWay(input);
+        float side = move.dashWay.x < 0f ? -1f : 1f;
         move.dashTimer = GetDashTime();
         move.dashCooldownTimer = cards.GetStat(StatID.Dash_Cooldown, config.dashCooldown);
         move.dashCount++;
         if (networkController.IsServer && cards.Count(CardID.Leaky) > 0) networkController.GetDamageController().Spend(cards.GetConfig().leaky.cost);
         move.dashBufferTimer = 0f;
         vitalsController.TireFromDash(ref move, cards.GetStat(StatID.Dash_Cost, 1f) * cards.GetStat(StatID.Stamina_Cost, 1f));
-        move.dashExitSpeed = side * Mathf.Max(GetSprintSpeed(), move.velocity.x * side); // Never slower than he was
-        move.velocity.x = GetDashSpeed();
+        move.dashExitSpeed = side * Mathf.Max(GetSprintSpeed(), Vector2.Dot(move.velocity, move.dashWay)); // Never slower than he was
         move.wallJumpLockTimer = 0f;
         move.melee.Stop();
+        if (move.IsGrounded() && move.dashWay.y > 0f) LeaveFloor();
         if (!move.IsGrounded()) move.velocity.y = 0f;
+        ApplyDashSpeed();
+    }
+
+    private void LeaveFloor()
+    {
+        move.playerState = PlayerState.Jumping;
+        move.hasJumped = true;
+        move.coyoteTimer = 0f;
+    }
+
+    // With the Free Dash synergy it goes where he points. On the floor only if that's clearly up
+    private Vector2 FindDashWay(PlayerInputState input)
+    {
+        const float flattest = 0.25f; // About 15 degrees
+
+        bool isFree = cards.GetSynergyCount(SynergyID.Free_Dash) > 0;
+        bool isFlat = move.IsGrounded() && input.aim.y < flattest;
+        if (isFree && !isFlat && input.aim != Vector2.zero) return input.aim.normalized;
+
+        float way = !isFree && Mathf.Abs(input.move) > 0.01f ? input.move : input.aim.x;
+        return way < 0f ? Vector2.left : Vector2.right;
+    }
+
+    private Vector2 GetDashExit() { return move.dashWay * Mathf.Abs(move.dashExitSpeed); }
+
+    private void ApplyDashSpeed()
+    {
+        Vector2 velocity = move.dashWay * GetDashSpeed();
+        move.velocity.x = velocity.x;
+        if (move.dashWay.y != 0f) move.velocity.y = velocity.y;
     }
 
     // A burst that eases into the speed he leaves with
@@ -475,7 +507,7 @@ public class PlayerController : MonoBehaviour
     {
         float exit = Mathf.Abs(move.dashExitSpeed);
         float share = 1f - move.dashTimer / GetDashTime();
-        return Mathf.Sign(move.dashExitSpeed) * Mathf.Lerp(Mathf.Max(config.dashSpeed, exit), exit, share * share);
+        return Mathf.Lerp(Mathf.Max(config.dashSpeed, exit), exit, share * share);
     }
 
     private void UpdateDash(float deltaTime)
@@ -487,14 +519,17 @@ public class PlayerController : MonoBehaviour
 
         move.dashTimer -= deltaTime;
         bool isStoppedByWall = move.velocity.x == 0f;
-        if (!move.IsDashing() && !isStoppedByWall) move.velocity.x = move.dashExitSpeed;
+        if (move.IsDashing()) return;
+
+        if (!isStoppedByWall) move.velocity.x = GetDashExit().x;
+        if (move.dashWay.y != 0f && move.velocity.y != 0f) move.velocity.y = GetDashExit().y; // 0 is the ceiling or the floor
     }
 
     private void UpdateRun(PlayerInputState input, float deltaTime)
     {
         if (move.IsDashing())
         {
-            move.velocity.x = GetDashSpeed();
+            ApplyDashSpeed();
             return;
         }
 
@@ -557,7 +592,7 @@ public class PlayerController : MonoBehaviour
     {
         if (move.IsDashing() && !move.IsGrounded())
         {
-            move.velocity.y = 0f;
+            if (move.dashWay.y == 0f) move.velocity.y = 0f;
             return;
         }
 
@@ -653,7 +688,7 @@ public class PlayerController : MonoBehaviour
 
     private void TryGrabLedge(PlayerInputState input, Vector2 position)
     {
-        bool isBusy = move.IsGrounded() || move.melee.isLocked || move.launchTimer > 0f || move.isCrouched || input.isCrouchHeld || input.climb < -LedgeInput;
+        bool isBusy = IsGhosting() || move.IsGrounded() || move.melee.isLocked || move.launchTimer > 0f || move.isCrouched || input.isCrouchHeld || input.climb < -LedgeInput;
         bool isWaiting = move.ledgeCooldownTimer > 0f || move.wallJumpLockTimer > 0f;
         if (isBusy || isWaiting) return;
 
@@ -876,8 +911,32 @@ public class PlayerController : MonoBehaviour
         return Physics2D.OverlapBox(position + GetShapeOffset(isCrouched), checkSize, 0f, config.solidLayers) == null;
     }
 
+    #region GHOST
+    private bool IsGhosting() { return move.IsDashing() && cards.GetSynergyCount(SynergyID.Real_Ghost) > 0; }
+
+    private bool IsInsideLevel(Vector2 position)
+    {
+        Vector2 size = GetShapeSize(move.isCrouched) - Vector2.one * (config.skinWidth * 2f);
+        return Physics2D.OverlapBox(position + GetShapeOffset(move.isCrouched), size, 0f, config.solidLayers) != null;
+    }
+
+    // Through anything, but never out of the arena
+    private bool CanPass(Vector2 position)
+    {
+        const int border = 48; // Pixels, for the outer walls and half of him
+
+        if (!IsGhosting()) return false;
+
+        LevelPixels level = LevelManager.GetPixels();
+        Vector2 cell = position / PixelScale.UnitsPerPixel - level.origin;
+        return cell.x > border && cell.y > border + 10 && cell.x < level.width - border && cell.y < level.height - border - 10;
+    }
+    #endregion
+
     private Vector2 MoveHorizontally(Vector2 position, float distance)
     {
+        if (CanPass(position + Vector2.right * distance)) return position + Vector2.right * distance;
+
         Vector2 direction = distance < 0f ? Vector2.left : Vector2.right;
         float allowedDistance = SweepDistance(position, direction, Mathf.Abs(distance), config.solidLayers, out bool isBlocked);
 
@@ -909,6 +968,10 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 MoveVertically(Vector2 position, float distance, out bool isLanded)
     {
+        isLanded = false;
+        bool isPassing = CanPass(position + Vector2.up * distance) && (move.dashWay.y != 0f || IsInsideLevel(position));
+        if (isPassing) return position + Vector2.up * distance;
+
         Vector2 direction = distance > 0f ? Vector2.up : Vector2.down;
         float allowedDistance = SweepDistance(position, direction, Mathf.Abs(distance), config.solidLayers, out bool isBlocked);
 

@@ -84,12 +84,28 @@ public class HangingBlood
 
     #region SLOWING DOWN
     // In units, like everything that flies
-    public bool Contains(Vector2 point)
+    public bool Contains(Vector2 point) { return Find(point) != null; }
+
+    // Null for none
+    private Shape Find(Vector2 point)
     {
         Vector2Int place = Vector2Int.FloorToInt(point / PixelScale.UnitsPerPixel);
         foreach (Shape shape in shapes)
         {
-            if (!shape.isFalling && shape.area.Contains(place) && shape.isFilled[GetIndex(shape, place)]) return true;
+            if (!shape.isFalling && shape.area.Contains(place) && shape.isFilled[GetIndex(shape, place)]) return shape;
+        }
+
+        return null;
+    }
+
+    private bool IsNear(Vector2 from, Vector2 to)
+    {
+        Vector2Int min = Vector2Int.FloorToInt(Vector2.Min(from, to) / PixelScale.UnitsPerPixel);
+        Vector2Int max = Vector2Int.FloorToInt(Vector2.Max(from, to) / PixelScale.UnitsPerPixel);
+        RectInt path = new(min, max - min + Vector2Int.one);
+        foreach (Shape shape in shapes)
+        {
+            if (!shape.isFalling && shape.area.Overlaps(path)) return true;
         }
 
         return false;
@@ -98,7 +114,7 @@ public class HangingBlood
     // How far it can fly until it's in there. All the way if it never is
     public float GetDistance(Vector2 from, Vector2 direction, float distance)
     {
-        if (shapes.Count == 0) return distance;
+        if (!IsNear(from, from + direction * distance)) return distance;
 
         for (float reached = 0f; reached < distance; reached += PixelScale.UnitsPerPixel)
         {
@@ -139,11 +155,17 @@ public class HangingBlood
         }
     }
 
-    // Server only. Whoever is in it gets some on him
-    public void Smear(PixelBody body)
+    // Server only. Whoever is in it gets some on him. What burns sticks to him, so it goes along with his speed
+    public void Smear(PixelBody body, Vector2 velocity)
     {
         Vector2 spot = (Vector2)body.transform.position + new Vector2(Random.Range(-8, 9), Random.Range(-20, 21)) * PixelScale.UnitsPerPixel;
-        if (Contains(spot)) BloodManager.Instance.AddSpurt(spot, Vector2.zero, 2, new BloodOrigin { bleeder = shapes[0].bleeder, isMadeUp = true });
+        Shape shape = Find(spot);
+        if (shape == null) return;
+
+        PlayerNetworkController bleeder = shape.bleeder;
+        bool isBurning = bleeder != null && bleeder.IsSpawned && bleeder.GetCardController().GetSynergyCount(SynergyID.Acid_Ghost) > 0;
+        int size = isBurning ? bleeder.GetCardController().GetSynergies().acidGhost.dropSize : 2;
+        BloodManager.Instance.AddSpurt(spot, isBurning ? velocity : Vector2.zero, size, new BloodOrigin { bleeder = bleeder, isMadeUp = true });
     }
 
     private static float GetTicks(Shape shape) { return (Time.time - shape.fallsAt) / Time.fixedDeltaTime; }

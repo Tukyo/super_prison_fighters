@@ -4,6 +4,9 @@ The scripts that draw the art of Super Prison Fighters: prisoners, arena, title,
 
 Run everything from the project folder. The results land in `Tools/Output`, which isn't in git.
 
+## The promo hub
+Double-click `Tools/Promo_Hub.bat`. It finds everything in `Tools/Output` and `Steamworks`, sorts it by system and opens one page with all of it. The rules are at the top of `Hub/hub.py`, and the texts of the synergies are in `Hub/synergies.json`.
+
 ## Drawing
 Needs Python with `numpy`, `scipy` and `pillow`.
 

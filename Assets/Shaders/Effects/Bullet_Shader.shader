@@ -3,6 +3,7 @@ Shader "Custom/Bullet_Shader"
     Properties
     {
         _Color ("Color", Color) = (1, 0.8, 0.2, 1)
+        _TipColor ("Tip Color", Color) = (1, 1, 1, 1)
     }
 
     SubShader
@@ -22,6 +23,7 @@ Shader "Custom/Bullet_Shader"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
+                half4 _TipColor;
             CBUFFER_END
 
             struct Attributes
@@ -50,7 +52,7 @@ Shader "Custom/Bullet_Shader"
 
             half4 Fragment(Varyings input) : SV_Target
             {
-                if (input.uv.x > 0.6) return 1;
+                if (input.uv.x > 0.6) return _TipColor;
                 return half4(_Color.rgb * lerp(0.25, 1, input.uv.x / 0.6), 1);
             }
             ENDHLSL

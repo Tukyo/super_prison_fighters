@@ -144,6 +144,7 @@ public class SecondWindSettings
 public class ShrapnelSettings
 {
     public AttackData attack; // What one piece does to someone. How many there are is on the CardData
+    public int mostFlying = 150; // At once, of everyone. Past that they come as fewer and bigger ones, or the game can't keep up
 }
 
 [Serializable]

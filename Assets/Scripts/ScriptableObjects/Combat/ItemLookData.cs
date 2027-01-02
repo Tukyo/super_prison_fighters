@@ -22,7 +22,8 @@ public enum ItemPartShown
 {
     Always,
     With_Magazine,
-    While_Open // With the slide back
+    While_Open, // With the slide back
+    While_Closed // Gone once it's fired, like the rocket in an RPG
 }
 
 /// <summary>
@@ -206,6 +207,7 @@ public class ItemLookData : ScriptableObject
         {
             if (part.shown == ItemPartShown.With_Magazine && !hasMagazine) continue;
             if (part.shown == ItemPartShown.While_Open && !isOpen) continue;
+            if (part.shown == ItemPartShown.While_Closed && isOpen) continue;
 
             AddPart(drawing, part, isOpen ? part.openShift : Vector2Int.zero, paint);
         }

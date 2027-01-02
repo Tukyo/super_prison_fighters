@@ -7203,7 +7203,7 @@ MonoBehaviour:
     weapons: 000000000a0000000b000000090000000d000000
     isLying: 1
   - word: BIG
-    weapons: 0e000000
+    weapons: 0e0000000f000000
     isLying: 1
   - word: THROWN
     weapons: 0c000000

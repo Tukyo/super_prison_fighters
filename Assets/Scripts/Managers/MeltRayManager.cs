@@ -36,6 +36,9 @@ public class MeltRayManager : NetworkBehaviour
         public float startsAt; // When it starts to burn
         public bool hasStarted;
         public PlayerNetworkController caller; // Null when it's only cleaning up
+        public bool isDragged; // Along with his cursor
+        public float longer; // Seconds
+        public int lastMelted; // Where
     }
 
     private LevelPixels level;
@@ -47,6 +50,7 @@ public class MeltRayManager : NetworkBehaviour
     private readonly List<List<DroppedObject>> targets = new(); // Everything one ray takes care of
     private readonly List<float> targetTimes = new();
     private readonly List<Strike> strikes = new();
+    private readonly Dictionary<ushort, MeltRay> shown = new(); // On every machine, by their seed
 
     public BurnMarks GetMarks() { return marks; }
     public MeltRayConfig GetConfig() { return config; }
@@ -141,8 +145,9 @@ public class MeltRayManager : NetworkBehaviour
 
         for (int i = strikes.Count - 1; i >= 0; i--)
         {
+            if (strikes[i].isDragged) Drag(strikes[i]);
             if (Time.time >= strikes[i].startsAt) Burn(strikes[i]);
-            if (Time.time >= strikes[i].startsAt + config.burnTime) strikes.RemoveAt(i);
+            if (Time.time >= strikes[i].startsAt + config.burnTime + strikes[i].longer) strikes.RemoveAt(i);
         }
     }
 
@@ -173,8 +178,32 @@ public class MeltRayManager : NetworkBehaviour
     private void Aim(Vector2 place, PlayerNetworkController caller)
     {
         MeltRayData ray = CreateRay(place);
-        strikes.Add(new Strike { ray = ray, startsAt = Time.time + config.warningTime, caller = caller });
+        bool isDragged = caller != null && caller.GetCardController().GetSynergyCount(SynergyID.Dragged_Ray) > 0;
+        float longer = isDragged ? caller.GetCardController().GetSynergies().draggedRay.time : 0f;
+        strikes.Add(new Strike { ray = ray, startsAt = Time.time + config.warningTime, caller = caller, isDragged = isDragged, longer = longer, lastMelted = ray.x });
         ShowRayRpc(ray);
+    }
+
+    private void Drag(Strike strike)
+    {
+        if (!strike.caller.IsSpawned) return;
+
+        Vector2 wanted = strike.caller.GetPlayerController().GetAimPoint() / PixelScale.UnitsPerPixel;
+        float step = strike.caller.GetCardController().GetSynergies().draggedRay.speed * Time.fixedDeltaTime / PixelScale.UnitsPerPixel;
+        int x = Mathf.RoundToInt(Mathf.MoveTowards(strike.ray.x, wanted.x, step));
+        if (!IsOpen(x, strike.ray.floor + 1)) return;
+
+        ushort seed = strike.ray.seed;
+        strike.ray = CreateRay(new Vector2(x + 0.5f, strike.ray.floor + 1.5f) * PixelScale.UnitsPerPixel);
+        strike.ray.seed = seed;
+        MoveRayRpc(strike.ray, strike.longer);
+
+        const int every = 10; // Pixels
+        if (!strike.hasStarted || Mathf.Abs(x - strike.lastMelted) < every) return;
+
+        strike.lastMelted = x;
+        MatterManager.Instance.Melt(GetArea(strike.ray), seed);
+        ScorchRpc(strike.ray);
     }
 
     private MeltRayData CreateRay(Vector2 place)
@@ -248,7 +277,15 @@ public class MeltRayManager : NetworkBehaviour
 
     #region EVERY MACHINE
     [Rpc(SendTo.ClientsAndHost)]
-    private void ShowRayRpc(MeltRayData ray) { Instantiate(config.rayPrefab).Play(config, ray); }
+    private void ShowRayRpc(MeltRayData ray)
+    {
+        MeltRay newRay = Instantiate(config.rayPrefab);
+        newRay.Play(config, ray);
+        shown[ray.seed] = newRay;
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void MoveRayRpc(MeltRayData ray, float longer) { if (shown.TryGetValue(ray.seed, out MeltRay moved) && moved != null) moved.Move(ray, longer); }
 
     [Rpc(SendTo.ClientsAndHost)]
     private void ScorchRpc(MeltRayData ray)

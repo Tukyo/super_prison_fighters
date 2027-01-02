@@ -30,10 +30,12 @@ public class WeaponLookData : ItemLookData
     public SoundID pumpSound = SoundID.None; // Starts when the slide goes back
     public SoundID emptySound = SoundID.None; // Pulling the trigger with nothing in it
     public SoundID reloadStartSound = SoundID.None;
-    public SoundID reloadEndSound = SoundID.None;
+    public SoundID reloadEndSound = SoundID.None; // Also a rocket that goes into its launcher
     [Min(0f)] public float reloadEndEarly; // Seconds it starts before he can shoot again, so its clack comes right then
     public SoundID dropSound = SoundID.None; // Each time it hits the level
     [Range(0.5f, 2f)] public float dropPitch = 1f; // So a small one sounds smaller with the same takes
+    public SoundID spinSound = SoundID.None; // A loop at full speed, for spinning barrels
+    public FloatRange spinPitch = new(0.4f, 1f); // From when they start turning to full speed
 
     [Header("Shells")]
     public LoosePieceData shell;

@@ -4,7 +4,10 @@ using UnityEngine;
 // Assets keep these as numbers, so new ones go at the end
 public enum ExplosionID : byte
 {
-    Grenade
+    Grenade,
+    RPG,
+    Rocket_Bounce,
+    Blood_Rocket
 }
 
 [CreateAssetMenu(fileName = "ExplosionRegistry", menuName = "Scriptable Objects/Combat/ExplosionRegistry")]

@@ -227,6 +227,23 @@ public class MatterManager : NetworkBehaviour
     }
 
     /// <summary>
+    /// Server only. A needle of hardened blood breaks on a wall. The place is in units.
+    /// </summary>
+    public void Crumble(Vector2 place, Vector2 normal, ScabSettings settings)
+    {
+        Vector2Int start = Vector2Int.FloorToInt((place + normal * PixelScale.UnitsPerPixel) / PixelScale.UnitsPerPixel);
+        int count = settings.crumbs.GetRandom();
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 thrown = normal * UnityEngine.Random.Range(1f, 4f) + UnityEngine.Random.insideUnitCircle * 2.5f;
+            ClumpData clump = CreateClump(start, 1, ToShort(MatterGrid.ToSteps(thrown.x)), ToShort(MatterGrid.ToSteps(thrown.y)), (uint)UnityEngine.Random.Range(0, 256));
+            clump.SetOffset(0, 0, 0);
+            clump.colors[0] = MatterColors.Pack(Color.Lerp(settings.darkCrumb, settings.lightCrumb, UnityEngine.Random.value), MaterialID.Scab);
+            newClumps.Add(clump);
+        }
+    }
+
+    /// <summary>
     /// Server only. Hot metal flies out in all directions, one pixel of each color. The speed is in units.
     /// </summary>
     public void Burst(Vector2 place, List<Color32> colors, FloatRange speed)
@@ -276,6 +293,37 @@ public class MatterManager : NetworkBehaviour
 
         AddKnock(from, to, direction, config.pathRadius);
         if (isStopped) AddKnock(to, to, direction, config.hitRadius);
+    }
+
+    /// <summary>
+    /// If a clump with at least that many pixels is flying there. The distance gets shorter then. What lies around is in the background,
+    /// so it never counts.
+    /// </summary>
+    public bool IsInTheWay(Vector2 start, Vector2 way, float radius, int smallest, ref float distance)
+    {
+        Vector2 from = start / PixelScale.UnitsPerPixel;
+        float reach = radius / PixelScale.UnitsPerPixel;
+        float nearest = distance / PixelScale.UnitsPerPixel;
+        bool isFound = false;
+        foreach (Flight flight in flights)
+        {
+            int tick = Mathf.FloorToInt((Time.time - flight.bornAt) / Time.fixedDeltaTime);
+            if (flight.clump.colors.Length < smallest || tick < 0 || tick >= flight.path.Length - 1) continue;
+
+            ClumpStep step = flight.path[tick];
+            for (int i = 0; i < flight.clump.colors.Length; i++)
+            {
+                Vector2 away = new Vector2Int(step.x, step.y) + flight.clump.GetOffset(i, step.turn) + Vector2.one * 0.5f - from;
+                float along = Vector2.Dot(away, way);
+                if (along < 0f || along > nearest || Mathf.Abs(Vector2.Dot(away, Vector2.Perpendicular(way))) > reach) continue;
+
+                nearest = along;
+                isFound = true;
+            }
+        }
+
+        distance = nearest * PixelScale.UnitsPerPixel;
+        return isFound;
     }
 
     // Server only

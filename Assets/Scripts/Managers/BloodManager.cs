@@ -26,6 +26,31 @@ public struct SpurtData : INetworkSerializable
     }
 }
 
+// A lot of blood bursting apart. Every machine makes the same drops out of it, and each of them lands by itself
+public struct SplashData : INetworkSerializable
+{
+    public short x; // Pixels from the middle of the world
+    public short y;
+    public sbyte normalX; // Out of the wall it hit. Zero in the air
+    public sbyte normalY;
+    public ushort pixels; // Of blood
+    public short speed; // BloodStains.Steps per tick
+    public bool isAcid;
+    public ushort seed;
+
+    public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+    {
+        serializer.SerializeValue(ref x);
+        serializer.SerializeValue(ref y);
+        serializer.SerializeValue(ref normalX);
+        serializer.SerializeValue(ref normalY);
+        serializer.SerializeValue(ref pixels);
+        serializer.SerializeValue(ref speed);
+        serializer.SerializeValue(ref isAcid);
+        serializer.SerializeValue(ref seed);
+    }
+}
+
 // Whose blood it is. Only the server knows
 public struct BloodOrigin
 {
@@ -83,6 +108,7 @@ public class BloodManager : NetworkBehaviour
         public int size;
         public float shade;
         public bool isAcid;
+        public bool isWave; // Looks like one liquid with the others around it
 
         // Server only
         public int x; // BloodStains.Steps
@@ -116,6 +142,8 @@ public class BloodManager : NetworkBehaviour
     private int nextDrop;
     private readonly List<SpurtData> newSpurts = new(); // Server only, until the end of the tick
     private readonly List<BloodOrigin> newOrigins = new();
+    private readonly List<SplashData> newSplashes = new();
+    private readonly List<BloodOrigin> splashOrigins = new();
     private readonly List<int> newDrinks = new(); // Pixels of the floor
     private readonly List<LandingData> newLandings = new();
     private readonly List<int> newDrips = new(); // The pixels they fall from
@@ -126,6 +154,9 @@ public class BloodManager : NetworkBehaviour
     private readonly List<Drop> drops = new();
     private readonly HashSet<PixelBody> stained = new(); // Bodies that got blood on them since the last frame
     private readonly PixelMesh flying = new();
+    private readonly List<BloodBlob> blobs = new();
+    private BloodWave wave;
+    private readonly List<BloodStream> streams = new();
 
     private static readonly int DarkID = Shader.PropertyToID("_BloodDark");
     private static readonly int BrightID = Shader.PropertyToID("_BloodBright");
@@ -146,6 +177,7 @@ public class BloodManager : NetworkBehaviour
         gravity = Mathf.RoundToInt(config.matter.gravity / PixelScale.UnitsPerPixel * BloodStains.Steps / (ticksPerSecond * ticksPerSecond));
 
         hanging = new HangingBlood(stains, gravity);
+        wave = new BloodWave(level);
         flying.Create(GetComponent<MeshFilter>());
 
         Shader.SetGlobalVector(DarkID, config.darkColor.linear);
@@ -197,6 +229,40 @@ public class BloodManager : NetworkBehaviour
         newOrigins.Add(origin);
     }
 
+    /// <summary>
+    /// Server only. The point is in units. The reach is how many pixels to each side it covers on a level floor.
+    /// </summary>
+    public void AddSplash(Vector2 point, Vector2 normal, int pixels, float reach, BloodOrigin origin)
+    {
+        Vector2Int pixel = Vector2Int.FloorToInt(point / PixelScale.UnitsPerPixel);
+        Vector2Int way = Vector2Int.RoundToInt(normal);
+        newSplashes.Add(new SplashData
+        {
+            x = (short)pixel.x,
+            y = (short)pixel.y,
+            normalX = (sbyte)way.x,
+            normalY = (sbyte)way.y,
+            pixels = (ushort)pixels,
+            speed = ToShort(Mathf.Sqrt(gravity * reach * BloodStains.Steps)), // Just enough to get that far at 45 degrees
+            isAcid = IsAcid(origin.bleeder),
+            seed = (ushort)UnityEngine.Random.Range(1, ushort.MaxValue)
+        });
+        splashOrigins.Add(origin);
+    }
+
+    // Server only. Out of one and into the other, see BloodStream
+    public void AddStream(Vector2 place, Vector2 way, PlayerNetworkController drinker, int count, float volume, bool isAcid) { StreamRpc(place, way, drinker.NetworkObjectId, count, volume, isAcid); }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void StreamRpc(Vector2 place, Vector2 way, ulong drinker, int count, float volume, bool isAcid)
+    {
+        PlayerNetworkController player = PlayerNetworkController.All.Find(other => other.NetworkObjectId == drinker);
+        if (player != null) streams.Add(new BloodStream(place, way, player, count, volume, isAcid));
+    }
+
+    public void AddBlob(BloodBlob blob) { blobs.Add(blob); }
+    public void RemoveBlob(BloodBlob blob) { blobs.Remove(blob); }
+
     // Nobody's never is
     public static bool IsAcid(PlayerNetworkController bleeder) { return bleeder != null && bleeder.IsSpawned && bleeder.GetCardController().Count(CardID.Acid_Blood) > 0; }
 
@@ -210,35 +276,41 @@ public class BloodManager : NetworkBehaviour
 
         foreach (PlayerNetworkController player in PlayerNetworkController.All)
         {
-            if (!player.GetPlayerController().IsDead()) hanging.Smear(player.GetPlayerController().GetPixelBody());
+            PlayerController controller = player.GetPlayerController();
+            if (!controller.IsDead()) hanging.Smear(controller.GetPixelBody(), controller.GetMoveState().velocity);
         }
 
         if (drops.Count > 0) FlyDrops();
         PickDrips();
-        if (newSpurts.Count + newLandings.Count + newDrips.Count + newDrinks.Count == 0) return;
+        if (newSpurts.Count + newSplashes.Count + newLandings.Count + newDrips.Count + newDrinks.Count == 0) return;
 
         SpurtData[] spurts = newSpurts.ToArray();
+        SplashData[] splashes = newSplashes.ToArray();
         LandingData[] landings = newLandings.ToArray();
         int[] falling = newDrips.ToArray();
         int[] drunk = newDrinks.ToArray();
-        if (IsSpawned) SendBloodRpc(spurts, landings, falling, drunk);
+        if (IsSpawned) SendBloodRpc(spurts, splashes, landings, falling, drunk);
         foreach (LandingData landing in landings) Land(landing);
         for (int i = 0; i < spurts.Length; i++) Spill(spurts[i], newOrigins[i]);
+        for (int i = 0; i < splashes.Length; i++) Splash(splashes[i], splashOrigins[i]);
         foreach (int cell in falling) LetGo(cell);
         foreach (int cell in drunk) stains.TakeAll(cell);
 
         newSpurts.Clear();
         newOrigins.Clear();
+        newSplashes.Clear();
+        splashOrigins.Clear();
         newLandings.Clear();
         newDrips.Clear();
         newDrinks.Clear();
     }
 
     [Rpc(SendTo.NotServer)]
-    private void SendBloodRpc(SpurtData[] spurts, LandingData[] landings, int[] falling, int[] drunk)
+    private void SendBloodRpc(SpurtData[] spurts, SplashData[] splashes, LandingData[] landings, int[] falling, int[] drunk)
     {
         foreach (LandingData landing in landings) Land(landing);
         foreach (SpurtData spurt in spurts) Spill(spurt, default);
+        foreach (SplashData splash in splashes) Splash(splash, default);
         foreach (int cell in falling) LetGo(cell);
         foreach (int cell in drunk) stains.TakeAll(cell);
     }
@@ -283,6 +355,63 @@ public class BloodManager : NetworkBehaviour
                 origin = origin
             });
             before += size;
+        }
+    }
+
+    // Most of it stays low and comes down everywhere along the floor. The rest goes up. In the air a part of it goes down right away
+    private void Splash(SplashData splash, BloodOrigin origin)
+    {
+        const float lowShare = 0.7f;
+        const float highSpeed = 0.64f;
+        const float slowShare = 0.2f; // Stays behind, so it isn't hollow
+        const float downShare = 0.35f;
+        const float spread = 5f; // Pixels
+        const int mostPixels = 2; // In one drop. Smaller ones fill the gaps better
+
+        float loudness = Mathf.Sqrt(Mathf.Clamp01((float)splash.pixels / config.loudSplash));
+        AudioManager.Instance.PlayAt(config.splashSound, new Vector2(splash.x, splash.y) * PixelScale.UnitsPerPixel, loudness);
+
+        Unity.Mathematics.Random random = new(splash.seed);
+        float2 normal = new(splash.normalX, splash.normalY);
+        for (int before = 0; before < splash.pixels;)
+        {
+            int size = math.min(random.NextInt(1, mostPixels + 1), splash.pixels - before);
+            before += size;
+
+            bool isLow = random.NextFloat() < lowShare;
+            float angle = isLow ? math.asin(random.NextFloat()) * 0.5f : random.NextFloat(0.4f, math.PI * 0.5f); // Low ones land evenly spread
+            float side = random.NextBool() ? 1f : -1f;
+            float speed = splash.speed * random.NextFloat(0.9f, 1.06f) * (isLow ? 1f : highSpeed);
+            speed *= 1f + 0.13f * math.sin(angle * 9f + side) + 0.1f * math.sin(angle * 17f + 2f * side); // Lumps
+            if (random.NextFloat() < slowShare) speed *= random.NextFloat(0.25f, 0.9f);
+
+            float2 way = new(side * math.cos(angle), math.sin(angle));
+            bool isGoingDown = math.all(normal == 0f) && random.NextFloat() < downShare;
+            if (isGoingDown) way.y = -way.y;
+            way -= normal * math.min(0f, math.dot(way, normal)) * 2f;
+
+            float2 start = new float2(splash.x, splash.y) + 0.5f + random.NextFloat2Direction() * random.NextFloat(spread);
+            int x = (int)(start.x * BloodStains.Steps);
+            int y = (int)(start.y * BloodStains.Steps);
+            int velocityX = (int)(way.x * speed);
+            int velocityY = (int)(way.y * speed);
+            drops.Add(new Drop
+            {
+                number = nextDrop++,
+                start = new Vector2(x, y) / BloodStains.Steps,
+                velocity = new Vector2(velocityX, velocityY) / BloodStains.Steps,
+                bornAt = Time.time,
+                landsAt = Time.time + stains.GetFlightTicks(x, y, velocityX, velocityY, gravity) * Time.fixedDeltaTime,
+                size = size,
+                isAcid = splash.isAcid,
+                isWave = true,
+                shade = random.NextFloat(),
+                x = x,
+                y = y,
+                velocityX = velocityX,
+                velocityY = velocityY,
+                origin = origin
+            });
         }
     }
 
@@ -353,6 +482,8 @@ public class BloodManager : NetworkBehaviour
                 Vector2 away = TurnBack(way, catcher.right);
                 if (!catcher.body.TryCatch(away, out int number)) continue;
 
+                bool isOwn = drop.origin.bleeder != null && drop.origin.bleeder.GetPlayerController().GetPixelBody() == catcher.body;
+                if (catcher.body.IsSlick(drop.isAcid, isOwn)) continue;
                 if (catcher.body == drop.origin.body)
                 {
                     isLeaving = true;
@@ -479,6 +610,8 @@ public class BloodManager : NetworkBehaviour
     {
         newSpurts.Clear();
         newOrigins.Clear();
+        newSplashes.Clear();
+        splashOrigins.Clear();
         newDrinks.Clear();
         if (IsSpawned) ClearRpc();
         else ClearAll();
@@ -490,6 +623,7 @@ public class BloodManager : NetworkBehaviour
     private void ClearAll()
     {
         drops.Clear();
+        streams.Clear();
         hanging.Clear();
         drips.Clear();
         dripping.Clear();
@@ -515,17 +649,27 @@ public class BloodManager : NetworkBehaviour
     private void DrawDrops()
     {
         flying.Clear();
+        wave.Clear();
         foreach (Drop drop in drops)
         {
             bool isFlying = Time.time >= drop.bornAt && Time.time < drop.landsAt;
             if (isFlying) DrawDrop(drop, (Time.time - drop.bornAt) / Time.fixedDeltaTime);
         }
 
+        foreach (BloodStream stream in streams)
+        {
+            stream.Update(Time.deltaTime, IsServer);
+            stream.Draw(wave);
+        }
+
+        streams.RemoveAll(stream => stream.IsOver());
+        wave.Draw(flying);
+        foreach (BloodBlob blob in blobs) blob.Draw(flying);
         hanging.Draw(flying);
         flying.Upload();
     }
 
-    // For its shader. Acid is 2 more
+    // For its shader. Above 1 it shines, and acid is 2 more
     public static float GetShade(float shade, bool isAcid) { return isAcid ? shade + 2f : shade; }
 
     // A line along its flight while it's still part of the strand, then a block. Always as many pixels as it holds
@@ -540,7 +684,9 @@ public class BloodManager : NetworkBehaviour
         for (int i = 0; i < drop.size; i++)
         {
             Vector2 offset = isLine ? way / longest * -i : new Vector2(i % 2, i / 2);
-            flying.AddBlock(Vector2Int.FloorToInt(middle + offset), Vector2Int.one, default, GetShade(drop.shade, drop.isAcid));
+            Vector2Int pixel = Vector2Int.FloorToInt(middle + offset);
+            if (drop.isWave) wave.Add(pixel, drop.shade, drop.isAcid);
+            else flying.AddBlock(pixel, Vector2Int.one, default, GetShade(drop.shade, drop.isAcid));
         }
     }
     #endregion

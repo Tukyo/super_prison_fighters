@@ -36,7 +36,10 @@ public class DroppedMagazine : DroppedObject
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (IsSpawned && IsServer && IsLevel(collision)) SoundLanding(collision);
+        if (!IsSpawned || !IsServer || !IsLevel(collision)) return;
+
+        TryBounce(collision);
+        SoundLanding(collision);
     }
 
     void FixedUpdate()

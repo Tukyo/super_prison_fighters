@@ -162,7 +162,17 @@ Agreed with the user. Pistols, picking up, throwing, the hatches, magazines, the
   - [ ] Its icon on the sign is new and wasn't seen by the user yet
   - [ ] Tested by the user
   - [ ] Sounds. It's silent except for the empty click
-- [ ] RPG: quite accurate, slow, not much drop. Piercing does nothing for it. On his shoulder
+- [x] RPG, the second special weapon (`Tools/Art/Weapons/rpg_assets.cs`, drawn in `rpg.py`): one rocket and no reload, decided with the user. `isAlwaysReloadable` on `WeaponData` changes that
+  - `Rocket`: the server moves it, on the same base as dropped weapons. It leaves at 12 units a second, then its engine takes it to 28. Everything about it is on `RocketData_RPG`
+  - It goes off at the first thing it touches, and when anything hits it: bullets, thrown weapons, limbs, other blasts, kicks, and loose matter in the air with at least 4 pixels (`smallestHit`). What lies around is in the background and never counts. Someone dashing isn't hit
+  - `SmokeTrail` and `Smoke_Shader`: the smoke it leaves, its flame, and the cloud behind the tube, which doesn't hurt
+  - The rocket keeps the paint of its launcher. A part with `While_Closed` is gone once it's fired
+  - Homing turns it, and faster bullets make it faster. Buckshot does nothing yet. Blood Bullets, Rubber Bullets, Boomerang and Field Goal do, see [Synergies](Synergies_TODO.md)
+  - [x] Measured, how many of 6 die: a direct hit 6, 30 pixels away 6, 60 away 4, 90 away 0 (only thrown). At his own feet 6
+  - [x] Checked through Relay with lag and loss: bodies, blood and matter the same on both. Bullets hit it where the shooter saw it
+  - [x] One in the last hatch pool, on the shelf BIG, and METAL, WOOD, ROCKET and GRIP can be painted. Bots use it, never closer than 5 units
+  - [ ] Tested by the user
+  - [ ] Sounds: the launch (`shotSound`) and the flight (`flySound` on `RocketData`, a loop). It's silent until it goes off
 - [x] Minigun, the first special weapon (`Tools/Art/Weapons/minigun_assets.cs`): 200 bullets, 25 a second, never reloads
   - Its barrels speed up for 0.7 seconds while the trigger is held, and only then it fires. Letting go slows them down just as fast (`spinUpTime`)
   - He runs at 80% of his speed with it (`carriedSpeed` on `WeaponData`)

@@ -34,7 +34,7 @@ public class PlayerGroundCards
     private void Drink(Vector2 feet)
     {
         CardConfig config = cards.GetConfig();
-        if (tick % config.vampire.drinkTicks != 0 || self.GetHealthController().GetHealth() >= 100f) return;
+        if (tick % config.vampire.drinkTicks != 0 || self.GetHealthController().GetHealth() >= 100f * (1 + cards.GetSynergyCount(SynergyID.Blood_Bag))) return;
         if (!MatterManager.Instance.TryFindGroundBlood(feet, Reach, out int cell, out int volume)) return;
 
         BloodManager.Instance.TakeOffFloor(cell);

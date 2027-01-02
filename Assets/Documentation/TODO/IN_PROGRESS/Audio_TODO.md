@@ -47,7 +47,7 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [x] Glock empty, reload start and end
 - [x] Shells landing hard (15) or soft (9), for any gun
 - [x] An empty magazine landing after a reload (`CollisionSoundData_Magazine`), silent on flesh and cloth
-- [x] Steps on stone, metal and gore, and vaulting. Jumping and landing are his feet making their step, as the user wants
+- [x] Steps on stone, metal and gore, and vaulting. Gore is a layer on top of the real ground (`underGore` on `PlayerSoundConfig`), tested by the user: "added a lot". Jumping and landing are his feet making their step, as the user wants
 - [x] Bodies hitting the floor: `BodyFallSound`, on stone and metal
 - [ ] Sliding and wall sliding: silent until there's a real sound. Loops cut out of the steps were tried, and the user called them very bad. `MovementSoundData` has a place for a loop
 - [x] Punches and kicks, made by the user: swings, and hits on cloth, flesh, stone and metal, 6 takes each
@@ -64,14 +64,15 @@ Unity's own audio. Every sound goes through `AudioManager`, asked for by its ID.
 - [ ] A dash
 - [ ] A female voice
 - [ ] Buying something in Customize
-- [ ] The new guns. They are silent except for the empty click, which is the pistol's. The places for all of it are on each `WeaponLookData`
+- [ ] The new guns. All of them have their sounds except the RPG, and use the pistol's empty click. The places for all of it are on each `WeaponLookData`
   - [x] The shotgun, made by the user: shots (4), the pump (5), magazine out (4) and in (4). The pump on the gun waits for its sound (`slideDelay` and `slideTime` on `WeaponLookData`)
   - [x] The shotgun tested by the user: "it is perfect first try"
   - [x] The AK and the SMG, made by the user: shots (8 each), magazine out (3 each) and in (4 and 3). The magazine goes in a bit early, so its clack comes when he can shoot again (`reloadEndEarly` on `WeaponLookData`)
   - [ ] Both tested by the user, with their volumes
   - [x] The sniper, made by the user: shots (4), the bolt (4), magazine out (3) and in (4). The bolt closes on its last clack, 0.42 seconds in (`slideTime`)
   - [ ] The sniper tested by the user, with its volumes
-  - [ ] Long guns dropping
+  - [x] The minigun, made by the user: shots (8) and one loop of the barrels at full speed. Its pitch and volume follow how fast they turn (`spinPitch` on `WeaponLookData`)
+  - [x] The minigun tested by the user: "sounds perfect"
 - [x] The door of your cell, with the gate's sounds 1.4 times as fast. The door moves in time with their hits (`doorOpenTime` and `doorCloseTime` on `MenuConfig`)
 - [x] The prisoner in your cell: two steps when he walks, and a quiet body fall when he gets up and sits down (`MenuConfig`)
   - [ ] Something softer than a body fall on stone, like cloth or a bed creaking
@@ -117,12 +118,19 @@ Whatever is still open is silent until the user makes it.
 - [x] Blades and blunt weapons dropping: every time one hits the level, louder the harder it hits (`dropSpeeds` on `WeaponHandlingConfig`). One set of takes for each kind, with a pitch for each (`dropSound` and `dropPitch` on `WeaponLookData`)
 - [ ] The drops tested by the user, with the stronger difference between soft and hard ones
 - [x] Small guns dropping, made by the user (4): the Glock, and the SMG a bit lower
-- [ ] Medium guns dropping: AK, shotgun, later the sniper
-- [ ] Big guns dropping: RPG and minigun, once they exist
+- [ ] Medium guns dropping: AK, shotgun and sniper (`Medium_Gun_Drop`, 4)
+- [ ] Big guns dropping: RPG and minigun, both in the game now (`Big_Gun_Drop`, 4)
 - [x] The grenade exploding, made by the user (6). It goes through Impacts, so it pushes the music down
 - [ ] The explosion tested by the user
-- [ ] The grenade itself: pulling the pin and throwing it (`ToolLookData_Grenade`), and hitting the floor (`dropSound` on `WeaponLookData_Grenade`)
-- The RPG's explosion is made already (6, in `Assets/Audio/Combat/Explosion`) and waits for the RPG
+- [x] The grenade itself, made by the user: pulling the pin (5) and hitting the floor (4, `dropSound` on `WeaponLookData_Grenade`). Throwing it uses the swing of the blunt weapons (`ToolLookData_Grenade`)
+  - [ ] Tested by the user, with their volumes
+- [x] The RPG's explosion (6, in `Assets/Audio/Combat/Explosion`) plays in the game (`SoundData_Explosion_RPG`)
+- [x] RPG, made by the user: the launch (4), the flight (a loop that takes over from the launch and gets higher with its speed, `flyFadeTime` and `flyPitch` on `RocketData_RPG`), and a rocket going into the launcher (2), which only Return to sender does for now
+  - [x] Tested by the user: "sounds good to me"
+- [x] The blood rocket, made by the user: one loop that starts high while the tube drinks (`drinkPitch` on `RocketData_RPG`), and goes on until the blob hits. Then a splash (3), quieter with less blood (`BloodConfig`). In `Assets/Audio/Fluid`, for everything wet
+  - [ ] Tested by the user, with their volumes
+- [ ] Acid: a sizzle as a layer on top of the wet sounds
+- [ ] The small blast of a rocket that bounces
 - [x] Full magazines dropping, made by the user: one set of 4 for both kinds, with a pitch for each on `InventoryConfig`. The empty ones use it too
 - [ ] Magazines tested by the user
 - [ ] Picking a weapon up, and picking a magazine up

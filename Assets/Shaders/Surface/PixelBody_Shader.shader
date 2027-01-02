@@ -258,6 +258,7 @@ Shader "Custom/PixelBody_Shader"
                 float4 painted = LOAD_TEXTURE2D(_Palette, int2(shade, 0));
                 float3 plain = LinearToSRGB(painted.rgb);
                 if (painted.a < 0.25) plain *= GetWeaponFoil(pixel, segment); // Its own color is only how dark it is there
+                else if (painted.a < 0.4) plain = lerp(plain, float3(1, 1, 1), GetSweep(pixel, segment)); // Silver
                 else if (painted.a < 0.75) plain = lerp(plain, float3(1, 0.97, 0.78), GetSweep(pixel, segment));
                 float3 color = plain * (segment >= FIRST_BACK_LEG ? _BackShade : 1) * _Tint;
                 float glow = _Glows[segment] * (0.7 + 0.3 * sin(_Time.y * 6));

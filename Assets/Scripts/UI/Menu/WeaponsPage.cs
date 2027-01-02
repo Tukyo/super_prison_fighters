@@ -38,11 +38,12 @@ public class WeaponsPage : MonoBehaviour
     private const float OtherStrength = 0.5f;
     private const int StandingWidth = 15; // Pixels
     private const int LyingWidth = 31;
+    private const int LyingStep = 32; // To the next one
     private const int LyingInRow = 3;
     private const int LyingHeight = 18; // From one board to the next
     // Pixels from the middle of the world, where the first one's bottom left corner is
     private static readonly Vector2Int StandingPlace = new(-233, 42);
-    private static readonly Vector2Int LyingPlace = new(-203, 72);
+    private static readonly Vector2Int LyingPlace = new(-204, 72);
 
     private int shelf;
     private int open; // The last one you were close to
@@ -110,7 +111,7 @@ public class WeaponsPage : MonoBehaviour
             stands[i].gameObject.SetActive(isUsed);
             if (!isUsed) continue;
 
-            Vector2Int place = shown.isLying ? LyingPlace + new Vector2Int(i % LyingInRow * LyingWidth, -(i / LyingInRow) * LyingHeight) : StandingPlace + new Vector2Int(i * StandingWidth, 0);
+            Vector2Int place = shown.isLying ? LyingPlace + new Vector2Int(i % LyingInRow * LyingStep, -(i / LyingInRow) * LyingHeight) : StandingPlace + new Vector2Int(i * StandingWidth, 0);
             stands[i].transform.position = (Vector2)place * PixelScale.UnitsPerPixel;
             stands[i].Show(GetLook(shown.weapons[i]), ProfileManager.Instance.GetWeaponPaint(shown.weapons[i]), shown.isLying ? LyingWidth : StandingWidth);
         }

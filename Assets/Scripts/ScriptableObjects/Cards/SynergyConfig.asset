@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71173c55decaf22418612458a85d1677, type: 3}
+  m_Name: SynergyConfig
+  m_EditorClassIdentifier: 
+  recipes:
+  - id: 0
+    cards: 0d000000
+  - id: 1
+    cards: 16000000
+  - id: 2
+    cards: 17000000
+  - id: 3
+    cards: 0d0000002c000000
+  - id: 4
+    cards: 0d00000019000000
+  - id: 5
+    cards: 170000000d000000
+  - id: 6
+    cards: 2900000028000000
+  - id: 7
+    cards: 2b0000002a000000
+  - id: 8
+    cards: 110000001c000000
+  - id: 9
+    cards: 0000000002000000
+  - id: 10
+    cards: 1d000000
+  - id: 11
+    cards: 0600000021000000
+  - id: 12
+    cards: 1d00000006000000
+  - id: 13
+    cards: 1d0000001c000000
+  - id: 14
+    cards: 1d00000016000000
+  - id: 15
+    cards: 1d0000000c000000
+  - id: 16
+    cards: 0a0000000b000000
+  - id: 17
+    cards: 0a00000014000000
+  - id: 18
+    cards: 0d0000000e000000
+  - id: 19
+    cards: 0a000000
+  - id: 20
+    cards: 1a00000025000000
+  - id: 21
+    cards: 1600000014000000
+  - id: 22
+    cards: 1600000018000000
+  - id: 23
+    cards: 1d0000001a000000
+  - id: 24
+    cards: 1d00000011000000
+  - id: 25
+    cards: 2000000008000000
+  - id: 26
+    cards: 2000000025000000
+  - id: 27
+    cards: 200000002500000008000000
+  - id: 28
+    cards: 030000000f000000
+  - id: 29
+    cards: 0100000026000000
+  - id: 30
+    cards: 2800000014000000
+  - id: 31
+    cards: 1300000018000000
+  - id: 32
+    cards: 2200000029000000
+  - id: 33
+    cards: 220000002900000020000000
+  - id: 34
+    cards: 0e00000024000000
+  - id: 35
+    cards: 1d00000022000000
+  - id: 36
+    cards: 150000000c000000
+  - id: 37
+    cards: 1500000016000000
+  - id: 39
+    cards: 150000001600000014000000
+  - id: 40
+    cards: 150000000d000000
+  - id: 41
+    cards: 1500000028000000
+  - id: 42
+    cards: 1a00000005000000
+  bouncingBomb:
+    explosion: 2
+  returnToSender:
+    delay: 0.4
+    brake: 220
+    turningSpeed: 5
+    turnSpeed: 720
+    time: 3
+    catchReach: 0.9
+  rocketKick:
+    reach: 70
+  bounceShrapnel:
+    pieces: 1
+  specialDelivery:
+    weapons: 0f0000000e000000
+  acidGhost:
+    dropSize: 6
+  crust:
+    closeTime: 1
+    breaks: 1.7
+    thickness: 3
+  scabs:
+    needle: {fileID: 11400000, guid: cd384957bcca44ef81fe80d4664f7bfc, type: 2}
+    depth: 1.5
+    stickOut:
+      Min: 5
+      Max: 8
+    stickIn: 4
+    crumbs:
+      Min: 4
+      Max: 7
+    darkCrumb:
+      serializedVersion: 2
+      rgba: 4279109702
+    lightCrumb:
+      serializedVersion: 2
+      rgba: 4280295072
+    rocketNeedles: 90
+    rocketStart: 45
+    rocketLiquid: 0.4
+  claws:
+    melee: {fileID: 11400000, guid: 10d562ace7024562b40a5b6c8607262c, type: 2}
+    cutDistance: 3

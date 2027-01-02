@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -33,6 +34,7 @@ public class DroppedWeapon : DroppedObject
     private const float MostStuckTurn = 45f; // Degrees a blade can go in crooked
 
     private readonly NetworkVariable<StuckState> stuck = new();
+    private readonly NetworkVariable<bool> isAloft = new(); // Someone's cards hold it in the air, so nobody can pick it up
     private WeaponState state;
     private bool hasLine;
     private int freeOrder;
@@ -45,6 +47,11 @@ public class DroppedWeapon : DroppedObject
     private bool isReturning; // To whoever threw it
     private float returnsAt;
     private BoomerangSettings boomerang;
+    private float steeredUntil; // To the cursor of whoever threw it
+    private float stormEnds; // Until then it circles him
+    private float stormAngle;
+    private bool isPet; // Floats at his shoulder
+    private readonly Dictionary<PlayerNetworkController, float> cutUntil = new(); // When it can hit them again, while it stays in the air
     private bool isEndless; // Its wounds never stop bleeding
     private Vector2 lastPosition;
     private Vector2 lastDry; // Where it was a tick ago, to notice blood in between
@@ -102,7 +109,7 @@ public class DroppedWeapon : DroppedObject
 
         foreach (DroppedObject dropped in All)
         {
-            if (dropped is not DroppedWeapon weapon) continue;
+            if (dropped is not DroppedWeapon weapon || weapon.isAloft.Value) continue;
 
             float distance = weapon.GetDistance(center);
             if (distance > reach) continue;
@@ -126,7 +133,7 @@ public class DroppedWeapon : DroppedObject
         Vector2 way = Vector2.ClampMagnitude(point - from, range);
         foreach (DroppedObject dropped in All)
         {
-            if (dropped is not DroppedWeapon weapon) continue;
+            if (dropped is not DroppedWeapon weapon || weapon.isAloft.Value) continue;
 
             Vector2 place = weapon.transform.position;
             float along = Mathf.Clamp01(Vector2.Dot(place - from, way) / Mathf.Max(0.001f, way.sqrMagnitude));
@@ -166,6 +173,7 @@ public class DroppedWeapon : DroppedObject
 
     void FixedUpdate()
     {
+        if (IsSpawned && IsServer && isAloft.Value != IsStayingUp()) isAloft.Value = IsStayingUp();
         if (IsSpawned && IsServer && body.simulated) FlyThrough();
         if (isReturning) body.linearVelocity += Vector2.up * (GetGravity() * Time.fixedDeltaTime); // The lift of its spin holds it up, like a real one
         if (isReturning && ComeBack()) return;
@@ -214,25 +222,153 @@ public class DroppedWeapon : DroppedObject
         boomerang = thrower.GetCardController().GetConfig().boomerang;
         momentum *= boomerang.power;
         returnsAt = Time.time + boomerang.delay;
-        if (isReturning) return;
-
         isReturning = true;
+        PlayerCardController cards = thrower.GetCardController();
+        if (cards.GetSynergyCount(SynergyID.Remote_Blade) > 0) steeredUntil = Time.time + cards.GetSynergies().remoteBlade.time;
     }
 
-    // Anything in the way does that
-    private void StopReturning() { isReturning = false; }
+    private void StopReturning()
+    {
+        isReturning = false;
+        steeredUntil = 0f;
+        stormEnds = 0f;
+        isPet = false;
+    }
+
+    private bool IsSteered() { return Time.time < steeredUntil; }
+    private bool IsStorming() { return Time.time < stormEnds; }
+    private bool IsStayingUp() { return isReturning && (isPet || IsSteered() || IsStorming()); }
+    public bool IsPetOf(PlayerNetworkController owner) { return isPet && thrower == owner; }
+
+    public void BecomePet(PlayerNetworkController owner)
+    {
+        isPet = true;
+        BeDangerous(owner, 1f);
+        boomerang = owner.GetCardController().GetConfig().boomerang;
+        isReturning = true;
+        steeredUntil = 0f;
+        returnsAt = Time.time;
+    }
+
+    // At his shoulder, until someone comes too close
+    private void Guard()
+    {
+        const float pull = 9f;
+
+        FloatingShivSettings settings = thrower.GetCardController().GetSynergies().floatingShiv;
+        PlayerMoveState state = thrower.GetPlayerController().GetMoveState();
+        float side = state.aim.x < 0f ? 1f : -1f;
+        Vector2 home = state.position + new Vector2(side * 0.55f, 0.95f + Mathf.Sin(Time.time * 4f) * 0.08f);
+        Vector2 wanted = (home - body.position) * pull;
+        Vector2 point = Vector2.up;
+        PlayerNetworkController prey = FindPrey(state.position, settings.reach);
+        if (prey != null)
+        {
+            wanted = ((Vector2)prey.transform.position - body.position).normalized * handling.throwSpeed;
+            point = wanted;
+        }
+
+        body.linearVelocity = Vector2.ClampMagnitude(wanted, handling.throwSpeed);
+        body.angularVelocity = Mathf.Clamp(Vector2.SignedAngle(transform.up, point) * 20f, -1500f, 1500f);
+    }
+
+    private PlayerNetworkController FindPrey(Vector2 middle, float reach)
+    {
+        PlayerNetworkController nearest = null;
+        foreach (PlayerNetworkController player in PlayerNetworkController.All)
+        {
+            bool isResting = cutUntil.TryGetValue(player, out float until) && Time.time < until;
+            float distance = Vector2.Distance(player.transform.position, middle);
+            if (player == thrower || isResting || distance > reach || player.GetPlayerController().IsDead()) continue;
+            if (Physics2D.Linecast(body.position, player.transform.position, handling.solidLayers).collider != null) continue;
+
+            nearest = player;
+            reach = distance;
+        }
+
+        return nearest;
+    }
+
+    // Server only. Everything that lies around rises and circles him
+    public static void StartStorm(PlayerNetworkController owner)
+    {
+        List<DroppedWeapon> lifted = new();
+        foreach (DroppedObject dropped in All)
+        {
+            if (dropped is DroppedWeapon weapon && !weapon.IsStuck() && !weapon.isPet) lifted.Add(weapon);
+        }
+
+        for (int i = 0; i < lifted.Count; i++) lifted[i].JoinStorm(owner, 360f * i / lifted.Count);
+    }
+
+    private void JoinStorm(PlayerNetworkController owner, float angle)
+    {
+        BladeStormSettings settings = owner.GetCardController().GetSynergies().bladeStorm;
+        BeDangerous(owner, 1f);
+        steeredUntil = 0f;
+        returnsAt = Time.time;
+        stormEnds = Time.time + settings.time;
+        stormAngle = angle;
+        body.angularVelocity = handling.throwSpin;
+    }
+
+    private void Circle()
+    {
+        const float pull = 12f; // Of the way there, per second
+
+        BladeStormSettings settings = thrower.GetCardController().GetSynergies().bladeStorm;
+        stormAngle += settings.turnSpeed * Time.fixedDeltaTime;
+        Vector2 place = (Vector2)thrower.transform.position + (Vector2)(Quaternion.Euler(0f, 0f, stormAngle) * Vector2.right) * settings.radius;
+        body.linearVelocity = Vector2.ClampMagnitude((place - body.position) * pull, handling.throwSpeed * 1.3f);
+    }
+
+    private void FollowCursor()
+    {
+        const float pull = 7f;
+
+        Vector2 way = thrower.GetPlayerController().GetAimPoint() - body.position;
+        Vector2 wanted = Vector2.ClampMagnitude(way * pull, handling.throwSpeed);
+        body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, wanted, boomerang.pull * Time.fixedDeltaTime);
+    }
+
+    // A wall on the way out only turns it around sooner. One on the way back stops it, and it falls
+    private void TurnAtWall(Collision2D collision)
+    {
+        const float grace = 0.15f; // Seconds, because its other end often touches the same wall
+
+        if (Time.time > returnsAt + grace && !IsStayingUp())
+        {
+            StopReturning();
+            return;
+        }
+
+        Vector2 normal = collision.GetContact(0).normal;
+        Vector2 velocity = collision.relativeVelocity; // From before it hit
+        if (Vector2.Dot(velocity, normal) > 0f) velocity = -velocity;
+
+        MaterialData metal = handling.matter.materials.Get(MaterialID.Metal);
+        body.linearVelocity = Flight.Bounce(velocity, normal, metal.bounciness, metal.friction);
+        body.angularVelocity = (body.angularVelocity < 0f ? -1f : 1f) * handling.throwSpin;
+        returnsAt = Mathf.Min(returnsAt, Time.time);
+    }
 
     // True once he has it again
     private bool ComeBack()
     {
         if (Time.time < returnsAt) return false;
 
-        bool isLost = !thrower.IsSpawned || thrower.GetPlayerController().IsDead() || Time.time > returnsAt + boomerang.time;
+        float latest = Mathf.Max(returnsAt, steeredUntil) + boomerang.time;
+        bool isLost = !thrower.IsSpawned || thrower.GetPlayerController().IsDead() || stormEnds > 0f && !IsStorming() || Time.time > latest && !IsStayingUp();
         if (isLost)
         {
             StopReturning();
             return false;
         }
+
+        if (isPet) Guard();
+        else if (IsStorming()) Circle();
+        else if (IsSteered()) FollowCursor();
+        if (IsStayingUp()) return false;
 
         Vector2 way = (Vector2)thrower.transform.position - body.position;
         body.linearVelocity = Vector2.MoveTowards(body.linearVelocity, way.normalized * handling.throwSpeed, boomerang.pull * Time.fixedDeltaTime);
@@ -250,7 +386,7 @@ public class DroppedWeapon : DroppedObject
 
     private void Break(Vector2 place, Vector2 way, bool isBody, ulong struck)
     {
-        System.Collections.Generic.List<Vector2Int> places = new();
+        List<Vector2Int> places = new();
         ListPixels(places);
         MatterManager.Instance.Shatter(places, way * 4f + Vector2.up * 3f, 4f);
         BreakRpc(thrower.NetworkObjectId, place, way, isBody, struck);
@@ -263,7 +399,10 @@ public class DroppedWeapon : DroppedObject
     {
         PlayerNetworkController thrownBy = PlayerNetworkController.All.Find(player => player.NetworkObjectId == owner);
         PlayerNetworkController hit = PlayerNetworkController.All.Find(player => player.NetworkObjectId == struck);
-        if (thrownBy != null) hitboxPrefab.SpreadShards(thrownBy, place, way, isBody, hit);
+        if (thrownBy == null) return;
+
+        int count = Mathf.RoundToInt(thrownBy.GetCardController().GetStat(StatID.Shards, 0f));
+        hitboxPrefab.SpreadShards(count, thrownBy, place, way, isBody, hit);
     }
     #endregion
 
@@ -294,7 +433,7 @@ public class DroppedWeapon : DroppedObject
 
         foreach (PlayerNetworkController target in PlayerNetworkController.All)
         {
-            if (target == thrower || !target.TryGetPastBody(0f, out Vector2 center, out PixelPose pose)) continue;
+            if (target == thrower || cutUntil.TryGetValue(target, out float until) && Time.time < until || !target.TryGetPastBody(0f, out Vector2 center, out PixelPose pose)) continue;
 
             PixelBody targetBody = target.GetPlayerController().GetPixelBody();
             if (!targetBody.TryHitPixel(pose, from - center, direction, distance, attack.size.y, out float hitDistance, out BodySegment segment, out Vector2Int cell)) continue;
@@ -307,6 +446,15 @@ public class DroppedWeapon : DroppedObject
         }
 
         if (struck == null) return;
+
+        if (IsStayingUp())
+        {
+            cutUntil[struck] = Time.time + (isPet ? thrower.GetCardController().GetSynergies().floatingShiv.pause : thrower.GetCardController().GetSynergies().remoteBlade.hitPause);
+            MaterialID outside = struck.GetPlayerController().GetPixelBody().GetOutside(struckSegment, struckCell);
+            SoundHitRpc(outside, from + direction * distance, isHandle);
+            struck.GetDamageController().HitBody(struckPose, struckSegment, struckCell, direction, attack, GetForce());
+            return;
+        }
 
         isDangerous = false;
         StopReturning();
@@ -353,6 +501,12 @@ public class DroppedWeapon : DroppedObject
     {
         if (!IsSpawned || !IsServer || !IsLevel(collision)) return;
 
+        if (TryBounce(collision))
+        {
+            SoundLanding(collision);
+            return;
+        }
+
         if (isDangerous && IsBreaking())
         {
             isDangerous = false;
@@ -361,7 +515,7 @@ public class DroppedWeapon : DroppedObject
             return;
         }
 
-        StopReturning();
+        if (isReturning) TurnAtWall(collision);
         SoundLanding(collision);
     }
     #endregion

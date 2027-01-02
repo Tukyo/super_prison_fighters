@@ -22,7 +22,7 @@ public class PlayerDashController : MonoBehaviour
     private PixelAfterimages images;
     private PlayerCardController cards;
     private float bloodFallsAt; // The trail of this dash, all of it together
-    private float lastImage; // Where, in pixels
+    private Vector2 lastImage; // Where, in pixels
     private float amount;
     private bool wasDashing;
     private bool wasLunging;
@@ -80,7 +80,7 @@ public class PlayerDashController : MonoBehaviour
 
     private bool TryLeaveImage()
     {
-        if (Mathf.Abs(GetPlace() - lastImage) < imageSpacing) return false;
+        if (Vector2.Distance(GetPlace(), lastImage) < imageSpacing) return false;
 
         lastImage = GetPlace();
         images.Add();
@@ -92,13 +92,13 @@ public class PlayerDashController : MonoBehaviour
 
     private bool TryLeaveBlood()
     {
-        if (Mathf.Abs(GetPlace() - lastImage) < imageSpacing) return false;
+        if (Vector2.Distance(GetPlace(), lastImage) < imageSpacing) return false;
 
         lastImage = GetPlace();
         LeaveBlood();
         return true;
     }
 
-    private float GetPlace() { return pixelBody.transform.position.x / PixelScale.UnitsPerPixel; }
+    private Vector2 GetPlace() { return pixelBody.transform.position / PixelScale.UnitsPerPixel; }
     private Vector2 GetFeet() { return (Vector2)pixelBody.transform.position + Vector2.up * (FeetHeight * PixelScale.UnitsPerPixel); }
 }

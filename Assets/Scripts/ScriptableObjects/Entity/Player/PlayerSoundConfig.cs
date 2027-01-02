@@ -12,7 +12,8 @@ public class PlayerSoundConfig : ScriptableObject
 
     [Header("Grounds")]
     [SerializeField] private Ground[] grounds;
-    public MovementSoundData gore; // Instead of the ground, when enough of it lies there
+    public MovementSoundData gore; // On top of the ground, when enough of it lies there
+    [Range(0f, 1f)] public float underGore = 1f; // How loud the ground still is under it
     public MaterialID[] goreMaterials = { MaterialID.Flesh, MaterialID.Organ };
     public int leastGore = 3; // Pixels under a foot
     [Range(0f, 1f)] public float leastBlood = 0.5f; // How soaked the ground is, as a part of what it can hold

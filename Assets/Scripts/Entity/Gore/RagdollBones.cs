@@ -64,6 +64,10 @@ public class RagdollBones
     private float stiffTime; // Seconds left
 
     public bool IsResting { get; private set; }
+    private Rigidbody2D skewered; // The bone a bullet went through
+    private Vector2 skewerWay;
+    private float skewerSpeed;
+    private float skewerLeft; // Units it can still fly
 
     public static int GetMask(BoneData data)
     {
@@ -202,6 +206,47 @@ public class RagdollBones
             parent.angularVelocity -= push * bone.inertia / parent.inertia;
         }
     }
+
+    #region SKEWERED
+    public void Skewer(BodySegment segment, Vector2 way, SkewerSettings settings)
+    {
+        skewered = bones[GetBone(segment)];
+        for (int i = 0; i < bones.Length && skewered == null; i++) skewered = bones[i];
+        if (skewered == null) return;
+
+        Wake();
+        stiffTime = 0f;
+        skewerWay = way;
+        skewerSpeed = settings.speed;
+        skewerLeft = settings.reach;
+    }
+
+    // Until it hits a wall. That bone stays there, and the rest hangs off it
+    public void FlySkewered(LayerMask walls)
+    {
+        if (skewered == null || skewerLeft <= 0f) return;
+
+        const float depth = 0.12f; // Units between it and the wall
+
+        float step = skewerSpeed * Time.fixedDeltaTime;
+        skewerLeft -= step;
+        RaycastHit2D wall = Physics2D.Raycast(skewered.position, skewerWay, step + depth, walls);
+        if (wall.collider != null)
+        {
+            skewered.position = wall.point - skewerWay * depth;
+            skewered.linearVelocity = Vector2.zero;
+            skewered.angularVelocity = 0f;
+            skewered.bodyType = RigidbodyType2D.Static;
+            skewerLeft = 0f;
+            return;
+        }
+
+        foreach (Rigidbody2D bone in bones)
+        {
+            if (bone != null) bone.linearVelocity = Vector2.Lerp(bone.linearVelocity, skewerWay * skewerSpeed, bone == skewered ? 1f : 0.5f);
+        }
+    }
+    #endregion
 
     // All of it at once, on top of how it moves already
     public void Fling(Vector2 velocity, FloatRange spin)

@@ -14,7 +14,7 @@
 
 | Status      | File |
 | ----------- | ---- |
-| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) · [Steam](IN_PROGRESS/Steam_TODO.md) |
+| In Progress | [Arena](IN_PROGRESS/Arena_TODO.md) · [Audio](IN_PROGRESS/Audio_TODO.md) · [Cards](IN_PROGRESS/Cards_TODO.md) · [Combat](IN_PROGRESS/Combat_TODO.md) · [Currency](IN_PROGRESS/Currency_TODO.md) · [Gore](IN_PROGRESS/Gore_TODO.md) · [Menu](IN_PROGRESS/Menu_TODO.md) · [Networking](IN_PROGRESS/Networking_TODO.md) · [Player](IN_PROGRESS/Player_TODO.md) · [Rendering](IN_PROGRESS/Rendering_TODO.md) · [Rounds](IN_PROGRESS/Rounds_TODO.md) · [Steam](IN_PROGRESS/Steam_TODO.md) · [Synergies](IN_PROGRESS/Synergies_TODO.md) |
 | Completed   |      |
 
 ## Tasks
@@ -58,12 +58,15 @@
 - [x] **27.** Ambience of the arena, and a crowd that follows the fight
 - [x] **28.** The gate between rounds, with the score on a chalkboard
 - [ ] **29.** Upgrade cards on that chalkboard (picking works, 45 of 47 do something), see [Cards](IN_PROGRESS/Cards_TODO.md)
+- [ ] **33.** Synergies: cards that turn into something new together (44 of 51 work), see [Synergies](IN_PROGRESS/Synergies_TODO.md)
+- [x] **34.** A page with all GIFs, videos and art to gather promo material from: `Tools/Promo_Hub.bat`
 - [ ] **30.** Need arena reverb sends per arena
 - [ ] **31.** Steam integration
 - [ ] **32.** Play the whole game with a gamepad and fix what's wrong, much later. Nobody has tried it yet
 
 ## Bugs
 
+- [x] Changing weapons in the middle of a running attack threw an error every tick, and he was stuck in it
 - [x] On a gamepad, B crouched and also left the match. Leaving is on Start now
 - [x] What slid off an edge fell in slow motion, like slag after a ray
 - [x] Ground hit by two rays went dark and lit up again

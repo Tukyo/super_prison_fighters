@@ -72,6 +72,49 @@ public class SwingTrail : MonoBehaviour
         hasLast = true;
     }
 
+    // Three curved cuts through the air in front of him, from top to bottom. The way is where he aims
+    public void AddSlash(Vector2 shoulder, Vector2 way, Color32 color)
+    {
+        const int cuts = 3;
+        const float from = 72f; // Degrees above his aim
+        const float to = -58f;
+        const float steps = 64f;
+
+        Vector2 middle = shoulder / PixelScale.UnitsPerPixel;
+        float side = way.x < 0f ? -1f : 1f;
+        for (int cut = 0; cut < cuts; cut++)
+        {
+            float radius = 21f + cut * 6f;
+            float shift = (cut - 1) * 7f; // So they don't all start at once
+            for (int i = 0; i <= steps; i++)
+            {
+                float share = i / steps;
+                Vector2 spoke = Quaternion.Euler(0f, 0f, (Mathf.Lerp(from, to, share) + shift) * side) * way;
+                Vector2 place = middle + spoke * radius;
+                float thickness = Mathf.Sin(share * Mathf.PI) * 2.6f;
+                float life = streakTime * (0.7f + share * 1.3f); // It fades the way it was cut
+                for (float depth = 0f; depth <= thickness; depth++) specks.Add(new Speck { place = place - spoke * depth, color = color, bornAt = Time.time, life = life * (1f - depth * 0.18f), isStreak = true });
+            }
+        }
+    }
+
+    // A thin line behind each of several points, like claws. The last places are the caller's
+    public void AddScratches(Vector2[] last, Vector2[] now, Color32 color)
+    {
+        for (int i = 0; i < now.Length; i++)
+        {
+            Vector2 from = last[i] / PixelScale.UnitsPerPixel;
+            Vector2 to = now[i] / PixelScale.UnitsPerPixel;
+            int steps = Mathf.Clamp(Mathf.CeilToInt((to - from).magnitude), 1, 60);
+            for (int step = 0; step < steps; step++)
+            {
+                Vector2 place = Vector2.Lerp(from, to, step / (float)steps);
+                specks.Add(new Speck { place = place, color = color, bornAt = Time.time, life = streakTime * 1.5f, isStreak = true });
+                specks.Add(new Speck { place = place + Vector2.up, color = color, bornAt = Time.time, life = streakTime * 0.9f, isStreak = true });
+            }
+        }
+    }
+
     // Thinner toward his hands
     private void AddStreakPixel(Vector2 place, Color32 color, float share)
     {

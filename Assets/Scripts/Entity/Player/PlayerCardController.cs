@@ -11,27 +11,34 @@ public class PlayerCardController : NetworkBehaviour
     [Header("References")]
     [SerializeField] private CardRegistry registry;
     [SerializeField] private CardConfig config;
+    [SerializeField] private SynergyConfig synergies;
     [SerializeField] private PlayerCardMarks marks;
 
     private static readonly int StatCount = System.Enum.GetValues(typeof(StatID)).Length;
+    private static readonly int SynergyCount = System.Enum.GetValues(typeof(SynergyID)).Length;
 
     private readonly NetworkList<int> cards = new(); // CardIDs, in the order he got them
     private readonly float[] added = new float[StatCount];
     private readonly float[] multiplied = new float[StatCount];
+    private readonly int[] synergyCounts = new int[SynergyCount];
+    private readonly NetworkVariable<ulong> markedPlayer = new(); // By the Snitch. 0 for nobody
 
     private int[] offered = System.Array.Empty<int>(); // CardIDs he can choose from now. Only the server and his own machine know them
     private int picksLeft; // Of those
     private float botPickAt;
+    private float nextStorm; // Server only
+    private DroppedWeapon pet; // The same. The shiv at his shoulder
+    private float nextPet;
     private int raysCalled; // In this round
 
     // Only on the machine of whoever has the card
-    private ulong markedPlayer; // 0 for nobody
     private bool hasHatch;
     private Vector2 hatchMouth;
     private Vector2 hatchWay;
 
     public CardConfig GetConfig() { return config; }
     public CardRegistry GetRegistry() { return registry; }
+    public SynergyConfig GetSynergies() { return synergies; }
     public IReadOnlyList<int> GetOffered() { return offered; }
     public bool HasToPick() { return offered.Length > 0; }
 
@@ -65,6 +72,11 @@ public class PlayerCardController : NetworkBehaviour
         return count;
     }
 
+    /// <summary>
+    /// How often he has everything it takes. 0 when something is missing.
+    /// </summary>
+    public int GetSynergyCount(SynergyID id) { return synergyCounts[(int)id]; }
+
     // What he smuggled in for this round
     public bool TryGetContraband(out WeaponID weapon)
     {
@@ -92,7 +104,29 @@ public class PlayerCardController : NetworkBehaviour
     public void StartRound() { raysCalled = 0; }
 
     // Server only. The Warden's
-    public void CallRay(Vector2 place)
+    public void UseAbility(Vector2 place)
+    {
+        CallRay(place);
+        bool isReady = GetSynergyCount(SynergyID.Blade_Storm) > 0 && Time.time >= nextStorm;
+        if (!isReady) return;
+
+        nextStorm = Time.time + synergies.bladeStorm.cooldown;
+        DroppedWeapon.StartStorm(GetComponent<PlayerNetworkController>());
+    }
+
+    private void KeepPet()
+    {
+        if (!IsSpawned || !IsServer || GetSynergyCount(SynergyID.Floating_Shiv) == 0) return;
+
+        PlayerNetworkController self = GetComponent<PlayerNetworkController>();
+        bool isGone = pet == null || !pet.IsSpawned || !pet.IsPetOf(self);
+        if (!isGone) nextPet = Time.time + 2f;
+        if (!isGone || Time.time < nextPet || self.GetPlayerController().IsDead() || self.GetPlayerController().IsHeld()) return;
+
+        pet = self.GetWeaponController().SpawnPet(synergies.floatingShiv.weapon);
+    }
+
+    private void CallRay(Vector2 place)
     {
         if (raysCalled >= Count(CardID.Warden)) return;
 
@@ -100,8 +134,14 @@ public class PlayerCardController : NetworkBehaviour
         MeltRayManager.Instance.CallDown(place, GetComponent<PlayerNetworkController>());
     }
 
-    [Rpc(SendTo.Owner)]
-    public void MarkPlayerRpc(ulong player) { markedPlayer = player; }
+    // Server only. Everyone knows it, because everyone shows his bullets
+    public void MarkPlayer(ulong player) { markedPlayer.Value = player; }
+
+    public bool TryGetMarked(out PlayerNetworkController marked)
+    {
+        marked = markedPlayer.Value == 0 ? null : PlayerNetworkController.All.Find(player => player.NetworkObjectId == markedPlayer.Value);
+        return marked != null;
+    }
 
     [Rpc(SendTo.Owner)]
     public void MarkHatchRpc(bool isShown, Vector2 mouth, Vector2 way)
@@ -115,7 +155,7 @@ public class PlayerCardController : NetworkBehaviour
     {
         if (!IsSpawned || !GetComponent<PlayerNetworkController>().IsPlayedHere()) return;
 
-        PlayerNetworkController marked = markedPlayer == 0 ? null : PlayerNetworkController.All.Find(player => player.NetworkObjectId == markedPlayer);
+        TryGetMarked(out PlayerNetworkController marked);
         marks.Show(config, marked, hasHatch, hatchMouth, hatchWay);
     }
     #endregion
@@ -166,6 +206,7 @@ public class PlayerCardController : NetworkBehaviour
 
     void FixedUpdate()
     {
+        KeepPet();
         bool isBotReady = IsSpawned && IsServer && HasToPick() && botPickAt > 0f && Time.time >= botPickAt;
         if (isBotReady) ChooseRpc(Random.Range(0, offered.Length));
     }
@@ -217,6 +258,7 @@ public class PlayerCardController : NetworkBehaviour
 
     private void CountUp()
     {
+        CountSynergies();
         GetComponent<PlayerController>().SetMetalBones(Count(CardID.Adamantium) > 0, config.adamantium.bones);
         System.Array.Clear(added, 0, StatCount);
         System.Array.Clear(multiplied, 0, StatCount);
@@ -234,6 +276,16 @@ public class PlayerCardController : NetworkBehaviour
                 added[index] += change.add * copies;
                 multiplied[index] = (1f + multiplied[index]) * GetFactor(change, copies) - 1f; // Counted from 0, so no cards is all zeros
             }
+        }
+    }
+
+    private void CountSynergies()
+    {
+        foreach (SynergyRecipe recipe in synergies.recipes)
+        {
+            int count = int.MaxValue;
+            foreach (CardID card in recipe.cards) count = Mathf.Min(count, Count(card));
+            synergyCounts[(int)recipe.id] = count;
         }
     }
 

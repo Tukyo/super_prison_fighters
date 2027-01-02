@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe9537b7027274545acd438d6f2b2102, type: 3}
+  m_Name: SoundData_Minigun_Shot
+  m_EditorClassIdentifier: 
+  clips:
+  - {fileID: 8300000, guid: d5f3aaaef8b170440a617cb9d226c11c, type: 3}
+  - {fileID: 8300000, guid: d54643f603fca8144b3631c681c55444, type: 3}
+  - {fileID: 8300000, guid: 1ae72b30831e3ff4e821ed860134aad7, type: 3}
+  - {fileID: 8300000, guid: 889fdd12724c4304bb854113f14992aa, type: 3}
+  - {fileID: 8300000, guid: 79b83f872e2d11f4484c28e0581756d3, type: 3}
+  - {fileID: 8300000, guid: 7464515caf9dcf646aaa54a05f7033d5, type: 3}
+  - {fileID: 8300000, guid: 9a5833263f1785c4987ab245c99a5e80, type: 3}
+  - {fileID: 8300000, guid: feffb473bc68c29418aaa2d297ac2c0c, type: 3}
+  category: 1
+  volume: 1
+  pitch:
+    Min: 0.96
+    Max: 1.04
+  mostAtOnce: 0
+  fadeInTime: 0
+  isLooping: 0
+  beatsPerMinute: 0
+  isRecord: 0

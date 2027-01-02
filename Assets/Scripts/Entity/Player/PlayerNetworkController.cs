@@ -306,9 +306,10 @@ public class PlayerNetworkController : NetworkBehaviour
         if (playerController.TryTakeCrash(out float side)) damageController.Burst(Vector2.right * side);
         meleeController.Strike(input.aim, rewindTicks, true);
         meleeController.StrikeDash(rewindTicks);
+        meleeController.StrikeSlide();
         if (toolController != null) toolController.FinishTick(input.aim);
         if (weaponController != null && input.isPickUpPressed && !playerController.IsHeld()) weaponController.PickUp();
-        if (input.isAbilityPressed && !playerController.IsHeld() && !playerController.IsDead()) cardController.CallRay(playerController.GetAimPoint());
+        if (input.isAbilityPressed && !playerController.IsHeld() && !playerController.IsDead()) cardController.UseAbility(playerController.GetAimPoint());
         if (!isShot) return;
 
         weaponController.LaunchShot(shot, rewindTicks);

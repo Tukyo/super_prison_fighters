@@ -42,6 +42,8 @@ MonoBehaviour:
   strandStretch: 7
   strandBend: 4
   gatherTicks: 14
+  splashSound: 95
+  loudSplash: 3000
   pixelCapacity: 5
   matterCapacity: 12
   bodyCapacity: 12

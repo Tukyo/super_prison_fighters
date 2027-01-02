@@ -33,6 +33,15 @@ public class ExplosionManager : NetworkBehaviour
     private readonly List<ExplosionMark> marks = new(); // For someone who joins late
     private readonly List<PlayerNetworkController> players = new(); // Server only
     private readonly List<SeveredPiece> pieces = new();
+    private readonly List<Waiting> waiting = new();
+
+    private struct Waiting
+    {
+        public ExplosionID id;
+        public Vector2 place;
+        public PlayerNetworkController owner;
+        public float time;
+    }
 
     void Awake() { Instance = this; }
 
@@ -82,7 +91,26 @@ public class ExplosionManager : NetworkBehaviour
         }
 
         MatterManager.Instance.Blast(map, data);
+        if (data.look == null) return; // Blood has no fire
+
         ExplodeRpc(new ExplosionMark { id = id, x = (short)map.start.x, y = (short)map.start.y, seed = (ushort)Random.Range(0, ushort.MaxValue) });
+    }
+
+    public void ExplodeLater(ExplosionID id, Vector2 place, PlayerNetworkController owner, float delay)
+    {
+        waiting.Add(new Waiting { id = id, place = place, owner = owner, time = Time.time + delay });
+    }
+
+    void FixedUpdate()
+    {
+        for (int i = waiting.Count - 1; i >= 0; i--)
+        {
+            Waiting next = waiting[i];
+            if (Time.time < next.time) continue;
+
+            waiting.RemoveAt(i);
+            Explode(next.id, next.place, next.owner != null && next.owner.IsSpawned ? next.owner : null);
+        }
     }
 
     /// <summary>
@@ -98,7 +126,11 @@ public class ExplosionManager : NetworkBehaviour
     }
 
     // F5 while testing. The rays wipe the marks themselves
-    public void Clear() { ClearRpc(); }
+    public void Clear()
+    {
+        waiting.Clear();
+        ClearRpc();
+    }
     #endregion
 
     #region EVERY MACHINE

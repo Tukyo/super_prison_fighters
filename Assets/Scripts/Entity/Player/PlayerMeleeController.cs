@@ -35,6 +35,10 @@ public class PlayerMeleeController : MonoBehaviour
     // On the server, and on the machine of whoever is playing him
     private readonly HashSet<Object> struck = new(); // By this swing, so it hits everything once
     private readonly HashSet<PlayerNetworkController> cutByDash = new();
+    private readonly Vector2[] clawsNow = new Vector2[3];
+    private readonly Vector2[] clawsBefore = new Vector2[3];
+    private bool wasSlashing;
+    private readonly HashSet<PlayerNetworkController> bowledOver = new(); // In this slide
     private int struckCount;
     private bool hasHitSomething;
 
@@ -102,8 +106,11 @@ public class PlayerMeleeController : MonoBehaviour
     {
         if (move == MeleeMove.Kick) return kick;
         if (move == MeleeMove.Throw) return throwing;
+        if (move == MeleeMove.Punch && HasClaws()) return cards.GetSynergies().claws.melee;
         return move == MeleeMove.Punch ? weaponController.GetMelee() : null;
     }
+
+    private bool HasClaws() { return cards.GetSynergyCount(SynergyID.Claws) > 0 && !weaponController.HasWeapon(); }
 
     private SprintAttackData GetSprintData(MeleeMove move)
     {
@@ -136,7 +143,10 @@ public class PlayerMeleeController : MonoBehaviour
 
         if (state.melee.isSprintAttack)
         {
-            sprintAttack.Simulate(ref state, GetSprintData(state.melee.move), input);
+            SprintAttackData sprintData = GetSprintData(state.melee.move);
+            if (sprintData == null) state.melee.Stop(); // What he holds changed in the middle of it
+            else sprintAttack.Simulate(ref state, sprintData, input);
+
             playerController.SetMoveState(state);
             return;
         }
@@ -289,9 +299,23 @@ public class PlayerMeleeController : MonoBehaviour
         SoundHit(attack, surface.GetID(), wall.point, isReal);
     }
 
+    // Three claws, three cuts next to each other
+    private void CutTwiceMore(PlayerNetworkController target, PixelPose pose, BodySegment segment, Vector2Int cell, Vector2 direction, AttackData attack, HitForce force)
+    {
+        int distance = cards.GetSynergies().claws.cutDistance;
+        PixelBody body = target.GetPlayerController().GetPixelBody();
+        for (int side = -1; side <= 1; side += 2)
+        {
+            if (target.GetPlayerController().IsDead() || !body.TryFindNearest(segment, cell + Vector2Int.up * (side * distance), out BodySegment part, out Vector2Int place)) return;
+            target.GetDamageController().HitBody(pose, part, place, direction, attack, force);
+        }
+    }
+
     // Small things at his feet hop away. With the Field Goal card, anything flies off toward where he aims
     private void KickWhatLies(PlayerMoveState state, Vector2 aim)
     {
+        if (TryKickRocket(state, aim)) return;
+
         DroppedObject found = DroppedObject.FindAtFeet(state.position, weaponController.GetHandling().pickUpReach * PixelScale.UnitsPerPixel);
         float speed = cards.GetStat(StatID.Kick_Launch, 0f) * weaponController.GetHandling().throwSpeed;
         if (found == null || speed <= 0f && !found.IsSmall() || !struck.Add(found)) return;
@@ -303,7 +327,20 @@ public class PlayerMeleeController : MonoBehaviour
         }
 
         Vector2 way = new Vector2(aim.x, Mathf.Max(aim.y, 0.05f)).normalized;
-        found.KickAway(networkController, way * speed + Vector2.up * weaponController.GetHandling().throwLift, playerController.GetMomentum());
+        found.KickAway(networkController, way * speed + Vector2.up * weaponController.GetThrowLift(), playerController.GetMomentum());
+    }
+
+    // Back to where it came from, or wherever he aims
+    private bool TryKickRocket(PlayerMoveState state, Vector2 aim)
+    {
+        if (cards.GetSynergyCount(SynergyID.Rocket_Kick) == 0) return false;
+
+        Rocket rocket = Rocket.FindNear(state.position, cards.GetSynergies().rocketKick.reach * PixelScale.UnitsPerPixel);
+        if (rocket == null || !struck.Add(rocket)) return false;
+
+        float speed = cards.GetStat(StatID.Kick_Launch, 0f) * weaponController.GetHandling().throwSpeed;
+        rocket.KickAway(networkController, aim * speed, 1f);
+        return true;
     }
 
     public void SoundHit(AttackData attack, MaterialID surface, Vector2 place, bool isReal)
@@ -330,6 +367,8 @@ public class PlayerMeleeController : MonoBehaviour
             SoundHit(attack, body.GetOutside(segment, cell), start + direction * distance, isReal);
             if (!isReal || !target.GetDamageController().HitBody(pose, segment, cell, direction, attack, force)) continue;
 
+            if (playerController.GetMoveState().melee.move == MeleeMove.Punch && HasClaws()) CutTwiceMore(target, pose, segment, cell, direction, attack, force);
+
             bool isStuck = playerController.GetMoveState().melee.move == MeleeMove.Punch && target.GetCardController().Count(CardID.Thick_Skin) > 0;
             if (isStuck) weaponController.LoseIn(target, segment, cell, direction);
         }
@@ -349,7 +388,7 @@ public class PlayerMeleeController : MonoBehaviour
         }
 
         CardConfig config = cards.GetConfig();
-        Vector2 way = state.dashExitSpeed > 0f ? Vector2.right : Vector2.left;
+        Vector2 way = state.dashWay;
         float reach = config.razorDash.reach * PixelScale.UnitsPerPixel;
         HitForce force = new() { power = copies, depth = 1f, push = 1f, isEndless = cards.Count(CardID.Blood_Moon) > 0, attacker = networkController };
         foreach (PlayerNetworkController target in PlayerNetworkController.All)
@@ -363,7 +402,52 @@ public class PlayerMeleeController : MonoBehaviour
             cutByDash.Add(target);
             SoundHit(config.razorDash.attack, body.GetOutside(segment, cell), start + way * distance, true);
             target.GetDamageController().HitBody(pose, segment, cell, way, config.razorDash.attack, force);
+            if (cards.GetSynergyCount(SynergyID.Drinking_Dash) > 0) DrinkFrom(target, start + way * distance, way);
         }
+    }
+
+    /// <summary>
+    /// Server only, after each tick. With the Cannonball synergy he bowls people over when he slides fast, and gets faster.
+    /// </summary>
+    public void StrikeSlide()
+    {
+        const float width = 0.75f; // Units
+        const float height = 1.1f;
+
+        PlayerMoveState state = playerController.GetMoveState();
+        CannonballSettings settings = cards.GetSynergies().cannonball;
+        bool isFast = state.playerState == PlayerState.Sliding && Mathf.Abs(state.velocity.x) >= settings.speed;
+        if (!isFast || cards.GetSynergyCount(SynergyID.Cannonball) == 0)
+        {
+            bowledOver.Clear();
+            return;
+        }
+
+        Vector2 way = state.velocity.x < 0f ? Vector2.left : Vector2.right;
+        foreach (PlayerNetworkController target in PlayerNetworkController.All)
+        {
+            if (target == networkController || bowledOver.Contains(target) || !target.TryGetPastBody(0f, out Vector2 center, out PixelPose pose)) continue;
+
+            Vector2 away = center - state.position;
+            if (Mathf.Abs(away.x) > width || Mathf.Abs(away.y) > height) continue;
+
+            bowledOver.Add(target);
+            Vector2 launch = new(state.velocity.x * 1.25f, settings.lift);
+            HitForce force = GetForce(kick);
+            force.launch = launch;
+            if (target.GetPlayerController().GetPixelBody().TryFindNearest(BodySegment.Shin_Front, new Vector2Int(16, 11), out BodySegment segment, out Vector2Int cell)) target.GetDamageController().HitBody(pose, segment, cell, way, kick.attack, force);
+            target.GetPlayerController().TakeLaunch(launch, 0.9f, 0f);
+            state = playerController.GetMoveState();
+            state.velocity.x *= settings.gain;
+            playerController.SetMoveState(state);
+        }
+    }
+
+    // Server only. What he cut floats in the air, and then it's sucked into him
+    private void DrinkFrom(PlayerNetworkController target, Vector2 place, Vector2 way)
+    {
+        DrinkingDashSettings settings = cards.GetSynergies().drinkingDash;
+        BloodManager.Instance.AddStream(place, way, networkController, settings.drops, settings.volume, BloodManager.IsAcid(target));
     }
 
     // Backward, because one can fall apart
@@ -402,8 +486,27 @@ public class PlayerMeleeController : MonoBehaviour
             AddSwing(state, aim, poseController);
         }
 
+        ShowScratches(state, data);
+
         AddFlinch(state, aim, poseController);
         AddFlying(state, aim, poseController);
+    }
+
+    // From where the claws were drawn in the last frame. Also for the running attack
+    private void ShowScratches(PlayerMoveState state, MeleeData data)
+    {
+        PixelBody body = playerController.GetPixelBody();
+        bool isClawing = HasClaws() && state.melee.move == MeleeMove.Punch && data != null;
+        bool isSlashing = isClawing && (state.melee.isSprintAttack ? !state.melee.isCharging && data.sprintAttack.IsStriking(state.melee.time) : shownTime >= data.windupEnd && shownTime < data.strikeEnd + 0.02f);
+        int first = state.melee.isBackLimb ? 3 : 0;
+        for (int i = 0; i < clawsNow.Length; i++) clawsNow[i] = body.GetClawTip(first + i);
+
+        Color32 color = new(222, 232, 255, 255);
+        bool isRunning = state.melee.isSprintAttack;
+        if (isSlashing && !wasSlashing && !isRunning) sprintAttack.GetTrail().AddSlash((Vector2)body.transform.position + playerController.GetPoseController().GetDrawnShoulder(), data.LimitAim(state.aim), color);
+        if (isSlashing && wasSlashing && isRunning) sprintAttack.GetTrail().AddScratches(clawsBefore, clawsNow, color);
+        clawsNow.CopyTo(clawsBefore, 0);
+        wasSlashing = isSlashing;
     }
 
     // Off his feet, until he lands

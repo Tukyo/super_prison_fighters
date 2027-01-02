@@ -18,6 +18,7 @@ public class GoreConfig : ScriptableObject
 
     [Header("Severed Pieces")]
     public SeveredPiece piecePrefab;
+    public LayerMask pieceLayersToHit = 832; // What one on a bullet gets pinned to
     public int smallestPiece = 4; // Pixels; anything smaller falls off as loose matter
     [Range(0f, 1f)] public float pieceBounciness = 0.25f;
     [Range(0f, 1f)] public float pieceFriction = 0.45f;

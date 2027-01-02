@@ -16,3 +16,9 @@ Getting the game onto Steam, and what Steam can do for it. Nothing is built yet.
 
 ## Decided
 - Cigarettes aren't sold, as long as there's betting: real money and bets together get close to gambling.
+
+## Material to pick from
+
+- [x] `Tools/Promo_Hub.bat` opens a page with everything in `Tools/Output` and `Steamworks`, by system. Stars collect what you want, and copy all the paths
+- [x] 35 synergies as 1080p videos, in `Tools/Output/Synergies/Video`. Green "Real game" ones can go on the page; `blood_rocket.gif` is partly drawn and can't
+- [ ] For the page itself, film the best ones again without the name above his head

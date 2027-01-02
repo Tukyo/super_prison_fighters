@@ -15,6 +15,8 @@ public class PlayerWeaponController : MonoBehaviour
     [SerializeField] private DroppedWeapon droppedPrefab;
     [SerializeField] private MeshRenderer flashRenderer;
     [SerializeField] private PlayerLaserSight laserSight;
+    private float rayEnds;
+    private readonly BloodBlob drinking = new(); // At the end of an empty launcher
     [SerializeField] private MeshFilter magazineMesh; // The new one in his hand
 
     [Header("Weapon")]
@@ -49,6 +51,9 @@ public class PlayerWeaponController : MonoBehaviour
     private float flashTimer;
     private float slideTimer; // Waits for the slide to go back first
     private float spinTurns;
+    private AudioSource spinLoop;
+    private AudioSource drinkLoop;
+    private float spinShare; // Of full speed, as it's heard
     private WeaponState shownState; // To hear what changed
     private readonly PixelMesh handMagazine = new();
 
@@ -73,6 +78,7 @@ public class PlayerWeaponController : MonoBehaviour
         abilityAction = InputManager.Get("Player/Ability");
         handMagazine.Create(magazineMesh);
         belt.Initialize();
+        BloodManager.Instance.AddBlob(drinking);
         laserSight.Initialize();
 
         aim = Vector2.right;
@@ -91,6 +97,9 @@ public class PlayerWeaponController : MonoBehaviour
 
     void OnDestroy()
     {
+        StopSpin();
+        StopDrinking();
+        if (BloodManager.Instance != null) BloodManager.Instance.RemoveBlob(drinking);
         if (flashMaterial == null) return; // Never had a weapon
 
         healthController.OnRespawned -= StartOver;
@@ -132,6 +141,7 @@ public class PlayerWeaponController : MonoBehaviour
         shownState = state;
         flashTimer = 0f;
         slideTimer = 0f;
+        StopSpin();
         flashRenderer.enabled = false;
         bool isGun = weapon.melee == null;
         PlayerPoseController pose = playerController.GetPoseController();
@@ -172,6 +182,7 @@ public class PlayerWeaponController : MonoBehaviour
     public float GetBulletFall() { return GetHeld().attack.fallShare * handling.matter.gravity; }
     public float GetBulletSpeed() { return GetHeld().attack.speed; } // Only with a gun in his hands
     public bool IsReloadable() { return GetHeld().IsReloadable(); }
+    public bool IsLauncher() { return GetHeld().rocket != null; }
     public bool IsAutomatic() { return GetHeld().fireMode == FireMode.Automatic; }
     public int CountHandsNeeded(WeaponID id) { return weaponRegistry.Get(id).handsNeeded; }
     public WeaponHandlingConfig GetHandling() { return handling; }
@@ -260,6 +271,7 @@ public class PlayerWeaponController : MonoBehaviour
         {
             state.weapon.burstShotsLeft = 0;
             state.weapon.spin = 0;
+            state.weapon.drink = 0;
             state.weapon.isTriggerPending = false;
             state.weapon.isReloading = false;
         }
@@ -272,7 +284,6 @@ public class PlayerWeaponController : MonoBehaviour
         if (isShot)
         {
             state.weapon.isBloodShot = !state.weapon.isChambered;
-            if (state.weapon.isBloodShot && networkController.IsServer) networkController.GetDamageController().Spend(Mathf.RoundToInt(cards.GetStat(StatID.Blood_Shot_Cost, cards.GetConfig().bloodBullets.cost)));
             state.weapon.shotCount++;
             int extraBullets = Mathf.RoundToInt(cards.GetStat(StatID.Ammo_Per_Shot, 1f)) - 1;
             state.weapon.bullets = (byte)Mathf.Max(0, state.weapon.bullets - extraBullets);
@@ -303,6 +314,11 @@ public class PlayerWeaponController : MonoBehaviour
         if (held.spinUpTime > 0f && !UpdateSpin(ref state, input, held)) return false;
         if (!canFire) return false; // Comes right after the dash
 
+        if (HasGunRay(held)) return UpdateCharge(ref state, input);
+
+        bool isDrinking = held.rocket != null && !state.isChambered && cards.GetSynergyCount(SynergyID.Blood_Rocket) > 0;
+        if (isDrinking) return UpdateDrink(ref state, held);
+
         if (!state.isChambered && !CanShootBlood())
         {
             if (state.isTriggerPending) state.emptyCount++;
@@ -327,6 +343,53 @@ public class PlayerWeaponController : MonoBehaviour
 
         return true;
     }
+
+    // Held until it's full, and letting go sends it off. Too soon, and nothing happens
+    private bool UpdateCharge(ref WeaponState state, PlayerInputState input)
+    {
+        if (!state.isChambered)
+        {
+            if (state.isTriggerPending) state.emptyCount++;
+            state.isTriggerPending = false;
+            state.drink = 0;
+            return false;
+        }
+
+        state.isTriggerPending = false;
+        int needed = GetChargeTicks();
+        if (input.isTriggerHeld)
+        {
+            state.drink = (byte)Mathf.Min(state.drink + 1, needed);
+            return false;
+        }
+
+        bool isFull = state.drink >= needed;
+        state.drink = 0;
+        if (isFull) state.bullets = (byte)Mathf.Max(0, state.bullets - cards.GetSynergies().laser.rayBullets + 1);
+        return isFull;
+    }
+
+    private bool HasGunRay(WeaponData held) { return held.rocket == null && held.melee == null && held.look != null && cards.GetSynergyCount(SynergyID.Handheld_Ray) > 0; }
+    public bool IsCharging() { return HasGunRay(GetHeld()); }
+    public bool IsChargeFull() { return playerController.GetMoveState().weapon.drink >= GetChargeTicks(); }
+    private int GetChargeTicks() { return Mathf.Max(1, Mathf.RoundToInt(cards.GetSynergies().laser.chargeTime / Time.fixedDeltaTime)); }
+
+    // One pull of the trigger is enough, and then it fires by itself
+    private bool UpdateDrink(ref WeaponState state, WeaponData held)
+    {
+        bool isBeginning = state.drink == 0;
+        if (isBeginning && (!state.isTriggerPending || state.fireTimer > 0f)) return false;
+
+        state.isTriggerPending = false;
+        state.drink++;
+        if (state.drink < GetDrinkTicks()) return false;
+
+        state.drink = 0;
+        state.fireTimer = cards.GetStat(StatID.Fire_Interval, held.fireInterval);
+        return true;
+    }
+
+    private int GetDrinkTicks() { return Mathf.Max(1, Mathf.RoundToInt(cards.GetSynergies().bloodRocket.loadTime / Time.fixedDeltaTime)); }
 
     // True at full speed, and only then it fires. Letting go slows it down just as fast
     private static bool UpdateSpin(ref WeaponState state, PlayerInputState input, WeaponData held)
@@ -429,28 +492,179 @@ public class PlayerWeaponController : MonoBehaviour
         uint seed = (uint)shot.shotNumber * 7919u + (uint)networkController.OwnerClientId * 104729u + 1u;
         Unity.Mathematics.Random random = Unity.Mathematics.Random.CreateFromIndex(seed);
 
-        int bullets = Mathf.RoundToInt(cards.GetStat(StatID.Bullets, fired.bulletsPerShot));
+        if (HasGunRay(fired))
+        {
+            StartRay();
+            playerController.GetPoseController().Recoil(fired.look);
+            return;
+        }
+
+        // With Blood Bullets all of them are, but they only cost him his own once the gun is empty
+        bool isOwnBlood = shot.isBlood;
+        shot.isBlood |= fired.rocket == null && cards.Count(CardID.Blood_Bullets) > 0;
+        bool isBloodRocket = fired.rocket != null && shot.isBlood;
+        if (isBloodRocket) LaunchBloodRocket(shot, fired);
+        else if (fired.rocket != null) LaunchRocket(shot, fired);
+        int bullets = fired.rocket != null ? 0 : Mathf.RoundToInt(cards.GetStat(StatID.Bullets, fired.bulletsPerShot));
         float spread = cards.GetStat(StatID.Bullet_Spread, fired.spread);
+        int pellets = bullets;
+        bool isSlug = bullets > 1 && cards.GetSynergyCount(SynergyID.Slug) > 0;
+        if (isSlug) bullets = 1;
+        bool isArtery = shot.isBlood && (fired.spinUpTime > 0f || cards.GetSynergyCount(SynergyID.Artery) > 0);
+        if (isArtery && networkController.IsServer) SprayArtery(shot, drawnMuzzle);
 
         for (int i = 0; i < bullets; i++)
         {
             float offset = random.NextFloat(-0.5f, 0.5f) * spread;
             Vector2 direction = Quaternion.Euler(0f, 0f, offset) * shot.aim;
 
+            bool isDonut = cards.GetSynergyCount(SynergyID.Donut) > 0;
+            if (isDonut && AttackHitbox.TryFeedDonut(networkController)) continue;
+
+            bool isBone = shot.isBlood && cards.GetSynergyCount(SynergyID.Bone_Gun) > 0;
             AttackHitbox hitbox = Instantiate(hitboxPrefab);
-            hitbox.Launch(fired.attack, networkController, shot.position, direction, muzzleDistance, drawnMuzzle, rewindTicks);
-            if (shot.isBlood) hitbox.ShowAsBlood();
+            hitbox.Launch(isBone ? cards.GetConfig().boneShards.attack : fired.attack, networkController, shot.position, direction, muzzleDistance, drawnMuzzle, rewindTicks);
+            if (isSlug) hitbox.BecomeSlug(pellets);
+            if (bullets > 1 && cards.GetSynergyCount(SynergyID.Gathering) > 0) hitbox.Gather();
+            if (isDonut || cards.GetSynergyCount(SynergyID.Laser_Ring) > 0) hitbox.BecomeRing(isDonut);
+            else if (cards.GetSynergyCount(SynergyID.Real_Laser) > 0) hitbox.BecomeLaser(1);
+            if (shot.isBlood && !isBone) hitbox.BecomeBlood(isArtery, isOwnBlood);
+            if (shot.isBlood && cards.GetSynergyCount(SynergyID.Hanging_Shots) > 0) hitbox.Hang(shot.shotNumber, fired.fireMode == FireMode.Automatic);
+            if (shot.isBlood && cards.GetSynergyCount(SynergyID.Scabs) > 0) hitbox.HardenBlood();
         }
 
         playerController.GetPoseController().Recoil(fired.look);
-        flashTimer = fired.look.flashDuration;
+        flashTimer = isBloodRocket ? 0f : fired.look.flashDuration;
         slideTimer = fired.look.slideDelay + fired.look.slideTime;
         if (fired.look.slideDelay <= 0f) SoundPump(fired.look);
-        if (networkController.IsServer && !shot.isBlood) ThrowShell(fired.look);
-        LightManager.Instance.AddFlash((Vector2)transform.position + GetDrawnMuzzle(fired.look));
-        AudioManager.Instance.PlayAt(fired.look.shotSound, transform.position, 1f);
+        if (networkController.IsServer && !isOwnBlood) ThrowShell(fired.look);
+        if (!isBloodRocket) LightManager.Instance.AddFlash((Vector2)transform.position + GetDrawnMuzzle(fired.look));
+        if (!isBloodRocket) AudioManager.Instance.PlayAt(fired.look.shotSound, transform.position, 1f);
         Vector2 flashSize = new(fired.look.flashLength.GetRandom(), fired.look.flashHeight.GetRandom());
         flashMaterial.SetVector(FlashSizeID, flashSize * PixelScale.UnitsPerPixel);
+        if (networkController.IsServer && isOwnBlood) PayForShot(isBloodRocket); // Last, because it can kill him
+    }
+
+    #region GUN RAY
+    // On every machine. Like the Warden's, but out of his gun
+    public void StartRay()
+    {
+        rayEnds = Time.time + cards.GetSynergies().laser.rayTime;
+        AudioManager.Instance.PlayAt(MeltRayManager.Instance.GetConfig().sound, transform.position, 1f);
+        if (!networkController.IsServer) return;
+
+        FindRay(out Vector2 start, out Vector2 way, out float length);
+        int radius = cards.GetSynergies().laser.rayRadius;
+        for (float along = 0f; along < length; along += radius)
+        {
+            Vector2Int middle = Vector2Int.FloorToInt(start + way * along);
+            RectInt area = new(middle - Vector2Int.one * radius, Vector2Int.one * (radius * 2));
+            MatterManager.Instance.Melt(area, (ushort)Random.Range(0, ushort.MaxValue));
+            for (int i = SeveredPiece.All.Count - 1; i >= 0; i--) SeveredPiece.All[i].Melt(area);
+            DroppedObject.MeltAll(area);
+        }
+    }
+
+    // From the end of his gun to the first wall. In pixels
+    private void FindRay(out Vector2 start, out Vector2 way, out float length)
+    {
+        LaserSettings settings = cards.GetSynergies().laser;
+        way = playerController.GetMoveState().aim;
+        Vector2 shoulder = playerController.GetMoveState().position + playerController.GetShoulderOffset();
+        float muzzle = (weapon.look != null ? weapon.look.muzzleDistance + 4 : 8) * PixelScale.UnitsPerPixel;
+        RaycastHit2D wall = Physics2D.Raycast(shoulder, way, settings.rayReach + muzzle, handling.solidLayers);
+        float reach = wall.collider == null ? settings.rayReach + muzzle : wall.distance;
+        start = (shoulder + way * muzzle) / PixelScale.UnitsPerPixel;
+        length = Mathf.Max(0f, reach - muzzle) / PixelScale.UnitsPerPixel;
+    }
+
+    void FixedUpdate()
+    {
+        bool isBurning = networkController != null && networkController.IsSpawned && networkController.IsServer && Time.time < rayEnds && !playerController.IsDead();
+        if (!isBurning) return;
+
+        FindRay(out Vector2 start, out Vector2 way, out float length);
+        foreach (PlayerNetworkController target in PlayerNetworkController.All)
+        {
+            bool isThere = target != networkController && !target.GetPlayerController().IsDead() && !target.GetPlayerController().GetMoveState().IsDashing();
+            if (isThere) target.GetDamageController().MeltAlong(start, way, length, cards.GetSynergies().laser.rayRadius, networkController);
+        }
+    }
+
+    private void ShowRay(WeaponState state)
+    {
+        bool isShooting = Time.time < rayEnds && !playerController.IsDead();
+        float charge = HasGunRay(weapon) && !playerController.IsDead() ? state.drink / (float)GetChargeTicks() : 0f;
+        if (!isShooting && charge <= 0f)
+        {
+            laserSight.SetRay(Vector2.zero, Vector2.right, 0f, 0f, 0f);
+            return;
+        }
+
+        FindRay(out Vector2 start, out Vector2 way, out float length);
+        float left = (rayEnds - Time.time) / cards.GetSynergies().laser.rayTime;
+        laserSight.SetRay(start, way, isShooting ? length : 0f, cards.GetSynergies().laser.rayRadius * Mathf.Clamp01(left * 4f), isShooting ? 0f : charge);
+    }
+    #endregion
+
+    // Server only. Real blood along with every shot, so it looks like one stream
+    private void SprayArtery(ShotData shot, Vector2 muzzle)
+    {
+        ArterySettings settings = cards.GetSynergies().artery;
+        BloodOrigin origin = new() { body = playerController.GetPixelBody(), bleeder = networkController, isMadeUp = true };
+        for (int i = 0; i < settings.strands; i++) BloodManager.Instance.AddSpurt(muzzle + Random.insideUnitCircle * 0.05f, shot.aim * (settings.speed * Random.Range(0.8f, 1.1f)), settings.length, origin);
+    }
+
+    // Server only. One that floats at his shoulder and stabs by itself
+    public DroppedWeapon SpawnPet(WeaponID id)
+    {
+        Vector2 place = (Vector2)transform.position + Vector2.up;
+        DroppedWeapon spawned = DroppedWeapon.Spawn(droppedPrefab, new WeaponState { id = id, isClaimed = true, paint = networkController.GetWeaponPaint(id) }, place, 0f, 1f, Vector2.zero, 0f, new uint[PixelBody.TotalPixels]);
+        spawned.BecomePet(networkController);
+        return spawned;
+    }
+
+    // Server only. A shot of blood that didn't hit anyone
+    public void TakeBloodBack() { networkController.GetDamageController().Drink(cards.GetStat(StatID.Blood_Shot_Cost, cards.GetConfig().bloodBullets.cost)); }
+
+    // Server only. Every copy of Blood Bullets makes it cheaper
+    private void PayForShot(bool isRocket)
+    {
+        PlayerDamageController damage = networkController.GetDamageController();
+        if (isRocket) damage.PayWithHealth(cards.GetSynergies().bloodRocket.healthShare / Mathf.Max(1, cards.GetSynergyCount(SynergyID.Blood_Rocket)));
+        else if (cards.GetSynergyCount(SynergyID.Bone_Gun) > 0) damage.LoseBone();
+        else damage.Spend(Mathf.RoundToInt(cards.GetStat(StatID.Blood_Shot_Cost, cards.GetConfig().bloodBullets.cost)));
+    }
+
+    private void LaunchBloodRocket(ShotData shot, WeaponData fired)
+    {
+        const int spurts = 10;
+        const float spread = 30f; // Degrees to either side
+
+        if (!networkController.IsServer) return;
+
+        float reach = (fired.look.muzzleDistance + fired.look.heldForward) * PixelScale.UnitsPerPixel;
+        Rocket.Spawn(shot.weapon, fired.rocket, playerController.GetMoveState().weapon.paint, shot.position, shot.aim, reach, networkController, true);
+
+        BloodOrigin origin = new() { body = playerController.GetPixelBody(), bleeder = networkController, isMadeUp = true };
+        for (int i = 0; i < spurts; i++)
+        {
+            Vector2 way = Quaternion.Euler(0f, 0f, Random.Range(-spread, spread)) * shot.aim;
+            BloodManager.Instance.AddSpurt(shot.position + shot.aim * reach, way * Random.Range(3f, 9f), Random.Range(2, 6), origin);
+        }
+    }
+
+    // There's only one, the server's. The cloud behind him is everyone's own
+    private void LaunchRocket(ShotData shot, WeaponData fired)
+    {
+        RocketData rocket = fired.rocket;
+        float reach = (fired.look.muzzleDistance + fired.look.heldForward) * PixelScale.UnitsPerPixel;
+        uint paint = playerController.GetMoveState().weapon.paint;
+        if (networkController.IsServer) Rocket.Spawn(shot.weapon, rocket, paint, shot.position, shot.aim, reach, networkController, false);
+
+        Vector2 back = (Vector2)transform.position + playerController.GetShownOffset() + playerController.GetPoseController().GetDrawnShoulder();
+        back -= shot.aim * ((rocket.blastDistance - fired.look.heldForward) * PixelScale.UnitsPerPixel);
+        Instantiate(rocket.smokePrefab).Burst(rocket, back, -shot.aim);
     }
 
     // Up out of the gun and back, never twice the same way
@@ -488,11 +702,14 @@ public class PlayerWeaponController : MonoBehaviour
     #endregion
 
     #region HANDLING
+    // The lift makes up for falling. What comes back doesn't fall, so it flies exactly where he aims
+    public float GetThrowLift() { return cards.Count(CardID.Boomerang) > 0 ? 0f : handling.throwLift; }
+
     // Predicted, so it leaves his hand right away. The one that flies is the server's
     private void ThrowAway(ref PlayerMoveState state, Vector2 aimed)
     {
         float facing = aimed.x < 0f ? -1f : 1f;
-        Vector2 velocity = aimed * handling.throwSpeed + state.velocity * handling.throwCarry + Vector2.up * handling.throwLift;
+        Vector2 velocity = aimed * handling.throwSpeed + state.velocity * handling.throwCarry + Vector2.up * GetThrowLift();
         Vector2 start = (Vector2)transform.position + playerController.GetShownOffset() + playerController.GetShoulderOffset() + aimed * (handling.throwReach * PixelScale.UnitsPerPixel);
         if (networkController.IsServer) ReleaseAt(start, state.weapon, velocity, -facing * handling.throwSpin).BeDangerous(networkController, playerController.GetMomentum());
 
@@ -544,7 +761,9 @@ public class PlayerWeaponController : MonoBehaviour
         close.Sort((a, b) => Vector2.Distance(a.transform.position, to).CompareTo(Vector2.Distance(b.transform.position, to)));
         Vector2 start = close.Count > 0 ? close[Random.Range(0, Mathf.Min(close.Count, 3))].transform.position : to + Vector2.up; // Otherwise it just drops on him
 
-        WeaponState gift = new() { id = config.crowdFavorite.weapons[Random.Range(0, config.crowdFavorite.weapons.Length)] };
+        bool isSpecial = cards.GetSynergyCount(SynergyID.Special_Delivery) > 0;
+        WeaponID[] choices = isSpecial ? cards.GetSynergies().specialDelivery.weapons : config.crowdFavorite.weapons;
+        WeaponState gift = new() { id = choices[Random.Range(0, choices.Length)] };
         DroppedWeapon.Spawn(droppedPrefab, gift, start, Random.Range(0f, 360f), 1f, GetThrow(start, to, config.crowdFavorite.flightTime), handling.dropSpin, new uint[PixelBody.TotalPixels]);
     }
 
@@ -575,6 +794,7 @@ public class PlayerWeaponController : MonoBehaviour
     {
         PlayerMoveState state = playerController.GetMoveState();
         state.weapon = state.weapon.ChangeTo(new WeaponState { id = id, isClaimed = true, paint = networkController.GetWeaponPaint(id) });
+        state.melee.Stop();
         playerController.SetMoveState(state);
         networkController.ShareWeaponStains(id, new uint[PixelBody.TotalPixels]);
     }
@@ -650,6 +870,18 @@ public class PlayerWeaponController : MonoBehaviour
         return true;
     }
 
+    // Server only. His rocket came back to him. False if he can't put it back into its launcher
+    public bool TryCatchRocket(WeaponID launcher)
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        bool isEmpty = state.weapon.id == launcher && state.weapon.isLoaded && !state.weapon.isChambered;
+        if (state.playerState == PlayerState.Dead || !isEmpty) return false;
+
+        state.weapon.isChambered = true;
+        playerController.SetMoveState(state);
+        return true;
+    }
+
     /// <summary>
     /// Server only. Takes the nearest weapon he can reach, and leaves the one he had.
     /// </summary>
@@ -697,6 +929,9 @@ public class PlayerWeaponController : MonoBehaviour
         if (isThrowing != isAside) HoldAside(isThrowing);
         playerController.GetPixelBody().SetWeaponShown(weapon.look != null && playerController.GetMoveState().CountHands() > (isAside ? 1 : 0));
         ShowLaser(state);
+        ShowDrinking(state);
+        ShowClaws();
+        ShowRay(state);
         if (weapon.melee != null) return;
 
         flashTimer -= Time.deltaTime;
@@ -708,7 +943,55 @@ public class PlayerWeaponController : MonoBehaviour
 
         ShowParts(state);
         Sound(state);
+        SoundSpin(state);
         shownState = state;
+    }
+
+    // Out for dashes and punches, and always with Heavy Hands on top
+    private void ShowClaws()
+    {
+        PlayerMoveState state = playerController.GetMoveState();
+        bool isAttacking = state.IsDashing() || state.melee.isSprintAttack || state.melee.move == MeleeMove.Punch && state.melee.time < 0.45f;
+        bool isOut = cards.GetSynergyCount(SynergyID.Claws) > 0 && !HasWeapon() && (isAttacking || cards.GetSynergyCount(SynergyID.Wolverine) > 0);
+        playerController.GetPixelBody().SetClaws(isOut);
+    }
+
+    // His blood runs into the tube, and a blob grows at its end
+    private void ShowDrinking(WeaponState state)
+    {
+        bool isShown = state.drink > 0 && weapon.rocket != null && !playerController.IsDead();
+        drinking.drunk = isShown ? Mathf.Clamp01((state.drink + (Time.time - Time.fixedTime) / Time.fixedDeltaTime) / GetDrinkTicks()) : 0f;
+        drinking.radius = 0f;
+        if (!isShown)
+        {
+            StopDrinking();
+            return;
+        }
+
+        drinking.radius = Mathf.Lerp(1.5f, cards.GetSynergies().bloodRocket.size, drinking.drunk);
+        drinking.way = playerController.GetPoseController().GetShownAim();
+        drinking.place = (Vector2)transform.position + GetDrawnMuzzle(weapon.look) + drinking.way * (drinking.radius * 0.5f * PixelScale.UnitsPerPixel);
+        drinking.source = playerController.GetPixelBody().transform.position;
+        drinking.isAcid = BloodManager.IsAcid(networkController);
+        SoundDrinking();
+    }
+
+    // Starts high and sinks to how the blob sounds on its way, which then takes over
+    private void SoundDrinking()
+    {
+        const float quietest = 0.5f;
+
+        if (drinkLoop == null) drinkLoop = AudioManager.Instance.StartSilentLoop(weapon.rocket.bloodSound);
+        if (drinkLoop == null) return;
+
+        AudioManager.Instance.SetLoop(drinkLoop, drinking.place, Mathf.Lerp(quietest, 1f, drinking.drunk), Mathf.Lerp(weapon.rocket.drinkPitch, 1f, drinking.drunk));
+    }
+
+    private void StopDrinking()
+    {
+        const float fadeTime = 0.2f; // Others get the blob a bit later
+        if (drinkLoop != null && AudioManager.Instance != null) AudioManager.Instance.StopOne(drinkLoop, fadeTime);
+        drinkLoop = null;
     }
 
     private void ShowLaser(WeaponState state)
@@ -716,7 +999,7 @@ public class PlayerWeaponController : MonoBehaviour
         bool isShown = weapon.melee == null && cards.Count(CardID.Laser_Sight) > 0 && !isAside && !state.isReloading && !playerController.IsDead() && !playerController.IsHeld() && !playerController.GetMoveState().IsOnLedge();
         if (!isShown)
         {
-            laserSight.Hide();
+            laserSight.Hide(networkController);
             return;
         }
 
@@ -776,7 +1059,35 @@ public class PlayerWeaponController : MonoBehaviour
         float early = weapon.look.reloadEndEarly;
         bool wasEnding = shownState.isReloading && shownState.reloadTimer <= early;
         bool isEnding = state.isReloading ? state.reloadTimer <= early : state.hasMagazine;
-        if (shownState.isReloading && isEnding && !wasEnding) AudioManager.Instance.PlayAt(weapon.look.reloadEndSound, place, 1f);
+        bool isRocketIn = weapon.rocket != null && state.isChambered && !shownState.isChambered && !shownState.isReloading;
+        if (shownState.isReloading && isEnding && !wasEnding || isRocketIn) AudioManager.Instance.PlayAt(weapon.look.reloadEndSound, place, 1f);
+    }
+
+    // One loop at full speed, lower and quieter the slower the barrels turn
+    private void SoundSpin(WeaponState state)
+    {
+        if (weapon.spinUpTime <= 0f) return;
+
+        float wanted = Mathf.Clamp01(state.spin * Time.fixedDeltaTime / weapon.spinUpTime);
+        spinShare = Mathf.MoveTowards(spinShare, wanted, Time.deltaTime / weapon.spinUpTime);
+        if (spinShare <= 0f || playerController.IsDead())
+        {
+            StopSpin();
+            return;
+        }
+
+        if (spinLoop == null) spinLoop = AudioManager.Instance.StartSilentLoop(weapon.look.spinSound);
+        if (spinLoop == null) return;
+
+        AudioManager.Instance.SetLoop(spinLoop, transform.position, spinShare, Mathf.Lerp(weapon.look.spinPitch.Min, weapon.look.spinPitch.Max, spinShare));
+    }
+
+    private void StopSpin()
+    {
+        const float fadeTime = 0.15f;
+        if (spinLoop != null && AudioManager.Instance != null) AudioManager.Instance.StopOne(spinLoop, fadeTime);
+        spinLoop = null;
+        spinShare = 0f;
     }
     #endregion
 }

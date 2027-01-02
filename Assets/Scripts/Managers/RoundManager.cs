@@ -545,7 +545,7 @@ public class RoundManager : MonoBehaviour
         foreach (PlayerNetworkController fighter in fighters)
         {
             PlayerCardController cards = fighter.GetCardController();
-            if (cards.Count(CardID.Snitch) > 0) cards.MarkPlayerRpc(marked == GetSide(fighter) ? 0 : marked);
+            if (cards.Count(CardID.Snitch) > 0) cards.MarkPlayer(marked == GetSide(fighter) ? 0 : marked);
         }
     }
 

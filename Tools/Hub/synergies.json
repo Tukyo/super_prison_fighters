@@ -1,0 +1,212 @@
+[
+ {
+  "number": "01",
+  "name": "Blood_Rocket",
+  "cards": "Blood Bullets + an empty RPG",
+  "text": "The tube drinks your blood and fires it. A wave that throws everyone"
+ },
+ {
+  "number": "02",
+  "name": "Acid_Rocket",
+  "cards": "Blood Bullets + Acid Blood + an empty RPG",
+  "text": "The same in green, and it eats whoever it soaks"
+ },
+ {
+  "number": "04",
+  "name": "Cluster",
+  "cards": "Buckshot + RPG",
+  "text": "One rocket opens in the air into four small ones"
+ },
+ {
+  "number": "04b",
+  "name": "Blood_Cluster",
+  "cards": "Buckshot + Blood Bullets + RPG",
+  "text": "The blood rocket opens into four blobs"
+ },
+ {
+  "number": "05",
+  "name": "Swarm",
+  "cards": "Buckshot + Spatial Targeting + RPG",
+  "text": "The four small rockets chase your cursor like a school of fish"
+ },
+ {
+  "number": "10",
+  "name": "Real_Laser",
+  "cards": "Laser Sight + Switch",
+  "text": "Every shot is a red bolt down the sight, through everyone. First a pistol, then an SMG"
+ },
+ {
+  "number": "11",
+  "name": "Laser_Ring",
+  "cards": "Laser Sight + Boomerang",
+  "text": "Each shot is a ring that flies out and comes back"
+ },
+ {
+  "number": "13",
+  "name": "Donut",
+  "cards": "Laser Sight + Boomerang + Spatial Targeting",
+  "text": "One big ring you steer. Each bullet keeps it alive a bit longer"
+ },
+ {
+  "number": "14",
+  "name": "Bouncing_Laser",
+  "cards": "Laser Sight + Rubber Bullets",
+  "text": "The sight shows every bounce. Here with Switch too"
+ },
+ {
+  "number": "15",
+  "name": "Handheld_Ray",
+  "cards": "Laser Sight + Warden",
+  "text": "Hold the trigger to charge, let go, and the Warden's ray comes out of your gun. Too soon, and nothing happens"
+ },
+ {
+  "number": "16",
+  "name": "Dragged_Ray",
+  "cards": "Warden + Spatial Targeting",
+  "text": "You drag the melting ray with your cursor"
+ },
+ {
+  "number": "17",
+  "name": "Acid_Gun",
+  "cards": "Blood Bullets + Acid Blood",
+  "text": "Every shot bursts into acid"
+ },
+ {
+  "number": "18",
+  "name": "Leech",
+  "cards": "Blood Bullets + Vampire",
+  "text": "Their blood floats out of them and into you"
+ },
+ {
+  "number": "19",
+  "name": "Blood_Return",
+  "cards": "Blood Bullets + Boomerang",
+  "text": "Shots that miss fly home. Your own blood heals you again"
+ },
+ {
+  "number": "20",
+  "name": "Scabs",
+  "cards": "Blood Bullets + Fast Clotting",
+  "text": "Blood hardens into needles that stay stuck in people"
+ },
+ {
+  "number": "20b",
+  "name": "Needle_Rocket",
+  "cards": "Scabs + an empty RPG",
+  "text": "The wave hardens in the air and bursts into 90 needles"
+ },
+ {
+  "number": "21",
+  "name": "Artery",
+  "cards": "Blood Bullets + Switch, or the minigun",
+  "text": "Instead of bullets, a stream of blood that pushes people"
+ },
+ {
+  "number": "22",
+  "name": "Hanging_Shots",
+  "cards": "Blood Bullets + Leaky",
+  "text": "Shots wait in the air until you let go"
+ },
+ {
+  "number": "26",
+  "name": "Blood_Bag",
+  "cards": "Vampire + Extra Pint",
+  "text": "You drink past full. A second layer fills up, like a boss"
+ },
+ {
+  "number": "27",
+  "name": "Drinking_Dash",
+  "cards": "Vampire + Razor Dash",
+  "text": "Their blood floats in the air, and then you suck it in"
+ },
+ {
+  "number": "28",
+  "name": "Crust",
+  "cards": "Fast Clotting + Thick Skin",
+  "text": "Wounds close into armor. Left: without. Right: with"
+ },
+ {
+  "number": "30",
+  "name": "Skeleton",
+  "cards": "Bone Bomb + Death Row",
+  "text": "You burst out of your flesh and fight on as bones. One real hit ends it"
+ },
+ {
+  "number": "31",
+  "name": "Terminator",
+  "cards": "Skeleton + Adamantium",
+  "text": "Silver bones and red eyes. Blood runs off and bullets ricochet. Blows, blasts and acid do"
+ },
+ {
+  "number": "32",
+  "name": "Metal_Fists",
+  "cards": "Adamantium + Heavy Hands",
+  "text": "A punch sends bullets back where you point"
+ },
+ {
+  "number": "33",
+  "name": "Claws",
+  "cards": "Adamantium + Razor Dash (+ Heavy Hands: always out)",
+  "text": "Three slashes at once, and a deadly running attack"
+ },
+ {
+  "number": "34",
+  "name": "Bone_Gun",
+  "cards": "Blood Bullets + Bone Bomb",
+  "text": "Your bullets are bones. Once the gun is empty, they are your own"
+ },
+ {
+  "number": "37",
+  "name": "Skewer",
+  "cards": "Piercing Bullets + Splinters",
+  "text": "The bullet takes the dead man along and pins him to the wall"
+ },
+ {
+  "number": "38",
+  "name": "Remote_Blade",
+  "cards": "Boomerang + Spatial Targeting",
+  "text": "What you throw stays out and follows your cursor"
+ },
+ {
+  "number": "39",
+  "name": "Blade_Storm",
+  "cards": "Boomerang + Kinetic Brain",
+  "text": "Interact lifts every weapon, and they circle you"
+ },
+ {
+  "number": "44",
+  "name": "Floating_Shiv",
+  "cards": "Contraband + Kinetic Brain",
+  "text": "A shiv at your shoulder that stabs by itself"
+ },
+ {
+  "number": "45",
+  "name": "Rattle",
+  "cards": "Rubber Bullets + Piercing Bullets",
+  "text": "The bullet bounces around inside him and comes out elsewhere"
+ },
+ {
+  "number": "46",
+  "name": "Gathering",
+  "cards": "Buckshot + Spatial Targeting",
+  "text": "The pellets wait at your cursor and strike as one"
+ },
+ {
+  "number": "47",
+  "name": "Slug",
+  "cards": "Buckshot + Hollow Points",
+  "text": "All pellets melt into one huge slow bullet"
+ },
+ {
+  "number": "50",
+  "name": "Cannonball",
+  "cards": "Greased + Momentum",
+  "text": "A fast slide bowls people over and gets faster"
+ },
+ {
+  "number": "52",
+  "name": "Real_Ghost",
+  "cards": "Ghost + Not Guilty",
+  "text": "You dash through walls and platforms"
+ }
+]

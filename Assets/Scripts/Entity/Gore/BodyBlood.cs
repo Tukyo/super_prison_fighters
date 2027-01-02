@@ -21,6 +21,7 @@ public class BodyBlood
     private readonly BloodMoonSettings bloodMoon; // For wounds that never stop
     private readonly List<Bleed> bleeds = new();
     private int blood;
+    private int fullest = 1;
     private int capacity; // What a whole body of this size holds
     private readonly float bleedDuration; // Seconds until his wounds stop by themselves
     private float heartPhase;
@@ -41,10 +42,14 @@ public class BodyBlood
         bleedDuration = newBleedDuration;
     }
 
-    public void Gain(int volume) { blood = Mathf.Max(blood, Mathf.Min(capacity, blood + volume)); }
+    public void Gain(int volume) { blood = Mathf.Max(blood, Mathf.Min(GetMost(), blood + volume)); }
+
+    // 1 for a body full of blood, 2 for twice his health
+    public void SetFullest(int newFullest) { fullest = newFullest; }
+    private int GetMost() { return capacity + GetHealthVolume(fullest - 1); }
 
     // Of what he can live without
-    public void LoseShare(float share) { Lose(Mathf.RoundToInt(capacity * config.lethalLoss * share)); }
+    public void LoseShare(float share) { Lose(GetHealthVolume(share)); }
 
     // For something he does himself. It never kills him
     public void Lose(int volume)
@@ -53,13 +58,17 @@ public class BodyBlood
         blood = Mathf.Max(Mathf.Min(blood, least), blood - volume);
     }
 
+    // The part of his health is out of 1. This can kill him
+    public void Pay(float share) { blood = Mathf.Max(0, blood - GetHealthVolume(share)); }
+    public int GetHealthVolume(float share) { return Mathf.RoundToInt(capacity * config.lethalLoss * share); }
+
     // 100 when full, 0 once he lost more than he can live without
     public float GetHealth()
     {
         if (capacity == 0) return 0f;
 
         float lost = 1f - blood / (float)capacity;
-        return Mathf.Clamp(Mathf.Ceil(100f * (1f - lost / config.lethalLoss)), 0f, 100f);
+        return Mathf.Clamp(Mathf.Ceil(100f * (1f - lost / config.lethalLoss)), 0f, 100f * fullest);
     }
 
     /// <summary>

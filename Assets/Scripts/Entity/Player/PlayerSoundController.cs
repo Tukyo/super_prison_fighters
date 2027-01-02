@@ -73,8 +73,16 @@ public class PlayerSoundController : MonoBehaviour
     {
         bool isCrouched = move.playerState == PlayerState.Crouching;
         float loudness = isCrouched ? config.crouching : move.playerState == PlayerState.Sprinting ? config.sprinting : config.jogging;
-        PlayStep(FindGround(move), isCrouched, loudness * share);
+        StepOnGround(move, isCrouched, loudness * share);
         MatterManager.Instance.Rattle(GetFeet(move), StepWidth);
+    }
+
+    // What lies on the ground is heard on top of it
+    private void StepOnGround(PlayerMoveState move, bool isWalk, float loudness)
+    {
+        bool isGore = IsOnGore(move);
+        PlayStep(FindGround(move), isWalk, isGore ? loudness * config.underGore : loudness);
+        if (isGore) PlayStep(config.gore, isWalk, loudness);
     }
 
     private void PlayStep(MovementSoundData ground, bool isWalk, float loudness)
@@ -85,15 +93,17 @@ public class PlayerSoundController : MonoBehaviour
     private void Jump(PlayerMoveState move, int wallSide)
     {
         bool isOffWall = lastMove.playerState == PlayerState.Wall_Sliding;
-        MovementSoundData ground = isOffWall ? config.FindSounds(lastMove.position, Vector2.right * wallSide, WallReach) : FindGround(lastMove);
-        PlayStep(ground, false, config.jumping);
+        if (isOffWall) PlayStep(config.FindSounds(lastMove.position, Vector2.right * wallSide, WallReach), false, config.jumping);
+        else StepOnGround(lastMove, false, config.jumping);
     }
 
     private void Vault(PlayerMoveState move)
     {
         Vector2 top = move.ledge + new Vector2(move.ledgeSide * 4f, 2f) * PixelScale.UnitsPerPixel;
-        MovementSoundData ground = config.IsGore(top, StepWidth) ? config.gore : config.FindSounds(top, Vector2.down, 8f);
-        if (ground != null) AudioManager.Instance.PlayAt(ground.vault, transform.position, config.vaulting);
+        bool isGore = config.IsGore(top, StepWidth);
+        MovementSoundData ground = config.FindSounds(top, Vector2.down, 8f);
+        if (ground != null) AudioManager.Instance.PlayAt(ground.vault, transform.position, isGore ? config.vaulting * config.underGore : config.vaulting);
+        if (isGore) AudioManager.Instance.PlayAt(config.gore.vault, transform.position, config.vaulting);
     }
 
     private void Land(PlayerMoveState move)
@@ -102,10 +112,9 @@ public class PlayerSoundController : MonoBehaviour
         float loudness = Mathf.InverseLerp(config.landingSpeeds.Min, config.landingSpeeds.Max, speed);
         if (loudness <= 0f) return;
 
-        MovementSoundData ground = FindGround(move);
         MatterManager.Instance.Rattle(GetFeet(move), StepWidth);
-        if (!move.HasLost(BodyLoss.Front_Leg)) PlayStep(ground, false, loudness);
-        if (!move.HasLost(BodyLoss.Back_Leg)) PlayStep(ground, false, loudness);
+        if (!move.HasLost(BodyLoss.Front_Leg)) StepOnGround(move, false, loudness);
+        if (!move.HasLost(BodyLoss.Back_Leg)) StepOnGround(move, false, loudness);
     }
     #endregion
 
@@ -115,7 +124,7 @@ public class PlayerSoundController : MonoBehaviour
     {
         float speed = 0f;
         SoundID wanted = SoundID.None;
-        if (move.playerState == PlayerState.Sliding) wanted = GetSlide(FindGround(move));
+        if (move.playerState == PlayerState.Sliding) wanted = GetSlide(IsOnGore(move) ? config.gore : FindGround(move));
         if (move.playerState == PlayerState.Wall_Sliding && wallSide != 0) wanted = GetSlide(config.FindSounds(move.position, Vector2.right * wallSide, WallReach));
         if (wanted != SoundID.None) speed = move.playerState == PlayerState.Sliding ? Mathf.Abs(move.velocity.x) : Mathf.Abs(move.velocity.y);
         if (speed < config.slidingSpeeds.Min) wanted = SoundID.None;
@@ -148,9 +157,7 @@ public class PlayerSoundController : MonoBehaviour
     #region GROUND
     private static Vector2 GetFeet(PlayerMoveState move) { return move.position + Vector2.down * (FeetBelow * PixelScale.UnitsPerPixel); }
 
-    private MovementSoundData FindGround(PlayerMoveState move)
-    {
-        return config.IsGore(GetFeet(move), StepWidth) ? config.gore : config.FindSounds(move.position, Vector2.down, FeetBelow + 6f);
-    }
+    private bool IsOnGore(PlayerMoveState move) { return config.IsGore(GetFeet(move), StepWidth); }
+    private MovementSoundData FindGround(PlayerMoveState move) { return config.FindSounds(move.position, Vector2.down, FeetBelow + 6f); }
     #endregion
 }

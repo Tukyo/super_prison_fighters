@@ -43,7 +43,8 @@ Shader "Custom/Blood_Shader"
             half4 Fragment(Varyings input) : SV_Target
             {
                 bool isAcid = input.shade > 1.5; // See BloodManager.GetShade
-                return half4(ApplyLight(GetBloodColor(isAcid ? input.shade - 2 : input.shade, isAcid), input.positionWS, 0.9, 2, false), 1);
+                float shade = isAcid ? input.shade - 2 : input.shade;
+                return half4(ApplyLight(GetBloodColor(shade, isAcid) * max(1, shade), input.positionWS, 0.9, 2, false), 1);
             }
             ENDHLSL
         }

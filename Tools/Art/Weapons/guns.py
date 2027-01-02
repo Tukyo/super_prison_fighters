@@ -61,12 +61,20 @@ GUNS = {
                 '......qGg.eNNNNNYZ.............',
                 '......qGg.eNNNNNyY.............',
                 '......qGg.nnnnnn...............'],
-    'RPG': ['........d.........N.....',
-            'kl......l.......nNEENn..',
-            'kllhhbbbbhhhllllNEEeeeNk',
-            'kmmmmaabbmmmmmmmNeeeeNNk',
-            'kd....G..G......nNNNNn..',
-            '......qg.qg.......n.....'],
+    'RPG': ['.............l.................',
+            '............dmd......nNNN......',
+            'kl..........ldl....nNNEEENn....',
+            'klllhhhcccccchhhhhhEEEEEEEENn..',
+            'kmmmmmmbbbbbbmmmmmmeeeeeeeeNNkk',
+            'kd.....aaaaaa.d..d.nNNeeeNn....',
+            '............qG.qG....nnnn......',
+            '...........qGg.Gg..............'],
+    'Rocket': ['N.........nNNN......',
+              'nN.......NNEEENn....',
+              '.nmlllllhEEEEEEENn..',
+              '.ndmmmmmmeeeeeeeNNkk',
+              'nN.......NNeeeNn....',
+              'N.........nnnn......'],
     'Grenade': ['.lhh.', '.mml.', 'nNeN.', 'NEeNn', 'NeeNn', '.nNn.'],
     'Molotov': ['..F.', '.OF.', '.oO.', '.Rr.', '.ee.', 'NEeN', 'NEeN', 'NeeN', 'nNNn'],
 }
@@ -97,6 +105,8 @@ BUILT = {
     'Shotgun': (10, 1, lambda x, y, c: 'Stock' if c in GRIPS else ('Stock' if x < 7 else 'Fore_End') if c in WOODS else 'Frame'),
     'Sniper': (2, 3, lambda x, y, c: 'Scope' if y < 2 or y == 2 and x < 20 else 'Handle' if c in GRIPS else ('Stock' if x < 9 else 'Fore_End') if c in WOODS else 'Slide' if x == 11 and y > 3 else 'Magazine' if y > 4 and 12 < x < 16 else 'Frame'),
     'Minigun': (3, 6, lambda x, y, c: 'Handle' if y < 3 or c in GRIPS else 'Magazine' if y >= 10 else 'Barrel' if x > 18 else 'Frame'),
+    'RPG': (1, 3, lambda x, y, c: 'Head' if x > 18 else 'Handle' if c in GRIPS else 'Stock' if c in WOODS else 'Frame'),
+    'Rocket': (7, 3, lambda x, y, c: 'Head'),
 }
 BEHIND = {'Sniper': {(11, 4): 'm'}}  # What shows once a part moved away
 
@@ -115,7 +125,10 @@ def icons():
     m.rect(9, 0, 12, 2, ST[3]).rect(9, 0, 12, 1, ST[4]).rect(9, 2, 2, 2, ST[2]).rect(19, 2, 2, 2, ST[2]).rect(2, 4, 18, 10, ST[2]).rect(4, 4, 15, 1, ST[4]).rect(4, 13, 15, 1, ST[1]).rect(1, 6, 1, 6, ST[1]).rect(0, 8, 2, 2, ST[0]).rect(7, 8, 3, 3, ST[3]).rect(7, 10, 3, 1, ST[1]).rect(20, 3, 2, 12, ST[3]).rect(21, 3, 1, 12, ST[1])
     for y in (4, 8, 12): m.rect(22, y, 23, 2, ST[3]).rect(22, y, 23, 1, ST[4]).rect(22, y + 2, 21, 1, ST[1]).rect(45, y, 1, 2, ST[0])
     m.rect(41, 3, 2, 12, ST[2]).rect(5, 14, 9, 3, GREEN[1]).rect(5, 14, 9, 1, GREEN[2]).rect(5, 16, 9, 1, GREEN[0]).rect(14, 14, 3, 3, SHINE[1]).rect(14, 14, 3, 1, SHINE[2]).rect(14, 16, 3, 1, SHINE[0])
-    return {'Minigun': m.a, 'Sniper': n.a, 'AK': ak().a, 'SMG': s.a, 'Shotgun': g.a}
+    r = Piece(46, 16); r.rect(0, 4, 2, 7, ST[0]).rect(2, 5, 28, 4, ST[2]).rect(2, 5, 28, 1, ST[4]).rect(2, 8, 28, 1, ST[1]).rect(2, 4, 3, 6, ST[2]).rect(2, 4, 3, 1, ST[3]).rect(9, 4, 11, 6, WOOD[1]).rect(9, 4, 11, 1, WOOD[2]).rect(9, 9, 11, 1, WOOD[0])
+    r.rect(20, 3, 5, 2, ST[2]).rect(21, 1, 3, 2, ST[2]).rect(21, 0, 2, 1, ST[4]).rect(21, 1, 1, 2, ST[3]).rect(18, 10, 3, 5, GRIP[1]).rect(18, 10, 1, 5, GRIP[2]).rect(24, 9, 3, 5, GRIP[1]).rect(24, 9, 1, 5, GRIP[2])
+    r.rect(30, 4, 2, 6, GREEN[1]).rect(32, 3, 2, 8, GREEN[1]).rect(34, 2, 5, 10, GREEN[1]).rect(39, 3, 2, 8, GREEN[1]).rect(41, 5, 2, 4, GREEN[1]).rect(31, 4, 9, 3, GREEN[2]).rect(34, 2, 5, 2, GREEN[2]).rect(32, 9, 8, 1, GREEN[0]).rect(34, 11, 5, 1, GREEN[0]).rect(43, 6, 3, 2, ST[0])
+    return {'RPG': r.a, 'Minigun': m.a, 'Sniper': n.a, 'AK': ak().a, 'SMG': s.a, 'Shotgun': g.a}
 
 
 def export(path):

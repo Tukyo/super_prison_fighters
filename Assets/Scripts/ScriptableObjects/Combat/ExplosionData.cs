@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "ExplosionData", menuName = "Scriptable Objects/Combat/ExplosionData")]
 public class ExplosionData : ScriptableObject
 {
-    public ExplosionLookData look;
+    public ExplosionLookData look; // None for a push without fire
 
     [Header("Blast")]
     public int reach = 80; // Pixels it travels until nothing is left of it

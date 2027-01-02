@@ -8,6 +8,7 @@ public struct PiecePixel
     public ushort number;
     public byte damage;
     public ushort blood; // On it, not in it
+    public byte scab; // See PixelBody
 }
 
 // Every bone at one moment, small enough to send many times a second
@@ -99,6 +100,9 @@ public class SeveredPiece : NetworkBehaviour
         return piece;
     }
 
+    // Server only. A bullet takes it along, and pins it to the wall
+    public void Skewer(BodySegment segment, Vector2 way, SkewerSettings settings) { ragdoll.Skewer(segment, way, settings); }
+
     // Server only. For a whole body, the way the shot went
     public void Topple(float way) { ragdoll.Topple(way * config.toppleSpeed, config.stiffTime); }
 
@@ -121,6 +125,7 @@ public class SeveredPiece : NetworkBehaviour
             serializer.SerializeValue(ref pixels[i].number);
             serializer.SerializeValue(ref pixels[i].damage);
             serializer.SerializeValue(ref pixels[i].blood);
+            serializer.SerializeValue(ref pixels[i].scab);
         }
 
         for (int i = 0; i < startPose.segments.Length; i++) serializer.SerializeValue(ref startPose.segments[i]);
@@ -172,6 +177,7 @@ public class SeveredPiece : NetworkBehaviour
         if (blood.IsBleeding()) blood.Run(pose, transform.position, Vector2.zero, false, Time.fixedDeltaTime);
         if (ragdoll.IsResting && hasSentRest) return;
 
+        ragdoll.FlySkewered(config.pieceLayersToHit);
         ragdoll.HoldStraight(Time.fixedDeltaTime, config);
         ragdoll.UpdateRest(Time.fixedDeltaTime, config);
         ReadRagdoll();

@@ -174,7 +174,9 @@ So about 1 pick in 17 shows a Holofoil.
 - [x] Double Dash, Ghost, Double Jump, Greased, Cardio, Extra Pint, Fast Clotting, Steel Toes, Heavy Hands, Impatient, Buckshot, Hollow Points, Switch
 - [x] Rubber Bullets, Piercing Bullets, Momentum, Adrenaline, Leaky, Blood Moon, Contraband. Measured with none, one and two copies
 - [x] Spatial Targeting, Laser Sight, Boomerang, Field Goal, Kinetic Brain, Shrapnel
+- [x] Boomerang flies exactly where he aims, without the lift of a normal throw, because it doesn't fall. A wall on the way out turns it around, one on the way back makes it fall. 77 of 96 throws from all over the arena came back, 2 of 96 before
 - [x] Vampire, Second Wind, Acid Blood, Blood Bullets, Blood Skates, Cannibal
+- [x] Blood Bullets since 2027-01-01: every bullet is blood, and it only costs his own once the gun is empty. What two cards make together is in [Synergies](Synergies_TODO.md)
 - [x] Adamantium, Thick Skin, Bone Bomb, Contagious, Splinters, Razor Dash, Not Guilty
 - [x] Inside Man, Crowd Favorite, Snitch, Loaded Deck, Warden, Death Row
 - [x] All 45 checked through Relay: the same bodies, blood, matter and weapons on both, and no corrections once Blood Skates was predicted

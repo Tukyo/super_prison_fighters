@@ -14,7 +14,8 @@ public enum MaterialID
     Magazine,
     Slag,
     Lead, // Bullets
-    Rubber
+    Rubber,
+    Scab // Hardened blood
 }
 
 [System.Flags]

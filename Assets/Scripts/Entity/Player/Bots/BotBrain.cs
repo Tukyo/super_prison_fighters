@@ -76,6 +76,15 @@ public class BotBrain
 
     public void Press(ref PlayerInputState input)
     {
+        Decide(ref input);
+
+        // He means to go where he runs, not at whoever he aims at
+        bool isFreeDash = input.isDashPressed && input.move != 0f && self.GetCardController().GetSynergyCount(SynergyID.Free_Dash) > 0;
+        if (isFreeDash) input.aim = input.move < 0f ? Vector2.left : Vector2.right;
+    }
+
+    private void Decide(ref PlayerInputState input)
+    {
         PlayerMoveState state = player.GetMoveState();
         if (state.playerState == PlayerState.Dead || state.arriveTimer > 0f)
         {
@@ -467,6 +476,7 @@ public class BotBrain
     private bool TryThrow(PlayerMoveState state, Vector2 toTarget, float distance, ref PlayerInputState input)
     {
         bool isEmptyGun = weapon.IsGun();
+        if (weapon.IsLauncher() && Time.time < nextAttack) return false; // Or it would fly into his own rocket
         bool isGoodMoment = (isEmptyGun || distance > 2.5f) && distance < 8f && CanSee(state.position, toTarget);
         if (!isGoodMoment || !isEmptyGun && Random.value > config.throwChance * Time.fixedDeltaTime) return false;
 
@@ -492,11 +502,20 @@ public class BotBrain
     // In bursts with an automatic gun
     private void Fire(PlayerMoveState state, Vector2 toTarget, ref PlayerInputState input)
     {
+        const float rocketPause = 1f; // Seconds
+
         GunHabit habit = config.GetHabit(state.weapon.id);
-        bool canHit = toTarget.magnitude < habit.reach && CanSee(state.position, toTarget);
+        bool isSafe = !weapon.IsLauncher() || toTarget.magnitude > habit.distance.Min; // Or he'd blow himself up
+        bool canHit = isSafe && toTarget.magnitude < habit.reach && CanSee(state.position, toTarget);
         if (!canHit)
         {
             burstUntil = 0f;
+            return;
+        }
+
+        if (weapon.IsCharging())
+        {
+            input.isTriggerHeld = !weapon.IsChargeFull(); // Lets go right when it's ready
             return;
         }
 
@@ -509,7 +528,7 @@ public class BotBrain
         if (Time.time < nextAttack) return;
 
         input.isTriggerPressed = true;
-        nextAttack = Time.time + config.shotPause.GetRandom();
+        nextAttack = Time.time + (weapon.IsLauncher() ? rocketPause : config.shotPause.GetRandom());
         if (!weapon.IsAutomatic()) return;
 
         float burst = habit.burst.GetRandom();

@@ -35,6 +35,8 @@ public class PlayerLookConfig : ScriptableObject
 
     [Header("Body")]
     public PixelColors[] ramps; // In the order of PixelRamp, then the fixed details. What a prisoner picks replaces its own
+    public PixelColors crust = new() { dark = new Color32(40, 8, 12, 255), mid = new Color32(84, 20, 18, 255), light = new Color32(128, 38, 26, 255), bright = new Color32(184, 82, 50, 255) }; // Hardened blood, over a wound
+    public PixelColors needle = new() { dark = new Color32(70, 6, 12, 255), mid = new Color32(112, 12, 20, 255), light = new Color32(156, 24, 30, 255), bright = new Color32(206, 64, 62, 255) }; // And stuck in someone
     public int emberShade; // The glowing tip of a cigarette
     public int shoulderHeight = 10; // Pixels above the body's centre; arms turn around it and shots start from it
     public int crouchShoulderHeight = -1; // The same while crouched or sliding

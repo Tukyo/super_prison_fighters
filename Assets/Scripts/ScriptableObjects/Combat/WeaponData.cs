@@ -16,7 +16,8 @@ public enum WeaponID
     Shotgun,
     Grenade,
     Sniper,
-    Minigun
+    Minigun,
+    RPG
 }
 
 public enum WeaponClass
@@ -45,6 +46,7 @@ public class WeaponData : ScriptableObject
     public MeleeData melee; // Hits with this instead of firing. The rest is only for guns then
     public ToolData tool; // Goes on his belt, and never into his hands like a weapon. Nothing below but the look counts then
     public AttackData attack;
+    public RocketData rocket; // Flies instead of bullets, which the attack is for
     public WeaponLookData look;
     public MagazineData magazine;
     public AttackData thrown; // What it does to someone it's thrown at
@@ -71,10 +73,11 @@ public class WeaponData : ScriptableObject
 
     [Header("Reloading")]
     public float reloadTime = 1.2f; // Seconds
+    public bool isAlwaysReloadable; // Even a special one. Those only have what they come with otherwise
 
     [Header("Burst Only")]
     public int burstCount = 3;
     public float burstInterval = 0.05f;
 
-    public bool IsReloadable() { return weaponClass != WeaponClass.Special; } // Those only have what they come with
+    public bool IsReloadable() { return weaponClass != WeaponClass.Special || isAlwaysReloadable; }
 }

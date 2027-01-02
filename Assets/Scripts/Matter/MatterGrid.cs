@@ -80,6 +80,11 @@ public class MatterGrid
     private readonly uint[] held; // The level's
     private readonly uint[] blood;
 
+    // Squares of the level that may have something in them. It only saves time
+    private const int TileSize = 16;
+    private readonly bool[] tiles;
+    private readonly int tilesWide;
+
     // How deep some pixels are buried: nothing is free closer than that. It only saves time, the result is the same without it
     private struct Buried
     {
@@ -105,12 +110,14 @@ public class MatterGrid
     {
         buried.Clear();
         LevelPixels.Unpack(packed, held);
+        MarkAllTiles();
     }
 
     public void Clear()
     {
         buried.Clear();
         System.Array.Clear(held, 0, held.Length);
+        System.Array.Clear(tiles, 0, tiles.Length);
     }
 
     public MatterGrid(LevelPixels newLevel)
@@ -118,6 +125,20 @@ public class MatterGrid
         level = newLevel;
         held = level.matter;
         blood = level.blood;
+        tilesWide = (level.width + TileSize - 1) / TileSize;
+        tiles = new bool[tilesWide * ((level.height + TileSize - 1) / TileSize)];
+        MarkAllTiles();
+    }
+
+    private void MarkTile(int cell) { tiles[cell / level.width / TileSize * tilesWide + cell % level.width / TileSize] = true; }
+
+    private void MarkAllTiles()
+    {
+        System.Array.Clear(tiles, 0, tiles.Length);
+        for (int cell = 0; cell < held.Length; cell++)
+        {
+            if (held[cell] != 0) MarkTile(cell);
+        }
     }
 
     #region FLYING
@@ -432,6 +453,7 @@ public class MatterGrid
             if (!level.TryGetCell(x + offset.x, y + offset.y, out int cell)) continue;
 
             held[cell] = clump.colors[i];
+            MarkTile(cell);
             blood[cell] = clump.blood[i];
             cells.Add(cell);
         }
@@ -444,9 +466,30 @@ public class MatterGrid
     /// </summary>
     public bool HasAny(Vector2Int from, Vector2Int to, int radius)
     {
+        if (!HasTile(from, to, radius)) return false;
+
         List<int> found = new();
         Find(from, to, radius, found, true);
         return found.Count > 0;
+    }
+
+    private bool HasTile(Vector2Int from, Vector2Int to, int radius)
+    {
+        Vector2Int min = Vector2Int.Min(from, to) - level.origin - Vector2Int.one * radius;
+        Vector2Int max = Vector2Int.Max(from, to) - level.origin + Vector2Int.one * radius;
+        int right = math.min(level.width - 1, max.x) / TileSize;
+        int top = math.min(level.height - 1, max.y) / TileSize;
+        if (max.x < 0 || max.y < 0) return false;
+
+        for (int y = math.max(0, min.y) / TileSize; y <= top; y++)
+        {
+            for (int x = math.max(0, min.x) / TileSize; x <= right; x++)
+            {
+                if (tiles[y * tilesWide + x]) return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -558,6 +601,7 @@ public class MatterGrid
             if (cell != bottom)
             {
                 held[bottom] = held[cell];
+                MarkTile(bottom);
                 blood[bottom] = blood[cell];
                 held[cell] = 0;
                 blood[cell] = 0;
