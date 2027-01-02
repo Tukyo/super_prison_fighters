@@ -178,7 +178,8 @@ public class ProfileManager : MonoBehaviour, IDataPersistence
     {
         ProfileData saved = data.profileData;
         bool isUsable = saved.parts != null && saved.parts.Length == PrisonerLook.SlotCount && saved.colors != null && saved.colors.Length == PrisonerLook.ColorCount;
-        look = isUsable ? new PrisonerLook { parts = saved.parts, colors = saved.colors } : looks.firstLook;
+        PrisonerLook savedLook = new() { parts = saved.parts, colors = saved.colors };
+        look = isUsable ? looks.KeepWhatExists(savedLook) : looks.firstLook; // A save from a newer version can have pieces this one doesn't
         playerName = saved.name;
         bought.Clear();
         bought.UnionWith(saved.bought);
