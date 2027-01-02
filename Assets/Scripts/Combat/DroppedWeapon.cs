@@ -247,6 +247,7 @@ public class DroppedWeapon : DroppedObject
 
     private bool IsSteered() { return Time.time < steeredUntil; }
     private bool IsStorming() { return Time.time < stormEnds; }
+    private bool IsHeldUp() { return isReturning && (isPet || IsStorming()); } // Whatever it hits. A steered one gets lost
     private bool IsStayingUp() { return isReturning && (isPet || IsSteered() || IsStorming()); }
     public bool IsPetOf(PlayerNetworkController owner) { return isPet && thrower == owner; }
 
@@ -346,7 +347,8 @@ public class DroppedWeapon : DroppedObject
     {
         const float grace = 0.15f; // Seconds, because its other end often touches the same wall
 
-        if (Time.time > returnsAt + grace && !IsStayingUp())
+        bool isLost = IsSteered() || Time.time > returnsAt + grace && !IsStayingUp();
+        if (isLost)
         {
             StopReturning();
             return;
@@ -571,7 +573,7 @@ public class DroppedWeapon : DroppedObject
 
         if (struck == null) return;
 
-        if (IsStayingUp())
+        if (IsHeldUp())
         {
             cutUntil[struck] = Time.time + (isPet ? thrower.GetCardController().GetSynergies().floatingShiv.pause : thrower.GetCardController().GetSynergies().remoteBlade.hitPause);
             MaterialID outside = struck.GetPlayerController().GetPixelBody().GetOutside(struckSegment, struckCell);

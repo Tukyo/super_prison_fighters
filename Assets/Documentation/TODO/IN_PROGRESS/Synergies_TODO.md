@@ -168,7 +168,8 @@ All numbers are first guesses, on `SynergyConfig`. Checked with and without the 
   - [x] 17. Acid gun, 18. Leech, 19. Blood that comes back, 21. Artery, 22. Hanging shots
   - [x] 26. Blood bag (a second layer in the tube on the sign), 27. Drinking dash
   - [x] 30. Skeleton, 31. Terminator, 32. Metal fists, 33. Claws (out for punches and dashes, always with Heavy Hands), 34. Bone gun, 37. Skewer
-  - [x] 38. Remote blade, 39. Blade storm, 44. Floating shiv, 45. Rattle, 46. Gathering pellets, 47. Slug, 50. Cannonball, 52. Real ghost
+  - [x] 38. Remote blade. Since the user played it: when it hits a person, a wall or the floor, the connection drops and it is lost, so it takes skill. Several at once can be juggled, without a limit, and it stays like that
+  - [x] 39. Blade storm, 44. Floating shiv, 45. Rattle, 46. Gathering pellets, 47. Slug, 50. Cannonball, 52. Real ghost
 - [x] **The user's notes from the first look, done the same night**
   - [x] **All bullets are blood with Blood Bullets** (or bones, needles, acid), and they only cost his own once the gun is empty. Not the RPG: a loaded tube still fires its real rocket first
   - [x] 15. Handheld ray: hold the trigger 1.1 seconds, let go, and the Warden's ray comes out of the gun. Too soon does nothing. It takes 4 bullets, and replaces normal shots. He can still call the one from the sky

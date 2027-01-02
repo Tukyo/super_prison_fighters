@@ -209,8 +209,8 @@ public class DrinkingDashSettings
 [Serializable]
 public class RemoteBladeSettings
 {
-    public float time = 4f; // Seconds he can steer it before it comes back
-    public float hitPause = 0.35f; // Seconds until it can cut the same one again
+    public float time = 4f; // Seconds he can steer it before it comes back. When it hits anything he loses it
+    public float hitPause = 0.35f; // For Blade Storm: seconds until the same weapon can cut the same one again
 }
 
 [Serializable]
